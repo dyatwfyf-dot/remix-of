@@ -56,7 +56,7 @@ export default function RevenueTab() {
     accounts.forEach((account) => {
       const description = String(account.description ?? "")
         .replace(/[أإآ]/g, "ا")
-        .replace(/\\s+/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
       const isOpeningBalance =
         description.includes("الرصيد الافتتاحي") || description.includes("رصيد افتتاحي");
