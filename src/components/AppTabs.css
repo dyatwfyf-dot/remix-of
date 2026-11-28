@@ -47,3 +47,19 @@
   .usage-emerald .usage-action-btn { padding:7px 3px; gap:3px; font-size:9.5px; border-radius:8px; }
   .usage-emerald .usage-action-btn svg { width:12px; height:12px; }
 }
+
+
+/* ارتفاع الصفوف وعرض الأعمدة يتكيفان مع محتوى الخلايا دون قص القيم */
+.usage-emerald .u-table { table-layout:auto; }
+.usage-emerald .u-table th,
+.usage-emerald .u-table td { height:auto; vertical-align:middle; }
+.usage-emerald .u-table td.u-cell { padding:3px 4px; }
+.usage-emerald .u-table td.u-cell .relative { width:max-content; }
+.usage-emerald .u-table td.u-cell input:not([type="date"]) { min-width:100%; }
+.usage-emerald .u-table td.u-cell .whitespace-nowrap { min-width:max-content; }
+.usage-emerald tr.u-cur td { color:#174b35; }
+.usage-emerald tr.u-prev td { color:#59451f; }
+.usage-emerald tr.u-cum td { color:#ffe58a; }
+.usage-emerald tr.u-cur td *,
+.usage-emerald tr.u-prev td *,
+.usage-emerald tr.u-cum td * { color:inherit; }
