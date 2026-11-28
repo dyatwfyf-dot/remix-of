@@ -285,11 +285,14 @@ function computeBabTotals(cur: Cell[], prev: Cell[]): BabTotal[] {
   const labels: Record < number, string > = {
     1: "جملة الباب الأول : أجور وتعويضات العاملين",
     2: "جملة الباب الثاني : نفقات على السلع والخدمات والممتلكات",
-    // يمكن إضافة مسميات أبواب أخرى هنا إن وجدت
+    3: "جملة الباب الثالث : الإعانات والمنح والمنافع الاجتماعية",
+    4: "جملة الباب الرابع : اكتساب الأصول غير المالية",
   };
   const result: BabTotal[] = [];
   let gc: Cell = emptyCell,
-    gp: Cell = emptyCell;
+    gp: Cell = emptyCell,
+    operatingCur: Cell = emptyCell,
+    operatingPrev: Cell = emptyCell;
   babMap.forEach((val, bn) => {
     const c = sum(val.indices, cur);
     const p = sum(val.indices, prev);
@@ -302,6 +305,21 @@ function computeBabTotals(cur: Cell[], prev: Cell[]): BabTotal[] {
       prev: p,
       total: addTwo(c, p),
     });
+
+    // يطابق سطر الاستخدامات التشغيلية في النموذج المرجعي: مجموع الأبواب 1 إلى 3.
+    if (bn <= 3) {
+      operatingCur = addTwo(operatingCur, c);
+      operatingPrev = addTwo(operatingPrev, p);
+    }
+    if (bn === 3) {
+      result.push({
+        label: "جملة الباب الأول والثاني والثالث (الاستخدامات التشغيلية)",
+        babNum: -1,
+        cur: operatingCur,
+        prev: operatingPrev,
+        total: addTwo(operatingCur, operatingPrev),
+      });
+    }
   });
   result.push({
     label: "الاجمالي العام للاستخدامات",
@@ -351,6 +369,8 @@ const rowClass = (r: Row) => {
 const getBabSummaryColor = (bn: number | null) => {
   if (bn === null) return "bg-sky-700 text-white font-bold";
   switch (bn) {
+    case -1:
+      return "bg-slate-200 text-slate-900 font-semibold bab-operating-total";
     case 1:
       return "bg-emerald-200 text-emerald-900 font-semibold bab-1";
     case 2:
