@@ -44,7 +44,38 @@ export default function RevenueTab() {
   // اشترك في حقول الإيرادات المطلوبة فقط، بدلاً من الاشتراك في المخزن بالكامل.
   // هذا يمنع إعادة حساب وعرض جدول الإيرادات عند تغيّر بيانات تبويبات أخرى.
   const revenue = useStore((state) => state.revenue);
+  const accounts = useStore((state) => state.accounts);
   const setRevenue = useStore((state) => state.setRevenue);
+
+  // استبعاد أي صف رصيد افتتاحي من مجاميع الإيرادات دون المساس به في كشف الحساب الجاري.
+  // نطرح مساهمة صف الافتتاحي من خريطة الإيرادات المعروضة والمصدّرة فقط.
+  const revenueWithoutOpeningBalance = useMemo(() => {
+    const adjusted = { ...revenue };
+    const defaultYear = Math.max(2026, new Date().getFullYear());
+
+    accounts.forEach((account) => {
+      const description = String(account.description ?? "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/\s+/g, " ")
+        .trim();
+      const isOpeningBalance =
+        description.includes("الرصيد الافتتاحي") || description.includes("رصيد افتتاحي");
+      const amount = Number(account.income) || 0;
+      if (!isOpeningBalance || !account.revenueKey || amount <= 0) return;
+
+      const date = new Date(account.notifyDate || account.date);
+      const invalidDate = Number.isNaN(date.getTime());
+      const accountYear = invalidDate ? defaultYear : date.getFullYear();
+      const accountMonth = invalidDate ? 1 : date.getMonth() + 1;
+      const key = `${accountYear}-${accountMonth}-${account.revenueKey}`;
+
+      if (Object.prototype.hasOwnProperty.call(adjusted, key)) {
+        adjusted[key] = Math.max(0, (Number(adjusted[key]) || 0) - amount);
+      }
+    });
+
+    return adjusted;
+  }, [accounts, revenue]);
   const clearTab = useStore((state) => state.clearTab);
   const { reportDate } = useReportDate();
 
@@ -54,8 +85,8 @@ export default function RevenueTab() {
 
   // دالة مساعدة لجلب المبالغ بأمان من المخزن وتفادي القيم غير المعرفة (Undefined)
   const get = useCallback(
-    (y: number, m: number, key: string) => revenue[`${y}-${m}-${key}`] || 0,
-    [revenue],
+    (y: number, m: number, key: string) => revenueWithoutOpeningBalance[`${y}-${m}-${key}`] || 0,
+    [revenueWithoutOpeningBalance],
   );
 
   // دالة تنسيق أرقام الترقيم باللغة الإنجليزية.
@@ -324,7 +355,7 @@ export default function RevenueTab() {
             <button type="button" id="revenue-print-action" title="طباعة التقرير أو حفظه بصيغة PDF" onClick={printRevenue} className="revenue-action-button bg-sky-700 text-white hover:bg-sky-800">
               <Printer className="h-4 w-4" /><span>طباعة / PDF</span>
             </button>
-            <button type="button" id="revenue-excel-action" title="تصدير بيانات الإيرادات إلى Excel" onClick={() => exportRevenueStatement(revenue, year, reportDate)} className="revenue-action-button border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+            <button type="button" id="revenue-excel-action" title="تصدير بيانات الإيرادات إلى Excel" onClick={() => exportRevenueStatement(revenueWithoutOpeningBalance, year, reportDate)} className="revenue-action-button border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
               <FileSpreadsheet className="h-4 w-4 text-emerald-600" /><span>تصدير Excel</span>
             </button>
             <button type="button" id="revenue-clear-action" title="مسح جميع بيانات الإيرادات" onClick={() => {
