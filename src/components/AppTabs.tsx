@@ -57,7 +57,7 @@ const colArgb = (col: string) =>
 
 // صنف لون العمود الحسابي في الواجهة (الشاشة فقط)
 const formulaClass = (col: string) =>
-  col === "اجمالي عام الاستخدامات" ? "u-f u-f-total"
+  (col === "اجمالي الاستخدامات" || col === "اجمالي عام الاستخدامات") ? "u-f u-f-total"
   : col.includes("اجمالي الباب") ? "u-f u-f-bab"
   : "u-f u-f-fasl";
 
@@ -166,6 +166,8 @@ const recomputeRow = (row: any) => {
   newRow["اجمالي الباب الرابع"] = sumColumns(newRow, ["مركز صحي قحزة", "وحدة الغسيل الكلوي", "مشروع دعم الكلى", "الصالة والمطبخ", "مركز صحي", "الامانات"]);
   newRow["اجمالي عام الاستخدامات"] =
     newRow["اجمالي الباب الاول"] + newRow["اجمالي الباب الثاني"] + newRow["اجمالي الباب الرابع"];
+  // اسم العمود الظاهر يختلف عن الاسم الحسابي القديم؛ احتفظ بالاسمين لضمان التوافق مع البيانات المستوردة والمحفوظه.
+  newRow["اجمالي الاستخدامات"] = newRow["اجمالي عام الاستخدامات"];
   return newRow;
 };
 
@@ -314,7 +316,7 @@ const THEAD_HTML = `
 const AppTabs: React.FC = () => {
   const { reportDate, reportDateLabel } = useReportDate();
   const [dataRows, setDataRows] = useState<any[]>(() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map((row: any) => recomputeRow(row)); }
     catch { return []; }
   });
   const [importMonthId, setImportMonthId] = useState<number>(1);
@@ -399,7 +401,12 @@ const AppTabs: React.FC = () => {
   };
 
   const sumOf = (rows: any[], col: string) =>
-    rows.reduce((acc, row) => acc + (Number(row[col]) || 0), 0);
+    rows.reduce((acc, row) => {
+      const value = col === "اجمالي الاستخدامات"
+        ? (row[col] ?? row["اجمالي عام الاستخدامات"])
+        : row[col];
+      return acc + (Number(value) || 0);
+    }, 0);
 
   const monthTotals = (id: number) => {
     const cur = rowsOfMonth(id);
@@ -424,10 +431,11 @@ const AppTabs: React.FC = () => {
         toast.error("لم يتم العثور على صفوف استخدامات صالحة في ملف Excel");
         return;
       }
-      const importedMonths = new Set(imported.map((row: any) => row.monthId));
+      const normalizedImported = imported.map((row: any) => recomputeRow(row));
+      const importedMonths = new Set(normalizedImported.map((row: any) => row.monthId));
       setDataRows((prev) => [
         ...prev.filter((row) => !importedMonths.has(row.monthId)),
-        ...imported,
+        ...normalizedImported,
       ]);
       toast.success(`تم استيراد ${imported.length} صف إلى ${importedMonths.size} شهر`);
     } catch (error) {
@@ -618,7 +626,7 @@ const AppTabs: React.FC = () => {
           body += `<td class="${cls}">${row[h] ?? ""}</td>`;
         });
         dataColumnsOrder.forEach((c) => {
-          const formulaType = c === "اجمالي الاستخدامات" ? " formula-total"
+          const formulaType = (c === "اجمالي الاستخدامات" || c === "اجمالي عام الاستخدامات") ? " formula-total"
             : c.includes("اجمالي الباب") ? " formula-bab"
             : c.includes("الفصل") ? " formula-fasl" : "";
           const cls = `num numeric-cell${isFormulaCol(c) ? " formula" + formulaType : ""}`;
@@ -869,7 +877,7 @@ const AppTabs: React.FC = () => {
                         return (
                           <td key={col} className={`u-cell ${isFormula ? formulaClass(col) : ""}`}>
                             {isFormula ? (
-                              <FormulaCell value={row[col]} />
+                              <FormulaCell value={col === "اجمالي الاستخدامات" ? (row[col] ?? row["اجمالي عام الاستخدامات"]) : row[col]} />
                             ) : (
                               <EditableCell rowId={row.id} field={col} value={row[col]} onCommit={updateCell} />
                             )}
