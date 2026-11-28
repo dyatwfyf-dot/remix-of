@@ -1099,16 +1099,17 @@ export default function ExpensesTab() {
                 html, body { margin: 0; padding: 0; }
                 body { direction: rtl; background: #f1f5f9; color: #000; font-family: Cairo; font-weight: 900; }
                 .print-page { min-height: auto; width: 100%; margin: 0; padding: 0; border: 0; background: #fff; }
-                .report-letterhead-block { display: block; width: 100%; max-width: auto; height: 30mm; min-height: 30mm; max-height: 30mm; align-items: stretch; justify-content: center; margin: 0 0 3mm; page-break-before: avoid; page-break-after: avoid; }
+                .report-letterhead-block { display:block; width:100%; max-width:100%; height:auto !important; min-height:0 !important; max-height:none !important; align-items:stretch; justify-content:center; margin:0 0 1mm !important; padding:0 !important; page-break-before:avoid; page-break-after:avoid; }
     ${runningLetterheadCss}
- .expenses-print-title { display:block; width:100%; margin:0 auto 4mm; padding:2mm 1mm; border:0; border-bottom:1.5px solid #334b5e; border-radius:0; background:#fff !important; color:#142b3d !important; direction:rtl; page-break-after:avoid; font-family:Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-heading-line { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:2mm 5mm; padding-bottom:1.5mm; border-bottom:1px solid #94a3b8; }
- .expenses-print-kicker { margin:0; color:#334b5e !important; font:800 12px/1.5 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-title h1 { margin:0; color:#142b3d !important; font:900 18px/1.5 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-details-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1mm 4mm; padding-top:1.5mm; }
- .expenses-print-description { margin:0; color:#334b5e !important; font:800 13px/1.5 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-meta { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:2mm 4mm; color:#334b5e !important; font:800 10px/1.5 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-meta span { display:inline-block; padding:0; border:0; border-radius:0; background:#fff !important; color:#334b5e !important; white-space:normal; }
+ .report-letterhead-block { height:auto !important; min-height:0 !important; max-height:none !important; margin:0 0 1mm !important; padding:0 !important; }
+ .expenses-print-title { display:block; width:100%; margin:0 auto 3mm; padding:1.5mm 0; border:0; border-bottom:1.5px solid #334b5e; border-radius:0; background:#fff !important; color:#142b3d !important; direction:rtl; text-align:right; page-break-after:avoid; font-family:Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-heading-line { display:flex; align-items:baseline; justify-content:flex-start; flex-wrap:wrap; gap:1mm 3mm; padding-bottom:1mm; border-bottom:1px solid #cbd5e1; text-align:right; }
+ .expenses-print-kicker { margin:0; color:#475569 !important; font:700 11px/1.4 Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-title h1 { margin:0; color:#142b3d !important; font:900 18px/1.4 Cairo,Tahoma,Arial,sans-serif; text-align:right; }
+ .expenses-print-details-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1mm 3mm; padding-top:1mm; text-align:right; }
+ .expenses-print-description { margin:0; color:#334b5e !important; font:800 12px/1.4 Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:1mm 3mm; color:#475569 !important; font:700 10px/1.4 Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-meta span { display:inline-block; padding:0; border:0; border-radius:0; background:#fff !important; color:#475569 !important; white-space:normal; }
  @media (max-width:520px) { .expenses-print-details-line { justify-content:center; text-align:center; } .expenses-print-meta { width:100%; } }
  #expenses-report { width: 100%; }
  #expenses-report > * { margin-bottom: 4mm; }
