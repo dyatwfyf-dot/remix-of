@@ -2617,8 +2617,7 @@ export default function ReportsTab() {
    </header>
    <p class="letter-date"><span class="date-label">التاريخ:</span><strong class="date-value">${escapeHtml(reportDateLabel)}</strong></p>
    <p class="letter-recipient">
-    <span>الأخ الدكتور/</span>
-    <strong class="recipient-name">${escapeHtml(traineeName)}</strong>
+    <span class="recipient-identity"><span>الأخ الدكتور/</span><strong class="recipient-name">${escapeHtml(traineeName)}</strong></span>
     <span class="recipient-honorific">المحترم</span>
    </p>
    <p class="letter-greeting">تحية طيبة وبعد،</p>
@@ -2691,7 +2690,7 @@ export default function ReportsTab() {
     color:#1d3a52;
     text-align:center;
     font-family:${reportHeadingFontStack};
-    font-size:23px;
+    font-size:19px;
     font-weight:950;
     line-height:1.55;
    }
@@ -2708,6 +2707,11 @@ export default function ReportsTab() {
    #tableContainer .letter-date .date-label { font-weight:800; }
    #tableContainer .letter-date .date-value { font-weight:700; }
    #tableContainer .letter-recipient {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12mm;
+    width:100%;
     margin:0 0 5mm;
     color:#151515;
     font-size:16px;
@@ -2715,14 +2719,27 @@ export default function ReportsTab() {
     line-height:2;
     text-align:right;
    }
+   #tableContainer .recipient-identity {
+    display:inline-flex;
+    flex:0 1 auto;
+    align-items:baseline;
+    gap:2mm;
+    min-width:0;
+    white-space:nowrap;
+   }
    #tableContainer .recipient-name {
     display:inline-block;
-    margin:0 2mm;
+    margin:0;
     padding:0 1mm 1mm;
     border-bottom:1px dotted #778899;
     font-weight:950;
    }
-   #tableContainer .recipient-honorific { margin-inline-start:2mm; }
+   #tableContainer .recipient-honorific {
+    flex:0 0 auto;
+    margin-inline-start:auto;
+    text-align:left;
+    white-space:nowrap;
+   }
    #tableContainer .letter-greeting {
     margin:3mm 0 7mm;
     color:#1d3a52;
@@ -2740,9 +2757,9 @@ export default function ReportsTab() {
     background:#f8f6f0;
     color:#1d3042;
     font-size:15.5px;
-    font-weight:900;
+    font-weight:950;
     line-height:1.9;
-    text-align:right;
+    text-align:center;
    }
    #tableContainer .letter-subject .subject-label { color:#775a2c; }
    #tableContainer .letter-body {
