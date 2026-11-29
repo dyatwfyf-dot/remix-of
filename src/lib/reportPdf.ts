@@ -1,4 +1,4 @@
-import { reportsCompactColumnsCss, tagReportCells, tagSerialColumns } from "./reportsCompactColumnsCss";
+import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { printReportHtmlAsync } from "./nativePrinter";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
@@ -596,57 +596,30 @@ table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-gr
 table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#17212b!important;font-weight:900!important}
 `;
 async function ready(doc: Document): Promise<void> {
+  // Font, stylesheet and image readiness share one bounded deadline so a
+  // missing external resource cannot freeze the export workflow.
   const resources: Promise<unknown>[] = [];
   if (doc.fonts?.ready) resources.push(doc.fonts.ready.catch(() => undefined));
 
   Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).forEach((link) => {
     if (link.sheet) return;
     resources.push(new Promise<void>((resolve) => {
-      let finished = false;
-      let timeoutId = 0;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        window.clearTimeout(timeoutId);
-        link.removeEventListener("load", finish);
-        link.removeEventListener("error", finish);
-        resolve();
-      };
-      timeoutId = window.setTimeout(finish, 12000);
-      link.addEventListener("load", finish, { once: true });
-      link.addEventListener("error", finish, { once: true });
-      if (link.sheet) finish();
+      link.addEventListener("load", resolve, { once: true });
+      link.addEventListener("error", resolve, { once: true });
     }));
   });
 
   Array.from(doc.images).forEach((image) => {
-    if (image.complete && (!image.decode || image.naturalWidth === 0)) return;
-    resources.push((async () => {
-      if (!image.complete) {
-        await new Promise<void>((resolve) => {
-          let finished = false;
-          let timeoutId = 0;
-          const finish = () => {
-            if (finished) return;
-            finished = true;
-            window.clearTimeout(timeoutId);
-            image.removeEventListener("load", finish);
-            image.removeEventListener("error", finish);
-            resolve();
-          };
-          timeoutId = window.setTimeout(finish, 12000);
-          image.addEventListener("load", finish, { once: true });
-          image.addEventListener("error", finish, { once: true });
-          if (image.complete) finish();
-        });
-      }
-      if (image.decode) await image.decode().catch(() => undefined);
-    })());
+    if (image.complete) return;
+    resources.push(new Promise<void>((resolve) => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    }));
   });
 
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
   ]);
 }
 
@@ -674,17 +647,9 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
   } = options;
 
   const doc = source.ownerDocument;
-  tagReportCells(source);
-  tagSerialColumns(source);
 
-  // Preserve numbers, dates and reference identifiers as atomic values.
-  const numericOrDate = new RegExp("^[\\s\\u200e\\u200f]*[+-]?(?:(?:[0-9٠-٩۰-۹]+)(?:[,.٬٫][0-9٠-٩۰-۹]+)*|[0-9٠-٩۰-۹]{1,4}[-/.][0-9٠-٩۰-۹]{1,2}[-/.][0-9٠-٩۰-۹]{1,4})(?:\\s*(?:ر\\.?\\s*ي|ريال|ر\\.?\\s*س))?[\\s\\u200e\\u200f]*$");
-  source.querySelectorAll("table th, table td").forEach((cell) => {
-    if (numericOrDate.test((cell.textContent || "").trim())) {
-      cell.classList.add("numeric-cell");
-    }
-  });
-
+  // Numeric/date semantics are emitted by the report HTML builders, not
+  // inferred later by walking thousands of rendered cells.
   await ready(doc);
 
   // الاحتفاظ بجميع الأنماط التي كوّنت نسخة المعاينة، بما فيها خطوط Cairo
