@@ -1683,13 +1683,22 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           pending.push(new Promise(function(resolve) {
             link.addEventListener('load', resolve, { once: true });
             link.addEventListener('error', resolve, { once: true });
+            if (link.sheet) resolve();
           }));
         });
         Array.from(document.images).forEach(function(image) {
-          if (image.complete) return;
+          var decode = function() {
+            return typeof image.decode === 'function' ? image.decode().catch(function() {}) : Promise.resolve();
+          };
+          if (image.complete) {
+            pending.push(decode());
+            return;
+          }
           pending.push(new Promise(function(resolve) {
-            image.addEventListener('load', resolve, { once: true });
+            var finish = function() { decode().then(resolve); };
+            image.addEventListener('load', finish, { once: true });
             image.addEventListener('error', resolve, { once: true });
+            if (image.complete) finish();
           }));
         });
         return Promise.race([
