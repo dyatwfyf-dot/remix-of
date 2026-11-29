@@ -1638,9 +1638,73 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       btnDownloadPdf.addEventListener('click', downloadDirectPdf);
       btnClose.addEventListener('click', function() { window.close(); });
 
+      function waitForPdfAssets() {
+        var pending = [];
+
+        if (document.fonts && document.fonts.ready) {
+          pending.push(document.fonts.ready.catch(function() {}));
+        }
+
+        Array.from(document.querySelectorAll('link[rel="stylesheet"]')).forEach(function(link) {
+          if (link.sheet) return;
+          pending.push(new Promise(function(resolve) {
+            var finished = false;
+            var timer = window.setTimeout(finish, 8000);
+            function finish() {
+              if (finished) return;
+              finished = true;
+              window.clearTimeout(timer);
+              link.removeEventListener('load', finish);
+              link.removeEventListener('error', finish);
+              resolve();
+            }
+            link.addEventListener('load', finish, { once: true });
+            link.addEventListener('error', finish, { once: true });
+            if (link.sheet) finish();
+          }));
+        });
+
+        Array.from(document.images).forEach(function(image) {
+          if (image.complete) return;
+          pending.push(new Promise(function(resolve) {
+            var finished = false;
+            var timer = window.setTimeout(finish, 8000);
+            function finish() {
+              if (finished) return;
+              finished = true;
+              window.clearTimeout(timer);
+              image.removeEventListener('load', finish);
+              image.removeEventListener('error', finish);
+              resolve();
+            }
+            image.addEventListener('load', finish, { once: true });
+            image.addEventListener('error', finish, { once: true });
+            if (image.complete) finish();
+          }));
+        });
+
+        return Promise.race([
+          Promise.all(pending),
+          new Promise(function(resolve) { window.setTimeout(resolve, 8000); })
+        ]).then(function() {
+          return new Promise(function(resolve) {
+            window.requestAnimationFrame(function() {
+              window.requestAnimationFrame(resolve);
+            });
+          });
+        });
+      }
+
       if (autoDownloadPdf) {
         window.addEventListener('load', function() {
-          window.setTimeout(downloadDirectPdf, 250);
+          // A print dialog opened before web fonts or report images finish
+          // loading can produce blank glyphs or missing assets in large PDFs.
+          waitForPdfAssets().then(function() {
+            if (!printInProgress) downloadDirectPdf();
+          }).catch(function(error) {
+            console.error('[PDF] Asset readiness check failed; opening print dialog:', error);
+            if (!printInProgress) downloadDirectPdf();
+          });
         }, { once: true });
       }
 
