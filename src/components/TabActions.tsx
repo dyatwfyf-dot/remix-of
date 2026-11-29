@@ -143,7 +143,6 @@ export default function TabActions({
   numericKeys = [],
   className = "",
   printLabel = "طباعة",
-  pdfOrientation,
   pdfMarginMm,
   pdfCss,
   pdfFinalCss,
