@@ -597,7 +597,7 @@ background: transparent !important;
     }
     .report-letterhead-block { break-inside:avoid !important; page-break-inside:avoid !important; break-after:avoid !important; }
     td.num, td.numeric-cell, td.date-cell, td.ref-cell, td.compact-cell, td.idx,
-    td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
+    td.font-mono, td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
       white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important;
       font-variant-numeric:tabular-nums !important;
     }
@@ -605,7 +605,7 @@ background: transparent !important;
     td.reports-description-cell, td.reports-text-cell {
       white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important;
     }
-    tr.total-row > td, tr.report-grand-total-row > td {
+    html body table tr.total-row > td, html body table tr.report-grand-total-row > td {
       background:#0437bb !important; background-color:#0437bb !important; color:#fff !important; font-weight:900 !important;
       -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
     }
