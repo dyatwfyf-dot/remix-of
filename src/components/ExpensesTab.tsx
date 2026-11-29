@@ -14,6 +14,7 @@ import schemaJson from "@/lib/expensesSchema.json";
 import { useReportDate } from "@/lib/reportDate";
 import { escapeHtml, reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 import WebActionMenu, { type WebActionItem } from "./WebActionMenu";
 import { useStore } from "@/lib/store";
 
@@ -402,6 +403,13 @@ const EXPENSES_TABLE_CSS = `
 .mizan-expenses-tab .expenses-fit-table { width:100% !important; min-width:0 !important; table-layout:fixed !important; border-collapse:collapse; }
 .mizan-expenses-tab .expenses-fit-table th,.mizan-expenses-tab .expenses-fit-table td { box-sizing:border-box; padding:5px 3px !important; font-size:clamp(12px,1.05vw,15px) !important; line-height:1.35; white-space:normal !important; overflow-wrap:anywhere; word-break:normal; }
 .mizan-expenses-tab .expenses-fit-table .numeric-cell { font-size:clamp(12px,1vw,14px) !important; white-space:nowrap !important; overflow-wrap:normal; }
+.mizan-expenses-tab .expenses-fit-table thead th:not(.text-white) { font-family:${reportHeadingFontStack} !important; font-weight:900 !important; color:#000 !important; }
+.mizan-expenses-tab .expenses-fit-table thead th * { font-family:inherit !important; font-weight:900 !important; }
+.mizan-expenses-tab .expenses-fit-table tbody td { font-family:${reportArabicFontStack} !important; font-weight:800 !important; }
+.mizan-expenses-tab .expenses-fit-table tbody td:not(.text-white) { color:#000 !important; }
+.mizan-expenses-tab .expenses-fit-table tbody td:not(.text-white) * { color:inherit !important; font-family:inherit !important; font-weight:inherit !important; }
+.mizan-expenses-tab .expenses-fit-table tbody td.text-white,.mizan-expenses-tab .expenses-fit-table tbody td.text-white * { color:#fff !important; }
+.mizan-expenses-tab .expenses-fit-table input { font-family:${reportArabicFontStack} !important; font-weight:800 !important; }
 .mizan-expenses-tab .expenses-main-table col.expense-name { width:31%; }
 .mizan-expenses-tab .expenses-main-table col.expense-code { width:5%; }
 .mizan-expenses-tab .expenses-main-table col.expense-value { width:8.166%; }
@@ -1104,7 +1112,7 @@ export default function ExpensesTab() {
   
   return (
     <div className="mizan-expenses-tab sheet-tabs-ui space-y-3" dir="rtl">
-      <style>{`${EXPENSES_TABLE_CSS}\n${EXPENSES_COVER_CSS}`}</style>
+      <style>{`${reportArabicFontFacesCss}\n${EXPENSES_TABLE_CSS}\n${EXPENSES_COVER_CSS}`}</style>
       {/* عنوان رئيسي واضح للتبويب مع سياق الفترة المحددة */}
       <section
         className="overflow-hidden rounded-xl border border-sky-200 bg-gradient-to-l from-sky-950 via-sky-800 to-cyan-700 text-white shadow-md"
@@ -1248,10 +1256,11 @@ export default function ExpensesTab() {
 
               const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(`المصروفات - ${view} - ${reportDateLabel}`)}</title>
                 <style>
+                ${reportArabicFontFacesCss}
                 @page { size: A4 ${view === "year" ? "landscape" : "portrait"}; margin: 3mm; }
                 * { box-sizing: border-box; }
                 html, body { margin: 0; padding: 0; }
-                body { direction: rtl; background: #f1f5f9; color: #000; font-family: Cairo; font-weight: 900; }
+                body { direction: rtl; background: #f1f5f9; color: #000; font-family: ${reportArabicFontStack}; font-size:16px; font-weight:800; }
                 ${EXPENSES_COVER_CSS}
                 .expenses-cover-print-page { display:flex; align-items:flex-start; justify-content:center; width:100%; min-height:0; margin:0; padding:0; background:#fff; }
                 .expenses-cover-print-page #expenses-view-content { display:block; width:100%; min-width:0; }
@@ -1259,13 +1268,13 @@ export default function ExpensesTab() {
                 .report-letterhead-block { display:block; width:100%; max-width:100%; height:auto !important; min-height:0 !important; max-height:none !important; align-items:stretch; justify-content:center; margin:0 0 1mm !important; padding:0 !important; page-break-before:avoid; page-break-after:avoid; }
     ${runningLetterheadCss}
  .report-letterhead-block { height:auto !important; min-height:0 !important; max-height:none !important; margin:0 0 1mm !important; padding:0 !important; }
- .expenses-print-title { display:block; width:100%; margin:0 auto 3mm; padding:1.5mm 0; border:0; border-bottom:1.5px solid #334b5e; border-radius:0; background:#fff !important; color:#142b3d !important; direction:rtl; text-align:right; page-break-after:avoid; font-family:Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-title { display:block; width:100%; margin:0 auto 3mm; padding:1.5mm 0; border:0; border-bottom:1.5px solid #334b5e; border-radius:0; background:#fff !important; color:#142b3d !important; direction:rtl; text-align:right; page-break-after:avoid; font-family:${reportHeadingFontStack}; }
  .expenses-print-heading-line { display:flex; align-items:baseline; justify-content:flex-start; flex-wrap:wrap; gap:1mm 3mm; padding-bottom:1mm; border-bottom:1px solid #cbd5e1; text-align:right; }
- .expenses-print-kicker { margin:0; color:#475569 !important; font:700 11px/1.4 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-title h1 { margin:0; color:#142b3d !important; font:900 18px/1.4 Cairo,Tahoma,Arial,sans-serif; text-align:right; }
+ .expenses-print-kicker { margin:0; color:#475569 !important; font:800 11px/1.4 ${reportArabicFontStack}; }
+ .expenses-print-title h1 { margin:0; color:#142b3d !important; font:900 18px/1.4 ${reportHeadingFontStack}; text-align:right; }
  .expenses-print-details-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1mm 3mm; padding-top:1mm; text-align:right; }
- .expenses-print-description { margin:0; color:#334b5e !important; font:800 12px/1.4 Cairo,Tahoma,Arial,sans-serif; }
- .expenses-print-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:1mm 3mm; color:#475569 !important; font:700 10px/1.4 Cairo,Tahoma,Arial,sans-serif; }
+ .expenses-print-description { margin:0; color:#334b5e !important; font:800 12px/1.4 ${reportArabicFontStack}; }
+ .expenses-print-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:1mm 3mm; color:#475569 !important; font:800 10px/1.4 ${reportArabicFontStack}; }
  .expenses-print-meta span { display:inline-block; padding:0; border:0; border-radius:0; background:#fff !important; color:#475569 !important; white-space:normal; }
  @media (max-width:520px) { .expenses-print-details-line { justify-content:center; text-align:center; } .expenses-print-meta { width:100%; } }
  #expenses-report { width: 100%; }
@@ -1310,6 +1319,12 @@ export default function ExpensesTab() {
                 #expenses-report input { width: 100% !important; min-width: 0 !important; border: 0; background: transparent; color: #000; font: inherit; text-align: center; }
                 #expenses-report .text-white { color: #fff !important; }
                 ${EXPENSES_TABLE_CSS}
+                #expenses-report table thead th:not(.text-white) { font-family:${reportHeadingFontStack} !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; color:#000 !important; line-height:var(--print-cell-line-height,1.45) !important; }
+                #expenses-report table thead th:not(.text-white) * { font-family:inherit !important; font-size:inherit !important; font-weight:900 !important; color:inherit !important; }
+                #expenses-report table tbody td:not(.text-white) { font-family:${reportArabicFontStack} !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; color:#000 !important; line-height:var(--print-cell-line-height,1.45) !important; }
+                #expenses-report table tbody td:not(.text-white) * { font-family:inherit !important; font-size:inherit !important; font-weight:800 !important; color:inherit !important; }
+                #expenses-report table th.text-white,#expenses-report table td.text-white,#expenses-report table th.text-white * ,#expenses-report table td.text-white * { color:#fff !important; }
+                #expenses-report table input { font-family:${reportArabicFontStack} !important; font-weight:800 !important; }
                 #expenses-report .expenses-fit-table { width:100% !important; min-width:0 !important; table-layout:fixed !important; }
                 #expenses-report .expenses-fit-table th,#expenses-report .expenses-fit-table td { padding:4px 2px !important; font-size:14px !important; }
                 #expenses-report .expenses-main-table col.expense-name { width:31%; }
