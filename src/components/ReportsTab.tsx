@@ -847,6 +847,12 @@ const buildReportsScreenPrintHtml = (
   // بذلك تبقى مطابقة الصفوف صحيحة حتى عند إخفاء الإجماليات.
   const sourceRows = Array.from(sourceTable.rows);
   const printRows = Array.from(table.rows);
+  const dateColumnKeys = new Set(
+    Array.from(sourceTable.querySelectorAll<HTMLTableCellElement>("thead th[data-col-key]"))
+      .filter((header) => /(date|period|month|year|تاريخ|فترة|شهر|سنة)/i.test(`${header.dataset.colKey || ""} ${header.textContent || ""}`))
+      .map((header) => header.dataset.colKey || "")
+      .filter(Boolean),
+  );
   printRows.forEach((printRow, rowIndex) => {
     const sourceRow = sourceRows[rowIndex];
     if (!sourceRow) return;
@@ -877,6 +883,12 @@ const buildReportsScreenPrintHtml = (
         printCell.classList.contains("reports-no-wrap-cell") ||
         printCell.dataset.colKey === "idx" ||
         (isCustodyReport && printCell.dataset.colKey === "amount");
+      const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
+      // Classify from the already-rendered semantic column data while building
+      // the print clone; the print engine no longer rescans the finished DOM.
+      if (isDateCell) printCell.classList.add("date-cell", "numeric-cell", "reports-numeric-cell");
+      else if (isNumericCell) printCell.classList.add("numeric-cell", "reports-numeric-cell");
+      else if (isTextCell) printCell.classList.add("reports-text-cell");
       if (
         source === "traineeFeeStatus" &&
         printCell.tagName === "TH" &&
@@ -994,6 +1006,17 @@ const buildReportsScreenPrintHtml = (
     });
   }
   
+  // Keep report title/date rows on page one only. Only the column header
+  // remains in THEAD so Chromium repeats it cleanly on subsequent pages.
+  const firstPageHeadingRows = Array.from(
+    table.querySelectorAll<HTMLTableRowElement>("thead tr.reports-custody-title-row, thead tr.reports-custody-date-row"),
+  );
+  const firstTableBody = table.tBodies[0];
+  if (firstTableBody && firstPageHeadingRows.length) {
+    const firstDataRow = firstTableBody.firstElementChild;
+    firstPageHeadingRows.reverse().forEach((row) => firstTableBody.insertBefore(row, firstDataRow));
+  }
+
   table.querySelectorAll("button, svg, script, style").forEach((element) => element.remove());
   table.querySelectorAll("input, textarea, select").forEach((control) => {
     const isCustomCustodyCell = control.hasAttribute("data-custom-custody-cell");
