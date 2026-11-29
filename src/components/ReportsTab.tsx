@@ -911,7 +911,7 @@ const buildReportsScreenPrintHtml = (
           element.style.setProperty("overflow-wrap", "anywhere", "important");
         });
       }
-      if (isCustodyReport && !isNumericCell) {
+      if (isCustodyReport && !isNumericCell && !isDateCell) {
         // Allow text to wrap naturally instead of shrinking or clipping it.
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
