@@ -1112,6 +1112,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     margin: 0 !important; box-shadow: none !important; border-radius: 0 !important;
   }
   #tableContainer, .preview-report-content { width: 100% !important; max-width: 100% !important; }
+  #paperContainer table thead th {
+    font-family: ${reportHeadingFontStack} !important; color: #000000 !important; font-weight: 900 !important;
+  }
+  #paperContainer table tbody td {
+    font-family: ${reportDataFontStack} !important; color: #000000 !important;
+  }
+  #paperContainer table td.font-mono {
+    white-space: nowrap !important; overflow-wrap: normal !important; word-break: keep-all !important;
+    font-variant-numeric: tabular-nums !important;
+  }
   table { break-inside: auto !important; page-break-inside: auto !important; }
   thead { display: table-header-group !important; }
   tfoot { display: table-footer-group !important; }
