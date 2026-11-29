@@ -7,6 +7,7 @@ import monthlySchema from "@/data/monthlyStatement.json";
 import { toast } from "sonner";
 import { Printer } from "lucide-react";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import ImportButton from "./ImportButton";
 import {
   getPeriodRange,
@@ -321,6 +322,13 @@ export default function MonthlyStatementTab() {
       return;
     }
 
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+
     // نقل ألوان الصفوف والخلايا المحسوبة من الجدول الظاهر إلى نسخة الطباعة.
     const printTable = sourceTable.cloneNode(true) as HTMLTableElement;
     const sourceRows = Array.from(sourceTable.querySelectorAll("tr"));
@@ -359,17 +367,26 @@ export default function MonthlyStatementTab() {
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
       defaultMarginMm: 3,
+      preopenedWindow,
       contentCss: `
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         table { width:100% !important; border-collapse:collapse !important; table-layout:auto !important; background:#fff; color:#000 !important; }
         th,td { border:1px solid #000 !important; padding:4px 5px !important; text-align:center !important; vertical-align:middle !important; font-family:Cairo,Arial,sans-serif !important; font-weight:800 !important; white-space:normal !important; }
         th { background:#dbeafe !important; font-weight:900 !important; color:#000 !important; }
         tbody tr:nth-child(even) td { background:#f8fafc !important; }
-        tbody tr td:first-child { text-align:right !important; font-weight:900 !important; }
+        tbody tr td:first-child { text-align:right !important; font-weight:900 !important; white-space:normal !important; overflow-wrap:anywhere !important; }
+        tbody td:not(:first-child), tfoot td:not(:first-child) { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-variant-numeric:tabular-nums !important; }
+        thead { display:table-header-group !important; }
+        tbody { display:table-row-group !important; }
+        tr, tr.monthly-group-total { break-inside:avoid !important; page-break-inside:avoid !important; }
         tbody tr.monthly-group-total td { background:#fde68a !important; color:#713f12 !important; font-weight:900 !important; border-top:2px solid #d97706 !important; border-bottom:2px solid #d97706 !important; }
         tfoot td { background:#1e3a8a !important; color:#fff !important; font-weight:900 !important; }
       `,
     });
+    if (!opened) {
+      try { preopenedWindow?.close(); } catch {}
+      toast.error("تعذر فتح نافذة معاينة كشف الحساب الشهري");
+    }
     if (!opened) toast.error("تم منع فتح نافذة الطباعة، يرجى السماح بالنوافذ المنبثقة");
   };
 
