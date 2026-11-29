@@ -26,6 +26,7 @@ import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSetti
 import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack, reportDataFontStack } from "@/lib/reportArabicFonts";
 import revenueSchema from "@/data/revenueTemplate.json";
@@ -2481,6 +2482,17 @@ export default function ReportsTab() {
   };
   
     const printReportWithSettings = async (settings: InstallmentsPrintSettings) => {
+    // Reserve the preview tab while the confirmation button still has
+    // a user gesture. Preparing a large report can take long enough for
+    // Chromium to block a later window.open() call as an unsolicited popup.
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة");
+      return;
+    }
+
+    try {
     const isCustodyReport = source === "youssefLoan" || source === "tawfiqCustody";
     const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
     const printPageSize = settings.pageSize || "A4";
@@ -2489,7 +2501,7 @@ export default function ReportsTab() {
     const finalCss = `
    #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; 
    max-width: auto!important; overflow:visible!important; }
-   #tableContainer table.reports-data-table { width:100%!important; min-width:0!important;
+   #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; }
    #tableContainer table.reports-data-table tr, #tableContainer table.reports-data-table th, #tableContainer table.reports-data-table td, #tableContainer table.reports-data-table .pdf-cell-text { page-break-inside:avoid!important; break-inside:avoid!important; font-size:var(--print-cell-font-size,16px)!important; line-height:var(--print-cell-line-height, 1.45)!important; }
 
    #tableContainer table.reports-data-table thead { display:table-header-group!important; }
@@ -2563,13 +2575,20 @@ export default function ReportsTab() {
       defaultOrientation: printOrientation,
       defaultPageSize: printPageSize,
       defaultMarginMm: marginMm,
+      preopenedWindow,
     });
     if (!opened) {
-      toast.error("تم منع فتح نافذة المعاينة، يرجى السماح بالنوافذ المنبثقة في كروم");
+      try { preopenedWindow?.close(); } catch {}
+      toast.error("تعذر فتح معاينة التقرير. تحقق من خدمة الطباعة أو إعدادات النوافذ المنبثقة");
       return;
     }
     if (printSettingsIntent === "pdf") {
       toast.success("تم تجهيز التقرير للتصدير؛ أكمل الحفظ بصيغة PDF من نافذة المعاينة");
+    }
+    } catch (error) {
+      try { preopenedWindow?.close(); } catch {}
+      console.error("[Reports] Failed to prepare report preview:", error);
+      toast.error("تعذر تجهيز التقرير للتصدير. أعد المحاولة، وإذا استمرت المشكلة راجع وحدة التحكم");
     }
   };
 
