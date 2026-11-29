@@ -595,7 +595,10 @@ background: transparent !important;
     tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
       break-inside:avoid !important; page-break-inside:avoid !important;
     }
-    .report-letterhead-block { break-inside:avoid !important; page-break-inside:avoid !important; break-after:avoid !important; }
+    .report-letterhead-block, .doc-title-row, .custody-date-row {
+      break-inside:avoid !important; page-break-inside:avoid !important;
+      break-after:avoid !important; page-break-after:avoid !important;
+    }
     td.num, td.numeric-cell, td.date-cell, td.ref-cell, td.compact-cell, td.idx,
     td.font-mono, td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
       white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important;
