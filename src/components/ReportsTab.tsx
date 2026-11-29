@@ -661,9 +661,9 @@ ${reportArabicFontFacesCss}
 #tableContainer table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row)>td{background:#fff4d9!important;color:#000000!important;font-weight:800!important}
 #tableContainer table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row)>td{background:#e8f1f7!important;color:#000000!important;font-weight:800!important}
 #tableContainer table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#000000!important;font-weight:800!important}
-#tableContainer table.reports-data-table thead tr.reports-custody-title-row>th,#tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{position:static!important;background:#fff!important;color:#000000!important;font-family:${reportHeadingFontStack}!important;font-weight:900!important}
-#tableContainer table.reports-data-table thead tr.reports-custody-title-row>th{font-size:18px!important;font-weight:900!important}
-#tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{font-size:var(--print-header-font-size,16px)!important;font-weight:900!important;color:#000000!important}
+#tableContainer table.reports-data-table tbody tr.reports-custody-title-row>th,#tableContainer table.reports-data-table tbody tr.reports-custody-date-row>th{position:static!important;background:#fff!important;color:#000000!important;font-family:${reportHeadingFontStack}!important;font-weight:900!important}
+#tableContainer table.reports-data-table tbody tr.reports-custody-title-row>th{font-size:18px!important;font-weight:900!important}
+#tableContainer table.reports-data-table tbody tr.reports-custody-date-row>th{font-size:var(--print-header-font-size,16px)!important;font-weight:900!important;color:#000000!important}
 #tableContainer table.reports-data-table th.rc-num,#tableContainer table.reports-data-table td.rc-num,#tableContainer table.reports-data-table td.reports-numeric-cell,#tableContainer table.reports-data-table td.reports-no-wrap-cell,#tableContainer table.reports-data-table td[data-col-key="idx"]{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
 #tableContainer table.reports-data-table th.rc-text,#tableContainer table.reports-data-table td.rc-text,#tableContainer table.reports-data-table td.reports-description-cell,#tableContainer table.reports-data-table td.reports-text-cell{white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}
 #tableContainer table.reports-data-table tr.signature-spacer-row>td{height:3mm!important;padding:0!important;border:0!important;background:#fff!important}
@@ -744,14 +744,14 @@ white-space:nowrap!important;
  table-layout:fixed!important;
   color:#000!important;
   }
-  #tableContainer table.reports-custody-print-table.reports-custody-short-report thead tr.reports-custody-title-row > th {
+  #tableContainer table.reports-custody-print-table.reports-custody-short-report tbody tr.reports-custody-title-row > th {
     padding:11mm 8px 7mm!important;
     font-size:22px!important;
     line-height:1.5!important;
     font-weight:1000!important;
     color:#000!important;
   }
-  #tableContainer table.reports-custody-print-table.reports-custody-short-report thead tr.reports-custody-date-row > th {
+  #tableContainer table.reports-custody-print-table.reports-custody-short-report tbody tr.reports-custody-date-row > th {
     padding:5mm 8px 11mm!important;
     font-size:19px!important;
     line-height:1.5!important;
@@ -847,6 +847,12 @@ const buildReportsScreenPrintHtml = (
   // بذلك تبقى مطابقة الصفوف صحيحة حتى عند إخفاء الإجماليات.
   const sourceRows = Array.from(sourceTable.rows);
   const printRows = Array.from(table.rows);
+  const dateColumnKeys = new Set(
+    Array.from(sourceTable.querySelectorAll<HTMLTableCellElement>("thead th[data-col-key]"))
+      .filter((header) => /(date|period|month|year|تاريخ|فترة|شهر|سنة)/i.test(`${header.dataset.colKey || ""} ${header.textContent || ""}`))
+      .map((header) => header.dataset.colKey || "")
+      .filter(Boolean),
+  );
   printRows.forEach((printRow, rowIndex) => {
     const sourceRow = sourceRows[rowIndex];
     if (!sourceRow) return;
@@ -869,14 +875,22 @@ const buildReportsScreenPrintHtml = (
         ["white-space", screenStyle.whiteSpace],
         ["line-height", screenStyle.lineHeight],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
-      const isTextCell = printCell.classList.contains("rc-text") ||
+      const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
+      const isTextCell = !isDateCell && (
+        printCell.classList.contains("rc-text") ||
         printCell.classList.contains("reports-text-cell") ||
-        printCell.classList.contains("reports-description-cell");
+        printCell.classList.contains("reports-description-cell")
+      );
       const isNumericCell = printCell.classList.contains("rc-num") ||
         printCell.classList.contains("reports-numeric-cell") ||
         printCell.classList.contains("reports-no-wrap-cell") ||
         printCell.dataset.colKey === "idx" ||
         (isCustodyReport && printCell.dataset.colKey === "amount");
+      // Classify from the already-rendered semantic column data while building
+      // the print clone; the print engine no longer rescans the finished DOM.
+      if (isDateCell) printCell.classList.add("date-cell", "numeric-cell", "reports-numeric-cell");
+      else if (isNumericCell) printCell.classList.add("numeric-cell", "reports-numeric-cell");
+      else if (isTextCell) printCell.classList.add("reports-text-cell");
       if (
         source === "traineeFeeStatus" &&
         printCell.tagName === "TH" &&
@@ -897,7 +911,7 @@ const buildReportsScreenPrintHtml = (
           element.style.setProperty("overflow-wrap", "anywhere", "important");
         });
       }
-      if (isCustodyReport && !isNumericCell) {
+      if (isCustodyReport && !isNumericCell && !isDateCell) {
         // Allow text to wrap naturally instead of shrinking or clipping it.
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
@@ -907,7 +921,7 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
         printCell.style.setProperty("overflow-wrap", "anywhere", "important");
-      } else if (isNumericCell) {
+      } else if (isDateCell || isNumericCell) {
         printCell.style.setProperty("white-space", "nowrap", "important");
         printCell.style.setProperty("word-break", "keep-all", "important");
         printCell.style.setProperty("overflow-wrap", "normal", "important");
@@ -994,6 +1008,17 @@ const buildReportsScreenPrintHtml = (
     });
   }
   
+  // Keep report title/date rows on page one only. Only the column header
+  // remains in THEAD so Chromium repeats it cleanly on subsequent pages.
+  const firstPageHeadingRows = Array.from(
+    table.querySelectorAll<HTMLTableRowElement>("thead tr.reports-custody-title-row, thead tr.reports-custody-date-row"),
+  );
+  const firstTableBody = table.tBodies[0];
+  if (firstTableBody && firstPageHeadingRows.length) {
+    const firstDataRow = firstTableBody.firstElementChild;
+    firstPageHeadingRows.forEach((row) => firstTableBody.insertBefore(row, firstDataRow));
+  }
+
   table.querySelectorAll("button, svg, script, style").forEach((element) => element.remove());
   table.querySelectorAll("input, textarea, select").forEach((control) => {
     const isCustomCustodyCell = control.hasAttribute("data-custom-custody-cell");
@@ -1027,13 +1052,13 @@ const buildReportsScreenPrintHtml = (
   if (isCustodyReport) {
     table.classList.add("reports-custody-print-table");
     const custodyDataRowCount = Array.from(table.tBodies[0]?.rows || []).filter((row) =>
-      !row.matches(".reports-opening-row, .total-row, .report-grand-total-row, .signature-spacer-row, .signature-block-row")
+      !row.matches(".reports-custody-title-row, .reports-custody-date-row, .reports-opening-row, .total-row, .report-grand-total-row, .signature-spacer-row, .signature-block-row")
     ).length;
     // Apply the expanded layout only when the actual detail section is short.
     if (custodyDataRowCount <= 4) table.classList.add("reports-custody-short-report");
   }
   if (!isCustodyReport) {
-    const dateCell = table.querySelector < HTMLTableCellElement > ("thead tr.reports-custody-date-row th");
+    const dateCell = table.querySelector < HTMLTableCellElement > ("tbody tr.reports-custody-date-row th");
     if (dateCell) {
       dateCell.textContent = "المجلس اليمني للاختصاصات الطبية - صعدة • تاريخ التقرير: " +
         reportDateLabel + " • عدد السجلات: " + String(recordCount);
@@ -3700,6 +3725,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
         contextLabel={printSettingsIntent === "pdf" ? "إعدادات تصدير تقارير العام" : "إعدادات طباعة تقارير العام"}
         confirmLabel={printSettingsIntent === "pdf" ? "متابعة تصدير PDF" : "معاينة وطباعة التقرير"}
         manualFontMax={14}
+        defaultOrientation="auto"
       />
     </div>
   );

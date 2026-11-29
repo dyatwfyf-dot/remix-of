@@ -60,6 +60,7 @@ type Props = {
   contextLabel?: string;
   manualFontMax?: number;
   confirmLabel?: string;
+  defaultOrientation?: "auto" | "portrait" | "landscape";
 };
 
 const Segmented = <T extends string | number>({
@@ -128,18 +129,28 @@ export default function PrintSettingsModal({
   contextLabel = "تقرير أقساط العام",
   manualFontMax,
   confirmLabel = "طباعة وتصدير PDF",
+  defaultOrientation,
 }: Props) {
   const [s, setS] = useState<InstallmentsPrintSettings>(DEFAULT_PRINT_SETTINGS);
 
   useEffect(() => {
     if (open) {
-      const settings = loadPrintSettings(year, storageKey);
+      const settings = { ...loadPrintSettings(year, storageKey) };
+      // Apply auto-orientation only when the user has not saved a preference.
+      let hasSavedSettings = false;
+      try { hasSavedSettings = localStorage.getItem(`${storageKey}-${year}`) !== null; } catch {}
+      if (!hasSavedSettings && defaultOrientation) {
+        const nextOrientation = defaultOrientation === "auto"
+          ? (columnOptions.filter((column) => !settings.hiddenColumns.includes(column.key)).length + 1 > 7 ? "landscape" : "portrait")
+          : defaultOrientation;
+        settings.orientation = nextOrientation;
+      }
       if (manualFontMax !== undefined) {
         settings.fontSize = Math.max(5, Math.min(manualFontMax, settings.fontSize));
       }
       setS(settings);
     }
-  }, [open, year, storageKey, manualFontMax]);
+  }, [open, year, storageKey, manualFontMax, defaultOrientation, columnOptions.length]);
 
   const hidden = useMemo(() => new Set(s.hiddenColumns), [s.hiddenColumns]);
 

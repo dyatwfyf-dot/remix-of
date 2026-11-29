@@ -14,6 +14,7 @@ import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 
 const adaptiveLedgerPrintCss = `
@@ -142,7 +143,6 @@ export default function TabActions({
   numericKeys = [],
   className = "",
   printLabel = "طباعة",
-  pdfOrientation,
   pdfMarginMm,
   pdfCss,
   pdfFinalCss,
@@ -177,11 +177,20 @@ export default function TabActions({
       toast.error("لا توجد بيانات للطباعة");
       return;
     }
-    
-    // تحديد الاتجاه الافتراضي بناءً على عدد الأعمدة أو خيار التبويب
+
+    // Reserve the popup synchronously in the click gesture, before building
+    // a potentially large HTML string for a report with many records.
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تم منع فتح نافذة المتصفح، يرجى السماح بالنوافذ المنبثقة (Popups) في كروم");
+      return;
+    }
+
+    const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
     const defaultOrientation: "portrait" | "landscape" =
-      pdfOrientation === "portrait" ? "portrait" : pdfOrientation === "landscape" || printColumns.length > 7 ? "landscape" : "portrait";
-    
+      printableColumnCount > 7 ? "landscape" : "portrait";
+
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
@@ -190,14 +199,16 @@ export default function TabActions({
       finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\n"),
       defaultOrientation,
       defaultPageSize: "A4",
+      preopenedWindow,
       ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
     });
-    
+
     if (!opened) {
-      toast.error("تم منع فتح نافذة المتصفح، يرجى السماح بالنوافذ المنبثقة (Popups) في كروم");
+      try { preopenedWindow?.close(); } catch {}
+      toast.error("تعذر فتح المعاينة؛ تحقق من السماح بالنوافذ المنبثقة ثم أعد المحاولة");
     }
   };
-  
+
   const handleDownloadPdf = async () => {
     if (onPdfExportRequest) {
       if (!printData.length) {
@@ -212,10 +223,20 @@ export default function TabActions({
       return;
     }
     if (pdfBusy) return;
+
+    // The reservation must precede rendering, state changes and any awaits.
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+
     setPdfBusy(true);
     try {
+      const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
       const orientation: "portrait" | "landscape" =
-        pdfOrientation === "portrait" ? "portrait" : pdfOrientation === "landscape" || printColumns.length > 7 ? "landscape" : "portrait";
+        printableColumnCount > 7 ? "landscape" : "portrait";
       const opened = openBrowserPrintPreview({
         title,
         reportDateLabel,
@@ -227,20 +248,23 @@ export default function TabActions({
         ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
         autoDownloadPdf: true,
         downloadFileName: `${fileName}-${reportDate || new Date().toISOString().slice(0, 10)}.pdf`,
+        preopenedWindow,
       });
       if (!opened) {
+        try { preopenedWindow?.close(); } catch {}
         toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
         return;
       }
       toast.success("تم فتح واجهة تصدير PDF؛ اختر «حفظ كملف PDF» لإتمام الحفظ");
     } catch (err) {
+      try { preopenedWindow?.close(); } catch {}
       console.error("PDF export error:", err);
       toast.error("تعذّر فتح واجهة تصدير PDF، حاول مرة أخرى");
     } finally {
       setPdfBusy(false);
     }
   };
-  
+
   const handleExcel = async () => {
     const excelRows = rows.filter((r) => r?.summaryLevel !== "summary-card");
     if (!excelRows.length) {

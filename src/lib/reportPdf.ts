@@ -1,9 +1,9 @@
-import { reportsCompactColumnsCss, tagReportCells, tagSerialColumns } from "./reportsCompactColumnsCss";
+import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { printReportHtmlAsync } from "./nativePrinter";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
-import { reportArabicFontFacesCss, reportArabicFontStack } from "./reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
 
 export type ReportPaperSize = 'A4' | 'A3' | 'Letter';
 export type ReportOrientation = 'portrait' | 'landscape';
@@ -596,57 +596,36 @@ table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-gr
 table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#17212b!important;font-weight:900!important}
 `;
 async function ready(doc: Document): Promise<void> {
+  // Font, stylesheet and image readiness share one bounded deadline so a
+  // missing external resource cannot freeze the export workflow.
   const resources: Promise<unknown>[] = [];
   if (doc.fonts?.ready) resources.push(doc.fonts.ready.catch(() => undefined));
 
   Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).forEach((link) => {
     if (link.sheet) return;
     resources.push(new Promise<void>((resolve) => {
-      let finished = false;
-      let timeoutId = 0;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        window.clearTimeout(timeoutId);
-        link.removeEventListener("load", finish);
-        link.removeEventListener("error", finish);
-        resolve();
-      };
-      timeoutId = window.setTimeout(finish, 12000);
-      link.addEventListener("load", finish, { once: true });
-      link.addEventListener("error", finish, { once: true });
-      if (link.sheet) finish();
+      link.addEventListener("load", resolve, { once: true });
+      link.addEventListener("error", resolve, { once: true });
     }));
   });
 
   Array.from(doc.images).forEach((image) => {
-    if (image.complete && (!image.decode || image.naturalWidth === 0)) return;
-    resources.push((async () => {
-      if (!image.complete) {
-        await new Promise<void>((resolve) => {
-          let finished = false;
-          let timeoutId = 0;
-          const finish = () => {
-            if (finished) return;
-            finished = true;
-            window.clearTimeout(timeoutId);
-            image.removeEventListener("load", finish);
-            image.removeEventListener("error", finish);
-            resolve();
-          };
-          timeoutId = window.setTimeout(finish, 12000);
-          image.addEventListener("load", finish, { once: true });
-          image.addEventListener("error", finish, { once: true });
-          if (image.complete) finish();
-        });
-      }
-      if (image.decode) await image.decode().catch(() => undefined);
-    })());
+    const decode = () => image.decode ? image.decode().catch(() => undefined) : Promise.resolve();
+    if (image.complete) {
+      resources.push(decode());
+      return;
+    }
+    resources.push(new Promise<void>((resolve) => {
+      const finish = () => { void decode().then(() => resolve()); };
+      image.addEventListener("load", finish, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+      if (image.complete) finish();
+    }));
   });
 
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
   ]);
 }
 
@@ -674,17 +653,9 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
   } = options;
 
   const doc = source.ownerDocument;
-  tagReportCells(source);
-  tagSerialColumns(source);
 
-  // Preserve numbers, dates and reference identifiers as atomic values.
-  const numericOrDate = new RegExp("^[\\s\\u200e\\u200f]*[+-]?(?:(?:[0-9٠-٩۰-۹]+)(?:[,.٬٫][0-9٠-٩۰-۹]+)*|[0-9٠-٩۰-۹]{1,4}[-/.][0-9٠-٩۰-۹]{1,2}[-/.][0-9٠-٩۰-۹]{1,4})(?:\\s*(?:ر\\.?\\s*ي|ريال|ر\\.?\\s*س))?[\\s\\u200e\\u200f]*$");
-  source.querySelectorAll("table th, table td").forEach((cell) => {
-    if (numericOrDate.test((cell.textContent || "").trim())) {
-      cell.classList.add("numeric-cell");
-    }
-  });
-
+  // Numeric/date semantics are emitted by the report HTML builders, not
+  // inferred later by walking thousands of rendered cells.
   await ready(doc);
 
   // الاحتفاظ بجميع الأنماط التي كوّنت نسخة المعاينة، بما فيها خطوط Cairo
@@ -747,6 +718,9 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
         box-shadow: none !important;
         border-radius: 0 !important;
       }
+      #report-source table.reports-custody-short-report {
+        height:auto !important; min-height:0 !important; max-height:none !important;
+      }
       table, table.reports-data-table {
         width: 100% !important;
         min-width: 0 !important;
@@ -769,8 +743,68 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       img, svg, canvas {
         max-width: 100% !important;
       }
-      .no-print, .preview-toolbar, .btn-close {
-        display: none !important;
+      .no-print, .preview-toolbar, .btn-close { display: none !important; }
+
+      /* Use the same semantic typography and pagination rules in vector PDF output. */
+      .report-page-content h1, .report-page-content h2,
+      .report-page-content table thead th {
+        font-family: ${reportHeadingFontStack} !important;
+        color: #000000 !important; font-weight: 900 !important;
+      }
+      .report-page-content table tbody td {
+        font-family: ${reportDataFontStack} !important;
+        color: #000000 !important;
+      }
+      .report-page-content table td.num,
+      .report-page-content table td.numeric-cell,
+      .report-page-content table td.date-cell,
+      .report-page-content table td.ref-cell,
+      .report-page-content table td.compact-cell,
+      .report-page-content table td.idx,
+      .report-page-content table td.reports-numeric-cell,
+      .report-page-content table td.font-mono {
+        white-space: nowrap !important; overflow-wrap: normal !important;
+        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
+      }
+      .report-page-content table td.reports-no-wrap-cell {
+        white-space: nowrap !important; overflow-wrap: normal !important;
+        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
+      }
+      .report-page-content table td.desc-cell,
+      .report-page-content table td.description-cell,
+      .report-page-content table td.details-cell,
+      .report-page-content table td.name-cell,
+      .report-page-content table td.text-cell,
+      .report-page-content table td.reports-description-cell,
+      .report-page-content table td.reports-text-cell {
+        white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
+      }
+      #report-source table tr.total-row > td,
+      #report-source table tr.total-row > th,
+      #report-source table tr.report-grand-total-row > td,
+      #report-source table tr.report-grand-total-row > th {
+        background:#0437bb !important; background-color:#0437bb !important;
+        color:#ffffff !important; font-weight:900 !important;
+        -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+      }
+      #report-source table tr.total-row > td *,
+      #report-source table tr.total-row > th *,
+      #report-source table tr.report-grand-total-row > td *,
+      #report-source table tr.report-grand-total-row > th * { color:#ffffff !important; }
+      .report-page-content table.reports-data-table tbody tr.total-row > td,
+      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td {
+        background: #0437bb !important; background-color: #0437bb !important;
+        color: #ffffff !important; font-weight: 900 !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .report-page-content table.reports-data-table tbody tr.total-row > td *,
+      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td * { color: #ffffff !important; }
+      .report-letterhead-block, .doc-title-row, .custody-date-row {
+        break-inside: avoid !important; page-break-inside: avoid !important;
+        break-after: avoid !important; page-break-after: avoid !important;
+      }
+      tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
+        break-inside: avoid !important; page-break-inside: avoid !important;
       }
     }
   `;

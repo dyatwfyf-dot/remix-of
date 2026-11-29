@@ -118,7 +118,7 @@ function waitForElementLoad(
       element.removeEventListener("error", finish);
       resolve();
     };
-    timeoutId = window.setTimeout(finish, 12000);
+    timeoutId = window.setTimeout(finish, 1500);
     element.addEventListener("load", finish, { once: true });
     element.addEventListener("error", finish, { once: true });
     // Recheck after registering listeners to avoid missing a fast resource event.
@@ -142,7 +142,7 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
   // لا نعلق الطباعة بسبب مورد خارجي لا يستجيب.
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
   ]);
   await new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
@@ -229,7 +229,7 @@ function printViaIframe(html: string): boolean {
           element.removeEventListener("error", finish);
           resolve();
         };
-        const timeoutId = window.setTimeout(finish, 10000);
+        const timeoutId = window.setTimeout(finish, 1500);
         element.addEventListener("load", finish, { once: true });
         element.addEventListener("error", finish, { once: true });
         if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
@@ -270,7 +270,7 @@ function printViaIframe(html: string): boolean {
 
     void Promise.race([
       Promise.all([fontsReady, ...stylesheets, ...images]),
-      new Promise<void>((resolve) => window.setTimeout(resolve, 10000)),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
     ]).then(() => {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(trigger);

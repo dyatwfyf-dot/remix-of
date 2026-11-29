@@ -578,6 +578,43 @@ background: transparent !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   html body table tr.report-grand-total-row > td *, html body table tr.total-row > td * { color: #ffffff !important; }
+  
+  /* Common pagination rules for both the standalone print document and PDF. */
+  @media print {
+    html, body, #paperContainer, .sheet-paper, .sheet-viewport,
+    #tableContainer, .preview-report-content, .report-page-content {
+      height:auto !important; min-height:0 !important; max-height:none !important;
+      overflow:visible !important; transform:none !important;
+    }
+    html, body { margin:0 !important; padding:0 !important; }
+    .sheet-viewport { display:block !important; width:100% !important; margin:0 !important; padding:0 !important; }
+    #paperContainer, .sheet-paper { height:auto !important; min-height:0 !important; max-height:none !important; }
+    table { break-inside:auto !important; page-break-inside:auto !important; }
+    thead { display:table-header-group !important; }
+    tbody { display:table-row-group !important; }
+    tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
+      break-inside:avoid !important; page-break-inside:avoid !important;
+    }
+    .report-letterhead-block, .doc-title-row, .custody-date-row {
+      break-inside:avoid !important; page-break-inside:avoid !important;
+      break-after:avoid !important; page-break-after:avoid !important;
+    }
+    td.num, td.numeric-cell, td.date-cell, td.ref-cell, td.compact-cell, td.idx,
+    td.font-mono, td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
+      white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important;
+      font-variant-numeric:tabular-nums !important;
+    }
+    td.desc-cell, td.description-cell, td.details-cell, td.name-cell, td.text-cell,
+    td.reports-description-cell, td.reports-text-cell {
+      white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important;
+    }
+    html body table tr.total-row > td, html body table tr.report-grand-total-row > td {
+      background:#0437bb !important; background-color:#0437bb !important; color:#fff !important; font-weight:900 !important;
+      -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+    }
+    tr.total-row > td *, tr.report-grand-total-row > td * { color:#fff !important; }
+  }
+  
 `;
 
 /** يبني ترويسة + جدول التبويب (المستخدم في الطباعة وتنزيل PDF) */
@@ -617,10 +654,10 @@ export function buildTableHtml(opts: {
 
   const getCellClass = (c: TableCol, val?: any) => {
     if (isDescriptionColumn(c)) {
-      return "desc-cell";
+      return "desc-cell description-cell reports-description-cell";
     }
     if (isNameColumn(c)) {
-      return "name-cell text-cell";
+      return "name-cell text-cell reports-text-cell";
     }
     if (isSpecialtyColumn(c)) {
       return "specialty-cell text-cell";
@@ -634,8 +671,8 @@ export function buildTableHtml(opts: {
     const isRef = isRefOrCodeColumn(c);
 
     return [
-      isNumeric ? "num numeric-cell amount-cell financial-amount-cell" : "",
-      isDate ? "date-cell" : "",
+      isNumeric ? "num numeric-cell reports-numeric-cell amount-cell financial-amount-cell" : "",
+      isDate ? "date-cell numeric-cell reports-numeric-cell" : "",
       isRef ? "ref-cell compact-cell" : "",
       !isNumeric && !isDate && !isRef ? "text-cell" : "",
     ]
@@ -697,7 +734,7 @@ export function buildTableHtml(opts: {
 
     const rowStyle = rowStyleResolver?.(row) || "";
     const conditionalCellStyle = rowStyle ? ` style="${escapeHtml(rowStyle)}"` : "";
-    return `<tr class="${getReportRowClass(row, index)}"${rowStyle ? ' data-installment-conditional="true"' : ""}>${includeIndexColumn ? `<td class="idx numeric-cell" data-col-key="idx"${conditionalCellStyle}><span class="pdf-cell-text">${row.summaryLevel === "opening" ? "—" : row.summaryLevel === "total" || row.total === "نعم" ? "★" : index + 1}</span></td>` : ""}${columns
+    return `<tr class="${getReportRowClass(row, index)}"${rowStyle ? ' data-installment-conditional="true"' : ""}>${includeIndexColumn ? `<td class="idx numeric-cell serial-number-column" data-col-key="idx"${conditionalCellStyle}><span class="pdf-cell-text">${row.summaryLevel === "opening" ? "—" : row.summaryLevel === "total" || row.total === "نعم" ? "★" : index + 1}</span></td>` : ""}${columns
       .map((column) => {
         const value = row[column.key];
         const isNumeric = numericKeys.includes(column.key) || typeof value === "number";
@@ -725,7 +762,7 @@ export function buildTableHtml(opts: {
   </td></tr>${isCustodyReport && custodyDateLine ? `<tr class="custody-date-row"><td colspan="${columns.length + indexColumnCount}"><div class="custody-date-line">${escapeHtml(custodyDateLine)}</div></td></tr>` : ""}`;
 
   // بناء صف الرؤوس
-  const head = `${titleRow}<tr>${includeIndexColumn ? '<th class="idx numeric-cell" data-col-key="idx" data-col-name="م">م</th>' : ""}${columns
+  const head = `<tr>${includeIndexColumn ? '<th class="idx numeric-cell serial-number-column" data-col-key="idx" data-col-name="م">م</th>' : ""}${columns
     .map(
       (c) =>
         `<th class="${getCellClass(c)}" data-col-key="${escapeHtml(c.key)}" data-col-name="${escapeHtml(
@@ -857,5 +894,5 @@ export function buildTableHtml(opts: {
         : bodyWithSpacer + totalRow)
     : bodyWithSpacer;
 
-  return `<table class="reports-data-table${tableClassName ? " " + tableClassName : ""}"><thead>${head}</thead><tbody>${bodyWithTotal}</tbody></table>`;
+  return `<table class="reports-data-table${tableClassName ? " " + tableClassName : ""}"><thead>${head}</thead><tbody>${titleRow}${bodyWithTotal}</tbody></table>`;
 }

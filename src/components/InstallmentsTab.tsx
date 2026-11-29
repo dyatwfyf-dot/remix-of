@@ -4849,6 +4849,7 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
         columnOptions={printColumnOptions(printSettingsYear ?? 2026)}
         onClose={() => setPrintSettingsYear(null)}
         onPrint={(s) => exportToPDF(printSettingsYear ?? 2026, s)}
+        defaultOrientation="auto"
       />
     </div>
   );

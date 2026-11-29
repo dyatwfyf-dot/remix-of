@@ -1,4 +1,4 @@
-import { reportsCompactColumnsCss, tagReportCellsScript, tagSerialColumnsScript } from "./reportsCompactColumnsCss";
+import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { Capacitor } from "@capacitor/core";
 import { reportLetterheadHtml } from "./printTableHtml";
 import { reportTableThemeCss } from "./reportTheme";
@@ -1096,6 +1096,67 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     @media print {
       body { counter-reset: pageNumber; }
     }
+
+/* Final pagination contract: natural document height, atomic rows, repeatable table heads. */
+@media print {
+  html, body, #paperContainer, .sheet-paper, .sheet-viewport,
+  #tableContainer, .preview-report-content, .report-page-content {
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    overflow: visible !important; transform: none !important;
+  }
+  html, body { margin: 0 !important; padding: 0 !important; }
+  .sheet-viewport { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  #paperContainer, .sheet-paper {
+    display: block !important; width: 100% !important; min-width: 0 !important;
+    max-width: 100% !important; padding: var(--print-page-margin, 3mm) !important;
+    margin: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  }
+  #tableContainer, .preview-report-content { width: 100% !important; max-width: 100% !important; }
+  #paperContainer table thead th {
+    font-family: ${reportHeadingFontStack} !important; color: #000000 !important; font-weight: 900 !important;
+  }
+  #paperContainer table tbody td {
+    font-family: ${reportDataFontStack} !important; color: #000000 !important;
+  }
+  #paperContainer table td.font-mono {
+    white-space: nowrap !important; overflow-wrap: normal !important; word-break: keep-all !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  table { break-inside: auto !important; page-break-inside: auto !important; }
+  thead { display: table-header-group !important; }
+  tfoot { display: table-footer-group !important; }
+  tbody { display: table-row-group !important; }
+  tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
+    break-inside: avoid !important; page-break-inside: avoid !important;
+  }
+  .report-letterhead-block {
+    break-inside: avoid !important; page-break-inside: avoid !important;
+    break-after: avoid !important; page-break-after: avoid !important;
+  }
+  #paperContainer #tableContainer table.reports-custody-short-report { height:auto !important; min-height:0 !important; max-height:none !important; flex:none !important; }
+  td.num, td.numeric-cell, td.date-cell, td.ref-cell, td.compact-cell, td.idx,
+  td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
+    white-space: nowrap !important; overflow-wrap: normal !important;
+    word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
+  }
+  td.desc-cell, td.description-cell, td.details-cell, td.name-cell, td.text-cell,
+  td.reports-description-cell, td.reports-text-cell {
+    white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
+  }
+  #paperContainer #tableContainer table tr.total-row > td,
+  #paperContainer #tableContainer table tr.total-row > th,
+  #paperContainer #tableContainer table tr.report-grand-total-row > td,
+  #paperContainer #tableContainer table tr.report-grand-total-row > th {
+    background:#0437bb !important; background-color:#0437bb !important;
+    color:#ffffff !important; font-weight:900 !important;
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+  }
+  #paperContainer #tableContainer table tr.total-row > td *,
+  #paperContainer #tableContainer table tr.total-row > th *,
+  #paperContainer #tableContainer table tr.report-grand-total-row > td *,
+  #paperContainer #tableContainer table tr.report-grand-total-row > th * { color:#ffffff !important; }
+  .preview-toolbar { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -1200,7 +1261,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   </div>
 
   <script>
-    try { ${tagReportCellsScript}\n${tagSerialColumnsScript} } catch (e) {}
     (function() {
       const fitToContent = ${fitToContent ? "true" : "false"};
       if (fitToContent) document.body.classList.add('fit-content-mode');
@@ -1563,34 +1623,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
 
-        if (tableContainer.dataset.printCellsTagged !== 'true' && tableContainer.dataset.printCellsTagging !== 'true') {
-          tableContainer.dataset.printCellsTagging = 'true';
-          window.requestAnimationFrame(function() {
-            if (tableContainer.dataset.printCellsTagged === 'true') return;
-  
-              const numericOrDate = /^[\\s\\u200e\\u200f]*[+-]?(?:(?:[0-9٠-٩۰-۹]+)(?:[,.٬٫][0-9٠-٩۰-۹]+)*|[0-9٠-٩۰-۹]{1,4}[-/.][0-9٠-٩۰-۹]{1,2}[-/.][0-9٠-٩۰-۹]{1,4})(?:\\s*(?:ر\\.?\\s*ي|ريال|ر\\.?\\s*س))?[\\s\\u200e\\u200f]*$/;
-              tableContainer.querySelectorAll('table').forEach(function(currentTable) {
-                currentTable.querySelectorAll('th,td').forEach(function(cell) {
-                  const value = (cell.textContent || '').trim();
-                  if (numericOrDate.test(value)) cell.classList.add('numeric-cell');
-                });
-              });
-    
-              const serialHeader = /^(?:م|#|المسلسل|مسلسل|التسلسل|تسلسل|no|sno)$/i;
-              tableContainer.querySelectorAll('table').forEach(function(currentTable) {
-                const headerCells = Array.from(currentTable.querySelectorAll('thead tr:first-child th, thead tr:first-child td, tr:first-child th, tr:first-child td'));
-                const serialIndex = headerCells.findIndex(function(cell) {
-                  return serialHeader.test((cell.textContent || '').replace(/[\\s.]/g, '').trim());
-                });
-                if (serialIndex < 0) return;
-                currentTable.querySelectorAll('tr').forEach(function(row) {
-                  const cell = row.children.item(serialIndex);
-                  if (cell) cell.classList.add('serial-number-column');
-                });
-              });
-              tableContainer.dataset.printCellsTagged = 'true';
-          });
-        }
+
       }
 
       function downloadDirectPdf() {
@@ -1639,53 +1672,38 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       btnClose.addEventListener('click', function() { window.close(); });
 
       function waitForPdfAssets() {
+        // Do not block the print UI on a slow external font or image request.
+        // All readiness work shares one hard 1.5-second deadline.
         var pending = [];
-
         if (document.fonts && document.fonts.ready) {
           pending.push(document.fonts.ready.catch(function() {}));
         }
-
         Array.from(document.querySelectorAll('link[rel="stylesheet"]')).forEach(function(link) {
           if (link.sheet) return;
           pending.push(new Promise(function(resolve) {
-            var finished = false;
-            var timer = window.setTimeout(finish, 8000);
-            function finish() {
-              if (finished) return;
-              finished = true;
-              window.clearTimeout(timer);
-              link.removeEventListener('load', finish);
-              link.removeEventListener('error', finish);
-              resolve();
-            }
-            link.addEventListener('load', finish, { once: true });
-            link.addEventListener('error', finish, { once: true });
-            if (link.sheet) finish();
+            link.addEventListener('load', resolve, { once: true });
+            link.addEventListener('error', resolve, { once: true });
+            if (link.sheet) resolve();
           }));
         });
-
         Array.from(document.images).forEach(function(image) {
-          if (image.complete) return;
+          var decode = function() {
+            return typeof image.decode === 'function' ? image.decode().catch(function() {}) : Promise.resolve();
+          };
+          if (image.complete) {
+            pending.push(decode());
+            return;
+          }
           pending.push(new Promise(function(resolve) {
-            var finished = false;
-            var timer = window.setTimeout(finish, 8000);
-            function finish() {
-              if (finished) return;
-              finished = true;
-              window.clearTimeout(timer);
-              image.removeEventListener('load', finish);
-              image.removeEventListener('error', finish);
-              resolve();
-            }
+            var finish = function() { decode().then(resolve); };
             image.addEventListener('load', finish, { once: true });
-            image.addEventListener('error', finish, { once: true });
+            image.addEventListener('error', resolve, { once: true });
             if (image.complete) finish();
           }));
         });
-
         return Promise.race([
           Promise.all(pending),
-          new Promise(function(resolve) { window.setTimeout(resolve, 8000); })
+          new Promise(function(resolve) { window.setTimeout(resolve, 1500); })
         ]).then(function() {
           return new Promise(function(resolve) {
             window.requestAnimationFrame(function() {
@@ -1694,7 +1712,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           });
         });
       }
-
       if (autoDownloadPdf) {
         window.addEventListener('load', function() {
           // A print dialog opened before web fonts or report images finish
@@ -1733,7 +1750,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         html, body { width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
         .sheet-viewport { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
         .sheet-paper { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; transform: none !important; box-shadow: none !important; border-radius: 0 !important; }
-        .preview-report-content { width: 100% !important; zoom: 1 !important; }
+        .preview-report-content { width: 100% !important; height:auto !important; min-height:0 !important; zoom: 1 !important; }
+        #tableContainer, .sheet-viewport, #paperContainer, .sheet-paper { height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; }
+        thead { display:table-header-group !important; } tbody { display:table-row-group !important; }
+        tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row { break-inside:avoid !important; page-break-inside:avoid !important; }
         table { max-width: 100% !important; }
         @media print { html, body { background: #fff !important; } }
       `;
