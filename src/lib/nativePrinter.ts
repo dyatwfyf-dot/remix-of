@@ -82,7 +82,7 @@ function mountNativeReportFrame(html: string): HTMLIFrameElement {
   frame.title = "معاينة التقرير للطباعة";
   Object.assign(frame.style, {
     position: "fixed",
-    left: "-1500px",
+    left: "-10000px",
     top: "0",
     width: "100vw",
     height: "100vh",
@@ -184,7 +184,7 @@ function printViaIframe(html: string): boolean {
     iframe.title = "مستند للطباعة";
     Object.assign(iframe.style, {
       position: "fixed",
-      left: "-1500px",
+      left: "-10000px",
       top: "0",
       width: "100vw",
       height: "100vh",
