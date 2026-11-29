@@ -309,6 +309,18 @@ export default function TraineeFinancialDataTab() {
       canonical: normalizeTraineeName(name),
       compact: compactKey(name),
     }));
+
+    // فهارس تحفظ أول اسم مطابق كما كانت some/find تفعل، لكن دون مسح قائمة الحوافظ
+    // كاملة لكل متدرب في حالات التطابق المعتادة.
+    const firstByRaw = new Map<string, (typeof hafizaNames)[number]>();
+    const firstByCanonical = new Map<string, (typeof hafizaNames)[number]>();
+    const firstByCompact = new Map<string, (typeof hafizaNames)[number]>();
+    hafizaNames.forEach((item) => {
+      if (!firstByRaw.has(item.raw)) firstByRaw.set(item.raw, item);
+      if (!firstByCanonical.has(item.canonical)) firstByCanonical.set(item.canonical, item);
+      if (!firstByCompact.has(item.compact)) firstByCompact.set(item.compact, item);
+    });
+
     const audits = new Map<string, NameAudit>();
 
     (records || []).forEach((record) => {
@@ -318,20 +330,21 @@ export default function TraineeFinancialDataTab() {
       const canonical = normalizeTraineeName(traineeName);
       const compact = compactKey(traineeName);
 
-      if (hafizaNames.some((item) => item.raw === raw)) {
+      if (firstByRaw.has(raw)) {
         audits.set(traineeName, { status: "exact" });
         return;
       }
-      const variant = hafizaNames.find((item) => item.canonical === canonical);
+      const variant = firstByCanonical.get(canonical);
       if (variant) {
         audits.set(traineeName, { status: "variant", candidate: variant.name });
         return;
       }
-      const spacing = hafizaNames.find((item) => item.compact === compact && compact.length > 0);
+      const spacing = compact.length > 0 ? firstByCompact.get(compact) : undefined;
       if (spacing) {
         audits.set(traineeName, { status: "spacing", candidate: spacing.name });
         return;
       }
+      // يبقى فحص الخطأ الإملائي بنفس الترتيب والمنطق السابق لضمان ثبات النتائج.
       const typo = hafizaNames.find((item) => differsByOneCharacter(compact, item.compact));
       audits.set(traineeName, typo
         ? { status: "typo", candidate: typo.name }
