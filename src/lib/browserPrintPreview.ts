@@ -1133,7 +1133,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     break-inside: avoid !important; page-break-inside: avoid !important;
     break-after: avoid !important; page-break-after: avoid !important;
   }
-  .reports-custody-short-report { height: auto !important; min-height: 0 !important; flex: none !important; }
+  #paperContainer #tableContainer table.reports-custody-short-report { height:auto !important; min-height:0 !important; max-height:none !important; flex:none !important; }
   td.num, td.numeric-cell, td.date-cell, td.ref-cell, td.compact-cell, td.idx,
   td.reports-numeric-cell, td.reports-no-wrap-cell, th.numeric-cell, th.date-cell {
     white-space: nowrap !important; overflow-wrap: normal !important;
