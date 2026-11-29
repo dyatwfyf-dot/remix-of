@@ -426,6 +426,45 @@ const EXPENSES_TABLE_CSS = `
  .mizan-expenses-tab .expenses-year-table .numeric-cell { font-size:10px !important; white-space:nowrap !important; }
  .mizan-expenses-tab .expenses-subtabs button { min-height:40px; padding:8px 11px; font-size:13px; }
 }
+/* تثبيت شريط الفترات والإجراءات معاً أسفل شريط التنقل الرئيسي */
+.mizan-expenses-tab .expenses-sticky-controls {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 64px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 7px;
+  margin: 0 -7px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.mizan-expenses-tab .expenses-sticky-controls > .flex {
+  min-width: 0;
+}
+.mizan-expenses-tab .expenses-sticky-controls .expenses-subtabs {
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 640px) {
+  .mizan-expenses-tab .expenses-sticky-controls {
+    top: 60px;
+    gap: 6px;
+    padding: 5px;
+    margin-right: -5px;
+    margin-left: -5px;
+    border-radius: 11px;
+  }
+  .mizan-expenses-tab .expenses-sticky-controls .apk-only-actions {
+    flex-wrap: wrap;
+  }
+}
+
 `;
 
 // تنسيق صفحة غلاف المصروفات: نفس القواعد تُستخدم على الشاشة وفي نسخة الطباعة.
@@ -1093,6 +1132,8 @@ export default function ExpensesTab() {
           </div>
         </div>
       </section>
+      {/* تثبيت شريط الأشهر والإجراءات معاً أثناء التمرير */}
+      <div className="expenses-sticky-controls">
       {/* فصل التنقل بين الفترات عن إجراءات الطباعة والتصدير والمسح */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="expenses-subtabs min-w-0 flex-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1.5">
@@ -1424,6 +1465,7 @@ export default function ExpensesTab() {
             🗑️ مسح
           </button>
         </div>
+      </div>
       </div>
 
       {/* محتوى التبويب */}
