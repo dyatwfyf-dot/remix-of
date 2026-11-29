@@ -770,14 +770,14 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       .report-page-content table td.reports-text-cell {
         white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
       }
-      .report-page-content table tr.total-row > td,
-      .report-page-content table tr.report-grand-total-row > td {
+      .report-page-content table.reports-data-table tbody tr.total-row > td,
+      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td {
         background: #0437bb !important; background-color: #0437bb !important;
         color: #ffffff !important; font-weight: 900 !important;
         -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      .report-page-content table tr.total-row > td *,
-      .report-page-content table tr.report-grand-total-row > td * { color: #ffffff !important; }
+      .report-page-content table.reports-data-table tbody tr.total-row > td *,
+      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td * { color: #ffffff !important; }
       .report-letterhead-block {
         break-inside: avoid !important; page-break-inside: avoid !important;
         break-after: avoid !important; page-break-after: avoid !important;
