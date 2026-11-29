@@ -135,7 +135,7 @@ export default function PrintSettingsModal({
 
   useEffect(() => {
     if (open) {
-      const settings = loadPrintSettings(year, storageKey);
+      const settings = { ...loadPrintSettings(year, storageKey) };
       // Apply auto-orientation only when the user has not saved a preference.
       let hasSavedSettings = false;
       try { hasSavedSettings = localStorage.getItem(`${storageKey}-${year}`) !== null; } catch {}
