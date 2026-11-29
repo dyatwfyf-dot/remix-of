@@ -62,6 +62,8 @@ export function isNativePrintingAvailable(): boolean {
 }
 
 const NATIVE_REPORT_FRAME_ID = "app-native-report-print-frame";
+let nativeReportFrameSequence = 0;
+let browserPrintFrameSequence = 0;
 
 /**
  * Put the report in the current WebView and print that frame directly.
@@ -73,10 +75,10 @@ const NATIVE_REPORT_FRAME_ID = "app-native-report-print-frame";
  * pages are being generated.
  */
 function mountNativeReportFrame(html: string): HTMLIFrameElement {
-  document.getElementById(NATIVE_REPORT_FRAME_ID)?.remove();
-
+  // Give every print job its own frame. Replacing a previous frame while
+  // Android's print adapter is still paginating a large report can truncate it.
   const frame = document.createElement("iframe");
-  frame.id = NATIVE_REPORT_FRAME_ID;
+  frame.id = `${NATIVE_REPORT_FRAME_ID}-${++nativeReportFrameSequence}`;
   frame.title = "معاينة التقرير للطباعة";
   Object.assign(frame.style, {
     position: "fixed",
@@ -119,6 +121,8 @@ function waitForElementLoad(
     timeoutId = window.setTimeout(finish, 12000);
     element.addEventListener("load", finish, { once: true });
     element.addEventListener("error", finish, { once: true });
+    // Recheck after registering listeners to avoid missing a fast resource event.
+    if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
   });
 }
 
@@ -138,7 +142,7 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
   // لا نعلق الطباعة بسبب مورد خارجي لا يستجيب.
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 20000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
   ]);
   await new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
@@ -147,14 +151,20 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
 
 async function printWithNativePrinter(name: string, html: string): Promise<void> {
   const frame = mountNativeReportFrame(html);
-  await waitForNativeReportFrame(frame);
+  try {
+    await waitForNativeReportFrame(frame);
 
-  const { Printer } = await import("@capgo/capacitor-printer");
-  if (typeof Printer.printIframe === "function") {
-    await Printer.printIframe({ selector: `#${NATIVE_REPORT_FRAME_ID}`, name });
-  } else {
-    // Compatibility fallback for an older printer plugin build.
-    await Printer.printHtml({ name, html });
+    const { Printer } = await import("@capgo/capacitor-printer");
+    if (typeof Printer.printIframe === "function") {
+      await Printer.printIframe({ selector: `#${frame.id}`, name });
+    } else {
+      // Compatibility fallback for an older printer plugin build.
+      await Printer.printHtml({ name, html });
+    }
+  } finally {
+    // Android's print adapter may continue paginating after the dialog opens.
+    // Keep the source frame available briefly instead of removing it eagerly.
+    window.setTimeout(() => frame.remove(), 10 * 60 * 1000);
   }
 }
 
@@ -166,37 +176,109 @@ function stripAutoPrintScripts(html: string): string {
 /** طباعة عبر إطار مخفي داخل الصفحة لتفادي حظر النوافذ المنبثقة */
 function printViaIframe(html: string): boolean {
   try {
-    document.getElementById("app-print-frame")?.remove();
+    // Keep the frame in the render tree with a real viewport. A zero-sized or
+    // visibility:hidden iframe can produce blank/truncated print output,
+    // particularly for multi-page reports on mobile Chromium.
     const iframe = document.createElement("iframe");
-    iframe.id = "app-print-frame";
-    Object.assign(iframe.style, { position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0", visibility: "hidden" });
+    iframe.id = `app-print-frame-${++browserPrintFrameSequence}`;
+    iframe.title = "مستند للطباعة";
+    Object.assign(iframe.style, {
+      position: "fixed",
+      left: "-10000px",
+      top: "0",
+      width: "100vw",
+      height: "100vh",
+      border: "0",
+      pointerEvents: "none",
+      background: "#fff",
+    });
     document.body.appendChild(iframe);
+
     const win = iframe.contentWindow;
     const doc = win?.document;
-    if (!win || !doc) return false;
+    if (!win || !doc) {
+      iframe.remove();
+      return false;
+    }
+
     doc.open();
     doc.write(stripAutoPrintScripts(html));
     doc.close();
 
     let done = false;
+    let cleaned = false;
+    let cleanupTimer = 0;
+    let deferCleanup = () => {};
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      window.clearTimeout(cleanupTimer);
+      win.removeEventListener("afterprint", deferCleanup);
+      window.removeEventListener("afterprint", deferCleanup);
+      iframe.remove();
+    };
+
+    const waitForElement = (element: HTMLLinkElement | HTMLImageElement) =>
+      new Promise<void>((resolve) => {
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          window.clearTimeout(timeoutId);
+          element.removeEventListener("load", finish);
+          element.removeEventListener("error", finish);
+          resolve();
+        };
+        const timeoutId = window.setTimeout(finish, 10000);
+        element.addEventListener("load", finish, { once: true });
+        element.addEventListener("error", finish, { once: true });
+        if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
+      });
+
+    const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
+      .filter((link) => !link.sheet)
+      .map((link) => waitForElement(link));
+    const images = Array.from(doc.images)
+      .filter((image) => !image.complete)
+      .map((image) => waitForElement(image));
+    const fontsReady = doc.fonts?.ready?.catch(() => undefined) ?? Promise.resolve();
+
     const trigger = () => {
       if (done) return;
       done = true;
       try {
+        // Register cleanup before opening the dialog because some browsers
+        // dispatch afterprint very quickly for iframe print jobs.
+        deferCleanup = () => {
+          window.clearTimeout(cleanupTimer);
+          // Keep the source available after afterprint as a safeguard for
+          // mobile print adapters that return before long jobs fully settle.
+          cleanupTimer = window.setTimeout(cleanup, 60 * 1000);
+        };
+        win.addEventListener("afterprint", deferCleanup, { once: true });
+        window.addEventListener("afterprint", deferCleanup, { once: true });
+        cleanupTimer = window.setTimeout(cleanup, 10 * 60 * 1000);
         win.focus();
         win.print();
+        // Do not remove the print document when print() returns: browser print
+        // adapters can render pages lazily after the dialog has appeared.
       } catch (err) {
         console.error("[Print] iframe print error:", err);
+        cleanup();
       }
     };
-    const imgs = Array.from(doc.images).map((img) =>
-      img.complete ? Promise.resolve() : new Promise<void>((r) => { img.onload = img.onerror = () => r(); }),
-    );
-    const fontsReady = (doc as any).fonts?.ready ?? Promise.resolve();
-    Promise.race([
-      Promise.all([fontsReady, ...imgs]),
-      new Promise((r) => setTimeout(r, 2500)),
-    ]).then(() => setTimeout(trigger, 200));
+
+    void Promise.race([
+      Promise.all([fontsReady, ...stylesheets, ...images]),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 10000)),
+    ]).then(() => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(trigger);
+      });
+    }).catch((error) => {
+      console.error("[Print] Resource preparation failed; continuing with available assets:", error);
+      trigger();
+    });
     return true;
   } catch (err) {
     console.error("[Print] Failed via iframe:", err);
