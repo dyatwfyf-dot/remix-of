@@ -695,10 +695,9 @@ const custodyPortraitPrintCss = `
   /* Page size, orientation and margins are controlled by the preview toolbar. */
   #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; max-width:auto!important; overflow:visible!important; }
   #paperContainer #tableContainer .reports-print-table-shell.reports-custody-short-report-shell {
-    display:flex!important;
-    flex-direction:column!important;
-    break-inside:avoid!important;
-    page-break-inside:avoid!important;
+    display:block!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
   }
   #tableContainer table.reports-custody-print-table {
     width:100%!important;
@@ -727,21 +726,32 @@ const custodyPortraitPrintCss = `
   white-space:normal!important; overflow-wrap
 :anywhere!important; }
   #tableContainer table.reports-custody-print-table tbody > tr > td {
-  width:auto!important;
-min-width:auto!important;
-white-space:nowrap!important; 
-  height:auto!important;
-  min-height:8mm!important; }
+    width:auto!important;
+    min-width:0!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:anywhere!important;
+    height:auto!important;
+    min-height:8mm!important;
+  }
+  #tableContainer table.reports-custody-print-table tbody > tr > td.reports-numeric-cell,
+  #tableContainer table.reports-custody-print-table tbody > tr > td.reports-no-wrap-cell,
+  #tableContainer table.reports-custody-print-table tbody > tr > td.rc-num,
+  #tableContainer table.reports-custody-print-table tbody > tr > td.date-cell {
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+  }
 
   /* Short custody/loan reports use a balanced two-thirds-page layout on A4 portrait. */
   #tableContainer table.reports-custody-print-table.reports-custody-short-report {
-  width: auto!important;
-min-width:auto!important;
-white-space:nowrap!important; 
-    flex:1 1 auto!important;
-    height:100%!important;
+  width:100%!important;
+min-width:0!important;
+white-space:normal!important;
+    flex:none!important;
+    height:auto!important;
     min-height:190mm!important;
- table-layout:fixed!important;
+ table-layout:auto!important;
   color:#000!important;
   }
   #tableContainer table.reports-custody-print-table.reports-custody-short-report thead tr.reports-custody-title-row > th {
@@ -872,7 +882,7 @@ const buildReportsScreenPrintHtml = (
         ["font-style", screenStyle.fontStyle],
         ["text-align", screenStyle.textAlign],
         ["vertical-align", screenStyle.verticalAlign],
-        ["white-space", screenStyle.whiteSpace],
+        // Screen-only nowrap rules must not leak into the print clone.
         ["line-height", screenStyle.lineHeight],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
       const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
@@ -2580,6 +2590,16 @@ export default function ReportsTab() {
    #tableContainer table.reports-data-table tbody td[data-col-key="idx"],
    #tableContainer table.reports-data-table tbody td.reports-no-wrap-cell { color:#000000!important; font-family:${reportArabicFontStack}!important; font-variant-numeric:tabular-nums!important; font-feature-settings:"tnum" 1!important; font-weight:800!important; }
   `;
+    const pdfFileDate = String(reportDate || new Date().toISOString().slice(0, 10))
+      .replace(/[^0-9-]/g, "")
+      .slice(0, 10);
+    const pdfFileBaseName = source === "youssefLoan"
+      ? "loan-yousef"
+      : source === "tawfiqCustody"
+        ? "custody-tawfiq"
+        : source === "trainee"
+          ? "trainee-payments"
+          : "financial-report";
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel: settings.showHeader ? reportDateLabel : "",
@@ -2589,6 +2609,8 @@ export default function ReportsTab() {
       defaultOrientation: printOrientation,
       defaultPageSize: printPageSize,
       defaultMarginMm: marginMm,
+      autoDownloadPdf: printSettingsIntent === "pdf",
+      downloadFileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
       preopenedWindow,
     });
     if (!opened) {
