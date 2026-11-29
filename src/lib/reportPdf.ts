@@ -712,6 +712,9 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
         box-shadow: none !important;
         border-radius: 0 !important;
       }
+      #report-source table.reports-custody-short-report {
+        height:auto !important; min-height:0 !important; max-height:none !important;
+      }
       table, table.reports-data-table {
         width: 100% !important;
         min-width: 0 !important;
