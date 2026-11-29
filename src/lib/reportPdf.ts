@@ -3,7 +3,7 @@ import { printReportHtmlAsync } from "./nativePrinter";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
-import { reportArabicFontFacesCss, reportArabicFontStack } from "./reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "./reportArabicFonts";
 
 export type ReportPaperSize = 'A4' | 'A3' | 'Letter';
 export type ReportOrientation = 'portrait' | 'landscape';
@@ -734,8 +734,52 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       img, svg, canvas {
         max-width: 100% !important;
       }
-      .no-print, .preview-toolbar, .btn-close {
-        display: none !important;
+      .no-print, .preview-toolbar, .btn-close { display: none !important; }
+
+      /* Use the same semantic typography and pagination rules in vector PDF output. */
+      .report-page-content h1, .report-page-content h2,
+      .report-page-content table thead th {
+        font-family: ${reportHeadingFontStack} !important;
+        color: #000000 !important; font-weight: 900 !important;
+      }
+      .report-page-content table tbody td {
+        font-family: ${reportArabicFontStack} !important;
+        color: #000000 !important;
+      }
+      .report-page-content table td.num,
+      .report-page-content table td.numeric-cell,
+      .report-page-content table td.date-cell,
+      .report-page-content table td.ref-cell,
+      .report-page-content table td.compact-cell,
+      .report-page-content table td.idx,
+      .report-page-content table td.reports-numeric-cell,
+      .report-page-content table td.reports-no-wrap-cell {
+        white-space: nowrap !important; overflow-wrap: normal !important;
+        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
+      }
+      .report-page-content table td.desc-cell,
+      .report-page-content table td.description-cell,
+      .report-page-content table td.details-cell,
+      .report-page-content table td.name-cell,
+      .report-page-content table td.text-cell,
+      .report-page-content table td.reports-description-cell,
+      .report-page-content table td.reports-text-cell {
+        white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
+      }
+      .report-page-content table tr.total-row > td,
+      .report-page-content table tr.report-grand-total-row > td {
+        background: #0437bb !important; background-color: #0437bb !important;
+        color: #ffffff !important; font-weight: 900 !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      .report-page-content table tr.total-row > td *,
+      .report-page-content table tr.report-grand-total-row > td * { color: #ffffff !important; }
+      .report-letterhead-block {
+        break-inside: avoid !important; page-break-inside: avoid !important;
+        break-after: avoid !important; page-break-after: avoid !important;
+      }
+      tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
+        break-inside: avoid !important; page-break-inside: avoid !important;
       }
     }
   `;
