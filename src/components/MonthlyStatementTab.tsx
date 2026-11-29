@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Printer } from "lucide-react";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
+import { reportArabicFontFacesCss, reportDataFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 import ImportButton from "./ImportButton";
 import {
   getPeriodRange,
@@ -369,10 +370,12 @@ export default function MonthlyStatementTab() {
       defaultMarginMm: 3,
       preopenedWindow,
       contentCss: `
+        ${reportArabicFontFacesCss}
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         table { width:100% !important; border-collapse:collapse !important; table-layout:auto !important; background:#fff; color:#000 !important; }
-        th,td { border:1px solid #000 !important; padding:4px 5px !important; text-align:center !important; vertical-align:middle !important; font-family:Cairo,Arial,sans-serif !important; font-weight:800 !important; white-space:normal !important; }
-        th { background:#dbeafe !important; font-weight:900 !important; color:#000 !important; }
+        th,td { border:1px solid #000 !important; padding:4px 5px !important; text-align:center !important; vertical-align:middle !important; color:#000 !important; white-space:normal !important; }
+        th { background:#dbeafe !important; font-family:${reportHeadingFontStack} !important; font-weight:900 !important; }
+        td { font-family:${reportDataFontStack} !important; font-weight:800 !important; }
         tbody tr:nth-child(even) td { background:#f8fafc !important; }
         tbody tr td:first-child { text-align:right !important; font-weight:900 !important; white-space:normal !important; overflow-wrap:anywhere !important; }
         tbody td:not(:first-child), tfoot td:not(:first-child) { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-variant-numeric:tabular-nums !important; }
@@ -385,9 +388,8 @@ export default function MonthlyStatementTab() {
     });
     if (!opened) {
       try { preopenedWindow?.close(); } catch {}
-      toast.error("تعذر فتح نافذة معاينة كشف الحساب الشهري");
+      toast.error("تعذر فتح نافذة معاينة كشف الحساب الشهري؛ تحقق من السماح بالنوافذ المنبثقة");
     }
-    if (!opened) toast.error("تم منع فتح نافذة الطباعة، يرجى السماح بالنوافذ المنبثقة");
   };
 
   return (
