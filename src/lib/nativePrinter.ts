@@ -229,7 +229,7 @@ function printViaIframe(html: string): boolean {
         const timeoutId = window.setTimeout(finish, 10000);
         element.addEventListener("load", finish, { once: true });
         element.addEventListener("error", finish, { once: true });
-        if ("complete" in element ? element.complete : Boolean((element as HTMLLinkElement).sheet)) finish();
+        if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
       });
 
     const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
@@ -244,13 +244,15 @@ function printViaIframe(html: string): boolean {
       if (done) return;
       done = true;
       try {
+        // Register cleanup before opening the dialog because some browsers
+        // dispatch afterprint very quickly for iframe print jobs.
+        win.addEventListener("afterprint", cleanup, { once: true });
+        window.addEventListener("afterprint", cleanup, { once: true });
+        cleanupTimer = window.setTimeout(cleanup, 2 * 60 * 1000);
         win.focus();
         win.print();
         // Do not remove the print document when print() returns: browser print
         // adapters can render pages lazily after the dialog has appeared.
-        win.addEventListener("afterprint", cleanup, { once: true });
-        window.addEventListener("afterprint", cleanup, { once: true });
-        cleanupTimer = window.setTimeout(cleanup, 2 * 60 * 1000);
       } catch (err) {
         console.error("[Print] iframe print error:", err);
         cleanup();
