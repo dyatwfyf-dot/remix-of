@@ -615,6 +615,7 @@ async function ready(doc: Document): Promise<void> {
       timeoutId = window.setTimeout(finish, 12000);
       link.addEventListener("load", finish, { once: true });
       link.addEventListener("error", finish, { once: true });
+      if (link.sheet) finish();
     }));
   });
 
@@ -636,6 +637,7 @@ async function ready(doc: Document): Promise<void> {
           timeoutId = window.setTimeout(finish, 12000);
           image.addEventListener("load", finish, { once: true });
           image.addEventListener("error", finish, { once: true });
+          if (image.complete) finish();
         });
       }
       if (image.decode) await image.decode().catch(() => undefined);
