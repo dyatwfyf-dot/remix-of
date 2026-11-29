@@ -1052,7 +1052,7 @@ const buildReportsScreenPrintHtml = (
   if (isCustodyReport) {
     table.classList.add("reports-custody-print-table");
     const custodyDataRowCount = Array.from(table.tBodies[0]?.rows || []).filter((row) =>
-      !row.matches(".reports-opening-row, .total-row, .report-grand-total-row, .signature-spacer-row, .signature-block-row")
+      !row.matches(".reports-custody-title-row, .reports-custody-date-row, .reports-opening-row, .total-row, .report-grand-total-row, .signature-spacer-row, .signature-block-row")
     ).length;
     // Apply the expanded layout only when the actual detail section is short.
     if (custodyDataRowCount <= 4) table.classList.add("reports-custody-short-report");
