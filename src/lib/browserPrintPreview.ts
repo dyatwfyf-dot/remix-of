@@ -25,6 +25,8 @@ interface OpenBrowserPrintPreviewOptions {
   defaultPageSize?: "A4" | "A3" | "Letter";
   margin?: "minimal" | "normal";
   defaultMarginMm?: number;
+  /** Optional page-bottom margin override in millimeters. */
+  defaultBottomMarginMm?: number;
   fitToContent?: boolean;
   autoDownloadPdf?: boolean;
   downloadFileName?: string;
@@ -47,7 +49,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     ? `${options.defaultMarginMm}mm`
     : options.margin === "normal" ? "8mm" : "3mm";
   // Reserve enough page-bottom space for the automatic page-number footer.
-  const defaultPageBottomMargin = `${Math.max(6, Number.parseFloat(defaultMargin) || 0)}mm`;
+  const defaultPageBottomMargin = options.defaultBottomMarginMm !== undefined
+    ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
+    : `${Math.max(6, Number.parseFloat(defaultMargin) || 0)}mm`;
   const defaultPageMargins = `${defaultMargin} ${defaultMargin} ${defaultPageBottomMargin} ${defaultMargin}`;
   const hasEmbeddedLetterhead = tableHtml.includes("report-letterhead");
   // The toolbar owns page geometry; ignore conflicting declarations from tab CSS.
@@ -1213,7 +1217,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const buildDynamicPageRule = function(pageSize, orientation, pageMargin, important) {
         const priority = important ? ' !important' : '';
         const requestedMargin = Number.parseFloat(pageMargin);
-        const footerMargin = Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm';
+        const footerMargin = ${JSON.stringify(options.defaultBottomMarginMm !== undefined
+          ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
+          : null)} || (Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm');
         const pageMargins = pageMargin + ' ' + pageMargin + ' ' + footerMargin + ' ' + pageMargin;
         return '@page { size: ' + pageSize + ' ' + orientation + '; margin: ' + pageMargins + priority + '; ' + pageNumberMarginRule + ' }';
       };
