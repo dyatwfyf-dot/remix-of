@@ -1217,9 +1217,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const buildDynamicPageRule = function(pageSize, orientation, pageMargin, important) {
         const priority = important ? ' !important' : '';
         const requestedMargin = Number.parseFloat(pageMargin);
-        const footerMargin = ${options.defaultBottomMarginMm !== undefined
+        const footerMargin = ${JSON.stringify(options.defaultBottomMarginMm !== undefined
           ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
-          : "Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm'"};
+          : null)} || (Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm');
         const pageMargins = pageMargin + ' ' + pageMargin + ' ' + footerMargin + ' ' + pageMargin;
         return '@page { size: ' + pageSize + ' ' + orientation + '; margin: ' + pageMargins + priority + '; ' + pageNumberMarginRule + ' }';
       };
