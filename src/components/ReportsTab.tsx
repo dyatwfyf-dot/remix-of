@@ -2891,7 +2891,8 @@ export default function ReportsTab() {
       finalCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
+      defaultMarginMm: 10,
+      defaultBottomMarginMm: 0,
     });
     if (!opened) toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
   };
