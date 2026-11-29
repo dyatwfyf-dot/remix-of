@@ -1,5 +1,4 @@
 import { reportsCompactColumnsCss, tagReportCells, tagSerialColumns } from "./reportsCompactColumnsCss";
-import { Capacitor } from "@capacitor/core";
 import { printReportHtmlAsync } from "./nativePrinter";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
@@ -824,7 +823,7 @@ export async function downloadReportPdf(options: {
     const doc = frame.contentDocument;
     if (!doc) throw new Error('تعذر تجهيز التقرير');
     doc.open();
-    doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(options.title)}</title>
+    doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(options.title)}</title><meta name="viewport" content="width=device-width, initial-scale=1">
       <style>${reportDocumentCss}
       ${reportContainmentCss}
       ${options.css || ''}
