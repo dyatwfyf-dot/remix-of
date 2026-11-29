@@ -188,15 +188,16 @@ export default function TabActions({
       return;
     }
 
+    const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
     const defaultOrientation: "portrait" | "landscape" =
-      pdfOrientation === "portrait" ? "portrait" : pdfOrientation === "landscape" || printColumns.length > 7 ? "landscape" : "portrait";
+      printableColumnCount > 7 ? "landscape" : "portrait";
 
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
       tableHtml: tableHtml(),
-      contentCss: pdfCss ? `${reportDocumentCss}\\n${pdfCss}` : reportDocumentCss,
-      finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\\n"),
+      contentCss: pdfCss ? `${reportDocumentCss}\n${pdfCss}` : reportDocumentCss,
+      finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\n"),
       defaultOrientation,
       defaultPageSize: "A4",
       preopenedWindow,
@@ -234,14 +235,15 @@ export default function TabActions({
 
     setPdfBusy(true);
     try {
+      const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
       const orientation: "portrait" | "landscape" =
-        pdfOrientation === "portrait" ? "portrait" : pdfOrientation === "landscape" || printColumns.length > 7 ? "landscape" : "portrait";
+        printableColumnCount > 7 ? "landscape" : "portrait";
       const opened = openBrowserPrintPreview({
         title,
         reportDateLabel,
         tableHtml: tableHtml(),
-        contentCss: pdfCss ? `${reportDocumentCss}\\n${pdfCss}` : reportDocumentCss,
-        finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\\n"),
+        contentCss: pdfCss ? `${reportDocumentCss}\n${pdfCss}` : reportDocumentCss,
+        finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\n"),
         defaultOrientation: orientation,
         defaultPageSize: "A4",
         ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
