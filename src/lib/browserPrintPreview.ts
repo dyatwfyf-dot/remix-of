@@ -45,9 +45,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   } = options;
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle = (requestedFileName
-    ? requestedFileName.replace(/\\.pdf$/i, "")
+    ? requestedFileName.replace(/\.pdf$/i, "")
     : title
-  ).replace(/[\\\\/:*?"<>|]/g, "-").replace(/\\s+/g, " ").slice(0, 80) || "report";
+  ).replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").slice(0, 80) || "report";
   const escapeDocumentTitle = (value: string) => value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
     "<": "&lt;",
