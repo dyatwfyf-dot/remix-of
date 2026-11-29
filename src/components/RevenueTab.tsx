@@ -165,8 +165,8 @@ export default function RevenueTab() {
       "background-color", "background-image", "background-repeat", "background-position", "background-size", "color", "border-top-color", "border-right-color",
       "border-bottom-color", "border-left-color", "border-top-width", "border-right-width",
       "border-bottom-width", "border-left-width", "border-top-style", "border-right-style",
-      "border-bottom-style", "border-left-style", "font-family", "font-size", "font-weight",
-      "font-style", "line-height", "text-align", "vertical-align", "padding-top", "padding-right",
+      "border-bottom-style", "border-left-style",
+      "font-style", "text-align", "vertical-align", "padding-top", "padding-right",
       "padding-bottom", "padding-left", "white-space", "word-break", "overflow-wrap", "border-radius", "box-shadow", "opacity", "letter-spacing",
     ];
     const sourceElements = [source, ...Array.from(source.querySelectorAll<HTMLElement>("*"))];
@@ -198,7 +198,6 @@ export default function RevenueTab() {
       if (heading) {
         heading.style.setProperty("color", "#ffffff", "important");
         heading.style.setProperty("font-family", reportHeadingFontStack, "important");
-        heading.style.setProperty("font-weight", "900", "important");
         heading.style.setProperty("font-size", "18px", "important");
         heading.style.setProperty("font-weight", "900", "important");
       }
@@ -273,7 +272,7 @@ export default function RevenueTab() {
       '#revenue-print .revenue-heading-copy p { margin:0 !important; color:#334b5e !important; font-family:' + reportArabicFontStack + ' !important; font-size:12px !important; font-weight:800 !important; }' +
       '#revenue-print .revenue-report-heading h2 { margin:0 !important; color:#142b3d !important; font-family:' + reportHeadingFontStack + ' !important; font-size:18px !important; line-height:1.4 !important; font-weight:900 !important; }' +
       '#revenue-print .revenue-heading-meta { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:2px 8px !important; }' +
-      '#revenue-print .revenue-heading-meta > div { padding:0 !important; box-shadow:none !important; font-family:' + reportArabicFontStack + ' !important; font-size:11px !important; }' +
+      '#revenue-print .revenue-heading-meta > div { padding:0 !important; box-shadow:none !important; font-family:' + reportArabicFontStack + ' !important; font-size:11px !important; font-weight:800 !important; }' +
       '#revenue-print .revenue-report-heading svg { display:none !important; }' +
       '#revenue-print .overflow-auto,#revenue-print .overflow-x-auto { overflow:visible !important; max-height:none !important; }' +
       '#revenue-print .sticky { position:static !important; }' +
