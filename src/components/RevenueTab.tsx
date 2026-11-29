@@ -1,6 +1,5 @@
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
-import { fmt } from "@/lib/format";
 import schema from "@/data/revenueTemplate.json";
 import { exportRevenueStatement } from "@/lib/exportImport";
 import { useReportDate } from "@/lib/reportDate";
@@ -152,7 +151,7 @@ export default function RevenueTab() {
   }, [get, year, month]);
 
   // دالة تنسيق عرض الأرقام المالية مع استبدال الصفر بشرطة مقروءة محاسبياً
-  const cellNum = (n: number) => (n ? fmt(n) : "-");
+  const cellNum = (n: number) => (n ? Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true }) : "-");
 
   const printRevenue = () => {
     const source = document.getElementById("revenue-report-content");

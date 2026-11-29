@@ -375,14 +375,19 @@ const amountValue = (value: unknown): number => {
 };
 
 const formatCurrency = (val ? : number | string | null): string => {
-  return (Number(val) || 0).toLocaleString("en-US");
+  return (Number(val) || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+    useGrouping: true,
+  });
 };
 
-// Format custody and loan amounts with dot-separated thousands and no redundant .00.
+// Format custody and loan amounts with comma-separated thousands and no decimal places.
 const formatCustodyCurrency = (val?: number | string | null): string => {
-  return (Number(val) || 0).toLocaleString("de-DE", {
+  return (Number(val) || 0).toLocaleString("en-US", {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
+    useGrouping: true,
   });
 };
 
@@ -2609,7 +2614,7 @@ export default function ReportsTab() {
       toast.info("لا توجد رسوم مستحقة غير مسددة لهذا المتدرب");
       return;
     }
-    const outstandingFeeText = outstandingFees.map((fee) => `${fee.label} (${fee.amount.toLocaleString("en-US")} ريال)`).join(" و");
+    const outstandingFeeText = outstandingFees.map((fee) => `${fee.label} (${fee.amount.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true })} ريال)`).join(" و");
     const title = `مطالبة مالية بسداد الرسوم - ${traineeName}`;
     const tableHtml = `<article class="fee-demand-letter" dir="rtl">
    <header class="letter-heading">
@@ -3630,7 +3635,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
               {unpaidItems.length ? <>
                 <p><strong>الموضوع: مطالبة بسداد الرسوم غير المسددة</strong></p>
                 <ul className="list-disc space-y-1 pr-6">
-                  {unpaidItems.map((fee) => <li key={fee.label}>{fee.label}: <strong>{fee.amount.toLocaleString("en-US")} ريال</strong></li>)}
+                  {unpaidItems.map((fee) => <li key={fee.label}>{fee.label}: <strong>{fee.amount.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true })} ريال</strong></li>)}
                 </ul>
                 <p>نرجو المبادرة إلى سداد الرسوم المستحقة المحددة أعلاه وغير المسددة أو المتأخرة، ومراجعة الإدارة المالية بالمجلس اليمني للاختصاصات الطبية – فرع صعدة لتوثيق السداد.</p>
                 <p>وفي حال عدم السداد، سيتم اتخاذ الإجراءات اللازمة وفقاً للوائح والأنظمة المعمول بها.</p>

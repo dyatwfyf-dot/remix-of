@@ -387,7 +387,7 @@ const getBabSummaryColor = (bn: number | null) => {
   }
 };
 
-const fmt = (n: number) => (n === 0 ? "0" : n.toLocaleString("en-US"));
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true });
 
 // ===== ثوابت ألوان الأعمدة =====
 const CUR_H = "bg-amber-300 text-amber-900";
