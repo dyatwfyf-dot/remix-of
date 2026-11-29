@@ -693,7 +693,7 @@ ${reportsTabPrintTypographyCss}
 
 const custodyPortraitPrintCss = `
   /* Page size, orientation and margins are controlled by the preview toolbar. */
-  #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; max-width:auto!important; overflow:visible!important; }
+  #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; max-width:100%!important; overflow:visible!important; }
   #paperContainer #tableContainer .reports-print-table-shell.reports-custody-short-report-shell {
     display:block!important;
     break-inside:auto!important;
@@ -702,7 +702,7 @@ const custodyPortraitPrintCss = `
   #tableContainer table.reports-custody-print-table {
     width:100%!important;
     min-width:0!important; 
-    max-width:auto!important; 
+    max-width:100%!important; 
     table-layout:auto!important;
     border-collapse:collapse!important; 
   }
@@ -710,7 +710,7 @@ const custodyPortraitPrintCss = `
   #tableContainer table.reports-custody-print-table td { 
     box-sizing:border-box!important; 
     min-width:0!important; 
-    max-width:auto!important; 
+    max-width:100%!important; 
     padding:var(--print-cell-padding, 3px 4px)!important; 
     text-align:center!important; 
     vertical-align:middle!important; 
@@ -2619,7 +2619,7 @@ export default function ReportsTab() {
       return;
     }
     if (printSettingsIntent === "pdf") {
-      toast.success("تم تجهيز التقرير للتصدير؛ أكمل الحفظ بصيغة PDF من نافذة المعاينة");
+      toast.success("تم فتح نافذة حفظ PDF؛ اختر «حفظ كملف PDF» لإتمام الحفظ");
     }
     } catch (error) {
       try { preopenedWindow?.close(); } catch {}
