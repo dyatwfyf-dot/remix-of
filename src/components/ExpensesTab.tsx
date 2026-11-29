@@ -428,6 +428,129 @@ const EXPENSES_TABLE_CSS = `
 }
 `;
 
+// تنسيق صفحة غلاف المصروفات: نفس القواعد تُستخدم على الشاشة وفي نسخة الطباعة.
+const EXPENSES_COVER_CSS = `
+.expenses-cover-page {
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: 178mm;
+  margin: 24px auto;
+  padding: clamp(28px, 5vw, 46px) clamp(20px, 5vw, 44px);
+  border: 3px solid #0369a1;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #0f2f44;
+  box-shadow: 0 2px 8px rgba(15, 47, 68, 0.08);
+  direction: rtl;
+  text-align: center;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+}
+.expenses-cover-government {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.expenses-cover-government-name {
+  margin: 0;
+  color: #075985;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  font-size: clamp(24px, 3.2vw, 28px);
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+}
+.expenses-cover-ministry {
+  margin: 0;
+  color: #0369a1;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  font-size: clamp(18px, 2.5vw, 21px);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.expenses-cover-rule {
+  display: block;
+  height: 0;
+  margin: 28px auto;
+  border: 0;
+  border-top: 2px solid #0369a1;
+  opacity: 0.9;
+}
+.expenses-cover-rule-wide { width: 100%; }
+.expenses-cover-rule-short { width: 88%; }
+.expenses-cover-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 34px 0;
+}
+.expenses-cover-title {
+  margin: 0;
+  color: #075985;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  font-size: clamp(34px, 5vw, 48px);
+  font-weight: 950;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: center;
+}
+.expenses-cover-year {
+  margin: 0;
+  color: #334155;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  font-size: clamp(18px, 2.6vw, 22px);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.expenses-cover-year strong {
+  color: #0369a1;
+  font-weight: 900;
+}
+.expenses-cover-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  color: #334155;
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  font-size: clamp(17px, 2.3vw, 20px);
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: right;
+}
+.expenses-cover-detail-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.expenses-cover-detail-label {
+  color: #475569;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.expenses-cover-detail-value {
+  color: #0f172a;
+  font-weight: 900;
+}
+@media (max-width: 480px) {
+  .expenses-cover-page {
+    margin: 16px auto;
+    padding: 28px 18px;
+    border-radius: 22px;
+  }
+  .expenses-cover-rule { margin: 22px auto; }
+  .expenses-cover-main { margin: 26px 0; gap: 12px; }
+  .expenses-cover-title { font-size: 34px; line-height: 1.4; }
+  .expenses-cover-details { gap: 12px; font-size: 17px; }
+  .expenses-cover-detail-row { grid-template-columns: 78px minmax(0, 1fr); gap: 8px; }
+}
+`;
+
 // ===== خلية رأس موحدة =====
 const TH = ({
   children,
@@ -611,58 +734,44 @@ export default function ExpensesTab() {
   
   // ========= الغلاف =========
   const renderCover = () => (
-    <div
-      className="mx-4 my-6 w-auto max-w-none rounded-[2rem] border-[3px] border-sky-700 bg-white px-5 py-10 text-center shadow-sm sm:mx-auto sm:max-w-2xl sm:px-12 sm:py-12"
-      dir="rtl"
-    >
-      {/* الترويسة العلوية */}
-      <div className="space-y-1">
-        <h3 className="text-[2rem] font-extrabold leading-[1.35] tracking-wide text-sky-800 sm:text-lg">
-          الجمهورية اليمنية
-        </h3>
-        <h4 className="text-[1.65rem] font-bold leading-[1.45] text-sky-700 sm:text-xs">
-          وزارة المالية
-        </h4>
-      </div>
+    <section className="expenses-cover-page" dir="rtl" aria-label="غلاف كشف مفردات الاستخدامات">
+      <header className="expenses-cover-government">
+        <h2 className="expenses-cover-government-name">الجمهورية اليمنية</h2>
+        <p className="expenses-cover-ministry">وزارة المالية</p>
+      </header>
 
-      {/* الخط الفاصل الأول */}
-      <hr className="mx-auto my-8 w-auto border-t-[3px] border-sky-700 opacity-90" />
+      <hr className="expenses-cover-rule expenses-cover-rule-wide" />
 
-      {/* العنوان الرئيسي */}
-      <div className="my-9 space-y-3 sm:my-10 sm:space-y-4">
-        <h1 className="text-[3.15rem] font-black leading-[1.18] tracking-tight text-sky-800 sm:text-[4rem]">
-    كشف مفردات الاستخدمات 
+      <main className="expenses-cover-main">
+        <h1 className="expenses-cover-title">
+          كشف مفردات الاستخدمات
           <br />
           الشهري
         </h1>
-        <p className="mt-5 text-[1.45rem] font-semibold leading-[1.5] text-slate-700 sm:mt-6 sm:text-2xl">
-          عن العام المالي <span className="font-bold text-sky-700">{year}م</span>
+        <p className="expenses-cover-year">
+          عن العام المالي <strong>{year}م</strong>
+        </p>
+      </main>
+
+      <hr className="expenses-cover-rule expenses-cover-rule-short" />
+
+      <div className="expenses-cover-details">
+        <p className="expenses-cover-detail-row">
+          <span className="expenses-cover-detail-label">المحافظة</span>
+          <strong className="expenses-cover-detail-value">: صعـــدة</strong>
+        </p>
+        <p className="expenses-cover-detail-row">
+          <span className="expenses-cover-detail-label">المديرية</span>
+          <strong className="expenses-cover-detail-value">: مركز المحافظة</strong>
+        </p>
+        <p className="expenses-cover-detail-row">
+          <span className="expenses-cover-detail-label">المكتب</span>
+          <strong className="expenses-cover-detail-value">: المجلس الطبي فرع صعدة</strong>
         </p>
       </div>
-
-      {/* الخط الفاصل الثاني */}
-      <hr className="mx-auto my-8 w-[88%] border-t-[3px] border-sky-700 opacity-90" />
-
-      {/* بيانات الجهة */}
-      <div className="flex flex-col items-center">
-        <div className="w-full max-w-md space-y-4 text-right text-[1.25rem] font-medium leading-[1.7] text-slate-700 sm:space-y-5 sm:text-xl">
-          <p className="flex items-center justify-end gap-3">
-            <span className="w-20 shrink-0 text-slate-600">المحافظة</span>
-            <span className="font-extrabold text-slate-900">: صعـــدة</span>
-          </p>
-          <p className="flex items-center justify-end gap-3">
-            <span className="w-20 shrink-0 text-slate-600">المديرية</span>
-            <span className="font-extrabold text-slate-900">: مركز المحافظة</span>
-          </p>
-          <p className="flex items-center justify-end gap-3">
-            <span className="w-20 shrink-0 text-slate-600">المكتب</span>
-            <span className="font-extrabold text-slate-900 text-[1.1rem] sm:text-xl">: المجلس الطبي فرع صعدة</span>
-          </p>
-        </div>
-      </div>
-    </div>
+    </section>
   );
-  
+
   // ========= الجدول الرئيسي =========
   const renderSheet = (opts: {
     title: string;
@@ -956,7 +1065,7 @@ export default function ExpensesTab() {
   
   return (
     <div className="mizan-expenses-tab sheet-tabs-ui space-y-3" dir="rtl">
-      <style>{EXPENSES_TABLE_CSS}</style>
+      <style>{`${EXPENSES_TABLE_CSS}\n${EXPENSES_COVER_CSS}`}</style>
       {/* عنوان رئيسي واضح للتبويب مع سياق الفترة المحددة */}
       <section
         className="overflow-hidden rounded-xl border border-sky-200 bg-gradient-to-l from-sky-950 via-sky-800 to-cyan-700 text-white shadow-md"
@@ -1092,12 +1201,19 @@ export default function ExpensesTab() {
                 </section>
               `;
 
+              const printPageHtml = view === "cover"
+                ? `<main class="print-page expenses-cover-print-page" dir="rtl">${printContent.innerHTML}</main>`
+                : `<div class="print-page">${reportLetterheadHtml()}<div id="expenses-report">${printTitleHtml}${printContent.innerHTML}</div></div>`;
+
               const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(`المصروفات - ${view} - ${reportDateLabel}`)}</title>
                 <style>
                 @page { size: A4 ${view === "year" ? "landscape" : "portrait"}; margin: 3mm; }
                 * { box-sizing: border-box; }
                 html, body { margin: 0; padding: 0; }
                 body { direction: rtl; background: #f1f5f9; color: #000; font-family: Cairo; font-weight: 900; }
+                ${EXPENSES_COVER_CSS}
+                .expenses-cover-print-page { display:flex; align-items:flex-start; justify-content:center; width:100%; min-height:0; margin:0; padding:0; background:#fff; }
+                .expenses-cover-print-page #expenses-view-content { display:block; width:100%; min-width:0; }
                 .print-page { min-height: auto; width: 100%; margin: 0; padding: 0; border: 0; background: #fff; }
                 .report-letterhead-block { display:block; width:100%; max-width:100%; height:auto !important; min-height:0 !important; max-height:none !important; align-items:stretch; justify-content:center; margin:0 0 1mm !important; padding:0 !important; page-break-before:avoid; page-break-after:avoid; }
     ${runningLetterheadCss}
@@ -1176,7 +1292,7 @@ export default function ExpensesTab() {
                   #expenses-report th, #expenses-report td { white-space: normal !important; }
                   #expenses-report .numeric-cell, #expenses-report .date-cell { white-space: nowrap !important; }
                 }
-                </style></head><body><div class="print-page">${reportLetterheadHtml()}<div id="expenses-report">${printTitleHtml}${printContent.innerHTML}</div></div>
+                </style></head><body>${printPageHtml}
                 <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`;
               const parsed = new DOMParser().parseFromString(html, "text/html");
               parsed.querySelectorAll("script").forEach((script) => script.remove());
