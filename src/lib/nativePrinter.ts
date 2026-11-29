@@ -208,12 +208,13 @@ function printViaIframe(html: string): boolean {
     let done = false;
     let cleaned = false;
     let cleanupTimer = 0;
+    let deferCleanup = () => {};
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
       window.clearTimeout(cleanupTimer);
-      win.removeEventListener("afterprint", cleanup);
-      window.removeEventListener("afterprint", cleanup);
+      win.removeEventListener("afterprint", deferCleanup);
+      window.removeEventListener("afterprint", deferCleanup);
       iframe.remove();
     };
 
@@ -248,7 +249,7 @@ function printViaIframe(html: string): boolean {
       try {
         // Register cleanup before opening the dialog because some browsers
         // dispatch afterprint very quickly for iframe print jobs.
-        const deferCleanup = () => {
+        deferCleanup = () => {
           window.clearTimeout(cleanupTimer);
           // Keep the source available after afterprint as a safeguard for
           // mobile print adapters that return before long jobs fully settle.
