@@ -604,8 +604,8 @@ async function ready(doc: Document): Promise<void> {
   Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).forEach((link) => {
     if (link.sheet) return;
     resources.push(new Promise<void>((resolve) => {
-      link.addEventListener("load", resolve, { once: true });
-      link.addEventListener("error", resolve, { once: true });
+      link.addEventListener("load", () => resolve(), { once: true });
+      link.addEventListener("error", () => resolve(), { once: true });
     }));
   });
 
@@ -618,7 +618,7 @@ async function ready(doc: Document): Promise<void> {
     resources.push(new Promise<void>((resolve) => {
       const finish = () => { void decode().then(() => resolve()); };
       image.addEventListener("load", finish, { once: true });
-      image.addEventListener("error", resolve, { once: true });
+      image.addEventListener("error", () => resolve(), { once: true });
       if (image.complete) finish();
     }));
   });
