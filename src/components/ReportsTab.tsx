@@ -1058,7 +1058,7 @@ const buildReportsScreenPrintHtml = (
     if (custodyDataRowCount <= 4) table.classList.add("reports-custody-short-report");
   }
   if (!isCustodyReport) {
-    const dateCell = table.querySelector < HTMLTableCellElement > ("thead tr.reports-custody-date-row th");
+    const dateCell = table.querySelector < HTMLTableCellElement > ("tbody tr.reports-custody-date-row th");
     if (dateCell) {
       dateCell.textContent = "المجلس اليمني للاختصاصات الطبية - صعدة • تاريخ التقرير: " +
         reportDateLabel + " • عدد السجلات: " + String(recordCount);
