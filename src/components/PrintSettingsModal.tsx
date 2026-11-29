@@ -60,7 +60,7 @@ type Props = {
   contextLabel?: string;
   manualFontMax?: number;
   confirmLabel?: string;
-  defaultOrientation?: "portrait" | "landscape";
+  defaultOrientation?: "auto" | "portrait" | "landscape";
 };
 
 const Segmented = <T extends string | number>({
@@ -139,13 +139,18 @@ export default function PrintSettingsModal({
       // Apply auto-orientation only when the user has not saved a preference.
       let hasSavedSettings = false;
       try { hasSavedSettings = localStorage.getItem(`${storageKey}-${year}`) !== null; } catch {}
-      if (!hasSavedSettings && defaultOrientation) settings.orientation = defaultOrientation;
+      if (!hasSavedSettings && defaultOrientation) {
+        const nextOrientation = defaultOrientation === "auto"
+          ? (columnOptions.filter((column) => !settings.hiddenColumns.includes(column.key)).length + 1 > 7 ? "landscape" : "portrait")
+          : defaultOrientation;
+        settings.orientation = nextOrientation;
+      }
       if (manualFontMax !== undefined) {
         settings.fontSize = Math.max(5, Math.min(manualFontMax, settings.fontSize));
       }
       setS(settings);
     }
-  }, [open, year, storageKey, manualFontMax, defaultOrientation]);
+  }, [open, year, storageKey, manualFontMax, defaultOrientation, columnOptions.length]);
 
   const hidden = useMemo(() => new Set(s.hiddenColumns), [s.hiddenColumns]);
 
