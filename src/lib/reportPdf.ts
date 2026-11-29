@@ -610,10 +610,16 @@ async function ready(doc: Document): Promise<void> {
   });
 
   Array.from(doc.images).forEach((image) => {
-    if (image.complete) return;
+    const decode = () => image.decode ? image.decode().catch(() => undefined) : Promise.resolve();
+    if (image.complete) {
+      resources.push(decode());
+      return;
+    }
     resources.push(new Promise<void>((resolve) => {
-      image.addEventListener("load", resolve, { once: true });
+      const finish = () => { void decode().then(() => resolve()); };
+      image.addEventListener("load", finish, { once: true });
       image.addEventListener("error", resolve, { once: true });
+      if (image.complete) finish();
     }));
   });
 
