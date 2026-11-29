@@ -753,6 +753,10 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       .report-page-content table td.compact-cell,
       .report-page-content table td.idx,
       .report-page-content table td.reports-numeric-cell,
+      .report-page-content table td.font-mono {
+        white-space: nowrap !important; overflow-wrap: normal !important;
+        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
+      }
       .report-page-content table td.reports-no-wrap-cell {
         white-space: nowrap !important; overflow-wrap: normal !important;
         word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
