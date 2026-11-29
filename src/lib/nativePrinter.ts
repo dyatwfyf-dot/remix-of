@@ -121,6 +121,8 @@ function waitForElementLoad(
     timeoutId = window.setTimeout(finish, 12000);
     element.addEventListener("load", finish, { once: true });
     element.addEventListener("error", finish, { once: true });
+    // Recheck after registering listeners to avoid missing a fast resource event.
+    if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
   });
 }
 
@@ -140,7 +142,7 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
   // لا نعلق الطباعة بسبب مورد خارجي لا يستجيب.
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 20000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
   ]);
   await new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
