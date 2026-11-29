@@ -875,15 +875,17 @@ const buildReportsScreenPrintHtml = (
         ["white-space", screenStyle.whiteSpace],
         ["line-height", screenStyle.lineHeight],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
-      const isTextCell = printCell.classList.contains("rc-text") ||
+      const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
+      const isTextCell = !isDateCell && (
+        printCell.classList.contains("rc-text") ||
         printCell.classList.contains("reports-text-cell") ||
-        printCell.classList.contains("reports-description-cell");
+        printCell.classList.contains("reports-description-cell")
+      );
       const isNumericCell = printCell.classList.contains("rc-num") ||
         printCell.classList.contains("reports-numeric-cell") ||
         printCell.classList.contains("reports-no-wrap-cell") ||
         printCell.dataset.colKey === "idx" ||
         (isCustodyReport && printCell.dataset.colKey === "amount");
-      const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
       // Classify from the already-rendered semantic column data while building
       // the print clone; the print engine no longer rescans the finished DOM.
       if (isDateCell) printCell.classList.add("date-cell", "numeric-cell", "reports-numeric-cell");
@@ -919,7 +921,7 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
         printCell.style.setProperty("overflow-wrap", "anywhere", "important");
-      } else if (isNumericCell) {
+      } else if (isDateCell || isNumericCell) {
         printCell.style.setProperty("white-space", "nowrap", "important");
         printCell.style.setProperty("word-break", "keep-all", "important");
         printCell.style.setProperty("overflow-wrap", "normal", "important");
@@ -1014,7 +1016,7 @@ const buildReportsScreenPrintHtml = (
   const firstTableBody = table.tBodies[0];
   if (firstTableBody && firstPageHeadingRows.length) {
     const firstDataRow = firstTableBody.firstElementChild;
-    firstPageHeadingRows.reverse().forEach((row) => firstTableBody.insertBefore(row, firstDataRow));
+    firstPageHeadingRows.forEach((row) => firstTableBody.insertBefore(row, firstDataRow));
   }
 
   table.querySelectorAll("button, svg, script, style").forEach((element) => element.remove());
