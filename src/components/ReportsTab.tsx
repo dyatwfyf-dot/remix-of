@@ -3723,6 +3723,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
         contextLabel={printSettingsIntent === "pdf" ? "إعدادات تصدير تقارير العام" : "إعدادات طباعة تقارير العام"}
         confirmLabel={printSettingsIntent === "pdf" ? "متابعة تصدير PDF" : "معاينة وطباعة التقرير"}
         manualFontMax={14}
+        defaultOrientation={sourceConfig.columns.length + 1 > 7 ? "landscape" : "portrait"}
       />
     </div>
   );
