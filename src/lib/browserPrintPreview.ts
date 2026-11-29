@@ -1143,12 +1143,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   td.reports-description-cell, td.reports-text-cell {
     white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
   }
-  tr.total-row > td, tr.report-grand-total-row > td {
-    background: #0437bb !important; background-color: #0437bb !important;
-    color: #ffffff !important; font-weight: 900 !important;
-    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  #paperContainer #tableContainer table tr.total-row > td,
+  #paperContainer #tableContainer table tr.total-row > th,
+  #paperContainer #tableContainer table tr.report-grand-total-row > td,
+  #paperContainer #tableContainer table tr.report-grand-total-row > th {
+    background:#0437bb !important; background-color:#0437bb !important;
+    color:#ffffff !important; font-weight:900 !important;
+    -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
   }
-  tr.total-row > td *, tr.report-grand-total-row > td * { color: #ffffff !important; }
+  #paperContainer #tableContainer table tr.total-row > td *,
+  #paperContainer #tableContainer table tr.total-row > th *,
+  #paperContainer #tableContainer table tr.report-grand-total-row > td *,
+  #paperContainer #tableContainer table tr.report-grand-total-row > th * { color:#ffffff !important; }
   .preview-toolbar { display: none !important; }
 }
 </style>
