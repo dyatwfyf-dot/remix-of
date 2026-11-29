@@ -2645,24 +2645,24 @@ export default function ReportsTab() {
   </article>`;
     
     const finalCss = `
-   @page { size:A4 portrait; margin:10mm; }
+   @page { size:A4 portrait; margin:8mm; }
    #tableContainer .fee-demand-letter {
     position:relative;
     isolation:isolate;
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    min-height:277mm;
+    min-height:0;
     margin:0 auto;
-    padding:15mm 14mm 13mm;
+    padding:8mm 9mm;
     border:2px solid #1d3a52;
     background:#ffffff;
     color:#151515;
     direction:rtl;
     text-align:right;
-    font-family:${reportArabicFontStack};
-    font-size:15px;
-    line-height:2.05;
+    font-family:${reportDataFontStack};
+    font-size:13px;
+    line-height:1.55;
     overflow-wrap:anywhere;
     print-color-adjust:exact;
     -webkit-print-color-adjust:exact;
@@ -2672,7 +2672,7 @@ export default function ReportsTab() {
    #tableContainer .fee-demand-letter::before {
     content:"";
     position:absolute;
-    inset:3mm;
+    inset:2.5mm;
     z-index:0;
     border:1px solid #b18c4e;
     pointer-events:none;
@@ -2685,38 +2685,43 @@ export default function ReportsTab() {
    #tableContainer .letter-heading { margin:0; text-align:center; }
    #tableContainer .letter-title {
     margin:0;
-    padding:0 0 5mm;
-    border-bottom:3px solid #b18c4e;
+    padding:0 0 2.5mm;
+    border-bottom:2px solid #b18c4e;
     color:#1d3a52;
     text-align:center;
     font-family:${reportHeadingFontStack};
-    font-size:19px;
-    font-weight:950;
-    line-height:1.55;
+    font-size:17px;
+    font-weight:900;
+    line-height:1.35;
    }
    #tableContainer .letter-date {
     display:flex;
     align-items:center;
     gap:2mm;
-    margin:6mm 0 11mm;
+    margin:3mm 0 5mm;
     color:#34495a;
-    font-size:13px;
-    line-height:1.7;
+    font-family:${reportDataFontStack};
+    font-size:11.5px;
+    line-height:1.4;
     text-align:left;
    }
-   #tableContainer .letter-date .date-label { font-weight:800; }
+   #tableContainer .letter-date .date-label {
+    font-family:${reportHeadingFontStack};
+    font-weight:800;
+   }
    #tableContainer .letter-date .date-value { font-weight:700; }
    #tableContainer .letter-recipient {
     display:flex;
     align-items:baseline;
     justify-content:space-between;
-    gap:12mm;
+    gap:8mm;
     width:100%;
-    margin:0 0 5mm;
+    margin:0 0 2.5mm;
     color:#151515;
-    font-size:16px;
-    font-weight:750;
-    line-height:2;
+    font-family:${reportDataFontStack};
+    font-size:13px;
+    font-weight:700;
+    line-height:1.55;
     text-align:right;
    }
    #tableContainer .recipient-identity {
@@ -2730,74 +2735,85 @@ export default function ReportsTab() {
    #tableContainer .recipient-name {
     display:inline-block;
     margin:0;
-    padding:0 1mm 1mm;
+    padding:0 1mm .5mm;
     border-bottom:1px dotted #778899;
-    font-weight:950;
+    font-family:${reportHeadingFontStack};
+    font-weight:900;
    }
    #tableContainer .recipient-honorific {
     flex:0 0 auto;
     margin-inline-start:auto;
+    font-family:${reportHeadingFontStack};
+    font-weight:800;
     text-align:left;
     white-space:nowrap;
    }
    #tableContainer .letter-greeting {
-    margin:3mm 0 7mm;
+    margin:2mm 0 3mm;
     color:#1d3a52;
-    font-size:15px;
+    font-family:${reportHeadingFontStack};
+    font-size:12.5px;
     font-weight:800;
-    line-height:1.9;
+    line-height:1.5;
     text-align:center;
    }
    #tableContainer .letter-subject {
-    margin:0 0 8mm;
-    padding:3.5mm 5mm;
+    margin:0 0 4mm;
+    padding:2mm 3mm;
     border-top:1px solid #dfd6c5;
-    border-right:4px solid #b18c4e;
+    border-right:3px solid #b18c4e;
     border-bottom:1px solid #dfd6c5;
     background:#f8f6f0;
     color:#1d3042;
-    font-size:15.5px;
-    font-weight:950;
-    line-height:1.9;
+    font-family:${reportHeadingFontStack};
+    font-size:13px;
+    font-weight:900;
+    line-height:1.55;
     text-align:center;
    }
-   #tableContainer .letter-subject .subject-label { color:#775a2c; }
+   #tableContainer .letter-subject .subject-label {
+    color:#775a2c;
+    font-weight:900;
+   }
    #tableContainer .letter-body {
-    margin:0 0 7mm;
+    margin:0 0 3.5mm;
     color:#151515;
-    font-size:15px;
-    font-weight:650;
-    line-height:2.2;
+    font-family:${reportDataFontStack};
+    font-size:12.8px;
+    font-weight:600;
+    line-height:1.7;
     text-align:justify;
     text-justify:inter-word;
-    orphans:3;
-    widows:3;
+    orphans:2;
+    widows:2;
    }
    #tableContainer .letter-warning {
-    margin:0 0 8mm;
-    padding:2mm 4mm;
+    margin:0 0 3.5mm;
+    padding:1.5mm 3mm;
     border-right:3px solid #8c7042;
     background:#fbfaf6;
     color:#151515;
-    font-size:14.5px;
+    font-family:${reportDataFontStack};
+    font-size:12.2px;
     font-weight:800;
-    line-height:2.1;
+    line-height:1.6;
     text-align:justify;
    }
    #tableContainer .letter-thanks {
-    margin:10mm 0 0;
+    margin:4mm 0 0;
     color:#1d3a52;
-    font-size:14.5px;
-    font-weight:850;
-    line-height:2;
+    font-family:${reportHeadingFontStack};
+    font-size:12.2px;
+    font-weight:800;
+    line-height:1.5;
     text-align:center;
    }
    #tableContainer .letter-signatures {
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     align-items:stretch;
-    gap:8mm;
-    margin-top:20mm;
+    gap:5mm;
+    margin-top:8mm;
     text-align:center;
     break-inside:avoid;
     page-break-inside:avoid;
@@ -2805,52 +2821,68 @@ export default function ReportsTab() {
    #tableContainer .letter-signatures .signature-block {
     display:flex;
     min-width:0;
-    min-height:31mm;
+    min-height:20mm;
     flex-direction:column;
     align-items:center;
-    gap:2.5mm;
+    gap:1.5mm;
     break-inside:avoid;
     page-break-inside:avoid;
    }
    #tableContainer .signature-role {
     display:block;
     color:#1d3a52;
-    font-size:13.5px;
+    font-family:${reportHeadingFontStack};
+    font-size:11.5px;
     font-weight:900;
-    line-height:1.6;
+    line-height:1.4;
    }
    #tableContainer .signature-name {
     display:flex;
-    min-height:11mm;
+    min-height:7mm;
     align-items:center;
     justify-content:center;
     color:#151515;
-    font-size:13px;
-    font-weight:850;
-    line-height:1.65;
+    font-family:${reportDataFontStack};
+    font-size:10.8px;
+    font-weight:750;
+    line-height:1.4;
    }
    #tableContainer .signature-line {
     display:block;
-    width:78%;
-    height:8mm;
+    width:72%;
+    height:5mm;
     margin:auto auto 0;
     border-bottom:1px solid #263746;
    }
    @media print {
     #tableContainer .fee-demand-letter {
+     width:100%!important;
+     min-height:0!important;
+     margin:0 auto!important;
+     padding:8mm 9mm!important;
      color:#000000!important;
      background:#ffffff!important;
+     font-family:${reportDataFontStack}!important;
+     break-inside:avoid!important;
+     page-break-inside:avoid!important;
      -webkit-print-color-adjust:exact!important;
      print-color-adjust:exact!important;
     }
     #tableContainer .fee-demand-letter .letter-title,
     #tableContainer .fee-demand-letter .letter-greeting,
+    #tableContainer .fee-demand-letter .letter-subject,
     #tableContainer .fee-demand-letter .letter-thanks,
     #tableContainer .fee-demand-letter .signature-role {
-     color:#1d3a52!important;
+     font-family:${reportHeadingFontStack}!important;
+    }
+    #tableContainer .fee-demand-letter .letter-body,
+    #tableContainer .fee-demand-letter .letter-warning,
+    #tableContainer .fee-demand-letter .signature-name {
+     font-family:${reportDataFontStack}!important;
     }
    }
   `;
+
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
@@ -2859,7 +2891,7 @@ export default function ReportsTab() {
       finalCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 10,
+      defaultMarginMm: 8,
     });
     if (!opened) toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
   };
