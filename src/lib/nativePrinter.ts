@@ -164,7 +164,7 @@ async function printWithNativePrinter(name: string, html: string): Promise<void>
   } finally {
     // Android's print adapter may continue paginating after the dialog opens.
     // Keep the source frame available briefly instead of removing it eagerly.
-    window.setTimeout(() => frame.remove(), 2 * 60 * 1000);
+    window.setTimeout(() => frame.remove(), 10 * 60 * 1000);
   }
 }
 
@@ -248,9 +248,15 @@ function printViaIframe(html: string): boolean {
       try {
         // Register cleanup before opening the dialog because some browsers
         // dispatch afterprint very quickly for iframe print jobs.
-        win.addEventListener("afterprint", cleanup, { once: true });
-        window.addEventListener("afterprint", cleanup, { once: true });
-        cleanupTimer = window.setTimeout(cleanup, 2 * 60 * 1000);
+        const deferCleanup = () => {
+          window.clearTimeout(cleanupTimer);
+          // Keep the source available after afterprint as a safeguard for
+          // mobile print adapters that return before long jobs fully settle.
+          cleanupTimer = window.setTimeout(cleanup, 60 * 1000);
+        };
+        win.addEventListener("afterprint", deferCleanup, { once: true });
+        window.addEventListener("afterprint", deferCleanup, { once: true });
+        cleanupTimer = window.setTimeout(cleanup, 10 * 60 * 1000);
         win.focus();
         win.print();
         // Do not remove the print document when print() returns: browser print
