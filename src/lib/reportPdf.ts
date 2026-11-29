@@ -3,7 +3,7 @@ import { printReportHtmlAsync } from "./nativePrinter";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
-import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "./reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
 
 export type ReportPaperSize = 'A4' | 'A3' | 'Letter';
 export type ReportOrientation = 'portrait' | 'landscape';
@@ -743,7 +743,7 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
         color: #000000 !important; font-weight: 900 !important;
       }
       .report-page-content table tbody td {
-        font-family: ${reportArabicFontStack} !important;
+        font-family: ${reportDataFontStack} !important;
         color: #000000 !important;
       }
       .report-page-content table td.num,
@@ -770,6 +770,18 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       .report-page-content table td.reports-text-cell {
         white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
       }
+      #report-source table tr.total-row > td,
+      #report-source table tr.total-row > th,
+      #report-source table tr.report-grand-total-row > td,
+      #report-source table tr.report-grand-total-row > th {
+        background:#0437bb !important; background-color:#0437bb !important;
+        color:#ffffff !important; font-weight:900 !important;
+        -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
+      }
+      #report-source table tr.total-row > td *,
+      #report-source table tr.total-row > th *,
+      #report-source table tr.report-grand-total-row > td *,
+      #report-source table tr.report-grand-total-row > th * { color:#ffffff !important; }
       .report-page-content table.reports-data-table tbody tr.total-row > td,
       .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td {
         background: #0437bb !important; background-color: #0437bb !important;
@@ -778,7 +790,7 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
       }
       .report-page-content table.reports-data-table tbody tr.total-row > td *,
       .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td * { color: #ffffff !important; }
-      .report-letterhead-block {
+      .report-letterhead-block, .doc-title-row, .custody-date-row {
         break-inside: avoid !important; page-break-inside: avoid !important;
         break-after: avoid !important; page-break-after: avoid !important;
       }
