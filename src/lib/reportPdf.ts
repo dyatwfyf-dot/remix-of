@@ -645,7 +645,7 @@ async function ready(doc: Document): Promise<void> {
 
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 20000)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, 12000)),
   ]);
 }
 
@@ -791,11 +791,8 @@ export async function downloadRenderedReportPdf(source: HTMLElement, options: {
     throw new Error("تعذر فتح محرك تصدير PDF. تحقق من إعدادات الطباعة ثم أعد المحاولة.");
   }
 
-  // The web iframe helper opens the print dialog after its resource settling window.
-  if (!Capacitor.isNativePlatform()) {
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 2800));
-  }
-
+  // The print document is copied into its own persistent frame before this
+  // function resolves; no fixed sleep is needed to keep the source frame alive.
 }
 
 export async function downloadReportPdf(options: {
@@ -803,9 +800,25 @@ export async function downloadReportPdf(options: {
   pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
   fitToContent?: boolean;
 }) {
-  const frame = document.createElement('iframe');
-  frame.setAttribute('aria-hidden', 'true');
-  frame.style.cssText = 'position:fixed;left:-20000px;top:20000px;width:2800px;height:2800px;border:0;pointer-events:none;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Noto Naskh Arabic",Cairo,Tahoma,Arial,sans-serif';
+  const paperDimensionsMm: Record<ReportPaperSize, [number, number]> = {
+    A4: [210, 297],
+    A3: [297, 420],
+    Letter: [215.9, 279.4],
+  };
+  const [portraitWidthMm, portraitHeightMm] = paperDimensionsMm[options.pageSize ?? "A4"];
+  const isLandscape = (options.orientation ?? "portrait") === "landscape";
+  const widthMm = isLandscape ? portraitHeightMm : portraitWidthMm;
+  const heightMm = isLandscape ? portraitWidthMm : portraitHeightMm;
+  // Match the iframe viewport to the selected paper instead of laying out at
+  // an arbitrary 2800px width. This avoids oversized mobile layouts, excessive
+  // table reflow and memory pressure for reports containing many pages.
+  const viewportWidth = Math.round((widthMm * 96) / 25.4);
+  const viewportHeight = Math.round((heightMm * 96) / 25.4);
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.setAttribute("title", "تجهيز مستند PDF");
+  frame.tabIndex = -1;
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${viewportWidth}px;height:${viewportHeight}px;border:0;pointer-events:none;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Noto Naskh Arabic",Cairo,Tahoma,Arial,sans-serif`;
   document.body.append(frame);
   try {
     const doc = frame.contentDocument;
