@@ -1,4 +1,5 @@
 import type { Hafiza, TraineeFinancialRecord } from "@/lib/store";
+import { calculateTraineeFeeSchedule } from "@/lib/traineeFinancialCalculations";
 
 export const REQUIRED_TRAINEE_FEE_LABELS = [
   "رسوم القيد والتسجيل",
@@ -71,18 +72,47 @@ const recordValue = (record: TraineeFinancialRecord, aliases: string[]) => {
   return "";
 };
 
+export type TraineeExamNotification = {
+  fee: string;
+  date: string;
+};
+
 export type TraineeFeeNotification = {
   name: string;
   batch: string;
-  unpaidFees: string[];
+  unpaidExams: TraineeExamNotification[];
+};
+
+const parseScheduleDate = (value: unknown): Date | null => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const ymd = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const dmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  const year = ymd ? Number(ymd[1]) : dmy ? Number(dmy[3]) : NaN;
+  const month = ymd ? Number(ymd[2]) : dmy ? Number(dmy[2]) : NaN;
+  const day = ymd ? Number(ymd[3]) : dmy ? Number(dmy[1]) : NaN;
+  if (![year, month, day].every(Number.isFinite)) return null;
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+};
+
+const getBatchStartDate = (batch: string, dates: Record<string, string>) => {
+  const normalizedBatch = normalize(batch).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "");
+  const match = Object.entries(dates || {}).find(([key]) =>
+    normalize(key).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "") === normalizedBatch
+  );
+  return match?.[1] || "";
 };
 
 export function buildTraineeFeeNotifications(
   records: TraineeFinancialRecord[],
   hafiza: Hafiza[],
+  batchStudyStartDates: Record<string, string> = {},
   asOf = new Date(),
 ): TraineeFeeNotification[] {
-  const roster = new Map<string, { name: string; batch: string; paid: Set<number> }>();
+  const paidByTrainee = new Map<string, Set<number>>();
+  const roster: Array<{ name: string; batch: string; record: TraineeFinancialRecord; key: string }> = [];
+
   (records || []).forEach((record) => {
     const name = recordValue(record, ["اسم المتدرب حسب الشهادة", "اسم المتدرب", "اسم الطالب", "الاسم الكامل", "الاسم"]);
     if (!String(name).trim()) return;
@@ -90,19 +120,16 @@ export function buildTraineeFeeNotifications(
     if (isInactiveTraineeStatus(status)) return;
     const key = nameKey(name);
     if (!key) return;
-    const current = roster.get(key) || {
-      name: String(name).trim(),
-      batch: String(recordValue(record, ["رقم الدفعة", "الدفعة"])).trim(),
-      paid: new Set<number>(),
-    };
-    roster.set(key, current);
+    const batch = String(recordValue(record, ["رقم الدفعة", "الدفعة"])).trim();
+    roster.push({ name: String(name).trim(), batch, record, key });
+    if (!paidByTrainee.has(key)) paidByTrainee.set(key, new Set<number>());
   });
 
   const cutoff = new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate(), 23, 59, 59, 999);
   (hafiza || []).forEach((receipt) => {
     const key = nameKey(receipt.name);
-    const trainee = roster.get(key);
-    if (!trainee) return;
+    const paid = paidByTrainee.get(key);
+    if (!paid) return;
     const date = parseDate(receipt.notifyDate || receipt.date);
     if (!date || date > cutoff) return;
     const amount = parseAmount(receipt.notifyAmount) > 0
@@ -112,15 +139,33 @@ export function buildTraineeFeeNotifications(
         : 0;
     if (amount <= 0) return;
     const category = feeCategory(receipt.description);
-    if (category >= 0) trainee.paid.add(category);
+    if (category >= 0) paid.add(category);
   });
 
-  return Array.from(roster.values())
-    .map(({ name, batch, paid }) => ({
-      name,
-      batch,
-      unpaidFees: REQUIRED_TRAINEE_FEE_LABELS.filter((_, index) => !paid.has(index)),
-    }))
-    .filter((trainee) => trainee.unpaidFees.length > 0)
+  const currentYear = asOf.getFullYear();
+  const examDefinitions = [
+    { category: 1, fee: "رسوم امتحان الكتابي الأول", dateHeader: "موعد الكتابي الأول المتوقع" },
+    { category: 2, fee: "رسوم امتحان الكتابي النهائي", dateHeader: "موعد الكتابي النهائي المتوقع" },
+    { category: 3, fee: "رسوم الامتحان السريري الشفوي", dateHeader: "موعد السريري الشفوي المتوقع" },
+  ] as const;
+
+  return roster
+    .map(({ name, batch, record, key }) => {
+      const schedule = calculateTraineeFeeSchedule(
+        batch,
+        getBatchStartDate(batch, batchStudyStartDates),
+        asOf,
+        recordValue(record, ["عدد سنوات الدراسة"]),
+      );
+      const paid = paidByTrainee.get(key) || new Set<number>();
+      const unpaidExams = examDefinitions.flatMap((exam) => {
+        const rawDate = recordValue(record, [exam.dateHeader]) || schedule[exam.dateHeader];
+        const date = parseScheduleDate(rawDate);
+        if (!date || date.getFullYear() !== currentYear || paid.has(exam.category)) return [];
+        return [{ fee: exam.fee, date: date.toLocaleDateString("ar-YE") }];
+      });
+      return { name, batch, unpaidExams };
+    })
+    .filter((trainee) => trainee.unpaidExams.length > 0)
     .sort((a, b) => a.name.localeCompare(b.name, "ar"));
 }
