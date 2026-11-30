@@ -2925,7 +2925,9 @@ export default function ReportsTab() {
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    min-height:0;
+    /* Extend the letter frame to the printable bottom edge of the A4 page.
+       The margin variable follows the live preview/print margin selector. */
+    min-height:calc(297mm - var(--print-page-margin, 10mm) - var(--print-page-margin, 10mm));
     height:auto;
     margin:0 auto;
     padding:9mm 12mm 7mm;
