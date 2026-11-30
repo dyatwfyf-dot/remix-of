@@ -2925,13 +2925,13 @@ export default function ReportsTab() {
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    /* Extend the letter frame to the printable bottom edge of the A4 page.
-       The margin variable follows the live preview/print margin selector. */
-    min-height:calc(297mm - var(--print-page-margin, 10mm) - var(--print-page-margin, 10mm));
+    /* Let the letter end after its footer instead of forcing a full-page frame. */
+    min-height:0;
     height:auto;
     margin:0 auto;
     padding:9mm 12mm 7mm;
     border:2px solid #1d3a52;
+    border-bottom:0;
     background:#ffffff;
     color:#151515;
     direction:rtl;
@@ -2952,6 +2952,7 @@ export default function ReportsTab() {
     inset:3mm;
     z-index:0;
     border:1px solid #b18c4e;
+    border-bottom:0;
     pointer-events:none;
    }
    #tableContainer .fee-demand-letter > * {
