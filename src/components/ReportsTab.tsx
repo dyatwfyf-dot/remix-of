@@ -395,13 +395,13 @@ const parseCustodyCurrencyValue = (value?: number | string | null): number => {
     .trim()
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[٬,\\s\u00a0]/g, "")
+    .replace(/[٬,\s\u00a0]/g, "")
     .replace(/٫/g, ".");
 
   if (!normalized) return 0;
 
-  const isDotGroupedThousands = /^[-+]?\\d{1,3}(?:\\.\\d{3})+$/.test(normalized);
-  const numericText = isDotGroupedThousands ? normalized.replace(/\\./g, "") : normalized;
+  const isDotGroupedThousands = /^[-+]?\d{1,3}(?:\.\d{3})+$/.test(normalized);
+  const numericText = isDotGroupedThousands ? normalized.replace(/\./g, "") : normalized;
   const parsed = Number(numericText);
   return Number.isFinite(parsed) ? parsed : 0;
 };
