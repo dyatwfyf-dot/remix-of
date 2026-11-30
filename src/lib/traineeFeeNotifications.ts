@@ -15,7 +15,6 @@ const normalize = (value: unknown) => String(value ?? "")
   .replace(/[إأآٱ]/g, "ا")
   .replace(/ى/g, "ي")
   .replace(/ة/g, "ه")
-  .replace(/ة/g, "ه")
   .replace(/\s+/g, " ")
   .trim()
   .toLocaleLowerCase("ar");
