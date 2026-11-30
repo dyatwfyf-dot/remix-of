@@ -2934,8 +2934,9 @@ export default function ReportsTab() {
     color:#151515;
     direction:rtl;
     text-align:right;
-    font-family:${reportArabicFontStack};
+    font-family:${reportDataFontStack};
     font-size:15px;
+    font-weight:400;
     line-height:2.05;
     overflow-wrap:anywhere;
     print-color-adjust:exact;
@@ -2965,7 +2966,7 @@ export default function ReportsTab() {
     text-align:center;
     font-family:${reportHeadingFontStack};
     font-size:19px;
-    font-weight:950;
+    font-weight:900;
     line-height:1.55;
    }
    #tableContainer .letter-date {
@@ -2974,12 +2975,14 @@ export default function ReportsTab() {
     gap:2mm;
     margin:4mm 0 6mm;
     color:#34495a;
+    font-family:${reportDataFontStack};
     font-size:13px;
+    font-weight:500;
     line-height:1.7;
     text-align:left;
    }
-   #tableContainer .letter-date .date-label { font-weight:800; }
-   #tableContainer .letter-date .date-value { font-weight:700; }
+   #tableContainer .letter-date .date-label { font-family:${reportDataFontStack}; font-weight:600; }
+   #tableContainer .letter-date .date-value { font-family:${reportDataFontStack}; font-weight:500; }
    #tableContainer .letter-recipient {
     display:flex;
     align-items:baseline;
@@ -2988,8 +2991,9 @@ export default function ReportsTab() {
     width:100%;
     margin:0 0 5mm;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:16px;
-    font-weight:750;
+    font-weight:500;
     line-height:2;
     text-align:right;
    }
@@ -3006,10 +3010,13 @@ export default function ReportsTab() {
     margin:0;
     padding:0 1mm 1mm;
     border-bottom:1px dotted #778899;
-    font-weight:950;
+    font-family:${reportDataFontStack};
+    font-weight:700;
    }
    #tableContainer .recipient-honorific {
     flex:0 0 auto;
+    font-family:${reportDataFontStack};
+    font-weight:500;
     margin-inline-start:auto;
     text-align:left;
     white-space:nowrap;
@@ -3017,8 +3024,9 @@ export default function ReportsTab() {
    #tableContainer .letter-greeting {
     margin:2mm 0 4mm;
     color:#1d3a52;
+    font-family:${reportDataFontStack};
     font-size:15px;
-    font-weight:800;
+    font-weight:600;
     line-height:1.9;
     text-align:center;
    }
@@ -3030,17 +3038,23 @@ export default function ReportsTab() {
     border-bottom:1px solid #dfd6c5;
     background:#f8f6f0;
     color:#1d3042;
+    font-family:${reportDataFontStack};
     font-size:15.5px;
-    font-weight:950;
+    font-weight:700;
     line-height:1.9;
     text-align:center;
    }
-   #tableContainer .letter-subject .subject-label { color:#775a2c; }
+   #tableContainer .letter-subject .subject-label {
+    color:#775a2c;
+    font-family:${reportHeadingFontStack};
+    font-weight:800;
+   }
    #tableContainer .letter-body {
     margin:0 0 4mm;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:15px;
-    font-weight:650;
+    font-weight:400;
     line-height:2.2;
     text-align:justify;
     text-justify:inter-word;
@@ -3053,16 +3067,18 @@ export default function ReportsTab() {
     border-right:3px solid #8c7042;
     background:#fbfaf6;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:14.5px;
-    font-weight:800;
+    font-weight:600;
     line-height:2.1;
     text-align:justify;
    }
    #tableContainer .letter-thanks {
     margin:5mm 0 0;
     color:#1d3a52;
+    font-family:${reportHeadingFontStack};
     font-size:14.5px;
-    font-weight:850;
+    font-weight:700;
     line-height:2;
     text-align:center;
    }
@@ -3089,8 +3105,9 @@ export default function ReportsTab() {
    #tableContainer .signature-role {
     display:block;
     color:#1d3a52;
+    font-family:${reportHeadingFontStack};
     font-size:13.5px;
-    font-weight:900;
+    font-weight:700;
     line-height:1.6;
    }
    #tableContainer .signature-name {
@@ -3099,8 +3116,9 @@ export default function ReportsTab() {
     align-items:center;
     justify-content:center;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:13px;
-    font-weight:850;
+    font-weight:600;
     line-height:1.65;
    }
    #tableContainer .signature-line {
