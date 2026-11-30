@@ -2617,7 +2617,7 @@ export default function ReportsTab() {
         summaryLevel: "total",
         total: "نعم",
       };
-    } else if (source === "trainee" && financialDetailRows.length > 0) {
+    } else if (source === "trainee" && totalSourceRows.length > 0) {
       generatedTotal = {
         id: "trainee-payments-grand-total",
         description: "الإجمالي الكلي",
