@@ -364,7 +364,13 @@ export default function MonthlyStatementTab() {
     const opened = openBrowserPrintPreview({
       title: `كشف الحساب الشهري - ${periodLabel}`,
       reportDateLabel,
-      tableHtml: printTable.outerHTML,
+      tableHtml: `
+        <div class="monthly-statement-print-title">
+          <h1>كشف الحساب الشهري</h1>
+          <p>${periodLabel}</p>
+        </div>
+        ${printTable.outerHTML}
+      `,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
       defaultMarginMm: 3,
@@ -372,6 +378,10 @@ export default function MonthlyStatementTab() {
       contentCss: `
         ${reportArabicFontFacesCss}
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .monthly-statement-print-title { width:100%; text-align:center; margin:0 0 10px; padding:0 0 7px; border-bottom:2px solid #1e3a8a; direction:rtl; }
+        .monthly-statement-print-title h1 { margin:0 0 3px; color:#000 !important; font-family:${reportHeadingFontStack} !important; font-size:20px; line-height:1.35; font-weight:900 !important; }
+        .monthly-statement-print-title p { margin:0; color:#1e3a8a !important; font-family:${reportDataFontStack} !important; font-size:13px; line-height:1.3; font-weight:800 !important; }
+        @media print { .monthly-statement-print-title { break-after:avoid; page-break-after:avoid; } }
         table { width:100% !important; border-collapse:collapse !important; table-layout:auto !important; background:#fff; color:#000 !important; }
         th,td { border:1px solid #000 !important; padding:4px 5px !important; text-align:center !important; vertical-align:middle !important; color:#000 !important; white-space:normal !important; }
         th { background:#dbeafe !important; font-family:${reportHeadingFontStack} !important; font-weight:900 !important; }
