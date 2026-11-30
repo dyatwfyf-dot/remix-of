@@ -1639,19 +1639,30 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
 
       function downloadDirectPdf() {
-        if (printInProgress) return;
+        if (printInProgress || btnDownloadPdf.disabled) return;
         btnDownloadPdf.disabled = true;
         btnDownloadPdf.innerText = 'جارٍ فتح حفظ PDF...';
+        let printStarted = false;
         try {
-          printOnce();
+          // This function is called directly by the user's click on the preview toolbar.
+          // Do not move printOnce() into a delayed promise or resource-load callback.
+          printStarted = printOnce();
+          if (!printStarted) {
+            btnDownloadPdf.disabled = false;
+            btnDownloadPdf.innerText = '📄 إعادة المحاولة';
+          }
         } catch (err) {
           console.error('[PDF] Browser print failed:', err);
           alert('تعذر فتح واجهة حفظ PDF. أعد المحاولة وتحقق من خدمة الطباعة في المتصفح.');
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerText = '📄 إعادة المحاولة';
         } finally {
-          window.setTimeout(function() {
-            btnDownloadPdf.disabled = false;
-            btnDownloadPdf.innerText = '📄 تصدير PDF';
-          }, 1200);
+          if (printStarted) {
+            window.setTimeout(function() {
+              btnDownloadPdf.disabled = false;
+              btnDownloadPdf.innerText = '📄 تصدير PDF';
+            }, 1200);
+          }
         }
       }
 
@@ -1693,9 +1704,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         Array.from(document.querySelectorAll('link[rel="stylesheet"]')).forEach(function(link) {
           if (link.sheet) return;
           pending.push(new Promise(function(resolve) {
-            link.addEventListener('load', resolve, { once: true });
-            link.addEventListener('error', resolve, { once: true });
-            if (link.sheet) resolve();
+            var settled = false;
+            var finish = function() {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
+            link.addEventListener('load', finish, { once: true });
+            link.addEventListener('error', finish, { once: true });
+            if (link.sheet) finish();
           }));
         });
         Array.from(document.images).forEach(function(image) {
@@ -1707,9 +1724,19 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             return;
           }
           pending.push(new Promise(function(resolve) {
-            var finish = function() { decode().then(resolve); };
+            var settled = false;
+            var finish = function() {
+              if (settled) return;
+              settled = true;
+              decode().then(resolve);
+            };
+            var fail = function() {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
             image.addEventListener('load', finish, { once: true });
-            image.addEventListener('error', resolve, { once: true });
+            image.addEventListener('error', fail, { once: true });
             if (image.complete) finish();
           }));
         });
@@ -1725,16 +1752,25 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         });
       }
       if (autoDownloadPdf) {
-        window.addEventListener('load', function() {
-          // A print dialog opened before web fonts or report images finish
-          // loading can produce blank glyphs or missing assets in large PDFs.
+        // Prepare the PDF action only after fonts and images have settled.
+        // Printing itself must remain behind a real toolbar click so browsers
+        // do not reject a delayed window.print() call for missing user activation.
+        const preparePdfExport = function() {
+          btnDownloadPdf.disabled = true;
+          btnDownloadPdf.innerText = 'جارٍ تجهيز ملف PDF...';
           waitForPdfAssets().then(function() {
-            if (!printInProgress) downloadDirectPdf();
+            btnDownloadPdf.disabled = false;
+            btnDownloadPdf.innerText = '📄 تصدير PDF';
+            btnDownloadPdf.title = 'اكتمل تجهيز التقرير؛ اضغط لفتح نافذة حفظ PDF';
           }).catch(function(error) {
-            console.error('[PDF] Asset readiness check failed; opening print dialog:', error);
-            if (!printInProgress) downloadDirectPdf();
+            console.error('[PDF] Asset readiness check failed; export remains available:', error);
+            btnDownloadPdf.disabled = false;
+            btnDownloadPdf.innerText = '📄 تصدير PDF';
+            btnDownloadPdf.title = 'تعذر انتظار بعض الموارد؛ يمكنك متابعة التصدير';
           });
-        }, { once: true });
+        };
+        if (document.readyState === 'complete') preparePdfExport();
+        else window.addEventListener('load', preparePdfExport, { once: true });
       }
 
       window.addEventListener('keydown', function(e) {
