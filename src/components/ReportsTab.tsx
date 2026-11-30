@@ -2469,12 +2469,21 @@ export default function ReportsTab() {
           String(aValue).localeCompare(String(bValue), "ar", { numeric: true, sensitivity: "base" });
         return activeSortDir === "asc" ? comparison : -comparison;
       });
+      const feeStatusTotalRow: ReportRow = {
+        id: "trainee-fee-status-grand-total",
+        trainee: "الإجمالي الكلي",
+        paidAmount: sortedTraineeRows.reduce((sum, row) => sum + amountValue(row.paidAmount), 0),
+        unpaidAmount: sortedTraineeRows.reduce((sum, row) => sum + amountValue(row.unpaidAmount), 0),
+        summaryLevel: "total",
+        total: "نعم",
+      };
       return [
         ...visibleSummaryRows.map((summary) => ({
           ...summary,
           statusSummaryCount: allTraineeRows.filter((row) => row.statusKey === summary.statusKey).length,
         })),
         ...sortedTraineeRows,
+        ...(sortedTraineeRows.length ? [feeStatusTotalRow] : []),
       ];
     }
     
@@ -2534,9 +2543,14 @@ export default function ReportsTab() {
       0
     );
     
-    return orderedRows.map((row) => {
+    const normalizedRows = orderedRows.map((row) => {
       if (row.summaryLevel === "total" || row.total === "نعم") {
-        return { ...row, amount: visibleAmountTotal };
+        return {
+          ...row,
+          amount: visibleAmountTotal,
+          income: row.income === undefined ? row.income : filtered.reduce((sum, item) => sum + amountValue(item.income), 0),
+          expense: row.expense === undefined ? row.expense : filtered.reduce((sum, item) => sum + amountValue(item.expense), 0),
+        };
       }
       
       // عند وجود التفاصيل، حدّث المجاميع الفرعية التابعة لها أيضاً بعد الحذف.
@@ -2571,6 +2585,48 @@ export default function ReportsTab() {
       }
       return row;
     });
+
+    // أضف إجمالياً مالياً عاماً للتقارير التي تحتوي على مبالغ ولا تملك صف إجمالي أصلياً.
+    // يُحتسب من الصفوف الظاهرة بعد التصفية والحذف، ويستبعد الرصيد الافتتاحي والصفوف الملخصة.
+    const financialDetailRows = filtered.filter((row) =>
+      row.summaryLevel !== "opening" &&
+      row.summaryLevel !== "total" &&
+      row.summaryLevel !== "signature" &&
+      row.total !== "نعم" &&
+      row.summaryLevel !== "status-summary" &&
+      row.summaryLevel !== "fee" &&
+      row.summaryLevel !== "period" &&
+      row.summaryLevel !== "trainee-name-total" &&
+      row.summaryLevel !== "trainee-fee-total" &&
+      row.summaryLevel !== "trainee-fee-roster"
+    );
+    const sumField = (field: "amount" | "income" | "expense") =>
+      financialDetailRows.reduce((sum, row) => sum + amountValue(row[field]), 0);
+    let generatedTotal: ReportRow | null = null;
+
+    if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source)) {
+      generatedTotal = {
+        id: `financial-grand-total-${source}`,
+        description: "الإجمالي الكلي",
+        item: "الإجمالي الكلي",
+        category: "الإجمالي الكلي",
+        amount: ["hafiza", "revenue", "combined"].includes(source) ? sumField("amount") : undefined,
+        income: ["hafiza", "account", "combined"].includes(source) ? sumField("income") : undefined,
+        expense: ["account", "expenses", "combined"].includes(source) ? sumField("expense") : undefined,
+        summaryLevel: "total",
+        total: "نعم",
+      };
+    } else if (source === "trainee" && financialDetailRows.length > 0) {
+      generatedTotal = {
+        id: "trainee-payments-grand-total",
+        description: "الإجمالي الكلي",
+        amount: visibleAmountTotal,
+        summaryLevel: "total",
+        total: "نعم",
+      };
+    }
+
+    return generatedTotal ? [...normalizedRows, generatedTotal] : normalizedRows;
   }, [reportRows, sortColumn, sortDirection, source, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
   
   const reportIssuedAt = new Date();
@@ -3376,7 +3432,7 @@ export default function ReportsTab() {
                     const isTotal = row.summaryLevel === "total" || row.total === "نعم";
                      const grandTotalLabel = String(row.description ?? row.category ?? row.item ?? "").trim();
                      const isGrandTotal = isTotal && grandTotalLabel.includes("الإجمالي الكلي");
-                     const isMergedGrandTotal = isGrandTotal && amountColumnIndex >= 0;
+                     const isMergedGrandTotal = isGrandTotal && amountColumnIndex >= 0 && !["hafiza", "combined"].includes(source);
                     const isSignature = row.summaryLevel === "signature";
                     const isTraineeDetail = source === "trainee" && row.displayType === "تفصيلي";
                     const isTraineeAnnualTotal = source === "trainee" && row.summaryLevel === "trainee-name-total";
@@ -3734,7 +3790,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
               </tbody>
             </table>
           </div>
-          {isLoanOrCustody && displayRows.some((row) => row.summaryLevel === "signature") && (
+          {isLoanOrCustody && (
             <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
               <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
                 <div className="signature-person">
