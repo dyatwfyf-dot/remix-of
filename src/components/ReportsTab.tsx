@@ -383,7 +383,7 @@ const formatCurrency = (val ? : number | string | null): string => {
   });
 };
 
-// Format custody and loan amounts with comma-separated thousands and no decimal places.
+// Format custody and loan amounts with dot-separated thousands and no decimal places.
 const formatCustodyCurrency = (val?: number | string | null): string => {
   return (Number(val) || 0).toLocaleString("de-DE", {
     minimumFractionDigits: 0,
@@ -1047,11 +1047,17 @@ const buildReportsScreenPrintHtml = (
       value = isCustomCustodyCell
         ? control.getAttribute("data-print-value") ?? ""
         : control.value || (isCustodyReport ? "" : control.placeholder || "");
+      if (isCustodyReport && control.closest("td")?.getAttribute("data-col-key") === "amount" && value !== "") {
+        value = formatCustodyCurrency(value);
+      }
     } else if (control instanceof HTMLTextAreaElement) {
       value = control.value || (isCustodyReport ? "" : control.placeholder || "");
     }
     const printableValue = document.createElement("span");
     printableValue.className = "reports-print-control-value";
+    if (isCustodyReport && control.closest("td")?.getAttribute("data-col-key") === "amount") {
+      printableValue.classList.add("reports-custody-amount-value");
+    }
     const printClass = control.getAttribute("data-print-class");
     if (printClass) printableValue.classList.add(printClass);
     if (isCustomCustodyCell) {
@@ -1110,6 +1116,7 @@ export default function ReportsTab() {
   const [period, setPeriod] = useState < PeriodType > ("all");
   const [customCustodyColumnLabel, setCustomCustodyColumnLabel] = useState("");
   const [customCustodyColumnPosition, setCustomCustodyColumnPosition] = useState("amount");
+  const [editingCustodyAmountKey, setEditingCustodyAmountKey] = useState<string | null>(null);
   const [customCustodyColumns, setCustomCustodyColumns] = useState<CustomCustodyColumn[]>(() => {
     try {
       const saved = localStorage.getItem("reports-custom-custody-columns-v1");
@@ -3557,11 +3564,17 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                             return (
                               <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell">
                                 <input
-                                  type="number"
-                                  value={val ?? ""}
-                                  onChange={(e) =>
-                                    handleManualFieldChange(row.id as string, "amount", e.target.value)
-                                  }
+                                  type="text"
+                                  inputMode="numeric"
+                                  value={editingCustodyAmountKey === String(row.id)
+                                    ? String(val ?? "")
+                                    : val === undefined || val === null || String(val) === "" ? "" : formatCustodyCurrency(val)}
+                                  onFocus={() => setEditingCustodyAmountKey(String(row.id))}
+                                  onBlur={() => setEditingCustodyAmountKey(null)}
+                                  onChange={(e) => {
+                                    const rawAmount = e.target.value.replace(/[^0-9-]/g, "");
+                                    handleManualFieldChange(row.id as string, "amount", rawAmount);
+                                  }}
                                   placeholder="0"
                                   className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-lg font-black text-slate-900 outline-none focus:border-sky-600 font-mono"
                                 />
