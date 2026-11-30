@@ -43,6 +43,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     finalCss = "",
     defaultOrientation = "landscape",
   } = options;
+  const requestedFileName = options.downloadFileName?.trim();
+  const documentTitle = (requestedFileName
+    ? requestedFileName.replace(/\.pdf$/i, "")
+    : title
+  ).replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").slice(0, 80) || "report";
+  const escapeDocumentTitle = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character] || character);
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultMargin = options.defaultMarginMm !== undefined
@@ -84,7 +96,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>${title}</title>
+  <title>${escapeDocumentTitle(documentTitle)}</title>
   <style id="arabic-font-faces">${reportArabicFontFacesCss}</style>
   <style id="dynamic-page-rule">
     @page {
@@ -1760,7 +1772,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       parsed.head.appendChild(printOverrides);
       void printReportHtmlAsync(
         `<!DOCTYPE html>${parsed.documentElement.outerHTML}`,
-        title,
+        documentTitle,
       ).then((printed) => {
         if (!printed) window.alert("تعذر فتح خدمة الطباعة في Android. تحقق من تثبيت خدمة الطباعة ثم أعد المحاولة.");
       }).catch((error) => {
@@ -1789,7 +1801,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     newWin.document.close();
     // Explicitly set the document title after writing the preview. This ensures
     // Android Chrome uses the report name instead of displaying "about:blank".
-    newWin.document.title = title;
+    newWin.document.title = documentTitle;
     return true;
   } catch (error) {
     console.error("[Print] Failed to populate preview window", error);
