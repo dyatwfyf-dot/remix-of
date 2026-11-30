@@ -2975,17 +2975,20 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     box-sizing:border-box;
     width:100%;
     max-width:100%;
+    /* Let the letter end after its footer instead of forcing a full-page frame. */
     min-height:0;
+    height:auto;
     margin:0 auto;
-    padding:15mm 14mm 0;
+    padding:9mm 12mm 7mm;
     border:2px solid #1d3a52;
     border-bottom:0;
     background:#ffffff;
     color:#151515;
     direction:rtl;
     text-align:right;
-    font-family:${reportArabicFontStack};
+    font-family:${reportDataFontStack};
     font-size:15px;
+    font-weight:400;
     line-height:2.05;
     overflow-wrap:anywhere;
     print-color-adjust:exact;
@@ -3016,21 +3019,23 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     text-align:center;
     font-family:${reportHeadingFontStack};
     font-size:19px;
-    font-weight:950;
+    font-weight:900;
     line-height:1.55;
    }
    #tableContainer .letter-date {
     display:flex;
     align-items:center;
     gap:2mm;
-    margin:6mm 0 11mm;
+    margin:4mm 0 6mm;
     color:#34495a;
+    font-family:${reportDataFontStack};
     font-size:13px;
+    font-weight:500;
     line-height:1.7;
     text-align:left;
    }
-   #tableContainer .letter-date .date-label { font-weight:800; }
-   #tableContainer .letter-date .date-value { font-weight:700; }
+   #tableContainer .letter-date .date-label { font-family:${reportDataFontStack}; font-weight:600; }
+   #tableContainer .letter-date .date-value { font-family:${reportDataFontStack}; font-weight:500; }
    #tableContainer .letter-recipient {
     display:flex;
     align-items:baseline;
@@ -3039,8 +3044,9 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     width:100%;
     margin:0 0 5mm;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:16px;
-    font-weight:750;
+    font-weight:500;
     line-height:2;
     text-align:right;
    }
@@ -3057,41 +3063,51 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     margin:0;
     padding:0 1mm 1mm;
     border-bottom:1px dotted #778899;
-    font-weight:950;
+    font-family:${reportDataFontStack};
+    font-weight:700;
    }
    #tableContainer .recipient-honorific {
     flex:0 0 auto;
+    font-family:${reportDataFontStack};
+    font-weight:500;
     margin-inline-start:auto;
     text-align:left;
     white-space:nowrap;
    }
    #tableContainer .letter-greeting {
-    margin:3mm 0 7mm;
+    margin:2mm 0 4mm;
     color:#1d3a52;
+    font-family:${reportDataFontStack};
     font-size:15px;
-    font-weight:800;
+    font-weight:600;
     line-height:1.9;
     text-align:center;
    }
    #tableContainer .letter-subject {
-    margin:0 0 8mm;
-    padding:3.5mm 5mm;
+    margin:0 0 4mm;
+    padding:2mm 4mm;
     border-top:1px solid #dfd6c5;
     border-right:4px solid #b18c4e;
     border-bottom:1px solid #dfd6c5;
     background:#f8f6f0;
     color:#1d3042;
+    font-family:${reportDataFontStack};
     font-size:15.5px;
-    font-weight:950;
+    font-weight:700;
     line-height:1.9;
     text-align:center;
    }
-   #tableContainer .letter-subject .subject-label { color:#775a2c; }
+   #tableContainer .letter-subject .subject-label {
+    color:#775a2c;
+    font-family:${reportHeadingFontStack};
+    font-weight:800;
+   }
    #tableContainer .letter-body {
-    margin:0 0 7mm;
+    margin:0 0 4mm;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:15px;
-    font-weight:650;
+    font-weight:400;
     line-height:2.2;
     text-align:justify;
     text-justify:inter-word;
@@ -3099,21 +3115,23 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     widows:3;
    }
    #tableContainer .letter-warning {
-    margin:0 0 8mm;
-    padding:2mm 4mm;
+    margin:0 0 4mm;
+    padding:1.5mm 3mm;
     border-right:3px solid #8c7042;
     background:#fbfaf6;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:14.5px;
-    font-weight:800;
+    font-weight:600;
     line-height:2.1;
     text-align:justify;
    }
    #tableContainer .letter-thanks {
-    margin:10mm 0 0;
+    margin:5mm 0 0;
     color:#1d3a52;
+    font-family:${reportHeadingFontStack};
     font-size:14.5px;
-    font-weight:850;
+    font-weight:700;
     line-height:2;
     text-align:center;
    }
@@ -3121,8 +3139,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     align-items:stretch;
-    gap:8mm;
-    margin-top:20mm;
+    gap:5mm;
+    margin-top:9mm;
     text-align:center;
     break-inside:avoid;
     page-break-inside:avoid;
@@ -3130,38 +3148,44 @@ td.t-fees { background: ${colorTokens.fees} !important; }
    #tableContainer .letter-signatures .signature-block {
     display:flex;
     min-width:0;
-    min-height:31mm;
+    min-height:20mm;
     flex-direction:column;
     align-items:center;
-    gap:2.5mm;
+    gap:1.5mm;
     break-inside:avoid;
     page-break-inside:avoid;
    }
    #tableContainer .signature-role {
     display:block;
     color:#1d3a52;
+    font-family:${reportHeadingFontStack};
     font-size:13.5px;
-    font-weight:900;
+    font-weight:700;
     line-height:1.6;
    }
    #tableContainer .signature-name {
     display:flex;
-    min-height:11mm;
+    min-height:7mm;
     align-items:center;
     justify-content:center;
     color:#151515;
+    font-family:${reportDataFontStack};
     font-size:13px;
-    font-weight:850;
+    font-weight:600;
     line-height:1.65;
    }
    #tableContainer .signature-line {
     display:block;
     width:78%;
-    height:8mm;
+    height:5mm;
     margin:auto auto 0;
     border-bottom:1px solid #263746;
    }
+   /* The browser preview adds page padding for tables; this letter already
+      owns its A4 inset, so remove the wrapper padding to prevent a false overflow. */
    @media print {
+    #paperContainer.sheet-paper { padding:0 !important; }
+    #tableContainer { padding:0 !important; }
     #tableContainer .fee-demand-letter {
      color:#000000!important;
      background:#ffffff!important;
