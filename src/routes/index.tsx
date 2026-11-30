@@ -220,11 +220,13 @@ function Index() {
   const [pwaInstallable, setPwaInstallable] = useState<boolean>(false);
   const [feeNotificationsOpen, setFeeNotificationsOpen] = useState(false);
   const traineeFinancialRecords = useStore((state) => state.traineeFinancialRecords);
+  const traineeBatchStudyStartDates = useStore((state) => state.traineeBatchStudyStartDates);
   const hafiza = useStore((state) => state.hafiza);
   const feeNotifications = useMemo(
-    () => buildTraineeFeeNotifications(traineeFinancialRecords || [], hafiza || []),
-    [traineeFinancialRecords, hafiza],
+    () => buildTraineeFeeNotifications(traineeFinancialRecords || [], hafiza || [], traineeBatchStudyStartDates || {}),
+    [traineeFinancialRecords, hafiza, traineeBatchStudyStartDates],
   );
+  const notificationYear = new Date().getFullYear();
   const notificationDateLabel = new Date().toLocaleDateString("ar-YE");
 
   // حماية الإقلاع الأولي: لا تُرسم التبويبات الثقيلة على الخادم، بل بعد تحميل المتصفح فقط.
@@ -439,10 +441,10 @@ function Index() {
             type="button"
             onClick={() => setFeeNotificationsOpen(true)}
             className="relative inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-gradient-to-b from-red-500 to-red-700 px-2.5 py-2 text-xs font-black text-white shadow-[0_4px_12px_rgba(185,28,28,.32)] transition hover:from-red-600 hover:to-red-800 active:scale-95 sm:gap-2 sm:px-3 sm:text-sm"
-            aria-label={`إشعارات الرسوم غير المسددة: ${feeNotifications.length} متدرب`}
+            aria-label={`امتحانات العام ${notificationYear} غير المسددة: ${feeNotifications.length} متدرب`}
           >
             <Bell className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-            <span className="hidden sm:inline">إشعارات الرسوم</span>
+            <span className="hidden sm:inline">امتحانات هذا العام</span>
             <span className="min-w-5 rounded-full bg-white px-1.5 py-0.5 text-center text-[10px] font-black text-red-700">{feeNotifications.length}</span>
           </button>
           {pwaInstallable && (
@@ -573,19 +575,19 @@ function Index() {
               <div className="flex min-w-0 items-center gap-2">
                 <Bell className="h-6 w-6 shrink-0" />
                 <div className="min-w-0">
-                  <h2 id="fee-notifications-title" className="truncate text-base font-black sm:text-lg">إشعارات الرسوم غير المسددة</h2>
-                  <p className="text-xs font-semibold text-red-100">حالة السداد حتى تاريخ {notificationDateLabel}</p>
+                  <h2 id="fee-notifications-title" className="truncate text-base font-black sm:text-lg">الامتحانات غير المسددة لعام {notificationYear}</h2>
+                  <p className="text-xs font-semibold text-red-100">مواعيد الامتحانات خلال عام {notificationYear} — حالة السداد حتى {notificationDateLabel}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setFeeNotificationsOpen(false)} className="rounded-lg p-2 text-white transition hover:bg-white/15" aria-label="إغلاق"><X className="h-5 w-5" /></button>
             </header>
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
-              <span>المتدربون الذين لديهم رسوم غير مسددة</span>
+              <span>المتدربون الذين لم يسددوا رسوم امتحانات هذا العام</span>
               <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">{feeNotifications.length} متدرب</span>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
               {feeNotifications.length === 0 ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center font-bold text-emerald-800">لا توجد رسوم غير مسددة للمتدربين النشطين حتى هذا التاريخ.</div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center font-bold text-emerald-800">لا توجد امتحانات خلال هذا العام برسوم غير مسددة للمتدربين النشطين.</div>
               ) : (
                 <div className="space-y-3">
                   {feeNotifications.map((trainee, index) => (
@@ -598,7 +600,7 @@ function Index() {
                         {trainee.batch && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">الدفعة: {trainee.batch}</span>}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {trainee.unpaidFees.map((fee) => <span key={fee} className="rounded-lg border border-red-100 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800">{fee}</span>)}
+                        {trainee.unpaidExams.map((exam) => <span key={exam.fee} className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-red-100 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800"><span>{exam.fee}</span><span className="text-red-600">— موعد الامتحان: {exam.date}</span></span>)}
                       </div>
                     </article>
                   ))}
