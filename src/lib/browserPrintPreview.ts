@@ -28,7 +28,8 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
-  autoDownloadPdf?: boolean;
+  /** Prepare the PDF toolbar action after assets settle; printing still requires an explicit click. */
+  preparePdfExport?: boolean;
   downloadFileName?: string;
   /** A popup reserved synchronously by the initiating click handler. */
   preopenedWindow?: Window | null;
@@ -1276,7 +1277,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     (function() {
       const fitToContent = ${fitToContent ? "true" : "false"};
       if (fitToContent) document.body.classList.add('fit-content-mode');
-      const autoDownloadPdf = ${options.autoDownloadPdf ? "true" : "false"};
+      const shouldPreparePdfExport = ${options.preparePdfExport ? "true" : "false"};
       const selOrientation = document.getElementById('selOrientation');
       const selPageSize = document.getElementById('selPageSize');
       const selMargin = document.getElementById('selMargin');
@@ -1751,7 +1752,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           });
         });
       }
-      if (autoDownloadPdf) {
+      if (shouldPreparePdfExport) {
         // Prepare the PDF action only after fonts and images have settled.
         // Printing itself must remain behind a real toolbar click so browsers
         // do not reject a delayed window.print() call for missing user activation.
