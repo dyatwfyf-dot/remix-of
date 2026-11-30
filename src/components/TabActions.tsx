@@ -47,6 +47,28 @@ const adaptiveLedgerPrintCss = `
 #tableContainer table.journal-ledger-table thead {
   display: table-header-group !important;
 }
+
+/* رؤوس الجداول مثبتة للتمرير على الشاشة فقط؛ يجب إعادتها للتدفق الطبيعي
+   داخل مستند المعاينة والطباعة حتى لا تتراكب مع عنوان التقرير. */
+#tableContainer table.hafiza-ledger-table thead,
+#tableContainer table.hafiza-ledger-table thead tr,
+#tableContainer table.hafiza-ledger-table thead th,
+#tableContainer table.accounts-ledger-table thead,
+#tableContainer table.accounts-ledger-table thead tr,
+#tableContainer table.accounts-ledger-table thead th,
+#tableContainer table.journal-ledger-table thead,
+#tableContainer table.journal-ledger-table thead tr,
+#tableContainer table.journal-ledger-table thead th {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: auto !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
 #tableContainer table.hafiza-ledger-table tbody tr,
 #tableContainer table.accounts-ledger-table tbody tr,
 #tableContainer table.journal-ledger-table tbody tr {
