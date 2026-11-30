@@ -2820,7 +2820,7 @@ export default function ReportsTab() {
       defaultOrientation: printOrientation,
       defaultPageSize: printPageSize,
       defaultMarginMm: marginMm,
-      autoDownloadPdf: printSettingsIntent === "pdf",
+      preparePdfExport: printSettingsIntent === "pdf",
       downloadFileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
       preopenedWindow,
     });
