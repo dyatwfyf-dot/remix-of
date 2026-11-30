@@ -2830,7 +2830,9 @@ export default function ReportsTab() {
       return;
     }
     if (printSettingsIntent === "pdf") {
-      toast.success("تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
+      toast.success(nativePrinting
+        ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
+        : "تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
     }
     } catch (error) {
       try { preopenedWindow?.close(); } catch {}
