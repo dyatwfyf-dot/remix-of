@@ -92,17 +92,17 @@ const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
   if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status))
-    return "bg-red-200 [&>td]:!bg-red-200";
+    return "academic-status-withdrawn bg-red-200 [&>td]:!bg-red-200";
   if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
-    return "bg-yellow-200 [&>td]:!bg-yellow-200";
+    return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
-    return "bg-green-200 [&>td]:!bg-green-200";
+    return "academic-status-graduate bg-green-200 [&>td]:!bg-green-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
-    return "bg-orange-200 [&>td]:!bg-orange-200";
+    return "academic-status-paused bg-orange-200 [&>td]:!bg-orange-200";
   if (["مؤجل", "مؤجله"].includes(status))
-    return "bg-sky-100 [&>td]:!bg-sky-100";
+    return "academic-status-postponed bg-sky-100 [&>td]:!bg-sky-100";
   if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
-    return "bg-emerald-50 [&>td]:!bg-emerald-50";
+    return "academic-status-active bg-emerald-50 [&>td]:!bg-emerald-50";
   return "";
 };
 const formatValue = (value: unknown, header: string) =>
@@ -1004,6 +1004,20 @@ export default function TraineeFinancialDataTab() {
         font-weight:900 !important;
         border-color:#1e40af !important;
       }
+      /* تمييز مستقل وواضح لرؤوس مجموعات الرسوم في معاينة المتصفح والطباعة. */
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-registration { background:linear-gradient(180deg,#168b83,#075c59) !important; color:#fff !important; border-color:#064e4b !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; color:#fff !important; border-color:#103e62 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; color:#fff !important; border-color:#3d2b67 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; border-color:#683317 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:4px double #17212b !important; border-inline-start:0 !important; box-shadow:inset -2px 0 0 #17212b !important; }
+      /* ألوان الحالة الأكاديمية تتغلب على ألوان خلفيات أعمدة الرسوم حتى يتلون الصف كله. */
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fecaca !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef08a !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td { background:#bbf7d0 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td { background:#fed7aa !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+
       @media print { @page { size:A3 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
