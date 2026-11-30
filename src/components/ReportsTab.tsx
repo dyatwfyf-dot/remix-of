@@ -2469,12 +2469,21 @@ export default function ReportsTab() {
           String(aValue).localeCompare(String(bValue), "ar", { numeric: true, sensitivity: "base" });
         return activeSortDir === "asc" ? comparison : -comparison;
       });
+      const feeStatusTotalRow: ReportRow = {
+        id: "trainee-fee-status-grand-total",
+        trainee: "الإجمالي الكلي",
+        paidAmount: sortedTraineeRows.reduce((sum, row) => sum + amountValue(row.paidAmount), 0),
+        unpaidAmount: sortedTraineeRows.reduce((sum, row) => sum + amountValue(row.unpaidAmount), 0),
+        summaryLevel: "total",
+        total: "نعم",
+      };
       return [
         ...visibleSummaryRows.map((summary) => ({
           ...summary,
           statusSummaryCount: allTraineeRows.filter((row) => row.statusKey === summary.statusKey).length,
         })),
         ...sortedTraineeRows,
+        ...(sortedTraineeRows.length ? [feeStatusTotalRow] : []),
       ];
     }
     
@@ -2534,9 +2543,14 @@ export default function ReportsTab() {
       0
     );
     
-    return orderedRows.map((row) => {
+    const normalizedRows = orderedRows.map((row) => {
       if (row.summaryLevel === "total" || row.total === "نعم") {
-        return { ...row, amount: visibleAmountTotal };
+        return {
+          ...row,
+          amount: visibleAmountTotal,
+          income: row.income === undefined ? row.income : filtered.reduce((sum, item) => sum + amountValue(item.income), 0),
+          expense: row.expense === undefined ? row.expense : filtered.reduce((sum, item) => sum + amountValue(item.expense), 0),
+        };
       }
       
       // عند وجود التفاصيل، حدّث المجاميع الفرعية التابعة لها أيضاً بعد الحذف.
@@ -2571,6 +2585,49 @@ export default function ReportsTab() {
       }
       return row;
     });
+
+    // أضف إجمالياً مالياً عاماً للتقارير التي تحتوي على مبالغ ولا تملك صف إجمالي أصلياً.
+    // يُحتسب من الصفوف الظاهرة بعد التصفية والحذف، ويستبعد الرصيد الافتتاحي والصفوف الملخصة.
+    const financialDetailRows = filtered.filter((row) =>
+      row.summaryLevel !== "opening" &&
+      !String(row.description || "").includes("الرصيد الافتتاحي") &&
+      row.summaryLevel !== "total" &&
+      row.summaryLevel !== "signature" &&
+      row.total !== "نعم" &&
+      row.summaryLevel !== "status-summary" &&
+      row.summaryLevel !== "fee" &&
+      row.summaryLevel !== "period" &&
+      row.summaryLevel !== "trainee-name-total" &&
+      row.summaryLevel !== "trainee-fee-total" &&
+      row.summaryLevel !== "trainee-fee-roster"
+    );
+    const sumField = (field: "amount" | "income" | "expense") =>
+      financialDetailRows.reduce((sum, row) => sum + amountValue(row[field]), 0);
+    let generatedTotal: ReportRow | null = null;
+
+    if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source) && financialDetailRows.length > 0) {
+      generatedTotal = {
+        id: `financial-grand-total-${source}`,
+        description: "الإجمالي الكلي",
+        item: "الإجمالي الكلي",
+        category: "الإجمالي الكلي",
+        amount: ["hafiza", "revenue", "combined"].includes(source) ? sumField("amount") : undefined,
+        income: ["hafiza", "account", "combined"].includes(source) ? sumField("income") : undefined,
+        expense: ["account", "expenses", "combined"].includes(source) ? sumField("expense") : undefined,
+        summaryLevel: "total",
+        total: "نعم",
+      };
+    } else if (source === "trainee" && totalSourceRows.length > 0) {
+      generatedTotal = {
+        id: "trainee-payments-grand-total",
+        description: "الإجمالي الكلي",
+        amount: visibleAmountTotal,
+        summaryLevel: "total",
+        total: "نعم",
+      };
+    }
+
+    return generatedTotal ? [...normalizedRows, generatedTotal] : normalizedRows;
   }, [reportRows, sortColumn, sortDirection, source, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
   
   const reportIssuedAt = new Date();
@@ -2608,15 +2665,22 @@ export default function ReportsTab() {
     )
     .map((col) => col.key);
   const isLoanOrCustody = source === "youssefLoan" || source === "tawfiqCustody";
-  const actionRows = isLoanOrCustody ?
-    processedRows.filter((row) => row.summaryLevel !== "opening" && row.summaryLevel !== "total" && row.summaryLevel !== "signature") :
-    source === "traineeFeeStatus" ? processedRows.filter((row) => row.summaryLevel !== "status-summary") :
-    processedRows;
+  const actionRows = source === "traineeFeeStatus" ?
+    processedRows.filter((row) => row.summaryLevel !== "status-summary" && row.summaryLevel !== "total") :
+    processedRows.filter((row) =>
+      row.summaryLevel !== "opening" &&
+      row.summaryLevel !== "total" &&
+      row.summaryLevel !== "signature" &&
+      row.total !== "نعم"
+    );
   
   const displayRows = useMemo(() => processedRows, [processedRows]);
-  const reportRecordCount = source === "traineeFeeStatus" ?
-    displayRows.filter((row) => row.summaryLevel !== "status-summary").length :
-    displayRows.length;
+  const reportRecordCount = displayRows.filter((row) =>
+    row.summaryLevel !== "status-summary" &&
+    row.summaryLevel !== "total" &&
+    row.summaryLevel !== "signature" &&
+    row.total !== "نعم"
+  ).length;
   
   const activeSortColumn = source === "trainee" ? traineeSortColumn : sortColumn;
   const activeSortDirection = source === "trainee" ? traineeSortDirection : sortDirection;
@@ -3306,7 +3370,7 @@ export default function ReportsTab() {
         
         <div className="reports-table-panel p-3 sm:p-4">
           <div className="reports-table-scroll">
-            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? "reports-custody-print-table" : ""}`} style={{ tableLayout: "auto" }}>
+            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? `reports-custody-print-table ${source === "youssefLoan" ? "reports-youssef-loan-table" : "reports-tawfiq-custody-table"}` : ""}`} style={{ tableLayout: "auto" }}>
               <thead>
                 <>
                   <tr className="reports-custody-title-row">
@@ -3346,7 +3410,7 @@ export default function ReportsTab() {
                           }
                         }
                       }}
-                      className={`cursor-pointer border border-black px-2 py-2 font-black hover:bg-[#e6b800] ${numericKeys.includes(col.key) ? "reports-numeric-cell" : ["description", "name", "trainee", "specialty", "notes", "item"].includes(col.key) ? "reports-text-cell" : ""}`}
+                      className={`cursor-pointer border border-black px-2 py-2 font-black hover:bg-[#e6b800] ${numericKeys.includes(col.key) ? "reports-numeric-cell" : ["description", "name", "trainee", "specialty", "notes", "item"].includes(col.key) ? "reports-text-cell" : ""} ${isLoanOrCustody && col.key === "amount" ? "reports-custody-amount-header" : ""}`}
                     >
                       <div className="flex items-center justify-center gap-1">
                         <span className="reports-header-label" title={col.label}>{col.label}</span>
@@ -3376,7 +3440,7 @@ export default function ReportsTab() {
                     const isTotal = row.summaryLevel === "total" || row.total === "نعم";
                      const grandTotalLabel = String(row.description ?? row.category ?? row.item ?? "").trim();
                      const isGrandTotal = isTotal && grandTotalLabel.includes("الإجمالي الكلي");
-                     const isMergedGrandTotal = isGrandTotal && amountColumnIndex >= 0;
+                     const isMergedGrandTotal = isGrandTotal && amountColumnIndex >= 0 && !["hafiza", "combined"].includes(source);
                     const isSignature = row.summaryLevel === "signature";
                     const isTraineeDetail = source === "trainee" && row.displayType === "تفصيلي";
                     const isTraineeAnnualTotal = source === "trainee" && row.summaryLevel === "trainee-name-total";
@@ -3646,7 +3710,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
 
                           if (isEditableCustodyRow && col.key === "amount") {
                             return (
-                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell">
+                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell" style={{ minWidth: 112, width: 112 }}>
                                 <input
                                   type="text"
                                   inputMode="numeric"
@@ -3734,7 +3798,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
               </tbody>
             </table>
           </div>
-          {isLoanOrCustody && displayRows.some((row) => row.summaryLevel === "signature") && (
+          {isLoanOrCustody && (
             <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
               <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
                 <div className="signature-person">
