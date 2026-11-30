@@ -755,9 +755,14 @@ const custodyPortraitPrintCss = `
     line-height:var(--print-cell-line-height, 1.45)!important; 
   }
 
-  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th { padding:4px 3px!important; font-size:15px!important; 
-  white-space:normal!important; overflow-wrap
-:anywhere!important; }
+  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th {
+    min-width:10mm!important;
+    max-width:none!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
   #tableContainer table.reports-custody-print-table tbody > tr > td {
     width:auto!important;
     min-width:0!important;
@@ -976,8 +981,6 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("hyphens", "none", "important");
         printCell.style.setProperty("min-width", "10mm", "important");
         printCell.style.setProperty("max-width", "none", "important");
-        printCell.style.setProperty("font-size", "13px", "important");
-        printCell.style.setProperty("line-height", "1.25", "important");
         printCell.querySelectorAll<HTMLElement>(".reports-header-label").forEach((element) => {
           element.style.setProperty("display", "block", "important");
           element.style.setProperty("min-width", "0", "important");
@@ -999,7 +1002,6 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("overflow-wrap", "anywhere", "important");
         printCell.style.setProperty("min-width", "0", "important");
         printCell.style.setProperty("max-width", "100%", "important");
-        printCell.style.setProperty("line-height", "1.25", "important");
         printCell.querySelectorAll < HTMLElement > ("div, span").forEach((element) => {
           element.style.setProperty("display", "block", "important");
           element.style.setProperty("width", "100%", "important");
