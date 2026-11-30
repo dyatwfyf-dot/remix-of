@@ -231,3 +231,18 @@
   background:#fcf5ef !important;
   border-color:#edc9ae !important;
 }
+
+
+/* فواصل عمودية مستمرة بين مجموعات الرسوم من رأس المجموعة حتى آخر صف. */
+.mizan-trainee-financial-tab .trainee-data-table .fee-group-start {
+  border-right: 4px double #17212b !important;
+  box-shadow: inset -2px 0 0 #17212b !important;
+}
+
+/* لون الحالة الأكاديمية يطبق على كامل الصف، بما في ذلك أعمدة الرسوم والعمود المثبت. */
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-withdrawn > td { background:#fecaca !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-dismissed > td { background:#fef08a !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-graduate > td { background:#bbf7d0 !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-paused > td { background:#fed7aa !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-postponed > td { background:#e0f2fe !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-active > td { background:#d1fae5 !important; }
