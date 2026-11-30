@@ -2979,6 +2979,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     margin:0 auto;
     padding:15mm 14mm 0;
     border:2px solid #1d3a52;
+    border-bottom:0;
     background:#ffffff;
     color:#151515;
     direction:rtl;
@@ -2998,6 +2999,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     inset:3mm;
     z-index:0;
     border:1px solid #b18c4e;
+    border-bottom:0;
     pointer-events:none;
    }
    #tableContainer .fee-demand-letter > * {
