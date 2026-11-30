@@ -255,7 +255,9 @@ export default function TabActions({
         toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
         return;
       }
-      toast.success("تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
+      toast.success(nativePrinting
+        ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
+        : "تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
     } catch (err) {
       try { preopenedWindow?.close(); } catch {}
       console.error("PDF export error:", err);
