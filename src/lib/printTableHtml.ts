@@ -202,13 +202,27 @@ export const tablePrintStyles = `
     font-family: ${reportDataFontStack} !important;
   }
 
-  .custody-date-row td {
+  .doc-title-block {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .custody-date-block {
+    display: block !important;
+    width: 100% !important;
     padding: 5px 8px !important;
+    margin: 0 0 4px !important;
     border: 1px solid #b77900 !important;
     background: linear-gradient(180deg, #fff8c9 0%, #ffe36a 55%, #f5b900 100%) !important;
     color: #513900 !important;
+    text-align: center !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
   .custody-date-line {
     text-align: center;
@@ -595,7 +609,7 @@ background: transparent !important;
     tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
       break-inside:avoid !important; page-break-inside:avoid !important;
     }
-    .report-letterhead-block, .doc-title-row, .custody-date-row {
+    .report-letterhead-block, .doc-title-block, .custody-date-block {
       break-inside:avoid !important; page-break-inside:avoid !important;
       break-after:avoid !important; page-break-after:avoid !important;
     }
@@ -756,10 +770,12 @@ export function buildTableHtml(opts: {
   const titleLines = String(title || "").split(/\r?\n/);
   const reportHeading = titleLines.shift() || "";
   const custodyDateLine = titleLines.join(" ").trim();
-  const titleRow = `<tr class="doc-title-row"><td colspan="${columns.length + indexColumnCount}" class="doc-title-cell">
+  // يجب أن تكون ترويسة التقرير خارج الجدول؛ وضعها داخل tbody يجعل thead
+  // المتكرر للطباعة يظهر قبل العنوان، لأن المتصفح يعيد thead أعلى كل صفحة.
+  const titleBlock = `<div class="doc-title-block">
     <h1 class="report-title">${escapeHtml(reportHeading)}</h1>
     ${isCustodyReport ? "" : `<div class="sub">${escapeHtml(sub)}</div>`}
-  </td></tr>${isCustodyReport && custodyDateLine ? `<tr class="custody-date-row"><td colspan="${columns.length + indexColumnCount}"><div class="custody-date-line">${escapeHtml(custodyDateLine)}</div></td></tr>` : ""}`;
+  </div>${isCustodyReport && custodyDateLine ? `<div class="custody-date-block"><div class="custody-date-line">${escapeHtml(custodyDateLine)}</div></div>` : ""}`;
 
   // بناء صف الرؤوس
   const head = `<tr>${includeIndexColumn ? '<th class="idx numeric-cell serial-number-column" data-col-key="idx" data-col-name="م">م</th>' : ""}${columns
@@ -894,5 +910,5 @@ export function buildTableHtml(opts: {
         : bodyWithSpacer + totalRow)
     : bodyWithSpacer;
 
-  return `<table class="reports-data-table${tableClassName ? " " + tableClassName : ""}"><thead>${head}</thead><tbody>${titleRow}${bodyWithTotal}</tbody></table>`;
+  return `${titleBlock}<table class="reports-data-table${tableClassName ? " " + tableClassName : ""}"><thead>${head}</thead><tbody>${bodyWithTotal}</tbody></table>`;
 }
