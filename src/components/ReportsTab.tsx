@@ -2605,7 +2605,7 @@ export default function ReportsTab() {
       financialDetailRows.reduce((sum, row) => sum + amountValue(row[field]), 0);
     let generatedTotal: ReportRow | null = null;
 
-    if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source)) {
+    if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source) && financialDetailRows.length > 0) {
       generatedTotal = {
         id: `financial-grand-total-${source}`,
         description: "الإجمالي الكلي",
@@ -2665,15 +2665,22 @@ export default function ReportsTab() {
     )
     .map((col) => col.key);
   const isLoanOrCustody = source === "youssefLoan" || source === "tawfiqCustody";
-  const actionRows = isLoanOrCustody ?
-    processedRows.filter((row) => row.summaryLevel !== "opening" && row.summaryLevel !== "total" && row.summaryLevel !== "signature") :
-    source === "traineeFeeStatus" ? processedRows.filter((row) => row.summaryLevel !== "status-summary") :
-    processedRows;
+  const actionRows = source === "traineeFeeStatus" ?
+    processedRows.filter((row) => row.summaryLevel !== "status-summary" && row.summaryLevel !== "total") :
+    processedRows.filter((row) =>
+      row.summaryLevel !== "opening" &&
+      row.summaryLevel !== "total" &&
+      row.summaryLevel !== "signature" &&
+      row.total !== "نعم"
+    );
   
   const displayRows = useMemo(() => processedRows, [processedRows]);
-  const reportRecordCount = source === "traineeFeeStatus" ?
-    displayRows.filter((row) => row.summaryLevel !== "status-summary").length :
-    displayRows.length;
+  const reportRecordCount = displayRows.filter((row) =>
+    row.summaryLevel !== "status-summary" &&
+    row.summaryLevel !== "total" &&
+    row.summaryLevel !== "signature" &&
+    row.total !== "نعم"
+  ).length;
   
   const activeSortColumn = source === "trainee" ? traineeSortColumn : sortColumn;
   const activeSortDirection = source === "trainee" ? traineeSortDirection : sortDirection;
