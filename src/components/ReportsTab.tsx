@@ -2925,9 +2925,10 @@ export default function ReportsTab() {
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    min-height:277mm;
+    min-height:0;
+    height:auto;
     margin:0 auto;
-    padding:15mm 14mm 0;
+    padding:9mm 12mm 7mm;
     border:2px solid #1d3a52;
     background:#ffffff;
     color:#151515;
@@ -2971,7 +2972,7 @@ export default function ReportsTab() {
     display:flex;
     align-items:center;
     gap:2mm;
-    margin:6mm 0 11mm;
+    margin:4mm 0 6mm;
     color:#34495a;
     font-size:13px;
     line-height:1.7;
@@ -3014,7 +3015,7 @@ export default function ReportsTab() {
     white-space:nowrap;
    }
    #tableContainer .letter-greeting {
-    margin:3mm 0 7mm;
+    margin:2mm 0 4mm;
     color:#1d3a52;
     font-size:15px;
     font-weight:800;
@@ -3022,8 +3023,8 @@ export default function ReportsTab() {
     text-align:center;
    }
    #tableContainer .letter-subject {
-    margin:0 0 8mm;
-    padding:3.5mm 5mm;
+    margin:0 0 4mm;
+    padding:2mm 4mm;
     border-top:1px solid #dfd6c5;
     border-right:4px solid #b18c4e;
     border-bottom:1px solid #dfd6c5;
@@ -3036,7 +3037,7 @@ export default function ReportsTab() {
    }
    #tableContainer .letter-subject .subject-label { color:#775a2c; }
    #tableContainer .letter-body {
-    margin:0 0 7mm;
+    margin:0 0 4mm;
     color:#151515;
     font-size:15px;
     font-weight:650;
@@ -3047,8 +3048,8 @@ export default function ReportsTab() {
     widows:3;
    }
    #tableContainer .letter-warning {
-    margin:0 0 8mm;
-    padding:2mm 4mm;
+    margin:0 0 4mm;
+    padding:1.5mm 3mm;
     border-right:3px solid #8c7042;
     background:#fbfaf6;
     color:#151515;
@@ -3058,7 +3059,7 @@ export default function ReportsTab() {
     text-align:justify;
    }
    #tableContainer .letter-thanks {
-    margin:10mm 0 0;
+    margin:5mm 0 0;
     color:#1d3a52;
     font-size:14.5px;
     font-weight:850;
@@ -3069,8 +3070,8 @@ export default function ReportsTab() {
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     align-items:stretch;
-    gap:8mm;
-    margin-top:20mm;
+    gap:5mm;
+    margin-top:9mm;
     text-align:center;
     break-inside:avoid;
     page-break-inside:avoid;
@@ -3078,10 +3079,10 @@ export default function ReportsTab() {
    #tableContainer .letter-signatures .signature-block {
     display:flex;
     min-width:0;
-    min-height:31mm;
+    min-height:20mm;
     flex-direction:column;
     align-items:center;
-    gap:2.5mm;
+    gap:1.5mm;
     break-inside:avoid;
     page-break-inside:avoid;
    }
@@ -3094,7 +3095,7 @@ export default function ReportsTab() {
    }
    #tableContainer .signature-name {
     display:flex;
-    min-height:11mm;
+    min-height:7mm;
     align-items:center;
     justify-content:center;
     color:#151515;
@@ -3105,11 +3106,15 @@ export default function ReportsTab() {
    #tableContainer .signature-line {
     display:block;
     width:78%;
-    height:8mm;
+    height:5mm;
     margin:auto auto 0;
     border-bottom:1px solid #263746;
    }
+   /* The browser preview adds page padding for tables; this letter already
+      owns its A4 inset, so remove the wrapper padding to prevent a false overflow. */
    @media print {
+    #paperContainer.sheet-paper { padding:0 !important; }
+    #tableContainer { padding:0 !important; }
     #tableContainer .fee-demand-letter {
      color:#000000!important;
      background:#ffffff!important;
