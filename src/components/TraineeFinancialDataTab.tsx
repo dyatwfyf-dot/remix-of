@@ -92,17 +92,17 @@ const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
   if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status))
-    return "bg-red-200 [&>td]:!bg-red-200";
+    return "academic-status-withdrawn bg-red-200 [&>td]:!bg-red-200";
   if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
-    return "bg-yellow-200 [&>td]:!bg-yellow-200";
+    return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
-    return "bg-green-200 [&>td]:!bg-green-200";
+    return "academic-status-graduate bg-green-200 [&>td]:!bg-green-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
-    return "bg-orange-200 [&>td]:!bg-orange-200";
+    return "academic-status-paused bg-orange-200 [&>td]:!bg-orange-200";
   if (["مؤجل", "مؤجله"].includes(status))
-    return "bg-sky-100 [&>td]:!bg-sky-100";
+    return "academic-status-postponed bg-sky-100 [&>td]:!bg-sky-100";
   if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
-    return "bg-emerald-50 [&>td]:!bg-emerald-50";
+    return "academic-status-active bg-emerald-50 [&>td]:!bg-emerald-50";
   return "";
 };
 const formatValue = (value: unknown, header: string) =>
