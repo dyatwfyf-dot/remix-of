@@ -1004,6 +1004,20 @@ export default function TraineeFinancialDataTab() {
         font-weight:900 !important;
         border-color:#1e40af !important;
       }
+      /* تمييز مستقل وواضح لرؤوس مجموعات الرسوم في معاينة المتصفح والطباعة. */
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-registration { background:linear-gradient(180deg,#168b83,#075c59) !important; color:#fff !important; border-color:#064e4b !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; color:#fff !important; border-color:#103e62 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; color:#fff !important; border-color:#3d2b67 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; border-color:#683317 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:4px double #17212b !important; border-inline-start:0 !important; box-shadow:inset -2px 0 0 #17212b !important; }
+      /* ألوان الحالة الأكاديمية تتغلب على ألوان خلفيات أعمدة الرسوم حتى يتلون الصف كله. */
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fecaca !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef08a !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td { background:#bbf7d0 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td { background:#fed7aa !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+
       @media print { @page { size:A3 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
