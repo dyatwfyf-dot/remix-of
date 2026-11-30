@@ -246,7 +246,7 @@ export default function TabActions({
         defaultOrientation: orientation,
         defaultPageSize: "A4",
         ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
-        autoDownloadPdf: true,
+        preparePdfExport: true,
         downloadFileName: `${fileName}-${reportDate || new Date().toISOString().slice(0, 10)}.pdf`,
         preopenedWindow,
       });
@@ -255,7 +255,9 @@ export default function TabActions({
         toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
         return;
       }
-      toast.success("تم فتح واجهة تصدير PDF؛ اختر «حفظ كملف PDF» لإتمام الحفظ");
+      toast.success(nativePrinting
+        ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
+        : "تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
     } catch (err) {
       try { preopenedWindow?.close(); } catch {}
       console.error("PDF export error:", err);
