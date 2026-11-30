@@ -648,6 +648,7 @@ const reportsTabPrintTypographyCss = `
   font-size:22px!important;
   font-weight:1000!important;
 }
+/* The total-row background is blue, so keep both cells and their nested text white. */
 #tableContainer table.reports-data-table tbody tr.total-row>td,
 #tableContainer table.reports-data-table tbody tr.report-grand-total-row>td,
 #tableContainer table.reports-fee-status-table tbody tr.total-row>td,
@@ -656,7 +657,9 @@ const reportsTabPrintTypographyCss = `
 #tableContainer table.reports-custody-print-table tbody tr.report-grand-total-row>td,
 #tableContainer table.reports-trainee-payment-table tbody tr.total-row>td,
 #tableContainer table.reports-trainee-payment-table tbody tr.report-grand-total-row>td {
-  color:#000000!important;
+  background:#0871ce!important;
+  background-color:#0871ce!important;
+  color:#ffffff!important;
   font-weight:900!important;
 }
 #tableContainer table.reports-data-table tbody tr.total-row>td *,
@@ -667,7 +670,8 @@ const reportsTabPrintTypographyCss = `
 #tableContainer table.reports-custody-print-table tbody tr.report-grand-total-row>td *,
 #tableContainer table.reports-trainee-payment-table tbody tr.total-row>td *,
 #tableContainer table.reports-trainee-payment-table tbody tr.report-grand-total-row>td * {
-  color:#000000!important;
+  background:transparent!important;
+  color:#ffffff!important;
   font-weight:900!important;
 }
 `;
@@ -2730,11 +2734,14 @@ export default function ReportsTab() {
    #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; 
    max-width: auto!important; overflow:visible!important; }
    #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; }
-   #tableContainer table.reports-data-table tr, #tableContainer table.reports-data-table th, #tableContainer table.reports-data-table td, #tableContainer table.reports-data-table .pdf-cell-text { page-break-inside:avoid!important; break-inside:avoid!important; font-size:var(--print-cell-font-size,16px)!important; line-height:var(--print-cell-line-height, 1.45)!important; }
+   /* Keep each record together without forbidding browsers from fragmenting an unusually tall cell. */
+   #tableContainer table.reports-data-table tbody > tr { page-break-inside:avoid!important; break-inside:avoid-page!important; }
+   #tableContainer table.reports-data-table th,
+   #tableContainer table.reports-data-table td,
+   #tableContainer table.reports-data-table .pdf-cell-text { font-size:var(--print-cell-font-size,16px)!important; line-height:var(--print-cell-line-height,1.45)!important; }
 
    #tableContainer table.reports-data-table thead { display:table-header-group!important; }
    #tableContainer table.reports-data-table tbody { display:table-row-group!important; }
-   #tableContainer table.reports-data-table tr, #tableContainer table.reports-data-table th, #tableContainer table.reports-data-table td, #tableContainer table.reports-data-table .pdf-cell-text { page-break-inside:avoid!important; break-inside:avoid!important; font-size:var(--print-cell-font-size,16px)!important; line-height:var(--print-cell-line-height,1.45)!important; }
    #tableContainer table.reports-data-table th, #tableContainer table.reports-data-table td { min-width:0!important; max-width:100%!important; overflow-wrap:anywhere!important; }
    #tableContainer table.reports-data-table tr.reports-bank-pending-row>td { background:#fff4cc!important; background-color:#fff4cc!important; color:#000000!important; font-weight:800!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
    #tableContainer .reports-unpaid-name-grid { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; justify-items:center!important; align-items:center!important; gap:3mm 4mm!important; width:100%!important; direction:rtl!important; }
@@ -2823,7 +2830,7 @@ export default function ReportsTab() {
       return;
     }
     if (printSettingsIntent === "pdf") {
-      toast.success("تم فتح نافذة حفظ PDF؛ اختر «حفظ كملف PDF» لإتمام الحفظ");
+      toast.success("تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
     }
     } catch (error) {
       try { preopenedWindow?.close(); } catch {}
