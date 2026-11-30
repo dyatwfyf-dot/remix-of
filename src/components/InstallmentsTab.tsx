@@ -45,7 +45,7 @@ import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { useReportDate } from "@/lib/reportDate";
 import { reportLetterheadHtml } from "@/lib/printTableHtml";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
-import { reportArabicFontFacesCss, reportArabicFontStack } from "@/lib/reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 import {
   addReportHeader,
   appendRows,
@@ -2968,39 +2968,212 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       </footer>
     </article>`;
     const finalCss = `
-      @page { size:A4 portrait; margin:10mm; }
-      #tableContainer .fee-demand-letter {
-        position:relative; isolation:isolate; box-sizing:border-box; width:100%; max-width:100%; min-height:277mm;
-        margin:0 auto; padding:15mm 14mm 0; border:2px solid #1d3a52; background:#fff; color:#151515;
-        direction:rtl; text-align:right; font-family:${reportArabicFontStack}; font-size:15px; line-height:2.05;
-        overflow-wrap:anywhere; print-color-adjust:exact; -webkit-print-color-adjust:exact; break-inside:avoid; page-break-inside:avoid;
-      }
-      #tableContainer .fee-demand-letter::before { content:""; position:absolute; inset:3mm; z-index:0; border:1px solid #b18c4e; pointer-events:none; }
-      #tableContainer .fee-demand-letter > * { position:relative; z-index:1; box-sizing:border-box; }
-      #tableContainer .letter-heading { margin:0; text-align:center; }
-      #tableContainer .letter-title { margin:0; padding:0 0 5mm; border-bottom:3px solid #b18c4e; color:#1d3a52; text-align:center; font-family:${reportArabicFontStack}; font-size:19px; font-weight:950; line-height:1.55; }
-      #tableContainer .letter-date { display:flex; align-items:center; gap:2mm; margin:6mm 0 11mm; color:#34495a; font-size:13px; line-height:1.7; text-align:left; }
-      #tableContainer .letter-date .date-label { font-weight:800; }
-      #tableContainer .letter-date .date-value { font-weight:700; }
-      #tableContainer .letter-recipient { display:flex; align-items:baseline; justify-content:space-between; gap:12mm; width:100%; margin:0 0 5mm; color:#151515; font-size:16px; font-weight:750; line-height:2; text-align:right; }
-      #tableContainer .recipient-identity { display:inline-flex; flex:0 1 auto; align-items:baseline; gap:2mm; min-width:0; white-space:nowrap; }
-      #tableContainer .recipient-name { display:inline-block; margin:0; padding:0 1mm 1mm; border-bottom:1px dotted #778899; font-weight:950; }
-      #tableContainer .recipient-honorific { flex:0 0 auto; margin-inline-start:auto; text-align:left; white-space:nowrap; }
-      #tableContainer .letter-greeting { margin:3mm 0 7mm; color:#1d3a52; font-size:15px; font-weight:800; line-height:1.9; text-align:center; }
-      #tableContainer .letter-subject { margin:0 0 8mm; padding:3.5mm 5mm; border-top:1px solid #dfd6c5; border-right:4px solid #b18c4e; border-bottom:1px solid #dfd6c5; background:#f8f6f0; color:#1d3042; font-size:15.5px; font-weight:950; line-height:1.9; text-align:center; }
-      #tableContainer .letter-subject .subject-label { color:#775a2c; }
-      #tableContainer .letter-body { margin:0 0 7mm; color:#151515; font-size:15px; font-weight:650; line-height:2.2; text-align:justify; text-justify:inter-word; orphans:3; widows:3; }
-      #tableContainer .letter-warning { margin:0 0 8mm; padding:2mm 4mm; border-right:3px solid #8c7042; background:#fbfaf6; color:#151515; font-size:14.5px; font-weight:800; line-height:2.1; text-align:justify; }
-      #tableContainer .letter-thanks { margin:10mm 0 0; color:#1d3a52; font-size:14.5px; font-weight:850; line-height:2; text-align:center; }
-      #tableContainer .letter-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:8mm; margin-top:20mm; text-align:center; break-inside:avoid; page-break-inside:avoid; }
-      #tableContainer .letter-signatures .signature-block { display:flex; min-width:0; min-height:31mm; flex-direction:column; align-items:center; gap:2.5mm; break-inside:avoid; page-break-inside:avoid; }
-      #tableContainer .signature-role { display:block; color:#1d3a52; font-size:13.5px; font-weight:900; line-height:1.6; }
-      #tableContainer .signature-name { display:flex; min-height:11mm; align-items:center; justify-content:center; color:#151515; font-size:13px; font-weight:850; line-height:1.65; }
-      #tableContainer .signature-line { display:block; width:78%; height:8mm; margin:auto auto 0; border-bottom:1px solid #263746; }
-      @media print {
-        #tableContainer .fee-demand-letter { color:#000!important; background:#fff!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-        #tableContainer .fee-demand-letter .letter-title,#tableContainer .fee-demand-letter .letter-greeting,#tableContainer .fee-demand-letter .letter-thanks,#tableContainer .fee-demand-letter .signature-role { color:#1d3a52!important; }
-      }`;
+   @page { size:A4 portrait; margin:10mm; }
+   #tableContainer .fee-demand-letter {
+    position:relative;
+    isolation:isolate;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-height:277mm;
+    margin:0 auto;
+    padding:15mm 14mm 0;
+    border:2px solid #1d3a52;
+    background:#ffffff;
+    color:#151515;
+    direction:rtl;
+    text-align:right;
+    font-family:${reportArabicFontStack};
+    font-size:15px;
+    line-height:2.05;
+    overflow-wrap:anywhere;
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+    break-inside:avoid;
+    page-break-inside:avoid;
+   }
+   #tableContainer .fee-demand-letter::before {
+    content:"";
+    position:absolute;
+    inset:3mm;
+    z-index:0;
+    border:1px solid #b18c4e;
+    pointer-events:none;
+   }
+   #tableContainer .fee-demand-letter > * {
+    position:relative;
+    z-index:1;
+    box-sizing:border-box;
+   }
+   #tableContainer .letter-heading { margin:0; text-align:center; }
+   #tableContainer .letter-title {
+    margin:0;
+    padding:0 0 5mm;
+    border-bottom:3px solid #b18c4e;
+    color:#1d3a52;
+    text-align:center;
+    font-family:${reportHeadingFontStack};
+    font-size:19px;
+    font-weight:950;
+    line-height:1.55;
+   }
+   #tableContainer .letter-date {
+    display:flex;
+    align-items:center;
+    gap:2mm;
+    margin:6mm 0 11mm;
+    color:#34495a;
+    font-size:13px;
+    line-height:1.7;
+    text-align:left;
+   }
+   #tableContainer .letter-date .date-label { font-weight:800; }
+   #tableContainer .letter-date .date-value { font-weight:700; }
+   #tableContainer .letter-recipient {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12mm;
+    width:100%;
+    margin:0 0 5mm;
+    color:#151515;
+    font-size:16px;
+    font-weight:750;
+    line-height:2;
+    text-align:right;
+   }
+   #tableContainer .recipient-identity {
+    display:inline-flex;
+    flex:0 1 auto;
+    align-items:baseline;
+    gap:2mm;
+    min-width:0;
+    white-space:nowrap;
+   }
+   #tableContainer .recipient-name {
+    display:inline-block;
+    margin:0;
+    padding:0 1mm 1mm;
+    border-bottom:1px dotted #778899;
+    font-weight:950;
+   }
+   #tableContainer .recipient-honorific {
+    flex:0 0 auto;
+    margin-inline-start:auto;
+    text-align:left;
+    white-space:nowrap;
+   }
+   #tableContainer .letter-greeting {
+    margin:3mm 0 7mm;
+    color:#1d3a52;
+    font-size:15px;
+    font-weight:800;
+    line-height:1.9;
+    text-align:center;
+   }
+   #tableContainer .letter-subject {
+    margin:0 0 8mm;
+    padding:3.5mm 5mm;
+    border-top:1px solid #dfd6c5;
+    border-right:4px solid #b18c4e;
+    border-bottom:1px solid #dfd6c5;
+    background:#f8f6f0;
+    color:#1d3042;
+    font-size:15.5px;
+    font-weight:950;
+    line-height:1.9;
+    text-align:center;
+   }
+   #tableContainer .letter-subject .subject-label { color:#775a2c; }
+   #tableContainer .letter-body {
+    margin:0 0 7mm;
+    color:#151515;
+    font-size:15px;
+    font-weight:650;
+    line-height:2.2;
+    text-align:justify;
+    text-justify:inter-word;
+    orphans:3;
+    widows:3;
+   }
+   #tableContainer .letter-warning {
+    margin:0 0 8mm;
+    padding:2mm 4mm;
+    border-right:3px solid #8c7042;
+    background:#fbfaf6;
+    color:#151515;
+    font-size:14.5px;
+    font-weight:800;
+    line-height:2.1;
+    text-align:justify;
+   }
+   #tableContainer .letter-thanks {
+    margin:10mm 0 0;
+    color:#1d3a52;
+    font-size:14.5px;
+    font-weight:850;
+    line-height:2;
+    text-align:center;
+   }
+   #tableContainer .letter-signatures {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    gap:8mm;
+    margin-top:20mm;
+    text-align:center;
+    break-inside:avoid;
+    page-break-inside:avoid;
+   }
+   #tableContainer .letter-signatures .signature-block {
+    display:flex;
+    min-width:0;
+    min-height:31mm;
+    flex-direction:column;
+    align-items:center;
+    gap:2.5mm;
+    break-inside:avoid;
+    page-break-inside:avoid;
+   }
+   #tableContainer .signature-role {
+    display:block;
+    color:#1d3a52;
+    font-size:13.5px;
+    font-weight:900;
+    line-height:1.6;
+   }
+   #tableContainer .signature-name {
+    display:flex;
+    min-height:11mm;
+    align-items:center;
+    justify-content:center;
+    color:#151515;
+    font-size:13px;
+    font-weight:850;
+    line-height:1.65;
+   }
+   #tableContainer .signature-line {
+    display:block;
+    width:78%;
+    height:8mm;
+    margin:auto auto 0;
+    border-bottom:1px solid #263746;
+   }
+   @media print {
+    #tableContainer .fee-demand-letter {
+     color:#000000!important;
+     background:#ffffff!important;
+     -webkit-print-color-adjust:exact!important;
+     print-color-adjust:exact!important;
+    }
+    #tableContainer .fee-demand-letter .letter-title,
+    #tableContainer .fee-demand-letter .letter-greeting,
+    #tableContainer .fee-demand-letter .letter-thanks,
+    #tableContainer .fee-demand-letter .signature-role {
+     color:#1d3a52!important;
+    }
+   }
+  `;
     const opened = openBrowserPrintPreview({
       title, reportDateLabel, tableHtml, contentCss: reportDocumentCss, finalCss,
       defaultOrientation: "portrait", defaultPageSize: "A4", defaultMarginMm: 10, defaultBottomMarginMm: 0,
