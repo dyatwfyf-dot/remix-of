@@ -201,9 +201,9 @@ const isTabValue = (value: string | null): value is Tab =>
   value !== null && tabs.some((tab) => tab.value === value);
 
 const getInitialTab = (): Tab => {
-  if (typeof window === "undefined") return "installments";
+  if (typeof window === "undefined") return "trainee-data";
   const tab = new URLSearchParams(window.location.search).get("tab");
-  return isTabValue(tab) ? tab : "installments";
+  return isTabValue(tab) ? tab : "trainee-data";
 };
 
 // ابدأ تحميل التبويب الافتتاحي فور تحميل الوحدة في المتصفح لتقليل زمن الإقلاع.
@@ -326,10 +326,18 @@ function Index() {
     activeTabRef.current = activeTab;
   }, [activeTab]);
 
+  // Keep the active navigation control visible and synchronized with the rendered panel.
+  useEffect(() => {
+    const activeButton = document.querySelector<HTMLButtonElement>(
+      `[data-tab-value="${activeTab}"]`,
+    );
+    activeButton?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }, [activeTab]);
+
   useEffect(() => {
     const handlePopState = () => {
       const nextTab = new URLSearchParams(window.location.search).get("tab");
-      const tab = isTabValue(nextTab) ? nextTab : "installments";
+      const tab = isTabValue(nextTab) ? nextTab : "trainee-data";
       const historyStack = tabHistoryRef.current;
 
       if (historyStack.length > 1 && historyStack[historyStack.length - 2] === tab) {
@@ -356,14 +364,14 @@ function Index() {
       return true;
     }
 
-    activeTabRef.current = "installments";
-    tabHistoryRef.current = ["installments"];
-    setMountedTabs((current) => current.has("installments") ? current : new Set(current).add("installments"));
-    setActiveTab("installments");
+    activeTabRef.current = "trainee-data";
+    tabHistoryRef.current = ["trainee-data"];
+    setMountedTabs((current) => current.has("trainee-data") ? current : new Set(current).add("trainee-data"));
+    setActiveTab("trainee-data");
     const url = new URL(window.location.href);
     url.searchParams.delete("tab");
     window.history.replaceState(
-      { tab: "installments" },
+      { tab: "trainee-data" },
       "",
       `${url.pathname}${url.search}${url.hash}`,
     );
@@ -391,7 +399,7 @@ function Index() {
     tabHistoryRef.current = [...tabHistoryRef.current, tab];
     setActiveTab(tab);
     const url = new URL(window.location.href);
-    if (tab === "installments") url.searchParams.delete("tab");
+    if (tab === "trainee-data") url.searchParams.delete("tab");
     else url.searchParams.set("tab", tab);
 
     window.history.pushState({ tab }, "", `${url.pathname}${url.search}${url.hash}`);
@@ -478,6 +486,8 @@ function Index() {
                   onFocus={() => preloadTab(tab.value)}
                   onClick={() => handleTabChange(tab.value)}
                   aria-current={isActive ? "page" : undefined}
+                  aria-pressed={isActive}
+                  data-tab-value={tab.value}
                   aria-label={tab.label}
                   className={`app-tab-nav-item relative flex min-h-[104px] w-[100px] shrink-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[22px] border-[3px] border-[#c49a3a] px-2 pb-3 pt-2 text-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#b88b2c] focus:ring-offset-2 sm:min-h-[116px] sm:w-[116px] ${isActive ? "is-active" : ""}`}
                 >
