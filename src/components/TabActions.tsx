@@ -47,6 +47,30 @@ const adaptiveLedgerPrintCss = `
 #tableContainer table.journal-ledger-table thead {
   display: table-header-group !important;
 }
+
+/*
+ * The live ledger tabs use sticky headers for on-screen scrolling.
+ * Sticky positioning must not leak into the isolated preview/print document:
+ * it can pin the column headings to the page top and cover the report title.
+ */
+#tableContainer table.hafiza-ledger-table thead,
+#tableContainer table.accounts-ledger-table thead,
+#tableContainer table.journal-ledger-table thead,
+#tableContainer table.hafiza-ledger-table thead tr,
+#tableContainer table.accounts-ledger-table thead tr,
+#tableContainer table.journal-ledger-table thead tr,
+#tableContainer table.hafiza-ledger-table thead th,
+#tableContainer table.accounts-ledger-table thead th,
+#tableContainer table.journal-ledger-table thead th {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: auto !important;
+  transform: none !important;
+}
 #tableContainer table.hafiza-ledger-table tbody tr,
 #tableContainer table.accounts-ledger-table tbody tr,
 #tableContainer table.journal-ledger-table tbody tr {
