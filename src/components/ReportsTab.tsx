@@ -1160,7 +1160,27 @@ const buildReportsScreenPrintHtml = (
     }
   }
   const shortCustodyShellClass = table.classList.contains("reports-custody-short-report") ? " reports-custody-short-report-shell" : "";
-  return '<div class="reports-print-table-shell' + shortCustodyShellClass + '">' + table.outerHTML + '</div>';
+  const printShell = document.createElement("div");
+  printShell.className = "reports-print-table-shell" + shortCustodyShellClass;
+  printShell.appendChild(table);
+
+  if (isCustodyReport) {
+    const sourceSignatures = sourceTable.closest(".reports-table-panel")?.querySelector(".reports-custody-signatures");
+    if (sourceSignatures) {
+      const signatures = sourceSignatures.cloneNode(true) as HTMLElement;
+      signatures.querySelectorAll<HTMLInputElement>("input").forEach((input) => {
+        const printableValue = document.createElement("span");
+        printableValue.className = input.classList.contains("signature-dept-field")
+          ? "signature-dept-field"
+          : "signature-name-field";
+        printableValue.textContent = input.value;
+        input.replaceWith(printableValue);
+      });
+      printShell.appendChild(signatures);
+    }
+  }
+
+  return printShell.outerHTML;
 };
 
 export default function ReportsTab() {
@@ -3462,38 +3482,8 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                       );
                     }
 
-                    // قسم التوقيعات المدمج أسفل تقارير العهد (في سطر أفقي واحد مدمج)
-                    if (isSignature) {
-                      if (row.id !== "sig-1") return null;
-                      return (
-                        <React.Fragment key="unified-custody-signatures">
-                        <tr aria-hidden="true" className="signature-spacer-row" style={{ height: "3mm" }}>
-                          <td colSpan={colCount} style={{ height: "3mm", padding: 0, border: 0, background: "#ffffff" }} />
-                        </tr>
-                        <tr className="bg-white signature-block-row" style={{ border: 0, outline: 0, boxShadow: "none" }}>
-                          <td colSpan={colCount} className="border-0 bg-white px-0 py-1" style={{ border: 0, outline: 0, boxShadow: "none" }}>
-                            <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
-                              <div className="signature-person">
-                                <input type="text" value={signaturesMeta.sig1Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="الإدارة المالية" title="الشؤون المالية" />
-                                <input type="text" value={signaturesMeta.sig1Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم مدير الشؤون المالية" />
-                                <span className="signature-dotted-line" aria-label="سطر التوقيع" />
-                              </div>
-                              <div className="signature-person">
-                                <input type="text" value={signaturesMeta.sig2Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig2Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="نائب رئيس المجلس" title="نائب رئيس المجلس" />
-                                <input type="text" value={signaturesMeta.sig2Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig2Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم نائب رئيس المجلس" />
-                                <span className="signature-dotted-line" aria-label="سطر التوقيع" />
-                              </div>
-                              <div className="signature-person">
-                                <input type="text" value={signaturesMeta.sig3Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig3Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="رئيس المجلس" title="رئيس المجلس اليمني للاختصاصات الطبية" />
-                                <input type="text" value={signaturesMeta.sig3Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig3Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم رئيس المجلس" />
-                                <span className="signature-dotted-line" aria-label="سطر التوقيع" />
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        </React.Fragment>
-                      );
-                    }
+                    // التوقيعات تُعرض خارج جدول البيانات أسفل حدّه السفلي.
+                    if (isSignature) return null;
 
                      if (isMergedGrandTotal) {
                       return (
@@ -3721,6 +3711,27 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
               </tbody>
             </table>
           </div>
+          {isLoanOrCustody && displayRows.some((row) => row.summaryLevel === "signature") && (
+            <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
+              <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
+                <div className="signature-person">
+                  <input type="text" value={signaturesMeta.sig1Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="الإدارة المالية" title="الشؤون المالية" />
+                  <input type="text" value={signaturesMeta.sig1Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم مدير الشؤون المالية" />
+                  <span className="signature-dotted-line" aria-label="سطر التوقيع" />
+                </div>
+                <div className="signature-person">
+                  <input type="text" value={signaturesMeta.sig2Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig2Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="نائب رئيس المجلس" title="نائب رئيس المجلس" />
+                  <input type="text" value={signaturesMeta.sig2Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig2Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم نائب رئيس المجلس" />
+                  <span className="signature-dotted-line" aria-label="سطر التوقيع" />
+                </div>
+                <div className="signature-person">
+                  <input type="text" value={signaturesMeta.sig3Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig3Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="رئيس المجلس" title="رئيس المجلس اليمني للاختصاصات الطبية" />
+                  <input type="text" value={signaturesMeta.sig3Name} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig3Name: e.target.value }))} data-print-class="signature-name-field" className="signature-name-field" placeholder="اسم المدير" title="اسم رئيس المجلس" />
+                  <span className="signature-dotted-line" aria-label="سطر التوقيع" />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
       {feeDemandTrainee && (
