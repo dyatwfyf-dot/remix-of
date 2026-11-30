@@ -1486,6 +1486,32 @@
     font-weight:1000!important;
   }
 }
+/* Shared column sizing and Arabic heading treatment for both custody reports. */
+.mizan-reports-tab .reports-table-scroll table.reports-youssef-loan-table thead tr.reports-column-header-row th,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row th {
+  min-width:78px!important;
+  padding:7px 5px!important;
+  line-height:1.3!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  hyphens:none!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-youssef-loan-table thead th[data-col-key="amount"],
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead th[data-col-key="amount"] {
+  min-width:112px!important;
+  width:112px!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  text-align:center!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-youssef-loan-table thead th[data-col-key="amount"] .reports-header-label,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead th[data-col-key="amount"] .reports-header-label {
+  display:block!important;
+  white-space:normal!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+}
 @media screen {
   .mizan-reports-tab .reports-table-scroll #reports-table.reports-custody-print-table thead tr.reports-column-header-row > th {
     padding:7px 4px!important;
