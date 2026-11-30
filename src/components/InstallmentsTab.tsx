@@ -2968,24 +2968,25 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       </footer>
     </article>`;
     const finalCss = `
-   @page { size:A4 portrait; margin:10mm; }
+   @page { size:A4 portrait; margin:7mm; }
    #tableContainer .fee-demand-letter {
     position:relative;
     isolation:isolate;
     box-sizing:border-box;
-    width:100%;
-    max-width:100%;
-    min-height:277mm;
+    width:116.28%;
+    max-width:none;
+    min-height:0;
     margin:0 auto;
-    padding:15mm 14mm 0;
+    padding:9mm 11mm 7mm;
+    zoom:0.86;
     border:2px solid #1d3a52;
     background:#ffffff;
     color:#151515;
     direction:rtl;
     text-align:right;
     font-family:${reportArabicFontStack};
-    font-size:15px;
-    line-height:2.05;
+    font-size:13px;
+    line-height:1.65;
     overflow-wrap:anywhere;
     print-color-adjust:exact;
     -webkit-print-color-adjust:exact;
@@ -3008,12 +3009,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
    #tableContainer .letter-heading { margin:0; text-align:center; }
    #tableContainer .letter-title {
     margin:0;
-    padding:0 0 5mm;
+    padding:0 0 3mm;
     border-bottom:3px solid #b18c4e;
     color:#1d3a52;
     text-align:center;
     font-family:${reportHeadingFontStack};
-    font-size:19px;
+    font-size:17px;
     font-weight:950;
     line-height:1.55;
    }
@@ -3021,7 +3022,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     display:flex;
     align-items:center;
     gap:2mm;
-    margin:6mm 0 11mm;
+    margin:3mm 0 5mm;
     color:#34495a;
     font-size:13px;
     line-height:1.7;
@@ -3033,13 +3034,13 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     display:flex;
     align-items:baseline;
     justify-content:space-between;
-    gap:12mm;
+    gap:5mm;
     width:100%;
-    margin:0 0 5mm;
+    margin:0 0 2.5mm;
     color:#151515;
-    font-size:16px;
+    font-size:14px;
     font-weight:750;
-    line-height:2;
+    line-height:1.55;
     text-align:right;
    }
    #tableContainer .recipient-identity {
@@ -3064,63 +3065,63 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     white-space:nowrap;
    }
    #tableContainer .letter-greeting {
-    margin:3mm 0 7mm;
+    margin:1.5mm 0 3mm;
     color:#1d3a52;
-    font-size:15px;
+    font-size:13px;
     font-weight:800;
-    line-height:1.9;
+    line-height:1.5;
     text-align:center;
    }
    #tableContainer .letter-subject {
-    margin:0 0 8mm;
-    padding:3.5mm 5mm;
+    margin:0 0 4mm;
+    padding:2mm 3mm;
     border-top:1px solid #dfd6c5;
     border-right:4px solid #b18c4e;
     border-bottom:1px solid #dfd6c5;
     background:#f8f6f0;
     color:#1d3042;
-    font-size:15.5px;
+    font-size:13px;
     font-weight:950;
-    line-height:1.9;
+    line-height:1.5;
     text-align:center;
    }
    #tableContainer .letter-subject .subject-label { color:#775a2c; }
    #tableContainer .letter-body {
-    margin:0 0 7mm;
+    margin:0 0 3mm;
     color:#151515;
-    font-size:15px;
+    font-size:12.5px;
     font-weight:650;
-    line-height:2.2;
+    line-height:1.6;
     text-align:justify;
     text-justify:inter-word;
     orphans:3;
     widows:3;
    }
    #tableContainer .letter-warning {
-    margin:0 0 8mm;
-    padding:2mm 4mm;
+    margin:0 0 3mm;
+    padding:1.5mm 3mm;
     border-right:3px solid #8c7042;
     background:#fbfaf6;
     color:#151515;
-    font-size:14.5px;
+    font-size:12px;
     font-weight:800;
-    line-height:2.1;
+    line-height:1.55;
     text-align:justify;
    }
    #tableContainer .letter-thanks {
-    margin:10mm 0 0;
+    margin:4mm 0 0;
     color:#1d3a52;
-    font-size:14.5px;
+    font-size:12px;
     font-weight:850;
-    line-height:2;
+    line-height:1.5;
     text-align:center;
    }
    #tableContainer .letter-signatures {
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     align-items:stretch;
-    gap:8mm;
-    margin-top:20mm;
+    gap:5mm;
+    margin-top:7mm;
     text-align:center;
     break-inside:avoid;
     page-break-inside:avoid;
@@ -3128,34 +3129,34 @@ td.t-fees { background: ${colorTokens.fees} !important; }
    #tableContainer .letter-signatures .signature-block {
     display:flex;
     min-width:0;
-    min-height:31mm;
+    min-height:18mm;
     flex-direction:column;
     align-items:center;
-    gap:2.5mm;
+    gap:1.5mm;
     break-inside:avoid;
     page-break-inside:avoid;
    }
    #tableContainer .signature-role {
     display:block;
     color:#1d3a52;
-    font-size:13.5px;
+    font-size:11px;
     font-weight:900;
-    line-height:1.6;
+    line-height:1.35;
    }
    #tableContainer .signature-name {
     display:flex;
-    min-height:11mm;
+    min-height:6mm;
     align-items:center;
     justify-content:center;
     color:#151515;
-    font-size:13px;
+    font-size:10.5px;
     font-weight:850;
-    line-height:1.65;
+    line-height:1.35;
    }
    #tableContainer .signature-line {
     display:block;
     width:78%;
-    height:8mm;
+    height:4mm;
     margin:auto auto 0;
     border-bottom:1px solid #263746;
    }
