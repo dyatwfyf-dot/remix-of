@@ -2590,6 +2590,7 @@ export default function ReportsTab() {
     // يُحتسب من الصفوف الظاهرة بعد التصفية والحذف، ويستبعد الرصيد الافتتاحي والصفوف الملخصة.
     const financialDetailRows = filtered.filter((row) =>
       row.summaryLevel !== "opening" &&
+      !String(row.description || "").includes("الرصيد الافتتاحي") &&
       row.summaryLevel !== "total" &&
       row.summaryLevel !== "signature" &&
       row.total !== "نعم" &&
@@ -3362,7 +3363,7 @@ export default function ReportsTab() {
         
         <div className="reports-table-panel p-3 sm:p-4">
           <div className="reports-table-scroll">
-            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? "reports-custody-print-table" : ""}`} style={{ tableLayout: "auto" }}>
+            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? `reports-custody-print-table ${source === "youssefLoan" ? "reports-youssef-loan-table" : "reports-tawfiq-custody-table"}` : ""}`} style={{ tableLayout: "auto" }}>
               <thead>
                 <>
                   <tr className="reports-custody-title-row">
@@ -3402,7 +3403,7 @@ export default function ReportsTab() {
                           }
                         }
                       }}
-                      className={`cursor-pointer border border-black px-2 py-2 font-black hover:bg-[#e6b800] ${numericKeys.includes(col.key) ? "reports-numeric-cell" : ["description", "name", "trainee", "specialty", "notes", "item"].includes(col.key) ? "reports-text-cell" : ""}`}
+                      className={`cursor-pointer border border-black px-2 py-2 font-black hover:bg-[#e6b800] ${numericKeys.includes(col.key) ? "reports-numeric-cell" : ["description", "name", "trainee", "specialty", "notes", "item"].includes(col.key) ? "reports-text-cell" : ""} ${isLoanOrCustody && col.key === "amount" ? "reports-custody-amount-header" : ""}`}
                     >
                       <div className="flex items-center justify-center gap-1">
                         <span className="reports-header-label" title={col.label}>{col.label}</span>
@@ -3702,7 +3703,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
 
                           if (isEditableCustodyRow && col.key === "amount") {
                             return (
-                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell">
+                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell" style={{ minWidth: 112, width: 112 }}>
                                 <input
                                   type="text"
                                   inputMode="numeric"
