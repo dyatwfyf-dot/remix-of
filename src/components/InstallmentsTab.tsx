@@ -2975,7 +2975,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    min-height:277mm;
+    min-height:0;
     margin:0 auto;
     padding:15mm 14mm 0;
     border:2px solid #1d3a52;
