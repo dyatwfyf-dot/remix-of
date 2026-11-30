@@ -1438,6 +1438,54 @@
 
 
 /* Keep custody/loan report headings readable: wrap between words, not letters. */
+/* Explicitly keep the Youssef loan and Tawfiq custody reports on the same amount/header layout. */
+@media screen {
+  .mizan-reports-tab .reports-table-scroll table.reports-youssef-loan-table thead th[data-col-key="amount"],
+  .mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead th[data-col-key="amount"] {
+    display:table-cell!important;
+    visibility:visible!important;
+    min-width:112px!important;
+    width:112px!important;
+    white-space:normal!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+  }
+  .mizan-reports-tab .reports-table-scroll table.reports-youssef-loan-table tbody td[data-col-key="amount"],
+  .mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] {
+    display:table-cell!important;
+    visibility:visible!important;
+    min-width:112px!important;
+    width:112px!important;
+    white-space:nowrap!important;
+    direction:ltr!important;
+    unicode-bidi:isolate!important;
+    font-weight:900!important;
+    font-size:20px!important;
+  }
+}
+@media print {
+  .mizan-reports-tab table.reports-youssef-loan-table thead th[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table thead th[data-col-key="amount"],
+  .mizan-reports-tab table.reports-youssef-loan-table tbody td[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] {
+    display:table-cell!important;
+    visibility:visible!important;
+  }
+  .mizan-reports-tab table.reports-youssef-loan-table thead th[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table thead th[data-col-key="amount"] {
+    min-width:26mm!important;
+    width:26mm!important;
+    white-space:normal!important;
+  }
+  .mizan-reports-tab table.reports-youssef-loan-table tbody td[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] {
+    min-width:26mm!important;
+    width:26mm!important;
+    white-space:nowrap!important;
+    font-size:20px!important;
+    font-weight:1000!important;
+  }
+}
 @media screen {
   .mizan-reports-tab .reports-table-scroll #reports-table.reports-custody-print-table thead tr.reports-column-header-row > th {
     padding:7px 4px!important;
