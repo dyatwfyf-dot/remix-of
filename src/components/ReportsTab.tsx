@@ -385,7 +385,7 @@ const formatCurrency = (val ? : number | string | null): string => {
 
 // Format custody and loan amounts with comma-separated thousands and no decimal places.
 const formatCustodyCurrency = (val?: number | string | null): string => {
-  return (Number(val) || 0).toLocaleString("en-US", {
+  return (Number(val) || 0).toLocaleString("de-DE", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
     useGrouping: true,
@@ -615,6 +615,17 @@ const reportsTabPrintTypographyCss = `
   font-feature-settings:"tnum" 1!important;
   font-weight:800!important;
 }
+#tableContainer table.reports-custody-print-table td.reports-custody-amount-cell,
+#tableContainer table.reports-custody-print-table td.reports-custody-amount-cell * {
+  font-size:20px!important;
+  font-weight:1000!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
+#tableContainer table.reports-custody-print-table td.reports-custody-amount-cell .reports-custody-amount-value {
+  font-size:22px!important;
+  font-weight:1000!important;
+}
 #tableContainer table.reports-data-table tbody tr.total-row>td,
 #tableContainer table.reports-data-table tbody tr.report-grand-total-row>td,
 #tableContainer table.reports-fee-status-table tbody tr.total-row>td,
@@ -733,6 +744,14 @@ const custodyPortraitPrintCss = `
     overflow-wrap:anywhere!important;
     height:auto!important;
     min-height:8mm!important;
+  }
+  #tableContainer table.reports-custody-print-table tbody > tr > td.reports-custody-amount-cell {
+    font-size:22px!important;
+    font-weight:1000!important;
+  }
+  #tableContainer table.reports-custody-print-table tbody > tr > td.reports-custody-amount-cell .reports-custody-amount-value {
+    font-size:24px!important;
+    font-weight:1000!important;
   }
   #tableContainer table.reports-custody-print-table tbody > tr > td.reports-numeric-cell,
   #tableContainer table.reports-custody-print-table tbody > tr > td.reports-no-wrap-cell,
@@ -3420,7 +3439,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                           </td>
                           <td
                             data-col-key="amount"
-                            className="border border-black px-2 py-2 text-center font-black text-white font-mono reports-numeric-cell reports-no-wrap-cell"
+                            className="border border-black px-2 py-2 text-center font-black text-white font-mono reports-numeric-cell reports-no-wrap-cell reports-custody-amount-cell text-xl"
                             style={{
                               ...totalCellStyle,
                               whiteSpace: "nowrap",
@@ -3432,7 +3451,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                             }}
                           >
                             <span
-                              className="reports-grand-total-amount"
+                              className="reports-grand-total-amount reports-custody-amount-value text-xl font-black"
                               style={{
                                 display: "inline-block",
                                 width: "max-content",
@@ -3536,7 +3555,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
 
                           if (isEditableCustodyRow && col.key === "amount") {
                             return (
-                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black reports-numeric-cell">
+                              <td key={col.key} data-col-key={col.key} className="border border-black p-1 font-mono font-black text-xl reports-numeric-cell reports-custody-amount-cell">
                                 <input
                                   type="number"
                                   value={val ?? ""}
@@ -3544,7 +3563,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                     handleManualFieldChange(row.id as string, "amount", e.target.value)
                                   }
                                   placeholder="0"
-                                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-xs font-black text-slate-900 outline-none focus:border-sky-600 font-mono"
+                                  className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-lg font-black text-slate-900 outline-none focus:border-sky-600 font-mono"
                                 />
                               </td>
                             );
@@ -3556,7 +3575,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                               data-col-key={col.key}
                               className={`border border-black px-2 py-2 font-bold ${
                                 col.key === "description" ? "reports-description-cell" : isNumeric ? "reports-numeric-cell font-mono" : isNoWrap ? "reports-no-wrap-cell" : "reports-text-cell"
-                              } ${val === undefined || val === null || String(val) === "" ? "reports-empty-cell" : ""} bg-white text-slate-900`}
+                              } ${isLoanOrCustody && col.key === "amount" ? "reports-custody-amount-cell text-xl font-black" : ""} ${val === undefined || val === null || String(val) === "" ? "reports-empty-cell" : ""} bg-white text-slate-900`}
                               style={
                                 isTotal
                                   ? totalCellStyle
@@ -3577,7 +3596,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                 <div className="reports-cell-content whitespace-normal break-words leading-snug" title={String(val)}>{String(val)}</div>
                               ) : col.key === "amount" && source === "trainee" && row.amountDisplay ? (
                                 <span className="reports-cell-content font-bold text-amber-800" title={String(row.amountDisplay)}>{String(row.amountDisplay)}</span>
-                              ) : isNumeric ? (isLoanOrCustody && col.key === "amount" ? formatCustodyCurrency(val) : formatCurrency(val)) : (
+                              ) : isNumeric ? (isLoanOrCustody && col.key === "amount" ? <span className="reports-custody-amount-value text-xl font-black">{formatCustodyCurrency(val)}</span> : formatCurrency(val)) : (
                                 <span className="reports-cell-content" title={String(val)}>{String(val)}</span>
                               )}
                             </td>
