@@ -383,9 +383,31 @@ const formatCurrency = (val ? : number | string | null): string => {
   });
 };
 
-// Format custody and loan amounts with dot-separated thousands and no decimal places.
+// Parse both raw amounts (8000) and already-formatted values (8.000).
+// In these reports, a dot between three-digit groups is a thousands separator,
+// not a decimal point. This also keeps the browser print clone from turning
+// "8.000" back into 8 when it normalizes an input value a second time.
+const parseCustodyCurrencyValue = (value?: number | string | null): number => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (value === undefined || value === null) return 0;
+
+  const normalized = String(value)
+    .trim()
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٬,\s\u00a0]/g, "")
+    .replace(/٫/g, ".");
+
+  if (!normalized) return 0;
+
+  const isDotGroupedThousands = /^[-+]?\d{1,3}(?:\.\d{3})+$/.test(normalized);
+  const numericText = isDotGroupedThousands ? normalized.replace(/\./g, "") : normalized;
+  const parsed = Number(numericText);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 const formatCustodyCurrency = (val?: number | string | null): string => {
-  return (Number(val) || 0).toLocaleString("de-DE", {
+  return parseCustodyCurrencyValue(val).toLocaleString("de-DE", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
     useGrouping: true,
@@ -733,9 +755,17 @@ const custodyPortraitPrintCss = `
     line-height:var(--print-cell-line-height, 1.45)!important; 
   }
 
-  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th { padding:4px 3px!important; font-size:15px!important; 
-  white-space:normal!important; overflow-wrap
-:anywhere!important; }
+  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th {
+    min-width:10mm!important;
+    max-width:none!important;
+    padding:5px 4px!important;
+    font-size:13px!important;
+    line-height:1.25!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
   #tableContainer table.reports-custody-print-table tbody > tr > td {
     width:auto!important;
     min-width:0!important;
@@ -839,6 +869,25 @@ white-space:normal!important;
   #tableContainer table.reports-custody-print-table.reports-custody-short-report .signature-dotted-line {
     height:3mm!important;
   }
+
+  /* Arabic column headings wrap at spaces, never in the middle of a word. */
+  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th {
+    min-width:10mm!important;
+    max-width:none!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
+  #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th .reports-header-label {
+    display:block!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
 `;
 
 
@@ -915,11 +964,33 @@ const buildReportsScreenPrintHtml = (
         printCell.classList.contains("reports-no-wrap-cell") ||
         printCell.dataset.colKey === "idx" ||
         (isCustodyReport && printCell.dataset.colKey === "amount");
+      const isCustodyHeaderCell =
+        isCustodyReport &&
+        printCell.tagName === "TH" &&
+        printCell.parentElement?.classList.contains("reports-column-header-row");
       // Classify from the already-rendered semantic column data while building
       // the print clone; the print engine no longer rescans the finished DOM.
       if (isDateCell) printCell.classList.add("date-cell", "numeric-cell", "reports-numeric-cell");
       else if (isNumericCell) printCell.classList.add("numeric-cell", "reports-numeric-cell");
       else if (isTextCell) printCell.classList.add("reports-text-cell");
+      if (isCustodyHeaderCell) {
+        // Keep Arabic header words intact; allow wrapping only at natural spaces.
+        printCell.style.setProperty("white-space", "normal", "important");
+        printCell.style.setProperty("word-break", "normal", "important");
+        printCell.style.setProperty("overflow-wrap", "normal", "important");
+        printCell.style.setProperty("hyphens", "none", "important");
+        printCell.style.setProperty("min-width", "10mm", "important");
+        printCell.style.setProperty("max-width", "none", "important");
+        printCell.querySelectorAll<HTMLElement>(".reports-header-label").forEach((element) => {
+          element.style.setProperty("display", "block", "important");
+          element.style.setProperty("min-width", "0", "important");
+          element.style.setProperty("max-width", "100%", "important");
+          element.style.setProperty("white-space", "normal", "important");
+          element.style.setProperty("word-break", "normal", "important");
+          element.style.setProperty("overflow-wrap", "normal", "important");
+          element.style.setProperty("hyphens", "none", "important");
+        });
+      }
       if (
         source === "traineeFeeStatus" &&
         printCell.tagName === "TH" &&
@@ -940,7 +1011,7 @@ const buildReportsScreenPrintHtml = (
           element.style.setProperty("overflow-wrap", "anywhere", "important");
         });
       }
-      if (isCustodyReport && !isNumericCell && !isDateCell) {
+      if (isCustodyReport && !isNumericCell && !isDateCell && !isCustodyHeaderCell) {
         // Allow text to wrap naturally instead of shrinking or clipping it.
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
@@ -3192,7 +3263,7 @@ export default function ReportsTab() {
         
         <div className="reports-table-panel p-3 sm:p-4">
           <div className="reports-table-scroll">
-            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""}`} style={{ tableLayout: "auto" }}>
+            <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? "reports-custody-print-table" : ""}`} style={{ tableLayout: "auto" }}>
               <thead>
                 <>
                   <tr className="reports-custody-title-row">

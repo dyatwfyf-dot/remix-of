@@ -1419,3 +1419,25 @@
     font-weight:900!important;
   }
 }
+
+
+/* Keep custody/loan report headings readable: wrap between words, not letters. */
+@media screen {
+  .mizan-reports-tab .reports-table-scroll #reports-table.reports-custody-print-table thead tr.reports-column-header-row > th {
+    padding:7px 4px!important;
+    line-height:1.25!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
+  .mizan-reports-tab .reports-table-scroll #reports-table.reports-custody-print-table thead tr.reports-column-header-row > th .reports-header-label {
+    display:block!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    word-break:normal!important;
+    overflow-wrap:normal!important;
+    hyphens:none!important;
+  }
+}
