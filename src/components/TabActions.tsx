@@ -14,6 +14,7 @@ import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 
@@ -95,24 +96,24 @@ const adaptiveLedgerPrintCss = `
   }
 }
 
-/* Print and browser-preview typography for the three ledger tables.
-   Header wrapping follows spaces first; only an unbreakably long token may split. */
+/* Print and browser-preview typography matching ReportsTab's print system. */
 #tableContainer table.hafiza-ledger-table,
 #tableContainer table.accounts-ledger-table,
 #tableContainer table.journal-ledger-table {
-  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
+  color: #000000 !important;
+  font-family: ${reportArabicFontStack} !important;
 }
 
 #tableContainer table.hafiza-ledger-table thead th,
 #tableContainer table.accounts-ledger-table thead th,
 #tableContainer table.journal-ledger-table thead th {
-  font-family: "Cairo", Tahoma, Arial, sans-serif !important;
-  font-size: calc(var(--print-header-font-size, 16px) * .9) !important;
+  font-family: ${reportHeadingFontStack} !important;
+  font-size: var(--print-header-font-size, 16px) !important;
   font-weight: 900 !important;
-  line-height: 1.25 !important;
-  padding: 4px 4px !important;
+  line-height: 1.4 !important;
+  padding: 5px 4px !important;
   white-space: normal !important;
-  overflow-wrap: break-word !important;
+  overflow-wrap: anywhere !important;
   word-break: normal !important;
   hyphens: none !important;
   vertical-align: middle !important;
@@ -124,7 +125,7 @@ const adaptiveLedgerPrintCss = `
   display: block !important;
   max-width: 100% !important;
   white-space: normal !important;
-  overflow-wrap: break-word !important;
+  overflow-wrap: anywhere !important;
   word-break: normal !important;
   hyphens: none !important;
 }
@@ -132,10 +133,10 @@ const adaptiveLedgerPrintCss = `
 #tableContainer table.hafiza-ledger-table tbody td,
 #tableContainer table.accounts-ledger-table tbody td,
 #tableContainer table.journal-ledger-table tbody td {
-  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
-  font-size: calc(var(--print-cell-font-size, 16px) * .85) !important;
-  font-weight: 650 !important;
-  line-height: 1.4 !important;
+  font-family: ${reportArabicFontStack} !important;
+  font-size: var(--print-cell-font-size, 16px) !important;
+  font-weight: 800 !important;
+  line-height: var(--print-cell-line-height, 1.45) !important;
 }
 `;
 
