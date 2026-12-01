@@ -94,6 +94,49 @@ const adaptiveLedgerPrintCss = `
     width: 100% !important;
   }
 }
+
+/* Print and browser-preview typography for the three ledger tables.
+   Header wrapping follows spaces first; only an unbreakably long token may split. */
+#tableContainer table.hafiza-ledger-table,
+#tableContainer table.accounts-ledger-table,
+#tableContainer table.journal-ledger-table {
+  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
+}
+
+#tableContainer table.hafiza-ledger-table thead th,
+#tableContainer table.accounts-ledger-table thead th,
+#tableContainer table.journal-ledger-table thead th {
+  font-family: "Cairo", Tahoma, Arial, sans-serif !important;
+  font-size: calc(var(--print-header-font-size, 16px) * .9) !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+  padding: 4px 4px !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  vertical-align: middle !important;
+}
+
+#tableContainer table.hafiza-ledger-table thead th .pdf-cell-text,
+#tableContainer table.accounts-ledger-table thead th .pdf-cell-text,
+#tableContainer table.journal-ledger-table thead th .pdf-cell-text {
+  display: block !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+
+#tableContainer table.hafiza-ledger-table tbody td,
+#tableContainer table.accounts-ledger-table tbody td,
+#tableContainer table.journal-ledger-table tbody td {
+  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
+  font-size: calc(var(--print-cell-font-size, 16px) * .85) !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+}
 `;
 
 export type TabCol = { key: string;label: string };
