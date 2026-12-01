@@ -53,6 +53,24 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   }
   const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
+  const absolutizeRootAssetUrls = (value: string) => value.replace(
+    /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
+    (_match, quote: string, path: string) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
+  );
+  parsedContent.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
+    const inlineStyle = element.getAttribute("style");
+    if (inlineStyle) element.setAttribute("style", absolutizeRootAssetUrls(inlineStyle));
+  });
+  parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
+    const source = image.getAttribute("src");
+    if (!source || source.startsWith("//") || /^(?:data:|blob:|[a-z][a-z\d+.-]*:)/i.test(source)) return;
+    try {
+      const resolved = new URL(source, document.baseURI);
+      if (resolved.origin === window.location.origin) image.src = resolved.href;
+    } catch {
+      // Leave invalid or browser-specific image sources unchanged; they must not block printing.
+    }
+  });
   // Captions precede the repeating column head and print only on the first page.
   // Never move headings into tbody: browsers always paint thead before tbody.
   parsedContent.querySelectorAll("table").forEach((table) => {
@@ -119,15 +137,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
     return output + css.slice(cursor);
   };
-  const safeContentCss = stripPageRules(contentCss);
-  const safeFinalCss = stripPageRules(finalCss);
+  const safeContentCss = absolutizeRootAssetUrls(stripPageRules(contentCss));
+  const safeFinalCss = absolutizeRootAssetUrls(stripPageRules(finalCss));
 
   const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <title>${escapeDocumentTitle(documentTitle)}</title>
-  <style id="arabic-font-faces">${reportArabicFontFacesCss}</style>
+  <style id="arabic-font-faces">${absolutizeRootAssetUrls(reportArabicFontFacesCss)}</style>
   <style id="dynamic-page-rule">
     @page {
       size: ${paperSize} ${defaultOrientation};
@@ -1773,7 +1791,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         var pending = [];
         if (document.fonts) {
           ['900 16px "Cairo"', '500 16px "IBM Plex Sans Arabic"', '700 16px "IBM Plex Sans Arabic"'].forEach(function(font) {
-            pending.push(document.fonts.load(font, 'المجلس الطبي'));
+            pending.push(document.fonts.load(font, 'المجلس الطبي').catch(function(error) {
+              console.warn('[PDF] A local font could not be loaded; using the next available font:', font, error);
+              return [];
+            }));
           });
         }
         if (document.fonts && document.fonts.ready) {
@@ -1821,8 +1842,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         var deadline;
         return Promise.race([
           Promise.all(pending),
-          new Promise(function(resolve, reject) {
-            deadline = window.setTimeout(function() { reject(new Error('Report resources timed out')); }, 15000);
+          new Promise(function(resolve) {
+            deadline = window.setTimeout(function() {
+              console.warn('[PDF] Resource loading timed out; continuing with available fonts and images.');
+              resolve();
+            }, 15000);
           })
         ]).finally(function() { window.clearTimeout(deadline); }).then(function() {
           return new Promise(function(resolve) {
@@ -1847,10 +1871,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           if (openPdfWhenReady) printOnce();
         }).catch(function(error) {
           console.error('[PDF] Report preparation failed:', error);
+          // Resource failures are non-fatal: keep export available and let the browser
+          // use its local Arabic/system fallback fonts for any unavailable asset.
+          assetsReady = true;
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = '📄 إعادة تجهيز التقرير';
-          alert('تعذر اكتمال تحميل خطوط أو صور التقرير. تحقق من الاتصال ثم اضغط إعادة تجهيز التقرير.');
+          btnDownloadPdf.innerText = '📄 تصدير PDF';
+          btnDownloadPdf.title = 'قد تُستخدم خطوط بديلة عند تعذر تحميل خط محلي';
+          if (shouldPreparePdfExport) printOnce();
         }).finally(function() { preparationInProgress = false; });
       }
       // Start immediately; waiting for window.load can hang forever on a stalled image.
