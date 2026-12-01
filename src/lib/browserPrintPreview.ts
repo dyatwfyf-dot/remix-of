@@ -764,6 +764,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     ${reportsCompactColumnsCss}
     ${reportTableThemeCss}
     ${safeFinalCss}
+    /* Reassert natural-width measurement after tab-specific ledger print CSS. */
+    #tableContainer table.hafiza-ledger-table,
+    #tableContainer table.accounts-ledger-table,
+    #tableContainer table.journal-ledger-table {
+      width: max-content !important;
+      min-width: 100% !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+    }
     /* Final page-fit rules shared by preview and browser printing. */
     #tableContainer, #tableContainer .preview-report-content {
       width: 100% !important;
