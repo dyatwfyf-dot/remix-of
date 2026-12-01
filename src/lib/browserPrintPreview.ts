@@ -28,7 +28,7 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
-  /** Prepare the PDF toolbar action after assets settle; printing still requires an explicit click. */
+  /** Open Save as PDF after assets settle; keep a real toolbar click available for browsers requiring activation. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
   /** A popup reserved synchronously by the initiating click handler. */
@@ -38,12 +38,41 @@ interface OpenBrowserPrintPreviewOptions {
 export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions) {
   const {
     title,
-    tableHtml,
+    tableHtml: sourceTableHtml,
     reportDateLabel,
     contentCss = "",
     finalCss = "",
     defaultOrientation = "landscape",
   } = options;
+  // Reserve before parsing/generating a potentially large document.
+  const nativePrinting = Capacitor.isNativePlatform();
+  const previewWindow = nativePrinting ? null : options.preopenedWindow ?? window.open("", "_blank");
+  if (!nativePrinting && (!previewWindow || previewWindow.closed)) {
+    window.alert("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    return false;
+  }
+  const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
+  parsedContent.querySelectorAll("script").forEach((script) => script.remove());
+  // Captions precede the repeating column head and print only on the first page.
+  // Never move headings into tbody: browsers always paint thead before tbody.
+  parsedContent.querySelectorAll("table").forEach((table) => {
+    const headingRows = Array.from(table.rows).filter((row) =>
+      row.matches(".report-letterhead-row, .doc-title-row, .custody-date-row, .reports-custody-title-row, .reports-custody-date-row"));
+    if (!headingRows.length) return;
+    const caption = table.caption ?? table.createCaption();
+    caption.classList.add("report-first-page-heading");
+    headingRows.forEach((row) => {
+      Array.from(row.cells).forEach((cell) => {
+        const heading = parsedContent.createElement("div");
+        heading.className = `${row.className} ${cell.className}`;
+        heading.innerHTML = cell.innerHTML;
+        caption.appendChild(heading);
+      });
+      row.remove();
+    });
+    if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
+  });
+  const tableHtml = parsedContent.body.innerHTML;
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle = (requestedFileName
     ? requestedFileName.replace(/\.pdf$/i, "")
@@ -1110,6 +1139,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       body { counter-reset: pageNumber; }
     }
 
+#tableContainer caption.report-first-page-heading {
+  caption-side: top !important; text-align: center !important;
+  font-family: ${reportHeadingFontStack} !important; font-weight: 900 !important;
+  color: #000000 !important; padding: 0 0 3mm !important;
+}
+#tableContainer caption.report-first-page-heading > div {
+  border: 0 !important; background: transparent !important; padding: 1mm 0 !important;
+}
 /* Final pagination contract: natural document height, atomic rows, repeatable table heads. */
 @media print {
   html, body, #paperContainer, .sheet-paper, .sheet-viewport,
@@ -1121,7 +1158,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   .sheet-viewport { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
   #paperContainer, .sheet-paper {
     display: block !important; width: 100% !important; min-width: 0 !important;
-    max-width: 100% !important; padding: var(--print-page-margin, 3mm) !important;
+    max-width: 100% !important; padding: 0 !important;
     margin: 0 !important; box-shadow: none !important; border-radius: 0 !important;
   }
   #tableContainer, .preview-report-content { width: 100% !important; max-width: 100% !important; }
@@ -1137,7 +1174,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   }
   table { break-inside: auto !important; page-break-inside: auto !important; }
   thead { display: table-header-group !important; }
-  tfoot { display: table-footer-group !important; }
+  tfoot { display: table-row-group !important; }
   tbody { display: table-row-group !important; }
   tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
     break-inside: avoid !important; page-break-inside: avoid !important;
@@ -1197,11 +1234,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       <div class="toolbar-control">
         <label>الهامش:</label>
         <select id="selMargin">
-          <option value="0mm" ${defaultMargin === "0mm" ? "selected" : ""}>بدون هامش (0 مم)</option>
-          <option value="2mm">ضيق جداً (2 مم)</option>
-          <option value="3mm" ${defaultMargin === "3mm" ? "selected" : ""}>ضيق (3 مم)</option>
-          <option value="6mm">متوسط (6 مم)</option>
-          <option value="10mm">عادي (10 مم)</option>
+          ${Array.from(new Set(["0mm", "2mm", "3mm", "6mm", "10mm", defaultMargin])).map((value) =>
+            `<option value="${value}" ${defaultMargin === value ? "selected" : ""}>${value === "0mm" ? "بدون هامش" : value.replace("mm", " مم")}</option>`).join("")}
         </select>
       </div>
 
@@ -1250,12 +1284,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     </div>
 
     <div class="toolbar-right">
-      <button type="button" class="btn-action" id="btnPrint">
+      <button type="button" class="btn-action" id="btnPrint" disabled>
         🖨️ طباعة
       </button>
 
-      <button type="button" class="btn-action btn-download" id="btnDownloadPdf">
-        📄 تصدير PDF
+      <button type="button" class="btn-action btn-download" id="btnDownloadPdf" disabled>
+        جارٍ تجهيز التقرير…
       </button>
 
       <button type="button" class="btn-close" id="btnClose">
@@ -1344,6 +1378,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const originalSubText = subTitleEl ? subTitleEl.textContent : '';
 
       let printInProgress = false;
+      let assetsReady = false;
+      let preparationInProgress = false;
 
       function toLatinDigits(str) {
         if (!str) return '';
@@ -1519,13 +1555,45 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '.sheet-paper, #paperContainer { display:block!important; position:static!important; width:100%!important; min-width:0!important; max-width:100%!important; height:auto!important; min-height:0!important; max-height:none!important; margin:0 auto!important; padding:0 !important; overflow:visible!important; transform:none!important; box-shadow:none!important; }',
           'table, table.reports-data-table { display:table!important; width:100%!important; min-width:0!important; max-width:100%!important; height:auto!important; border-collapse:collapse!important; break-inside:auto!important; page-break-inside:auto!important; }',
           'thead { display:table-header-group!important; }',
-          'tfoot { display:table-footer-group!important; }',
+          'tfoot { display:table-row-group!important; }',
           'tbody { display:table-row-group!important; }',
           'tr { break-inside:avoid-page!important; page-break-inside:avoid!important; }',
           '.preview-toolbar { display:none!important; }',
+          'caption, .reports-print-heading, .report-letterhead-block { break-inside:avoid!important; break-after:avoid!important; }',
+          '.report-print-tail { break-inside:avoid!important; page-break-inside:avoid!important; }',
+          'tr.total-row, tr.report-grand-total-row, tr.signature-spacer-row { break-after:avoid!important; }',
           '}'
         ].join('\\n');
         document.head.appendChild(style);
+      }
+
+      function groupReportTails() {
+        // Rebuild after changing paper/font settings; never group more than one page.
+        tableContainer.querySelectorAll('tbody.report-print-tail').forEach(function(tail) {
+          var previous = tail.previousElementSibling;
+          if (!previous || previous.tagName !== 'TBODY') return;
+          while (tail.firstChild) previous.appendChild(tail.firstChild);
+          tail.remove();
+        });
+        var paper = selPageSize.value;
+        var heights = paper === 'A3' ? [420, 297] : paper === 'Letter' ? [279.4, 215.9] : [297, 210];
+        var pageHeight = heights[selOrientation.value === 'portrait' ? 0 : 1];
+        var available = (pageHeight - 2 * (parseFloat(selMargin.value) || 0) - 6) * 96 / 25.4;
+        tableContainer.querySelectorAll('table').forEach(function(table) {
+          Array.from(table.tBodies).forEach(function(body) {
+            var rows = Array.from(body.rows);
+            var totalIndex = rows.findIndex(function(row) { return row.matches('.total-row, .report-grand-total-row'); });
+            if (totalIndex < 0 || totalIndex < rows.length - 8) return;
+            var start = Math.max(0, totalIndex - 1);
+            var tailRows = rows.slice(start);
+            var height = tailRows.reduce(function(sum, row) { return sum + row.getBoundingClientRect().height; }, 0);
+            if (height > available * 0.45) return;
+            var tail = document.createElement('tbody');
+            tail.className = 'report-print-tail';
+            body.after(tail);
+            tailRows.forEach(function(row) { tail.appendChild(row); });
+          });
+        });
       }
 
       // IMPORTANT: call window.print() synchronously in the original click handler.
@@ -1542,6 +1610,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
       function printOnce() {
         if (printInProgress) return false;
+        if (!assetsReady) {
+          prepareReportAssets(false);
+          return false;
+        }
         if (typeof window.print !== 'function') {
           alert('ميزة الطباعة غير متاحة في هذا المتصفح. افتح المعاينة باستخدام Chrome ثم أعد المحاولة.');
           return false;
@@ -1553,6 +1625,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           ensureMultiPagePrintLayout();
           // Re-append live settings after helper styles immediately before printing.
           updatePageSettings();
+          groupReportTails();
           window.focus();
           // Keep this call synchronous in the actual toolbar click handler.
           window.print();
@@ -1696,9 +1769,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       btnClose.addEventListener('click', function() { window.close(); });
 
       function waitForPdfAssets() {
-        // Do not block the print UI on a slow external font or image request.
-        // All readiness work shares one hard 1.5-second deadline.
+        // Local Arabic fonts are required before opening the print dialog.
         var pending = [];
+        if (document.fonts) {
+          ['900 16px "Cairo"', '500 16px "IBM Plex Sans Arabic"', '700 16px "IBM Plex Sans Arabic"'].forEach(function(font) {
+            pending.push(document.fonts.load(font, 'المجلس الطبي'));
+          });
+        }
         if (document.fonts && document.fonts.ready) {
           pending.push(document.fonts.ready.catch(function() {}));
         }
@@ -1741,38 +1818,43 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             if (image.complete) finish();
           }));
         });
+        var deadline;
         return Promise.race([
           Promise.all(pending),
-          new Promise(function(resolve) { window.setTimeout(resolve, 1500); })
-        ]).then(function() {
+          new Promise(function(resolve, reject) {
+            deadline = window.setTimeout(function() { reject(new Error('Report resources timed out')); }, 15000);
+          })
+        ]).finally(function() { window.clearTimeout(deadline); }).then(function() {
           return new Promise(function(resolve) {
-            window.requestAnimationFrame(function() {
-              window.requestAnimationFrame(resolve);
-            });
+            window.requestAnimationFrame(function() { window.requestAnimationFrame(resolve); });
           });
         });
       }
-      if (shouldPreparePdfExport) {
-        // Prepare the PDF action only after fonts and images have settled.
-        // Printing itself must remain behind a real toolbar click so browsers
-        // do not reject a delayed window.print() call for missing user activation.
-        const preparePdfExport = function() {
-          btnDownloadPdf.disabled = true;
-          btnDownloadPdf.innerText = 'جارٍ تجهيز ملف PDF...';
-          waitForPdfAssets().then(function() {
-            btnDownloadPdf.disabled = false;
-            btnDownloadPdf.innerText = '📄 تصدير PDF';
-            btnDownloadPdf.title = 'اكتمل تجهيز التقرير؛ اضغط لفتح نافذة حفظ PDF';
-          }).catch(function(error) {
-            console.error('[PDF] Asset readiness check failed; export remains available:', error);
-            btnDownloadPdf.disabled = false;
-            btnDownloadPdf.innerText = '📄 تصدير PDF';
-            btnDownloadPdf.title = 'تعذر انتظار بعض الموارد؛ يمكنك متابعة التصدير';
-          });
-        };
-        if (document.readyState === 'complete') preparePdfExport();
-        else window.addEventListener('load', preparePdfExport, { once: true });
+      function prepareReportAssets(openPdfWhenReady) {
+        if (preparationInProgress) return;
+        preparationInProgress = true;
+        assetsReady = false;
+        btnPrint.disabled = true;
+        btnDownloadPdf.disabled = true;
+        btnDownloadPdf.innerText = 'جارٍ تجهيز التقرير…';
+        waitForPdfAssets().then(function() {
+          assetsReady = true;
+          btnPrint.disabled = false;
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerText = '📄 تصدير PDF';
+          btnDownloadPdf.title = 'اختر «حفظ كـ PDF» في نافذة الطباعة؛ إذا لم تفتح اضغط هنا';
+          // Desktop Chromium supports this; a real click remains available on mobile.
+          if (openPdfWhenReady) printOnce();
+        }).catch(function(error) {
+          console.error('[PDF] Report preparation failed:', error);
+          btnPrint.disabled = false;
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerText = '📄 إعادة تجهيز التقرير';
+          alert('تعذر اكتمال تحميل خطوط أو صور التقرير. تحقق من الاتصال ثم اضغط إعادة تجهيز التقرير.');
+        }).finally(function() { preparationInProgress = false; });
       }
+      // Start immediately; waiting for window.load can hang forever on a stalled image.
+      prepareReportAssets(shouldPreparePdfExport);
 
       window.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
@@ -1788,7 +1870,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 </body>
 </html>`;
 
-  if (Capacitor.isNativePlatform()) {
+  if (nativePrinting) {
     try {
       const parsed = new DOMParser().parseFromString(html, "text/html");
       parsed.querySelector(".preview-toolbar")?.remove();
@@ -1826,7 +1908,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
   // Reuse the tab reserved synchronously by the initiating click when
   // supplied. This avoids popup blockers after expensive report generation.
-  const newWin = options.preopenedWindow ?? window.open("", "_blank");
+  const newWin = previewWindow;
   if (!newWin || newWin.closed) {
     alert("يرجى السماح بالنوافذ المنبثقة لمعاينة الطباعة");
     return false;

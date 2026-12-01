@@ -1,5 +1,6 @@
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
-import { printReportHtmlAsync } from "./nativePrinter";
+import { openBrowserPrintPreview } from "./browserPrintPreview";
+import { resolveReportPrintSettings } from "./reportPrintSettings";
 import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
 import { reportTableThemeCss } from './reportTheme';
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
@@ -595,239 +596,16 @@ table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):no
 table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row)>td{background:#e8f1f7!important;color:#142b3d!important;font-weight:900!important}
 table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#17212b!important;font-weight:900!important}
 `;
-async function ready(doc: Document): Promise<void> {
-  // Font, stylesheet and image readiness share one bounded deadline so a
-  // missing external resource cannot freeze the export workflow.
-  const resources: Promise<unknown>[] = [];
-  if (doc.fonts?.ready) resources.push(doc.fonts.ready.catch(() => undefined));
-
-  Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).forEach((link) => {
-    if (link.sheet) return;
-    resources.push(new Promise<void>((resolve) => {
-      link.addEventListener("load", () => resolve(), { once: true });
-      link.addEventListener("error", () => resolve(), { once: true });
-    }));
-  });
-
-  Array.from(doc.images).forEach((image) => {
-    const decode = () => image.decode ? image.decode().catch(() => undefined) : Promise.resolve();
-    if (image.complete) {
-      resources.push(decode());
-      return;
-    }
-    resources.push(new Promise<void>((resolve) => {
-      const finish = () => { void decode().then(() => resolve()); };
-      image.addEventListener("load", finish, { once: true });
-      image.addEventListener("error", () => resolve(), { once: true });
-      if (image.complete) finish();
-    }));
-  });
-
-  await Promise.race([
-    Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
-  ]);
-}
-
-/**
- * يصدر محتوى HTML عبر محرك الطباعة الأصلي للمتصفح/Android.
- *
- * بخلاف محرك التصوير السابق، يبقى النص نصاً حقيقياً قابلاً للتحديد والبحث،
- * وتُرسم الحدود والألوان كعناصر متجهية. ويقوم محرك الطباعة بتقسيم الصفحات
- * مع تكرار رؤوس الجداول واحترام قواعد منع شطر الصفوف.
- *
- * في Chrome اختر "حفظ كملف PDF"، وفي Android اختر "Save as PDF" من واجهة
- * الطباعة الأصلية. واجهة الويب لا تملك API قياسياً يسمح بتنزيل PDF متجهي
- * مباشرةً دون تشغيل محرك طباعة أو خدمة تحويل على الخادم.
+/** All PDF entry points use the same persistent Chrome preview and print settings.
+ * The browser's Save as PDF preserves searchable Arabic text, not screenshots.
  */
 export async function downloadRenderedReportPdf(source: HTMLElement, options: {
   fileName: string; pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
   fitToContent?: boolean;
 }) {
-  const {
-    fileName,
-    pageSize = "A4",
-    orientation = "portrait",
-    marginMm = 3,
-    fitToContent = false,
-  } = options;
-
-  const doc = source.ownerDocument;
-
-  // Numeric/date semantics are emitted by the report HTML builders, not
-  // inferred later by walking thousands of rendered cells.
-  await ready(doc);
-
-  // الاحتفاظ بجميع الأنماط التي كوّنت نسخة المعاينة، بما فيها خطوط Cairo
-  // وقواعد الألوان الخاصة بكل تقرير، بدلاً من إعادة بناء الجدول برمجياً.
-  const styles = Array.from(doc.querySelectorAll("style"))
-    .map((style) => style.textContent || "")
-    .filter(Boolean)
-    .join("\n");
-  const linkedStyles = Array.from(doc.querySelectorAll('link[rel="stylesheet"]'))
-    .map((link) => (link as HTMLLinkElement).outerHTML)
-    .join("\n");
-
-  const safeMargin = Number.isFinite(marginMm)
-    ? Math.max(0, Math.min(30, marginMm))
-    : 3;
-  // fitToContent يحتفظ بهامش المستخدم المختار، لكنه لا ينشئ صفحة طويلة
-  // غير قياسية؛ يظل الملف على ورق A4/A3/Letter مع ترقيم وتجزئة طبيعيين.
-  const pageMargin = fitToContent ? Math.min(safeMargin, 3) : safeMargin;
-  const title = fileName.replace(/\.pdf$/i, "").replace(/[\\\\/:*?"<>|]/g, "-");
-
-  const vectorPrintCss = `
-    @page {
-      size: ${pageSize} ${orientation};
-      margin: ${pageMargin}mm;
-    }
-    @media print {
-      *, *::before, *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        box-sizing: border-box !important;
-      }
-      html, body {
-        width: auto !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        height: auto !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        background: #fff !important;
-      }
-      body {
-        direction: rtl !important;
-        color: #000 !important;
-        font-family: ${reportArabicFontStack} !important;
-      }
-      #report-source, .report-page-content, #paperContainer, .sheet-paper,
-      .sheet-viewport, #tableContainer, .preview-report-content {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        margin: 0 !important;
-        overflow: visible !important;
-        transform: none !important;
-        zoom: 1 !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-      }
-      #report-source table.reports-custody-short-report {
-        height:auto !important; min-height:0 !important; max-height:none !important;
-      }
-      table, table.reports-data-table {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        height: auto !important;
-        border-collapse: collapse !important;
-        break-inside: auto !important;
-        page-break-inside: auto !important;
-      }
-      thead { display: table-header-group !important; }
-      tfoot { display: table-footer-group !important; }
-      tr, .signature-block-row, .signature-spacer-row {
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      th, td {
-        height: auto !important;
-        vertical-align: middle !important;
-      }
-      img, svg, canvas {
-        max-width: 100% !important;
-      }
-      .no-print, .preview-toolbar, .btn-close { display: none !important; }
-
-      /* Use the same semantic typography and pagination rules in vector PDF output. */
-      .report-page-content h1, .report-page-content h2,
-      .report-page-content table thead th {
-        font-family: ${reportHeadingFontStack} !important;
-        color: #000000 !important; font-weight: 900 !important;
-      }
-      .report-page-content table tbody td {
-        font-family: ${reportDataFontStack} !important;
-        color: #000000 !important;
-      }
-      .report-page-content table td.num,
-      .report-page-content table td.numeric-cell,
-      .report-page-content table td.date-cell,
-      .report-page-content table td.ref-cell,
-      .report-page-content table td.compact-cell,
-      .report-page-content table td.idx,
-      .report-page-content table td.reports-numeric-cell,
-      .report-page-content table td.font-mono {
-        white-space: nowrap !important; overflow-wrap: normal !important;
-        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
-      }
-      .report-page-content table td.reports-no-wrap-cell {
-        white-space: nowrap !important; overflow-wrap: normal !important;
-        word-break: keep-all !important; font-variant-numeric: tabular-nums !important;
-      }
-      .report-page-content table td.desc-cell,
-      .report-page-content table td.description-cell,
-      .report-page-content table td.details-cell,
-      .report-page-content table td.name-cell,
-      .report-page-content table td.text-cell,
-      .report-page-content table td.reports-description-cell,
-      .report-page-content table td.reports-text-cell {
-        white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
-      }
-      #report-source table tr.total-row > td,
-      #report-source table tr.total-row > th,
-      #report-source table tr.report-grand-total-row > td,
-      #report-source table tr.report-grand-total-row > th {
-        background:#0437bb !important; background-color:#0437bb !important;
-        color:#ffffff !important; font-weight:900 !important;
-        -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
-      }
-      #report-source table tr.total-row > td *,
-      #report-source table tr.total-row > th *,
-      #report-source table tr.report-grand-total-row > td *,
-      #report-source table tr.report-grand-total-row > th * { color:#ffffff !important; }
-      .report-page-content table.reports-data-table tbody tr.total-row > td,
-      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td {
-        background: #0437bb !important; background-color: #0437bb !important;
-        color: #ffffff !important; font-weight: 900 !important;
-        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-      }
-      .report-page-content table.reports-data-table tbody tr.total-row > td *,
-      .report-page-content table.reports-data-table tbody tr.report-grand-total-row > td * { color: #ffffff !important; }
-      .report-letterhead-block, .doc-title-row, .custody-date-row {
-        break-inside: avoid !important; page-break-inside: avoid !important;
-        break-after: avoid !important; page-break-after: avoid !important;
-      }
-      tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
-        break-inside: avoid !important; page-break-inside: avoid !important;
-      }
-    }
-  `;
-
-  const printableHtml = `<!doctype html>
-    <html lang="ar" dir="rtl">
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>${escapeHtml(title)}</title>
-        ${linkedStyles}
-        <style>${styles}\n${vectorPrintCss}</style>
-      </head>
-      <body>${source.outerHTML}</body>
-    </html>`;
-
-  const opened = await printReportHtmlAsync(printableHtml, title);
-  if (!opened) {
-    throw new Error("تعذر فتح محرك تصدير PDF. تحقق من إعدادات الطباعة ثم أعد المحاولة.");
-  }
-
-  // The print document is copied into its own persistent frame before this
-  // function resolves; no fixed sleep is needed to keep the source frame alive.
+  const css = Array.from(source.ownerDocument.querySelectorAll("style"))
+    .map((style) => style.textContent || "").join("\n");
+  await downloadReportPdf({ ...options, title: options.fileName.replace(/\.pdf$/i, ""), body: source.outerHTML, css });
 }
 
 export async function downloadReportPdf(options: {
@@ -835,57 +613,37 @@ export async function downloadReportPdf(options: {
   pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
   fitToContent?: boolean;
 }) {
-  const paperDimensionsMm: Record<ReportPaperSize, [number, number]> = {
-    A4: [210, 297],
-    A3: [297, 420],
-    Letter: [215.9, 279.4],
-  };
-  const [portraitWidthMm, portraitHeightMm] = paperDimensionsMm[options.pageSize ?? "A4"];
-  const isLandscape = (options.orientation ?? "portrait") === "landscape";
-  const widthMm = isLandscape ? portraitHeightMm : portraitWidthMm;
-  const heightMm = isLandscape ? portraitWidthMm : portraitHeightMm;
-  // Match the iframe viewport to the selected paper instead of laying out at
-  // an arbitrary 2800px width. This avoids oversized mobile layouts, excessive
-  // table reflow and memory pressure for reports containing many pages.
-  const viewportWidth = Math.round((widthMm * 96) / 25.4);
-  const viewportHeight = Math.round((heightMm * 96) / 25.4);
-  const frame = document.createElement("iframe");
-  frame.setAttribute("aria-hidden", "true");
-  frame.setAttribute("title", "تجهيز مستند PDF");
-  frame.tabIndex = -1;
-  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${viewportWidth}px;height:${viewportHeight}px;border:0;pointer-events:none;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Noto Naskh Arabic",Cairo,Tahoma,Arial,sans-serif`;
-  document.body.append(frame);
-  try {
-    const doc = frame.contentDocument;
-    if (!doc) throw new Error('تعذر تجهيز التقرير');
-    doc.open();
-    doc.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(options.title)}</title><meta name="viewport" content="width=device-width, initial-scale=1">
-      <style>${reportDocumentCss}
-      ${reportContainmentCss}
-      ${options.css || ''}
-      ${reportsCompactColumnsCss}
-      ${reportTableThemeCss}
-      ${excelLikePrintTablesCss}</style></head><body><div id="report-source" class="report-page-content">
-      ${options.body.includes('report-letterhead') ? '' : reportLetterheadHtml()}${options.body}</div></body></html>`);
-    doc.close();
-    const source = doc.getElementById('report-source');
-    if (!source) throw new Error('تعذر تحديد محتوى التقرير');
-    await new Promise<void>((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())));
-    await downloadRenderedReportPdf(source, options);
-  } finally {
-    frame.remove();
-  }
+  // No await before opening: retain the original user gesture even for long reports.
+  const parsed = new DOMParser().parseFromString(options.body, "text/html");
+  const tables = Array.from(parsed.querySelectorAll("table"));
+  const columnCount = tables.reduce((maximum, table) => {
+    const rows = Array.from(table.tHead?.rows ?? table.rows);
+    return Math.max(maximum, ...rows.map((row) => Array.from(row.cells)
+      .reduce((count, cell) => count + cell.colSpan, 0)));
+  }, 1);
+  const settings = resolveReportPrintSettings(options, columnCount);
+  const opened = openBrowserPrintPreview({
+    title: options.title,
+    tableHtml: options.body,
+    contentCss: `${reportDocumentCss}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
+    finalCss: options.css ?? "",
+    defaultOrientation: settings.orientation,
+    defaultPageSize: settings.pageSize,
+    defaultMarginMm: settings.marginMm,
+    fitToContent: options.fitToContent ?? false,
+    preparePdfExport: true,
+    downloadFileName: options.fileName,
+  });
+  if (!opened) throw new Error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
 }
 
-export async function downloadReportDocumentPdf(html: string, title: string, orientation: ReportOrientation = 'portrait') {
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  parsed.querySelectorAll('script').forEach(script => script.remove());
-  const css = Array.from(parsed.querySelectorAll('style')).map(style => style.textContent || '').join('\n');
+export async function downloadReportDocumentPdf(html: string, title: string, orientation?: ReportOrientation) {
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  parsed.querySelectorAll("script").forEach((script) => script.remove());
+  const css = Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n");
   await downloadReportPdf({
-    title,
-    body: parsed.body.innerHTML,
-    css,
-    orientation,
-    fileName: `${title.replace(/[\\/:*?"<>|]/g, '-')}.pdf`
+    title, body: parsed.body.innerHTML, css,
+    ...(orientation === undefined ? {} : { orientation }),
+    fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
   });
 }
