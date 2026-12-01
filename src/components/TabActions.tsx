@@ -110,6 +110,7 @@ const adaptiveLedgerPrintCss = `
   font-family: ${reportHeadingFontStack} !important;
   font-size: var(--print-header-font-size, 16px) !important;
   font-weight: 900 !important;
+  color: #000000 !important;
   line-height: 1.4 !important;
   padding: 5px 4px !important;
   white-space: normal !important;
@@ -124,6 +125,7 @@ const adaptiveLedgerPrintCss = `
 #tableContainer table.journal-ledger-table thead th .pdf-cell-text {
   display: block !important;
   max-width: 100% !important;
+  color: #000000 !important;
   font-size: var(--print-header-font-size, 18px) !important;
   line-height: inherit !important;
   white-space: normal !important;
@@ -293,6 +295,7 @@ export default function TabActions({
   numericKeys = [],
   className = "",
   printLabel = "طباعة",
+  pdfOrientation,
   pdfMarginMm,
   pdfCss,
   pdfFinalCss,
@@ -338,8 +341,9 @@ export default function TabActions({
     }
 
     const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
-    const defaultOrientation: "portrait" | "landscape" =
-      printableColumnCount > 7 ? "landscape" : "portrait";
+    const defaultOrientation =
+      (pdfOrientation as "portrait" | "landscape") ||
+      (printableColumnCount > 7 ? "landscape" : "portrait");
 
     const opened = openBrowserPrintPreview({
       title,
@@ -385,8 +389,9 @@ export default function TabActions({
     setPdfBusy(true);
     try {
       const printableColumnCount = printColumns.length + (includeIndexColumn ? 1 : 0);
-      const orientation: "portrait" | "landscape" =
-        printableColumnCount > 7 ? "landscape" : "portrait";
+      const orientation =
+        (pdfOrientation as "portrait" | "landscape") ||
+        (printableColumnCount > 7 ? "landscape" : "portrait");
       const opened = openBrowserPrintPreview({
         title,
         reportDateLabel,

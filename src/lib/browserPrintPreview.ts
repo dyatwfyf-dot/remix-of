@@ -430,17 +430,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       color: #000000 !important;
       text-align: center !important;
     }
-    /* Wide ledger tables are measured and fitted to the selected paper below. */
-    #tableContainer table.hafiza-ledger-table,
-    #tableContainer table.accounts-ledger-table,
-    #tableContainer table.journal-ledger-table {
-      width: max-content !important;
-      min-width: 100% !important;
-      max-width: none !important;
-      box-sizing: border-box !important;
-      transform-origin: top right !important;
-    }
-
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
     tr { page-break-inside: avoid; break-inside: avoid; }
@@ -764,15 +753,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     ${reportsCompactColumnsCss}
     ${reportTableThemeCss}
     ${safeFinalCss}
-    /* Reassert natural-width measurement after tab-specific ledger print CSS. */
-    #tableContainer table.hafiza-ledger-table,
-    #tableContainer table.accounts-ledger-table,
-    #tableContainer table.journal-ledger-table {
-      width: max-content !important;
-      min-width: 100% !important;
-      max-width: none !important;
-      box-sizing: border-box !important;
-    }
     /* Final page-fit rules shared by preview and browser printing. */
     #tableContainer, #tableContainer .preview-report-content {
       width: 100% !important;
@@ -873,6 +853,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       min-width: 0 !important;
       max-width: 100% !important;
       table-layout: auto !important;
+      box-sizing: border-box !important;
       border-collapse: collapse !important;
       border-spacing: 0 !important;
       direction: rtl !important;
@@ -1740,7 +1721,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
 
-        tableContainer.style.width = '100%';
+        tableContainer.style.setProperty('width', '100%', 'important');
+        tableContainer.style.setProperty('min-width', '0', 'important');
+        tableContainer.style.setProperty('max-width', '100%', 'important');
         const pageMargin = margin;
         dynamicRule.textContent = buildDynamicPageRule(pageSize, orientation, pageMargin, false);
         document.head.appendChild(dynamicRule);
@@ -1748,43 +1731,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
+        contentTable.style.setProperty('width', '100%', 'important');
+        contentTable.style.setProperty('min-width', '0', 'important');
+        contentTable.style.setProperty('max-width', '100%', 'important');
+        contentTable.style.setProperty('table-layout', 'auto', 'important');
+        contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         const denseTable = columnCount > 9;
         contentTable.classList.toggle('a4-dense-table', denseTable);
-        tableContainer.style.width = '100%';
-        tableContainer.style.minWidth = '0';
-        tableContainer.style.maxWidth = '100%';
-        tableContainer.style.removeProperty('zoom');
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
-
-        // Refit the three ledger tables after the selected paper dimensions,
-        // orientation and margins have been applied. Other reports are untouched.
-        const isWideLedger = contentTable.matches(
-          'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
-        );
-        contentTable.style.zoom = '1';
-        contentTable.style.boxSizing = 'border-box';
-        contentTable.style.maxWidth = 'none';
-        if (isWideLedger) {
-          contentTable.style.width = 'max-content';
-          contentTable.style.minWidth = '100%';
-          contentTable.style.tableLayout = 'auto';
-          const availableWidth = Math.max(1, tableContainer.clientWidth);
-          const naturalWidth = Math.max(
-            contentTable.scrollWidth,
-            contentTable.getBoundingClientRect().width
-          );
-          const fitRatio = naturalWidth > availableWidth
-            ? Math.max(0.5, Math.min(1, availableWidth / naturalWidth))
-            : 1;
-          contentTable.style.zoom = String(fitRatio);
-          contentTable.dataset.printFitScale = String(fitRatio);
-        } else {
-          contentTable.style.width = '100%';
-          contentTable.style.minWidth = '0';
-          contentTable.style.removeProperty('zoom');
-          delete contentTable.dataset.printFitScale;
-        }
 
 
       }
