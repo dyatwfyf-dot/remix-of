@@ -1695,10 +1695,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const headerRow = table && table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
         const columnCount = headerRow ? headerRow.cells.length : 1;
         const isReportsTabTable = table?.id === 'reports-table';
+        const isLedgerTable = !!table?.matches(
+          'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
+        );
         const fontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
-          : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
-        const headerFontSize = isReportsTabTable ? Math.min(fontSize + 1, 15) : fontSize;
+          : isLedgerTable
+            ? (columnCount > 16 ? 12 : columnCount > 13 ? 13 : columnCount > 10 ? 14 : columnCount > 7 ? 15 : 16)
+            : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
+        const headerFontSize = isReportsTabTable
+          ? Math.min(fontSize + 1, 15)
+          : isLedgerTable ? Math.min(fontSize + 1, 17) : fontSize;
         const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
         const scaledFontSize = fontSize * scale;
