@@ -528,12 +528,24 @@ const canonicalTraineePaymentFeeCategory = (value: unknown): string | null => {
 };
 
 const annualTraineeFeeCategory = (value: unknown): string | null => {
-  const text = normalizeFeeDescription(value);
-  if (/(قسط|اقساط|دراس)/.test(text)) return "الأقساط الدراسية السنوية";
-  if (/(امتحان|اختبار)/.test(text)) return "رسوم الامتحانات";
-  if (/(قيد|تسجيل)/.test(text)) return "رسوم القيد والتسجيل";
+  const category = canonicalTraineePaymentFeeCategory(value);
+  if (category === "قسط الرسوم الدراسية السنوية") return "الأقساط الدراسية";
+  if (category === "رسوم امتحان الكتابي الأول") return category;
+  if (category === "رسوم امتحان الكتابي النهائي") return category;
+  if (category === "رسوم الامتحان السريري الشفوي") return category;
+  if (category === "رسوم البحث العلمي والرسالة") return category;
+  if (category === "رسوم قيد وتسجيل") return "رسوم القيد والتسجيل";
   return null;
 };
+
+const TRAINEE_FEE_SUMMARY_CARDS = [
+  { category: "قسط الرسوم الدراسية السنوية", label: "إجمالي الأقساط الدراسية", color: "tuition" },
+  { category: "رسوم امتحان الكتابي الأول", label: "رسوم الامتحان الكتابي الأول", color: "written-first" },
+  { category: "رسوم امتحان الكتابي النهائي", label: "رسوم الامتحان الكتابي النهائي", color: "written-final" },
+  { category: "رسوم الامتحان السريري الشفوي", label: "رسوم الامتحان الشفوي السريري", color: "clinical" },
+  { category: "رسوم البحث العلمي والرسالة", label: "رسوم البحث العلمي", color: "research" },
+  { category: "رسوم قيد وتسجيل", label: "رسوم القيد والتسجيل", color: "registration" },
+] as const;
 
 const normalizeTraineeNameText = (value: unknown): string =>
   String(value ?? "")
@@ -927,6 +939,37 @@ white-space:normal!important;
     overflow-wrap:normal!important;
     hyphens:none!important;
   }
+  #tableContainer .reports-trainee-fee-cards-print {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:4mm!important;
+    margin-top:6mm!important;
+    page-break-inside:avoid!important;
+    break-inside:avoid!important;
+  }
+  #tableContainer .reports-trainee-fee-card {
+    display:flex!important;
+    min-height:23mm!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:2mm!important;
+    padding:3mm!important;
+    border:1px solid #52606d!important;
+    border-radius:2mm!important;
+    color:#172033!important;
+    text-align:center!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+  #tableContainer .reports-trainee-fee-card span {font-size:12px!important;font-weight:800!important}
+  #tableContainer .reports-trainee-fee-card strong {font-size:15px!important;font-weight:900!important;white-space:nowrap!important}
+  #tableContainer .reports-trainee-fee-card--tuition {background:#ede7f6!important}
+  #tableContainer .reports-trainee-fee-card--written-first {background:#e2f0d9!important}
+  #tableContainer .reports-trainee-fee-card--written-final {background:#d8e9f7!important}
+  #tableContainer .reports-trainee-fee-card--clinical {background:#ffedcc!important}
+  #tableContainer .reports-trainee-fee-card--research {background:#fce8d5!important}
+  #tableContainer .reports-trainee-fee-card--registration {background:#dcebfA!important}
 `;
 
 
@@ -939,6 +982,7 @@ const buildReportsScreenPrintHtml = (
   reportDateLabel: string,
   recordCount: number,
   settings ? : InstallmentsPrintSettings,
+  traineeFeeCards?: readonly { label: string; color: string; amount: number }[],
 ) => {
   const sourceTable = document.getElementById("reports-table") as HTMLTableElement | null;
   if (!sourceTable) throw new Error("تعذر العثور على جدول التقرير الحالي");
@@ -1202,6 +1246,17 @@ const buildReportsScreenPrintHtml = (
   const printShell = document.createElement("div");
   printShell.className = "reports-print-table-shell" + shortCustodyShellClass;
   printShell.appendChild(table);
+
+  if (source === "trainee" && traineeFeeCards?.length) {
+    const cards = document.createElement("section");
+    cards.className = "reports-trainee-fee-cards reports-trainee-fee-cards-print";
+    cards.setAttribute("dir", "rtl");
+    cards.setAttribute("aria-label", "إجماليات الرسوم لجميع الأعوام");
+    cards.innerHTML = traineeFeeCards.map(({ label, color, amount }) =>
+      `<article class="reports-trainee-fee-card reports-trainee-fee-card--${color}"><span>${label}</span><strong>${formatCurrency(amount)} ريال</strong></article>`
+    ).join("");
+    printShell.appendChild(cards);
+  }
 
   if (isCustodyReport) {
     const sourceSignatures = sourceTable.closest(".reports-table-panel")?.querySelector(".reports-custody-signatures");
@@ -1765,6 +1820,22 @@ export default function ReportsTab() {
     }),
     [hafiza, traineeRosterByName]
   );
+
+  const traineeFeeCardTotals = useMemo(() => {
+    const totals = new Map<string, number>(TRAINEE_FEE_SUMMARY_CARDS.map(({ category }) => [category, 0]));
+    if (source !== "trainee") return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: 0 }));
+    matchedTraineeHafiza.forEach(({ row, trainee }) => {
+      const date = normalizeDate(row.notifyDate || row.date);
+      if (
+        !date || date.getFullYear() < TRAINEE_REPORT_START_YEAR ||
+        (selectedTrainee !== "all" && trainee.name !== selectedTrainee) ||
+        (selectedBatches.length > 0 && !selectedBatches.includes(trainee.batch || String(row.batch || "").trim()))
+      ) return;
+      const category = canonicalTraineePaymentFeeCategory(row.description);
+      if (category && totals.has(category)) totals.set(category, (totals.get(category) || 0) + amountValue(row.notifyAmount));
+    });
+    return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: totals.get(card.category) || 0 }));
+  }, [source, matchedTraineeHafiza, selectedTrainee, selectedBatches]);
   
   const traineeOptions = useMemo(
     () => Array.from(traineeRosterByName.keys()).sort((a, b) => a.localeCompare(b, "ar")),
@@ -2783,7 +2854,7 @@ export default function ReportsTab() {
     const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
     const printPageSize = settings.pageSize || "A4";
     const marginMm = settings.margin === "narrow" ? 2 : settings.margin === "wide" ? 10 : settings.margin === "normal" ? 6 : (isCustodyReport ? 5 : 6);
-    const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings);
+    const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings, traineeFeeCardTotals);
     const finalCss = `
    #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; 
    max-width: auto!important; overflow:visible!important; }
@@ -3281,7 +3352,7 @@ export default function ReportsTab() {
             printColumns={sourceConfig.columns}
             numericKeys={numericKeys}
             pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}`}
-            renderPrintTableHtml={(reportDateLabel) => buildReportsScreenPrintHtml(source, reportDateLabel, reportRecordCount)}
+            renderPrintTableHtml={(reportDateLabel) => buildReportsScreenPrintHtml(source, reportDateLabel, reportRecordCount, undefined, traineeFeeCardTotals)}
             onPrintRequest={() => openReportsPrintSettings("print")}
             onPdfExportRequest={() => openReportsPrintSettings("pdf")}
             pdfOrientation={source === "traineeFeeStatus" ? "landscape" : "portrait"}
@@ -3537,15 +3608,17 @@ export default function ReportsTab() {
                     const isTraineeFeeRoster = source === "trainee" && row.summaryLevel === "trainee-fee-roster";
                     const isTraineeSummary = source === "trainee" && Boolean(row.displayType) && row.displayType !== "تفصيلي" && !isTraineeAnnualTotal && !isTraineeFeeTotal && !isTraineeFeeRoster && row.summaryLevel !== "fee" && row.summaryLevel !== "period";
                     const isTraineeTypedRow = isTraineeDetail || isTraineeSummary || isTraineeAnnualTotal || isTraineeFeeRoster;
+                    const traineeAnnualColors: Record<string, string> = {
+                      "الأقساط الدراسية": "#EDE7F6",
+                      "رسوم امتحان الكتابي الأول": "#E2F0D9",
+                      "رسوم امتحان الكتابي النهائي": "#D8E9F7",
+                      "رسوم الامتحان السريري الشفوي": "#FFEDCC",
+                      "رسوم البحث العلمي والرسالة": "#FCE8D5",
+                      "رسوم القيد والتسجيل": "#DCEBFA",
+                    };
                     const traineeFeeTotalCellStyle = isTraineeFeeTotal
                       ? {
-                          backgroundColor: row.category === "الأقساط الدراسية السنوية"
-                            ? "#EDE7F6"
-                            : row.category === "رسوم الامتحانات"
-                              ? "#E2F0D9"
-                              : row.category === "رسوم القيد والتسجيل"
-                                ? "#DCEBFA"
-                                : "#FCE8D5",
+                          backgroundColor: traineeAnnualColors[String(row.category || "")] || "#F1BF98",
                           color: "#172033",
                           fontWeight: 900,
                           WebkitPrintColorAdjust: "exact" as const,
@@ -3599,15 +3672,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                         rowStyle = "reports-fee-row bg-[#F1BF98] font-bold text-black";
                       }
                     }
-                    else if (isTraineeFeeTotal) {
-                      rowStyle = row.category === "رسوم الامتحانات"
-                        ? "reports-trainee-annual-total-row reports-exam-fee-total-row bg-[#E2F0D9] font-black text-slate-900"
-                        : row.category === "الأقساط الدراسية السنوية"
-                          ? "reports-trainee-annual-total-row reports-tuition-fee-total-row bg-[#EDE7F6] font-black text-slate-900"
-                          : row.category === "رسوم القيد والتسجيل"
-                            ? "reports-trainee-annual-total-row reports-registration-fee-total-row bg-[#DCEBFA] font-black text-slate-900"
-                            : "reports-trainee-annual-total-row bg-[#FCE8D5] font-black text-slate-900";
-                    }
+                    else if (isTraineeFeeTotal) rowStyle = `reports-trainee-annual-total-row reports-trainee-annual-total-${TRAINEE_FEE_SUMMARY_CARDS.find((card) => annualTraineeFeeCategory(card.category) === row.category)?.color || "other"} font-black text-slate-900`;
                     else if (isTraineeFeeRoster) rowStyle = "reports-trainee-fee-roster-row bg-[#E8F1F7] font-bold text-black";
                     else if (row.summaryLevel === "period") rowStyle = "reports-period-row bg-[#5B5750] font-bold text-white";
                     else if (isTraineeSummary) rowStyle = "reports-trainee-summary-row bg-[#FFF1D6] font-bold text-black";
@@ -3904,6 +3969,16 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
               </tbody>
             </table>
           </div>
+          {source === "trainee" && (
+            <section className="reports-trainee-fee-cards" dir="rtl" aria-label="إجماليات الرسوم لجميع الأعوام">
+              {traineeFeeCardTotals.map((card) => (
+                <article key={card.category} className={`reports-trainee-fee-card reports-trainee-fee-card--${card.color}`}>
+                  <span>{card.label}</span>
+                  <strong>{formatCurrency(card.amount)} ريال</strong>
+                </article>
+              ))}
+            </section>
+          )}
           {isLoanOrCustody && (
             <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
               <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">

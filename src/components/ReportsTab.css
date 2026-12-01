@@ -1562,3 +1562,54 @@
     hyphens:none!important;
   }
 }
+
+
+/* Six all-year fee totals: three cards per row on wide screens. */
+.mizan-reports-tab .reports-trainee-fee-cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:18px;
+  direction:rtl;
+}
+.mizan-reports-tab .reports-trainee-fee-card {
+  display:flex;
+  min-width:0;
+  min-height:92px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px 12px;
+  border:1px solid rgba(31,41,55,.24);
+  border-radius:14px;
+  color:#172033;
+  text-align:center;
+  box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.mizan-reports-tab .reports-trainee-fee-card span {font-size:13px;font-weight:850;line-height:1.45}
+.mizan-reports-tab .reports-trainee-fee-card strong {font-size:17px;font-weight:950;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mizan-reports-tab .reports-trainee-fee-card--tuition,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-tuition>td {background-color:#EDE7F6!important}
+.mizan-reports-tab .reports-trainee-fee-card--written-first,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-written-first>td {background-color:#E2F0D9!important}
+.mizan-reports-tab .reports-trainee-fee-card--written-final,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-written-final>td {background-color:#D8E9F7!important}
+.mizan-reports-tab .reports-trainee-fee-card--clinical,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-clinical>td {background-color:#FFEDCC!important}
+.mizan-reports-tab .reports-trainee-fee-card--research,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-research>td {background-color:#FCE8D5!important}
+.mizan-reports-tab .reports-trainee-fee-card--registration,
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-registration>td {background-color:#DCEBFA!important}
+.mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-row>td {color:#172033!important;font-weight:900!important}
+@media screen and (max-width:720px) {
+  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .mizan-reports-tab .reports-trainee-fee-card {min-height:82px;padding:11px 8px}
+  .mizan-reports-tab .reports-trainee-fee-card span {font-size:12px}
+  .mizan-reports-tab .reports-trainee-fee-card strong {font-size:15px}
+}
+@media screen and (max-width:420px) {
+  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:minmax(0,1fr)}
+}
