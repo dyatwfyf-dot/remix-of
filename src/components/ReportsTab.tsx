@@ -942,8 +942,8 @@ white-space:normal!important;
   #tableContainer .reports-trainee-fee-cards-print {
     display:grid!important;
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:4mm!important;
-    margin-top:6mm!important;
+    gap:12px!important;
+    margin-top:18px!important;
     width:100%!important;
     min-width:0!important;
     box-sizing:border-box!important;
@@ -955,19 +955,20 @@ white-space:normal!important;
     width:100%!important;
     min-width:0!important;
     max-width:100%!important;
-    min-height:23mm!important;
+    min-height:92px!important;
     flex-direction:column!important;
     align-items:center!important;
     justify-content:center!important;
-    gap:2mm!important;
-    padding:3mm!important;
-    border:1px solid #52606d!important;
-    border-radius:2mm!important;
+    gap:10px!important;
+    padding:14px 12px!important;
+    border:1px solid rgba(31,41,55,.24)!important;
+    border-radius:14px!important;
     color:#172033!important;
     text-align:center!important;
     overflow-wrap:anywhere!important;
     word-break:normal!important;
     box-sizing:border-box!important;
+    box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8)!important;
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
@@ -976,9 +977,9 @@ white-space:normal!important;
     width:100%!important;
     min-width:0!important;
     max-width:100%!important;
-    font-size:12px!important;
-    font-weight:800!important;
-    line-height:1.35!important;
+    font-size:13px!important;
+    font-weight:850!important;
+    line-height:1.45!important;
     white-space:normal!important;
     overflow-wrap:anywhere!important;
     word-break:normal!important;
@@ -988,19 +989,19 @@ white-space:normal!important;
     width:100%!important;
     min-width:0!important;
     max-width:100%!important;
-    font-size:15px!important;
-    font-weight:900!important;
+    font-size:17px!important;
+    font-weight:950!important;
     white-space:normal!important;
     overflow-wrap:anywhere!important;
     word-break:normal!important;
     line-height:1.25!important;
   }
-  #tableContainer .reports-trainee-fee-card--tuition {background:#ede7f6!important}
-  #tableContainer .reports-trainee-fee-card--written-first {background:#e2f0d9!important}
-  #tableContainer .reports-trainee-fee-card--written-final {background:#d8e9f7!important}
-  #tableContainer .reports-trainee-fee-card--clinical {background:#ffedcc!important}
-  #tableContainer .reports-trainee-fee-card--research {background:#fce8d5!important}
-  #tableContainer .reports-trainee-fee-card--registration {background:#dcebfA!important}
+  #tableContainer .reports-trainee-fee-card--tuition {background-color:#EDE7F6!important}
+  #tableContainer .reports-trainee-fee-card--written-first {background-color:#E2F0D9!important}
+  #tableContainer .reports-trainee-fee-card--written-final {background-color:#D8E9F7!important}
+  #tableContainer .reports-trainee-fee-card--clinical {background-color:#FFEDCC!important}
+  #tableContainer .reports-trainee-fee-card--research {background-color:#FCE8D5!important}
+  #tableContainer .reports-trainee-fee-card--registration {background-color:#DCEBFA!important}
 `;
 
 
