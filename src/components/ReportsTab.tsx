@@ -527,6 +527,14 @@ const canonicalTraineePaymentFeeCategory = (value: unknown): string | null => {
   return null;
 };
 
+const annualTraineeFeeCategory = (value: unknown): string | null => {
+  const text = normalizeFeeDescription(value);
+  if (/(قسط|اقساط|دراس)/.test(text)) return "الأقساط الدراسية السنوية";
+  if (/(امتحان|اختبار)/.test(text)) return "رسوم الامتحانات";
+  if (/(قيد|تسجيل)/.test(text)) return "رسوم القيد والتسجيل";
+  return null;
+};
+
 const normalizeTraineeNameText = (value: unknown): string =>
   String(value ?? "")
   .normalize("NFKC")
@@ -1826,14 +1834,7 @@ export default function ReportsTab() {
 
       const annualTotals = new Map<string, { year: number; category: string; amount: number }>();
       payments.forEach((row) => {
-        const normalizedCategory = normalizeFeeDescription(row.category);
-        const totalCategory = /(قسط|اقساط|دراس)/.test(normalizedCategory)
-          ? "الأقساط الدراسية السنوية"
-          : /(امتحان|اختبار)/.test(normalizedCategory)
-            ? "رسوم الامتحانات"
-            : /(قيد|تسجيل)/.test(normalizedCategory)
-              ? "رسوم القيد والتسجيل"
-              : "";
+        const totalCategory = annualTraineeFeeCategory(row.category);
         if (!totalCategory) return;
         const key = `${row.year}|${totalCategory}`;
         const current = annualTotals.get(key);
@@ -2620,10 +2621,15 @@ export default function ReportsTab() {
           );
         } else if (row.summaryLevel === "trainee-fee-total") {
           const isAnnualTraineeTotal = row.displayType === "الإجمالي السنوي";
+          const annualCategory = isAnnualTraineeTotal
+            ? annualTraineeFeeCategory(row.category)
+            : null;
           matchingDetails = detailRows.filter(
             (item) =>
             item.trainee === row.trainee &&
-            item.category === row.category &&
+            (isAnnualTraineeTotal
+              ? annualCategory !== null && annualTraineeFeeCategory(item.category) === annualCategory
+              : item.category === row.category) &&
             Number(item.year) === Number(row.year) &&
             (isAnnualTraineeTotal || (item.batch === row.batch && item.period === row.period))
           );
