@@ -1812,6 +1812,50 @@ export default function ReportsTab() {
       }, ];
     });
     
+    // عند تحديد متدرب بعينه: اعرض حركاته التفصيلية فقط، ثم إجماليات
+    // الأقساط ورسوم الامتحانات والقيد والتسجيل لكل سنة دون قوائم غير المسددين.
+    if (selectedTrainee !== "all") {
+      const detailRows: ReportRow[] = payments
+        .slice()
+        .sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)))
+        .map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail" as const }));
+
+      const annualTotals = new Map<string, { year: number; category: string; amount: number }>();
+      payments.forEach((row) => {
+        const normalizedCategory = normalizeFeeDescription(row.category);
+        const totalCategory = /(قسط|اقساط|دراس)/.test(normalizedCategory)
+          ? "الأقساط الدراسية السنوية"
+          : /(امتحان|اختبار)/.test(normalizedCategory)
+            ? "رسوم الامتحانات"
+            : /(قيد|تسجيل)/.test(normalizedCategory)
+              ? "رسوم القيد والتسجيل"
+              : "";
+        if (!totalCategory) return;
+        const key = `${row.year}|${totalCategory}`;
+        const current = annualTotals.get(key);
+        if (current) current.amount += amountValue(row.amount);
+        else annualTotals.set(key, { year: Number(row.year), category: totalCategory, amount: amountValue(row.amount) });
+      });
+
+      const totalRows: ReportRow[] = Array.from(annualTotals.values())
+        .sort((a, b) => a.year - b.year || a.category.localeCompare(b.category, "ar"))
+        .map(({ year, category, amount }) => ({
+          id: `selected-trainee-annual-total-${year}-${category}`,
+          year,
+          period: `إجمالي عام ${year}`,
+          trainee: selectedTrainee,
+          batch: selectedBatches.length ? selectedBatches.join("، ") : "—",
+          category,
+          description: `إجمالي ${category} لعام ${year}`,
+          source: "حوافظ التوريد",
+          amount,
+          displayType: "الإجمالي السنوي",
+          notes: "الإجمالي السنوي",
+          summaryLevel: "trainee-fee-total",
+        }));
+      return [...detailRows, ...totalRows];
+    }
+
     const buildUnpaidFeeSections = (categories: readonly string[]): ReportRow[] =>
       categories.flatMap((category) => {
         const paidNames = new Set(
