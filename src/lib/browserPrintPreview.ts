@@ -1167,6 +1167,26 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 #tableContainer caption.report-first-page-heading > div {
   border: 0 !important; background: transparent !important; padding: 1mm 0 !important;
 }
+/* The isolated preview screen uses the same bounded layout as print. */
+#tableContainer table.hafiza-ledger-table,
+#tableContainer table.accounts-ledger-table,
+#tableContainer table.journal-ledger-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+  box-sizing: border-box !important;
+}
+#tableContainer table.hafiza-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+#tableContainer table.accounts-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+#tableContainer table.journal-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+#tableContainer table.hafiza-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+#tableContainer table.accounts-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+#tableContainer table.journal-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
 /* Final pagination contract: natural document height, atomic rows, repeatable table heads. */
 @media print {
   html, body, #paperContainer, .sheet-paper, .sheet-viewport,
@@ -1212,6 +1232,30 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   td.desc-cell, td.description-cell, td.details-cell, td.name-cell, td.text-cell,
   td.reports-description-cell, td.reports-text-cell {
     white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
+  }
+  /* Ledger tables have several non-wrapping numeric/date cells. Auto table
+     layout lets those cells enlarge the table beyond the paper width. Keep
+     these three tables on the printable width, and allow emergency wrapping
+     only for their dense numeric/date cells when the available column width
+     is insufficient (for example A4 portrait or a narrow margin setting). */
+  #tableContainer table.hafiza-ledger-table,
+  #tableContainer table.accounts-ledger-table,
+  #tableContainer table.journal-ledger-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    box-sizing: border-box !important;
+  }
+  #tableContainer table.hafiza-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+  #tableContainer table.accounts-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+  #tableContainer table.journal-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell),
+  #tableContainer table.hafiza-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+  #tableContainer table.accounts-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+  #tableContainer table.journal-ledger-table.a4-dense-table :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
   }
   #paperContainer #tableContainer table tr.total-row > td,
   #paperContainer #tableContainer table tr.total-row > th,
@@ -1731,13 +1775,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
+        const denseTable = columnCount > 9;
+        contentTable.classList.toggle('a4-dense-table', denseTable);
         contentTable.style.setProperty('width', '100%', 'important');
         contentTable.style.setProperty('min-width', '0', 'important');
         contentTable.style.setProperty('max-width', '100%', 'important');
-        contentTable.style.setProperty('table-layout', 'auto', 'important');
+        contentTable.style.setProperty('table-layout', isLedgerTable ? 'fixed' : 'auto', 'important');
         contentTable.style.setProperty('box-sizing', 'border-box', 'important');
-        const denseTable = columnCount > 9;
-        contentTable.classList.toggle('a4-dense-table', denseTable);
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
 
