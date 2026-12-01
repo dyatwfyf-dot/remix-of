@@ -1775,7 +1775,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             contentTable.getBoundingClientRect().width
           );
           const fitRatio = naturalWidth > availableWidth
-            ? Math.max(0.72, Math.min(1, availableWidth / naturalWidth))
+            ? Math.max(0.5, Math.min(1, availableWidth / naturalWidth))
             : 1;
           contentTable.style.zoom = String(fitRatio);
           contentTable.dataset.printFitScale = String(fitRatio);
