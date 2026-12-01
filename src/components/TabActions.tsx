@@ -168,6 +168,24 @@ const adaptiveLedgerPrintCss = `
   overflow-wrap: normal !important;
   word-break: keep-all !important;
 }
+
+/* Hafiza receipts only: preserve whole words in headers and strengthen body text
+   in the browser preview, browser print and PDF print document. */
+#paperContainer #tableContainer table.hafiza-ledger-table thead th,
+#paperContainer #tableContainer table.hafiza-ledger-table thead th .pdf-cell-text {
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td,
+#paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
+  color: #000000 !important;
+  font-family: ${reportArabicFontStack} !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
 `;
 
 export type TabCol = { key: string;label: string };
