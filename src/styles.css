@@ -1838,3 +1838,13 @@ body.apk-compact {
   word-break: normal !important;
   hyphens: none !important;
 }
+
+/* الحساب الجاري: لف رؤوس الأعمدة على مستوى الكلمات دون تقطيع الحروف. */
+.mizan-account-tab table.accounts-ledger-table thead tr:first-child th,
+.mizan-account-tab table.accounts-ledger-table thead tr:first-child th > div,
+.mizan-account-tab table.accounts-ledger-table thead tr:first-child th > div > span:first-child {
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
