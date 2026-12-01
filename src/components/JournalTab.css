@@ -390,6 +390,17 @@
 }
 
 
+
+
+/* القيود اليومية: التفاف عناوين الأعمدة عند حدود الكلمات دون شطر الكلمة. */
+.mizan-journal-fintech .journal-ledger-table thead tr:first-child th {
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+  line-height: 1.35 !important;
+}
+
 /* Mobile-first entry grid: keep every column visible without horizontal scrolling. */
 .mizan-journal-fintech .journal-entry-table-frame,
 .mizan-journal-fintech .journal-entry-table-frame > .overflow-auto {
