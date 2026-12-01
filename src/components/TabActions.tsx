@@ -124,8 +124,10 @@ const adaptiveLedgerPrintCss = `
 #tableContainer table.journal-ledger-table thead th .pdf-cell-text {
   display: block !important;
   max-width: 100% !important;
+  font-size: var(--print-header-font-size, 18px) !important;
+  line-height: inherit !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap: break-word !important;
   word-break: normal !important;
   hyphens: none !important;
 }
@@ -137,6 +139,34 @@ const adaptiveLedgerPrintCss = `
   font-size: var(--print-cell-font-size, 16px) !important;
   font-weight: 800 !important;
   line-height: var(--print-cell-line-height, 1.45) !important;
+}
+#tableContainer table.hafiza-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell),
+#tableContainer table.accounts-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell),
+#tableContainer table.journal-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#tableContainer table.hafiza-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text,
+#tableContainer table.accounts-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text,
+#tableContainer table.journal-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text {
+  display: inline-block !important;
+  max-width: 100% !important;
+  font-size: var(--print-cell-font-size, 16px) !important;
+  line-height: inherit !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#tableContainer table.hafiza-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+#tableContainer table.accounts-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
+#tableContainer table.journal-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text {
+  font-size: var(--print-cell-font-size, 16px) !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: keep-all !important;
 }
 `;
 

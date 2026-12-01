@@ -1701,11 +1701,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const fontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
           : isLedgerTable
-            ? (columnCount > 16 ? 12 : columnCount > 13 ? 13 : columnCount > 10 ? 14 : columnCount > 7 ? 15 : 16)
+            ? (columnCount > 16 ? 13 : columnCount > 13 ? 14 : columnCount > 10 ? 15 : columnCount > 7 ? 16 : 17)
             : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
         const headerFontSize = isReportsTabTable
           ? Math.min(fontSize + 1, 15)
-          : isLedgerTable ? Math.min(fontSize + 1, 17) : fontSize;
+          : isLedgerTable ? Math.min(fontSize + 2, 18) : fontSize;
         const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
         const scaledFontSize = fontSize * scale;
