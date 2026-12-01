@@ -3527,6 +3527,21 @@ export default function ReportsTab() {
                     const isTraineeFeeRoster = source === "trainee" && row.summaryLevel === "trainee-fee-roster";
                     const isTraineeSummary = source === "trainee" && Boolean(row.displayType) && row.displayType !== "تفصيلي" && !isTraineeAnnualTotal && !isTraineeFeeTotal && !isTraineeFeeRoster && row.summaryLevel !== "fee" && row.summaryLevel !== "period";
                     const isTraineeTypedRow = isTraineeDetail || isTraineeSummary || isTraineeAnnualTotal || isTraineeFeeRoster;
+                    const traineeFeeTotalCellStyle = isTraineeFeeTotal
+                      ? {
+                          backgroundColor: row.category === "الأقساط الدراسية السنوية"
+                            ? "#EDE7F6"
+                            : row.category === "رسوم الامتحانات"
+                              ? "#E2F0D9"
+                              : row.category === "رسوم القيد والتسجيل"
+                                ? "#DCEBFA"
+                                : "#FCE8D5",
+                          color: "#172033",
+                          fontWeight: 900,
+                          WebkitPrintColorAdjust: "exact" as const,
+                          printColorAdjust: "exact" as const,
+                        }
+                      : undefined;
                     const traineeRowCellStyle = isTraineeAnnualTotal
                       ? {
                           backgroundColor: "#2C666E",
@@ -3576,12 +3591,12 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                     }
                     else if (isTraineeFeeTotal) {
                       rowStyle = row.category === "رسوم الامتحانات"
-                        ? "reports-fee-row reports-exam-fee-total-row bg-[#D8F3DC] font-bold text-black"
+                        ? "reports-trainee-annual-total-row reports-exam-fee-total-row bg-[#E2F0D9] font-black text-slate-900"
                         : row.category === "الأقساط الدراسية السنوية"
-                          ? "reports-fee-row reports-tuition-fee-total-row bg-[#E8DFF5] font-bold text-black"
+                          ? "reports-trainee-annual-total-row reports-tuition-fee-total-row bg-[#EDE7F6] font-black text-slate-900"
                           : row.category === "رسوم القيد والتسجيل"
-                            ? "reports-fee-row reports-registration-fee-total-row bg-[#DDEBFF] font-bold text-black"
-                            : "reports-fee-row bg-[#F1BF98] font-bold text-black";
+                            ? "reports-trainee-annual-total-row reports-registration-fee-total-row bg-[#DCEBFA] font-black text-slate-900"
+                            : "reports-trainee-annual-total-row bg-[#FCE8D5] font-black text-slate-900";
                     }
                     else if (isTraineeFeeRoster) rowStyle = "reports-trainee-fee-roster-row bg-[#E8F1F7] font-bold text-black";
                     else if (row.summaryLevel === "period") rowStyle = "reports-period-row bg-[#5B5750] font-bold text-white";
@@ -3726,7 +3741,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                             : undefined
                         }
                       >
-                        <td data-col-key="idx" className="border border-black px-2 py-2 font-bold" style={isTotal ? totalCellStyle : ((source === "traineeFeeStatus" && row.bankPending) || (source === "trainee" && row.amountDisplay === "لم تورد إلى البنك")) ? { backgroundColor: "#FEF3C7", color: "#78350F", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" } : traineeRowCellStyle}>
+                        <td data-col-key="idx" className="border border-black px-2 py-2 font-bold" style={isTotal ? totalCellStyle : traineeFeeTotalCellStyle || (((source === "traineeFeeStatus" && row.bankPending) || (source === "trainee" && row.amountDisplay === "لم تورد إلى البنك")) ? { backgroundColor: "#FEF3C7", color: "#78350F", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" } : traineeRowCellStyle)}>
                           {isOpening ? "—" : isTotal ? "★" : source === "traineeFeeStatus" ? index - 3 : index + 1}
                         </td>
 
@@ -3821,9 +3836,11 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                   ? totalCellStyle
                                   : ((source === "traineeFeeStatus" && row.bankPending) || (source === "trainee" && row.amountDisplay === "لم تورد إلى البنك"))
                                     ? { backgroundColor: "#FEF3C7", color: "#78350F", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }
+                                    : isTraineeFeeTotal
+                                    ? traineeFeeTotalCellStyle
                                     : isTraineeTypedRow
-                                    ? traineeRowCellStyle
-                                    : isNumeric
+                                      ? traineeRowCellStyle
+                                      : isNumeric
                                       ? {
                                           backgroundColor: "#ffffff",
                                           WebkitPrintColorAdjust: "exact",
@@ -3843,7 +3860,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                           );
                         })}
 
-                        <td data-col-key="actions" className="border border-black px-1 py-1 print:hidden" style={isTotal ? totalCellStyle : traineeRowCellStyle}>
+                        <td data-col-key="actions" className="border border-black px-1 py-1 print:hidden" style={isTotal ? totalCellStyle : traineeFeeTotalCellStyle || traineeRowCellStyle}>
                           {!isOpening && !isTotal && !isTraineeFeeRoster && (
                             <div className="flex min-w-[108px] flex-col items-center gap-1">
                               {source === "traineeFeeStatus" && row.statusKey && (
