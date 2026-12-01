@@ -593,6 +593,28 @@ background: transparent !important;
   }
   html body table tr.report-grand-total-row > td *, html body table tr.total-row > td * { color: #ffffff !important; }
   
+  /* Match the bounded-width layout used by browser preview for wide ledgers. */
+  table.hafiza-ledger-table,
+  table.accounts-ledger-table,
+  table.journal-ledger-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    table-layout: auto !important;
+    margin-inline: auto !important;
+  }
+  table.hafiza-ledger-table th,
+  table.hafiza-ledger-table td,
+  table.accounts-ledger-table th,
+  table.accounts-ledger-table td,
+  table.journal-ledger-table th,
+  table.journal-ledger-table td {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
   /* Common pagination rules for both the standalone print document and PDF. */
   @media print {
     html, body, #paperContainer, .sheet-paper, .sheet-viewport,
