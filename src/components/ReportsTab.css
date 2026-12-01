@@ -1571,10 +1571,14 @@
   gap:12px;
   margin-top:18px;
   direction:rtl;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
 }
 .mizan-reports-tab .reports-trainee-fee-card {
   display:flex;
   min-width:0;
+  max-width:100%;
   min-height:92px;
   flex-direction:column;
   align-items:center;
@@ -1585,12 +1589,14 @@
   border-radius:14px;
   color:#172033;
   text-align:center;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
   box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8);
   -webkit-print-color-adjust:exact;
   print-color-adjust:exact;
 }
-.mizan-reports-tab .reports-trainee-fee-card span {font-size:13px;font-weight:850;line-height:1.45}
-.mizan-reports-tab .reports-trainee-fee-card strong {font-size:17px;font-weight:950;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mizan-reports-tab .reports-trainee-fee-card span {min-width:0;max-width:100%;font-size:13px;font-weight:850;line-height:1.45;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.mizan-reports-tab .reports-trainee-fee-card strong {min-width:0;max-width:100%;font-size:17px;font-weight:950;line-height:1.2;white-space:normal;overflow-wrap:anywhere;word-break:normal;font-variant-numeric:tabular-nums}
 .mizan-reports-tab .reports-trainee-fee-card--tuition,
 .mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-tuition>td {background-color:#EDE7F6!important}
 .mizan-reports-tab .reports-trainee-fee-card--written-first,
@@ -1605,11 +1611,14 @@
 .mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-registration>td {background-color:#DCEBFA!important}
 .mizan-reports-tab #reports-table tbody tr.reports-trainee-annual-total-row>td {color:#172033!important;font-weight:900!important}
 @media screen and (max-width:720px) {
-  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .mizan-reports-tab .reports-trainee-fee-card {min-height:82px;padding:11px 8px}
   .mizan-reports-tab .reports-trainee-fee-card span {font-size:12px}
   .mizan-reports-tab .reports-trainee-fee-card strong {font-size:15px}
 }
 @media screen and (max-width:420px) {
-  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:minmax(0,1fr)}
+  .mizan-reports-tab .reports-trainee-fee-cards {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .mizan-reports-tab .reports-trainee-fee-card {min-height:76px;padding:8px 4px;border-radius:9px}
+  .mizan-reports-tab .reports-trainee-fee-card span {font-size:10px;line-height:1.35}
+  .mizan-reports-tab .reports-trainee-fee-card strong {font-size:12px}
 }

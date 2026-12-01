@@ -944,11 +944,17 @@ white-space:normal!important;
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
     gap:4mm!important;
     margin-top:6mm!important;
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
     page-break-inside:avoid!important;
     break-inside:avoid!important;
   }
   #tableContainer .reports-trainee-fee-card {
     display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
     min-height:23mm!important;
     flex-direction:column!important;
     align-items:center!important;
@@ -959,11 +965,36 @@ white-space:normal!important;
     border-radius:2mm!important;
     color:#172033!important;
     text-align:center!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    box-sizing:border-box!important;
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
-  #tableContainer .reports-trainee-fee-card span {font-size:12px!important;font-weight:800!important}
-  #tableContainer .reports-trainee-fee-card strong {font-size:15px!important;font-weight:900!important;white-space:nowrap!important}
+  #tableContainer .reports-trainee-fee-card span {
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    font-size:12px!important;
+    font-weight:800!important;
+    line-height:1.35!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+  }
+  #tableContainer .reports-trainee-fee-card strong {
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    font-size:15px!important;
+    font-weight:900!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.25!important;
+  }
   #tableContainer .reports-trainee-fee-card--tuition {background:#ede7f6!important}
   #tableContainer .reports-trainee-fee-card--written-first {background:#e2f0d9!important}
   #tableContainer .reports-trainee-fee-card--written-final {background:#d8e9f7!important}
