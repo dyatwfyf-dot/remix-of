@@ -698,6 +698,10 @@ ${reportArabicFontFacesCss}
 #tableContainer table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row)>td{background:#fff4d9!important;color:#000000!important;font-weight:800!important}
 #tableContainer table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row)>td{background:#e8f1f7!important;color:#000000!important;font-weight:800!important}
 #tableContainer table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#000000!important;font-weight:800!important}
+#tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row.reports-exam-fee-total-row>td{background:#e2f0d9!important;background-color:#e2f0d9!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+#tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row.reports-tuition-fee-total-row>td{background:#ede7f6!important;background-color:#ede7f6!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+#tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row.reports-registration-fee-total-row>td{background:#dcebfa!important;background-color:#dcebfa!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+#tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row:not(.reports-exam-fee-total-row):not(.reports-tuition-fee-total-row):not(.reports-registration-fee-total-row)>td{background:#fce8d5!important;background-color:#fce8d5!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th,#tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{position:static!important;background:#fff!important;color:#000000!important;font-family:${reportHeadingFontStack}!important;font-weight:900!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th{font-size:18px!important;font-weight:900!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{font-size:var(--print-header-font-size,16px)!important;font-weight:900!important;color:#000000!important}
@@ -1063,7 +1067,7 @@ const buildReportsScreenPrintHtml = (
       table.querySelectorAll("thead .reports-custody-title-row, thead .reports-custody-date-row").forEach((row) => row.remove());
     }
     if (!settings.showTotals) {
-      table.querySelectorAll("tbody tr.total-row, tbody tr.report-grand-total-row, tbody tr.reports-trainee-total-row, tbody tr.reports-trainee-summary-row, tbody tr.reports-fee-row, tbody tr.reports-period-row").forEach((row) => row.remove());
+      table.querySelectorAll("tbody tr.total-row, tbody tr.report-grand-total-row, tbody tr.reports-trainee-total-row, tbody tr.reports-trainee-annual-total-row, tbody tr.reports-trainee-summary-row, tbody tr.reports-fee-row, tbody tr.reports-period-row").forEach((row) => row.remove());
     }
     const hidden = new Set(settings.hiddenColumns || []);
     if (hidden.size) {
@@ -2615,13 +2619,13 @@ export default function ReportsTab() {
             (item) => item.trainee === row.trainee && Number(item.year) === Number(row.year)
           );
         } else if (row.summaryLevel === "trainee-fee-total") {
+          const isAnnualTraineeTotal = row.displayType === "الإجمالي السنوي";
           matchingDetails = detailRows.filter(
             (item) =>
             item.trainee === row.trainee &&
-            item.batch === row.batch &&
             item.category === row.category &&
             Number(item.year) === Number(row.year) &&
-            item.period === row.period
+            (isAnnualTraineeTotal || (item.batch === row.batch && item.period === row.period))
           );
         }
         if (matchingDetails) {
@@ -2665,7 +2669,7 @@ export default function ReportsTab() {
         summaryLevel: "total",
         total: "نعم",
       };
-    } else if (source === "trainee" && totalSourceRows.length > 0) {
+    } else if (source === "trainee" && selectedTrainee === "all" && totalSourceRows.length > 0) {
       generatedTotal = {
         id: "trainee-payments-grand-total",
         description: "الإجمالي الكلي",
@@ -2676,7 +2680,7 @@ export default function ReportsTab() {
     }
 
     return generatedTotal ? [...normalizedRows, generatedTotal] : normalizedRows;
-  }, [reportRows, sortColumn, sortDirection, source, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
+  }, [reportRows, sortColumn, sortDirection, source, selectedTrainee, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
   
   const reportIssuedAt = new Date();
   const reportYearStart = new Date(reportIssuedAt.getFullYear(), 0, 1);
