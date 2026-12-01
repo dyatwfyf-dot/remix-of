@@ -204,6 +204,24 @@ const adaptiveLedgerPrintCss = `
   font-weight: 800 !important;
 }
 
+
+/* Daily journal only: preserve whole words in column headers and strengthen
+   row text in the browser preview and browser print/PDF document. */
+#paperContainer #tableContainer table.journal-ledger-table thead tr:first-child th,
+#paperContainer #tableContainer table.journal-ledger-table thead tr:first-child th .pdf-cell-text {
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: none !important;
+}
+#paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td,
+#paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
+  color: #000000 !important;
+  font-family: ${reportArabicFontStack} !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
 `;
 
 export type TabCol = { key: string;label: string };
