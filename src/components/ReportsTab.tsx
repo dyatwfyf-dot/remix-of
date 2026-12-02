@@ -3284,8 +3284,10 @@ export default function ReportsTab() {
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    /* Let the letter end after its footer instead of forcing a full-page frame. */
-    min-height:0;
+    /* Extend the frame to the page footer, leaving a 6mm safety inset.
+       The height is a minimum (not fixed), so longer content can still flow
+       naturally without being clipped or forced onto an extra page. */
+    min-height:calc(297mm - var(--print-page-margin, 10mm) - 6mm);
     height:auto;
     margin:0 auto;
     padding:9mm 12mm 10mm;
