@@ -11,4 +11,4 @@
 
 - Route all browser report printing through the shared Chrome preview utility; this keeps page settings and A4 containment consistent.
 - Route PDF downloads through src/lib/reportPdf.ts with measured row pagination and isolated document styles; this preserves Arabic, report colors, and paper dimensions across tabs.
-- Ledger tables (hafiza/accounts/journal) in the print preview use auto table layout at 100% width, one-line numbers/dates, text-column minimums and a measured font step-down; fixed layout made all columns equal and broke amounts.
+- Ledger tables (hafiza/accounts/journal) use content-sized auto table layout at 100% width. Body text remains black and bold with a preferred 17px size controlled by `--print-cell-font-size`; preview fit scaling and measured step-down may reduce it. Amounts/dates stay on one line, while name/description cells wrap naturally. Do not hard-code a body font size for these tables.
