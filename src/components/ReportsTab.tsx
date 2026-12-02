@@ -753,6 +753,74 @@ ${reportArabicFontFacesCss}
 #tableContainer .signature-block-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4mm!important;width:100%!important;direction:rtl!important;align-items:start!important}
 #tableContainer .signature-person{display:flex!important;flex-direction:column!important;align-items:center!important;min-width:0!important;gap:2.5mm!important}
 #tableContainer .signature-person .signature-dept-field,#tableContainer .signature-person .signature-name-field{display:block!important;width:100%!important;min-height:6mm!important;padding:1px 2px!important;border:0!important;color:#000!important;text-align:center!important;font-size:10pt!important;line-height:1.5!important;font-weight:850!important}
+
+/* Trainee fee summary cards: shared rules for the isolated preview and printed page. */
+#tableContainer .reports-trainee-fee-cards,
+#tableContainer .reports-trainee-fee-cards-print {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+  margin-top:18px!important;
+  direction:rtl!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  page-break-inside:avoid!important;
+  break-inside:avoid!important;
+}
+#tableContainer .reports-trainee-fee-card {
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:92px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  padding:14px 12px!important;
+  border:1px solid rgba(31,41,55,.24)!important;
+  border-radius:14px!important;
+  color:#172033!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  box-sizing:border-box!important;
+  box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8)!important;
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+#tableContainer .reports-trainee-fee-card span {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  font-size:13px!important;
+  font-weight:850!important;
+  line-height:1.45!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#tableContainer .reports-trainee-fee-card strong {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  font-size:17px!important;
+  font-weight:950!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#tableContainer .reports-trainee-fee-card--tuition {background-color:#EDE7F6!important}
+#tableContainer .reports-trainee-fee-card--written-first {background-color:#E2F0D9!important}
+#tableContainer .reports-trainee-fee-card--written-final {background-color:#D8E9F7!important}
+#tableContainer .reports-trainee-fee-card--clinical {background-color:#FFEDCC!important}
+#tableContainer .reports-trainee-fee-card--research {background-color:#FCE8D5!important}
+#tableContainer .reports-trainee-fee-card--registration {background-color:#DCEBFA!important}
 ${reportsTabPrintTypographyCss}
 #tableContainer .signature-person .signature-dotted-line{display:block!important;width:72%!important;height:2mm!important;margin:0 auto!important;background-image:radial-gradient(circle,#222 .45px,transparent .65px)!important;background-size:3px 2px!important;background-repeat:repeat-x!important;background-position:center bottom!important}
 `;
