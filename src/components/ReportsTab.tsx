@@ -2045,9 +2045,9 @@ export default function ReportsTab() {
   );
   
   const batchOptions = useMemo(
-    () => Array.from(new Set(Array.from(traineeRosterByName.values()).map((trainee) => trainee.batch).filter(Boolean)))
+    () => Array.from(new Set((traineeRoster || []).map((trainee) => String(trainee.batch || "").trim()).filter(Boolean)))
     .sort((a, b) => a.localeCompare(b, "ar", { numeric: true })),
-    [traineeRosterByName]
+    [traineeRoster]
   );
   
   const traineeRows = useMemo < ReportRow[] > (() => {
