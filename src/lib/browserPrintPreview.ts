@@ -1615,6 +1615,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             subTitleEl.textContent = originalSubText;
           }
         }
+
+        // Visible row changes alter the intrinsic table width; fit again after filtering.
+        updatePageSettings();
       }
 
       btnFilter.addEventListener('click', applyDateFilter);
@@ -1839,29 +1842,50 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
 
-        // Ledger tables keep amounts and dates on one line, so a wide statement
-        // could exceed the paper. Step the text size down until it fits.
+        // Measure the table with intrinsic content width instead of relying on
+        // its current 100% width (which can conceal overflow by compressing columns).
         contentTable.classList.remove('ledger-fit-tight');
         if (isLedgerTable) {
+          const availableWidth = Math.max(0, tableContainer.clientWidth);
+          const naturalWidth = measureNaturalTableWidth(contentTable);
           let fitFont = scaledFontSize;
           let fitHeader = scaledHeaderFontSize;
           let fitPadding = scaledHorizontalPadding;
-          let guard = 0;
-          while (contentTable.scrollWidth > tableContainer.clientWidth + 1 && fitFont > 8 && guard < 24) {
-            fitFont = Math.max(8, fitFont - 0.5);
-            fitHeader = Math.max(8, fitHeader - 0.5);
-            fitPadding = Math.max(1, fitPadding - 0.25);
-            [paperContainer, tableContainer].forEach(function (el) {
+
+          const applyLedgerFit = function() {
+            [paperContainer, tableContainer].forEach(function(el) {
               el.style.setProperty('--print-cell-font-size', fitFont + 'px');
               el.style.setProperty('--print-header-font-size', fitHeader + 'px');
               el.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + fitPadding + 'px');
+              el.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + fitPadding + 'px');
             });
-            guard += 1;
-          }
-          // Last resort (many columns on portrait paper): relax the text-column
-          // minimums so the table still stays inside the page.
-          if (contentTable.scrollWidth > tableContainer.clientWidth + 1) {
-            contentTable.classList.add('ledger-fit-tight');
+          };
+
+          if (availableWidth > 0 && naturalWidth > availableWidth + 1) {
+            // Apply the real width ratio first, then make small measured corrections
+            // for font metrics, borders and non-linear table column calculations.
+            const widthRatio = Math.min(1, availableWidth / naturalWidth);
+            fitFont = Math.max(8, scaledFontSize * widthRatio);
+            fitHeader = Math.max(8, scaledHeaderFontSize * widthRatio);
+            fitPadding = Math.max(1, scaledHorizontalPadding * widthRatio);
+            applyLedgerFit();
+
+            let fittedWidth = measureNaturalTableWidth(contentTable);
+            let guard = 0;
+            while (fittedWidth > availableWidth + 1 && fitFont > 8 && guard < 24) {
+              fitFont = Math.max(8, fitFont - 0.5);
+              fitHeader = Math.max(8, fitHeader - 0.5);
+              fitPadding = Math.max(1, fitPadding - 0.25);
+              applyLedgerFit();
+              fittedWidth = measureNaturalTableWidth(contentTable);
+              guard += 1;
+            }
+
+            // Keep all numeric/date content intact; only descriptive columns may
+            // wrap further when the minimum readable font still cannot fit.
+            if (fittedWidth > availableWidth + 1) {
+              contentTable.classList.add('ledger-fit-tight');
+            }
           }
         }
       }
