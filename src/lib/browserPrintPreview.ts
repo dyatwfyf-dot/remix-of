@@ -1427,7 +1427,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '  line-height: var(--print-cell-line-height, 1.4) !important;',
           '  padding: var(--print-cell-padding, 4px 5px) !important;',
           '}',
-          '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; }',
+          '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '#paperContainer #tableContainer table th .pdf-cell-text,',
           '#paperContainer #tableContainer table td .pdf-cell-text { font-size: inherit !important; line-height: inherit !important; }',
           '@media print {',
@@ -1441,7 +1441,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '    line-height: var(--print-cell-line-height, 1.4) !important;',
           '    padding: var(--print-cell-padding, 4px 5px) !important;',
           '  }',
-          '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; }',
+          '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '}'
         ].join('\\n');
         document.head.appendChild(liveSettingsStyle);
@@ -1722,6 +1722,35 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         }
       }
 
+      function measureNaturalTableWidth(contentTable) {
+        const properties = ['width', 'min-width', 'max-width', 'table-layout'];
+        const previous = properties.map(function(property) {
+          return {
+            property: property,
+            value: contentTable.style.getPropertyValue(property),
+            priority: contentTable.style.getPropertyPriority(property)
+          };
+        });
+        let measuredWidth = 0;
+        try {
+          contentTable.style.setProperty('width', 'max-content', 'important');
+          contentTable.style.setProperty('min-width', 'max-content', 'important');
+          contentTable.style.setProperty('max-width', 'none', 'important');
+          contentTable.style.setProperty('table-layout', 'auto', 'important');
+          const bounds = contentTable.getBoundingClientRect();
+          measuredWidth = Math.max(bounds.width || 0, contentTable.scrollWidth || 0);
+        } finally {
+          previous.forEach(function(item) {
+            if (item.value) {
+              contentTable.style.setProperty(item.property, item.value, item.priority);
+            } else {
+              contentTable.style.removeProperty(item.property);
+            }
+          });
+        }
+        return measuredWidth;
+      }
+
       function updatePageSettings() {
         const orientation = selOrientation.value;
         const pageSize = selPageSize.value;
@@ -1763,12 +1792,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const fontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
           : isLedgerTable
-            ? (columnCount > 16 ? 13 : columnCount > 13 ? 14 : columnCount > 10 ? 15 : columnCount > 7 ? 16 : 17)
+            ? 17
             : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
         const headerFontSize = isReportsTabTable
           ? Math.min(fontSize + 1, 15)
           : isLedgerTable ? Math.min(fontSize + 2, 18) : fontSize;
-        const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
+        const horizontalPadding = isLedgerTable ? 4 : columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
         // Ledger body text has a 17px preferred ceiling; the preview scale and
         // measured fit pass may reduce it further when the printable width is exceeded.
@@ -1777,12 +1806,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const scaledHeaderFontSize = headerFontSize * scale;
         const scaledHorizontalPadding = horizontalPadding * scale;
         const scaledVerticalPadding = 3 * scale;
+        const scaledHeaderVerticalPadding = (isLedgerTable ? 5 : 4) * scale;
         paperContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         paperContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         paperContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
+        paperContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
         tableContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
+        tableContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
 
         tableContainer.style.setProperty('width', '100%', 'important');
         tableContainer.style.setProperty('min-width', '0', 'important');
@@ -1795,7 +1827,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
         const denseTable = columnCount > 9;
-        contentTable.classList.toggle('a4-dense-table', denseTable);
+        contentTable.classList.toggle('a4-dense-table', denseTable && !isLedgerTable);
         // Every table fills the printable width; the fit percentage only scales
         // font size and cell padding (set above), so columns stay content-sized.
         contentTable.style.setProperty('width', '100%', 'important');
