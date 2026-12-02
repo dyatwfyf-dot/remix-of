@@ -3292,10 +3292,11 @@ export default function ReportsTab() {
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    /* Extend the frame to the page footer, leaving a 6mm safety inset.
-       The height is a minimum (not fixed), so longer content can still flow
-       naturally without being clipped or forced onto an extra page. */
-    min-height:calc(297mm - var(--print-page-margin, 10mm) - 6mm);
+    /* The official letterhead is rendered before this frame in the same
+       A4 page. Reserve its measured layout allowance (24mm) before sizing
+       the frame, then keep a 6mm safety inset above the page footer.
+       This prevents the frame itself from being pushed onto a second PDF page. */
+    min-height:calc(297mm - var(--print-page-margin, 10mm) - 24mm - 6mm);
     height:auto;
     margin:0 auto;
     padding:9mm 12mm 10mm;
