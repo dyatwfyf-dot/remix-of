@@ -1777,9 +1777,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (!contentTable) return;
         const denseTable = columnCount > 9;
         contentTable.classList.toggle('a4-dense-table', denseTable);
-        contentTable.style.setProperty('width', '100%', 'important');
+        // Apply the fit percentage to the three ledger tables' actual layout width,
+        // not only to their font size and cell padding. Keep other report tables unchanged.
+        contentTable.style.setProperty('width', isLedgerTable ? (scale * 100) + '%' : '100%', 'important');
         contentTable.style.setProperty('min-width', '0', 'important');
         contentTable.style.setProperty('max-width', '100%', 'important');
+        contentTable.style.setProperty('margin-inline', 'auto', 'important');
         contentTable.style.setProperty('table-layout', isLedgerTable ? 'fixed' : 'auto', 'important');
         contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
