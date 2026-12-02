@@ -40,8 +40,8 @@ const adaptiveLedgerPrintCss = `
   height: auto !important;
   vertical-align: middle !important;
   text-align: center !important;
-  line-height: 1.35 !important;
-  padding: 3px 4px !important;
+  line-height: var(--print-cell-line-height, 1.4) !important;
+  padding: var(--print-cell-padding, 4px 5px) !important;
 }
 #tableContainer table.hafiza-ledger-table thead,
 #tableContainer table.accounts-ledger-table thead,
@@ -112,7 +112,7 @@ const adaptiveLedgerPrintCss = `
   font-weight: 900 !important;
   color: #000000 !important;
   line-height: 1.4 !important;
-  padding: 5px 4px !important;
+  padding: var(--print-cell-padding, 4px 5px) !important;
   white-space: normal !important;
   overflow-wrap: anywhere !important;
   word-break: normal !important;
@@ -126,7 +126,7 @@ const adaptiveLedgerPrintCss = `
   display: block !important;
   max-width: 100% !important;
   color: #000000 !important;
-  font-size: var(--print-header-font-size, 18px) !important;
+  font-size: var(--print-header-font-size, 16px) !important;
   line-height: inherit !important;
   white-space: normal !important;
   overflow-wrap: break-word !important;
@@ -184,8 +184,8 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
+  font-size: var(--print-cell-font-size, 16px) !important;
+  font-weight: 700 !important;
 }
 
 
@@ -202,8 +202,8 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.accounts-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
+  font-size: var(--print-cell-font-size, 16px) !important;
+  font-weight: 700 !important;
 }
 
 
@@ -220,8 +220,8 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
+  font-size: var(--print-cell-font-size, 16px) !important;
+  font-weight: 700 !important;
 }
 
 `;
