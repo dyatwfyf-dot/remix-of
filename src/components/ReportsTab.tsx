@@ -3282,9 +3282,9 @@ export default function ReportsTab() {
     min-height:0;
     height:auto;
     margin:0 auto;
-    padding:9mm 12mm 7mm;
+    padding:9mm 12mm 10mm;
     border:2px solid #1d3a52;
-    border-bottom:0;
+    border-bottom:2px solid #1d3a52;
     background:#ffffff;
     color:#151515;
     direction:rtl;
@@ -3305,7 +3305,7 @@ export default function ReportsTab() {
     inset:3mm;
     z-index:0;
     border:1px solid #b18c4e;
-    border-bottom:0;
+    border-bottom:1px solid #b18c4e;
     pointer-events:none;
    }
    #tableContainer .fee-demand-letter > * {
