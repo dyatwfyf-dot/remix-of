@@ -1763,20 +1763,21 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const fontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
           : isLedgerTable
-            ? (columnCount > 16 ? 13 : columnCount > 13 ? 14 : columnCount > 10 ? 15 : columnCount > 7 ? 16 : 17)
+            ? 16
             : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
         const headerFontSize = isReportsTabTable
           ? Math.min(fontSize + 1, 15)
-          : isLedgerTable ? Math.min(fontSize + 2, 18) : fontSize;
-        const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
+          : isLedgerTable ? 16 : fontSize;
+        const horizontalPadding = isLedgerTable ? 5 : columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
-        // Ledger body text has a 17px preferred ceiling; the preview scale and
-        // measured fit pass may reduce it further when the printable width is exceeded.
-        const preferredFontSize = isLedgerTable ? Math.min(17, fontSize) : fontSize;
+        // Ledger tables start from the shared 16px report typography. After
+        // fonts load, the measured fit pass reduces font and padding only when
+        // the actual printable width requires it.
+        const preferredFontSize = fontSize;
         const scaledFontSize = preferredFontSize * scale;
         const scaledHeaderFontSize = headerFontSize * scale;
         const scaledHorizontalPadding = horizontalPadding * scale;
-        const scaledVerticalPadding = 3 * scale;
+        const scaledVerticalPadding = (isLedgerTable ? 4 : 3) * scale;
         paperContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         paperContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         paperContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
@@ -2018,13 +2019,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           const columnCount = headRows && headRows.length ? headRows[headRows.length - 1]?.cells.length ?? 1 : 1;
           const landscape = defaultOrientation === "landscape";
           const size = landscape
-            ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 15)
-            : (columnCount > 13 ? 8 : columnCount > 10 ? 9 : columnCount > 7 ? 11 : 13);
+            ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 16)
+            : (columnCount > 13 ? 8 : columnCount > 10 ? 10 : columnCount > 7 ? 12 : 14);
           // Native Android printing has no live preview measurement pass. Relax
           // text-column minimums only for very dense layouts as a conservative fallback.
           if (size <= 10) ledger.classList.add("ledger-fit-tight");
           ledger.style.setProperty("--print-cell-font-size", `${size}px`);
-          ledger.style.setProperty("--print-header-font-size", `${size}px`);
+          ledger.style.setProperty("--print-header-font-size", `${Math.min(size + 1, 16)}px`);
+          ledger.style.setProperty("--print-cell-padding", size <= 9 ? "2px 2px" : size <= 12 ? "3px 3px" : "4px 5px");
+          ledger.style.setProperty("--print-cell-line-height", "1.4");
           ledger.style.setProperty("width", "100%", "important");
           ledger.style.setProperty("table-layout", "auto", "important");
         });
