@@ -836,7 +836,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       .sheet-viewport { display: block !important; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
       .sheet-paper { width: 100% !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0 auto !important; overflow: visible !important; box-shadow: none !important; transform: none !important; }
       #tableContainer { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
-      #tableContainer table, #tableContainer table.reports-data-table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; }
+      #tableContainer table, #tableContainer table.reports-data-table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: auto !important; }
       #tableContainer table th, #tableContainer table td { min-width: 0 !important; max-width: none !important; }
     } 
 
@@ -1004,7 +1004,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       width: 100% !important;
       min-width: 0 !important;
       max-width: 100% !important;
-      table-layout: fixed !important;
+      table-layout: auto !important;
     }
     #tableContainer table th,
     #tableContainer table td,
@@ -1067,7 +1067,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       #tableContainer table,
       #tableContainer table.reports-data-table {
         width: 100% !important;
-        table-layout: fixed !important;
+        table-layout: auto !important;
       }
       #tableContainer table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
     }
@@ -1770,7 +1770,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           : isLedgerTable ? Math.min(fontSize + 2, 18) : fontSize;
         const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
-        const scaledFontSize = fontSize * scale;
+        // Ledger body text has a 17px preferred ceiling; the preview scale and
+        // measured fit pass may reduce it further when the printable width is exceeded.
+        const preferredFontSize = isLedgerTable ? Math.min(17, fontSize) : fontSize;
+        const scaledFontSize = preferredFontSize * scale;
         const scaledHeaderFontSize = headerFontSize * scale;
         const scaledHorizontalPadding = horizontalPadding * scale;
         const scaledVerticalPadding = 3 * scale;
@@ -2017,7 +2020,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           const size = landscape
             ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 15)
             : (columnCount > 13 ? 8 : columnCount > 10 ? 9 : columnCount > 7 ? 11 : 13);
-          ledger.classList.add("ledger-fit-tight");
+          // Native Android printing has no live preview measurement pass. Relax
+          // text-column minimums only for very dense layouts as a conservative fallback.
+          if (size <= 10) ledger.classList.add("ledger-fit-tight");
           ledger.style.setProperty("--print-cell-font-size", `${size}px`);
           ledger.style.setProperty("--print-header-font-size", `${size}px`);
           ledger.style.setProperty("width", "100%", "important");
