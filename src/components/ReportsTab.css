@@ -1650,3 +1650,13 @@
     box-shadow:0 2px 6px rgba(0,0,0,.12)!important;
   }
 }
+
+
+/* Tawfiq custody amount: 14px in browser print preview and printed output. */
+@media print {
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
+    font-size:14px!important;
+    font-weight:900!important;
+  }
+}
