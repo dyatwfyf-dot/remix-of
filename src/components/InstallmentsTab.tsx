@@ -2975,13 +2975,16 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     box-sizing:border-box;
     width:100%;
     max-width:100%;
-    /* Let the letter end after its footer instead of forcing a full-page frame. */
-    min-height:0;
+    /* The official letterhead is rendered before this frame in the same
+       A4 page. Reserve its measured layout allowance (24mm) before sizing
+       the frame, then keep a 6mm safety inset above the page footer.
+       This prevents the frame itself from being pushed onto a second PDF page. */
+    min-height:calc(297mm - var(--print-page-margin, 10mm) - 24mm - 6mm);
     height:auto;
     margin:0 auto;
-    padding:9mm 12mm 7mm;
+    padding:9mm 12mm 10mm;
     border:2px solid #1d3a52;
-    border-bottom:0;
+    border-bottom:2px solid #1d3a52;
     background:#ffffff;
     color:#151515;
     direction:rtl;
@@ -3002,7 +3005,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     inset:3mm;
     z-index:0;
     border:1px solid #b18c4e;
-    border-bottom:0;
+    border-bottom:1px solid #b18c4e;
     pointer-events:none;
    }
    #tableContainer .fee-demand-letter > * {
