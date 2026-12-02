@@ -17,7 +17,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useStore, type Account, type TraineeFinancialRecord } from "@/lib/store";
+import { useStore, type Account, type Installment, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { isInactiveTraineeStatus } from "@/lib/traineeFeeNotifications";
 import { useFiscalYear } from "@/lib/fiscalYear";
@@ -295,6 +295,13 @@ const MONTHS: string[] = [
 
 const TRAINEE_REPORT_START_YEAR = 2021;
 
+// دفعات محددة مسجلة في جدول أقساط العام 2025 ولا توجد لها حوافظ توريد.
+const TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025 = [
+  { key: "يوليو 2024", monthLabel: "يوليو", monthIndex: 6, year: 2024, date: "2024-07-01" },
+  { key: "أغسطس 2024", monthLabel: "أغسطس", monthIndex: 7, year: 2024, date: "2024-08-01" },
+  { key: "مارس 2025", monthLabel: "مارس", monthIndex: 2, year: 2025, date: "2025-03-01" },
+] as const;
+
 const PERIODS: Array < { value: PeriodType;label: string } > = [
   { value: "all", label: "كامل المدة (من 2026)" },
   { value: "year", label: "سنوي" },
@@ -374,6 +381,51 @@ const amountValue = (value: unknown): number => {
   const num = Number(value);
   return Number.isFinite(num) ? num : 0;
 };
+
+const findTraineeInstallment2025 = (
+  rows: Installment[],
+  traineeName: string,
+  batch?: string,
+): Installment | undefined => {
+  const matchingRows = (rows || []).filter(
+    (row) => String(row.name || "").trim() === String(traineeName || "").trim(),
+  );
+  if (!matchingRows.length) return undefined;
+  const wantedBatch = String(batch || "").trim();
+  return (
+    (wantedBatch
+      ? matchingRows.find((row) => String(row.batch || "").trim() === wantedBatch)
+      : undefined) || matchingRows[0]
+  );
+};
+
+const buildTraineeInstallmentReportRows2025 = (
+  installment: Installment | undefined,
+  trainee: { name: string; batch: string; specialty: string },
+  grouping: TraineeGrouping,
+): ReportRow[] =>
+  TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025.flatMap(({ key, monthLabel, monthIndex, year, date }) => {
+    const amount = amountValue(installment?.payments?.[key]);
+    if (amount <= 0) return [];
+    return [{
+      id: `trainee-installment-2025-${trainee.name}-${key}`,
+      notifyDate: date,
+      hafizaNo: "",
+      notifyNo: "",
+      year,
+      period: grouping === "year" ? String(year) : `${monthLabel} ${year}`,
+      trainee: trainee.name,
+      batch: trainee.batch,
+      specialty: trainee.specialty,
+      category: "قسط الرسوم الدراسية السنوية",
+      description: `قسط شهر ${monthLabel} ${year}`,
+      source: "تبويب الأقساط للعام 2025",
+      amount,
+      amountDisplay: "",
+      hafizaAmount: 0,
+      monthIndex,
+    }];
+  });
 
 const formatCurrency = (val ? : number | string | null): string => {
   return (Number(val) || 0).toLocaleString("en-US", {
@@ -1383,6 +1435,7 @@ export default function ReportsTab() {
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
   const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
   const hafiza = useStore((state) => state.hafiza);
+  const installments2025 = useStore((state) => state.installments2025);
   const trainees = useStore((state) => state.trainees);
   const traineeFinancialRecords = useStore((state) => state.traineeFinancialRecords);
   const accounts = useStore((state) => state.accounts);
@@ -1934,8 +1987,41 @@ export default function ReportsTab() {
       const category = canonicalTraineePaymentFeeCategory(row.description);
       if (category && totals.has(category)) totals.set(category, (totals.get(category) || 0) + amountValue(row.notifyAmount));
     });
+
+    // عند عرض متدرب بعينه، أضف الأقساط الثلاثة من جدول 2025 إلى بطاقة إجمالي الرسوم الدراسية.
+    if (selectedTrainee !== "all") {
+      const selectedRosterTrainee = traineeRosterByName.get(selectedTrainee);
+      const installment = findTraineeInstallment2025(
+        installments2025 || [],
+        selectedTrainee,
+        selectedRosterTrainee?.batch,
+      );
+      const installmentBatch = String(selectedRosterTrainee?.batch || installment?.batch || "").trim();
+      if (
+        installment &&
+        (selectedBatches.length === 0 || selectedBatches.includes(installmentBatch))
+      ) {
+        const existingTuitionMonths = new Set(
+          matchedTraineeHafiza.flatMap(({ row, trainee }) => {
+            if (trainee.name !== selectedTrainee ||
+                canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
+            const date = normalizeDate(row.notifyDate || row.date);
+            return date ? [`${date.getFullYear()}-${date.getMonth()}`] : [];
+          }),
+        );
+        TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025.forEach(({ key, year, monthIndex }) => {
+          if (existingTuitionMonths.has(`${year}-${monthIndex}`)) return;
+          const amount = amountValue(installment.payments?.[key]);
+          if (amount > 0) {
+            const category = "قسط الرسوم الدراسية السنوية";
+            totals.set(category, (totals.get(category) || 0) + amount);
+          }
+        });
+      }
+    }
+
     return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: totals.get(card.category) || 0 }));
-  }, [source, matchedTraineeHafiza, selectedTrainee, selectedBatches]);
+  }, [source, matchedTraineeHafiza, selectedTrainee, selectedBatches, installments2025, traineeRosterByName]);
   
   const traineeOptions = useMemo(
     () => Array.from(traineeRosterByName.keys()).sort((a, b) => a.localeCompare(b, "ar")),
@@ -1995,16 +2081,55 @@ export default function ReportsTab() {
       }, ];
     });
     
-    // عند تحديد متدرب بعينه: اعرض حركاته التفصيلية فقط، ثم إجماليات
-    // الأقساط ورسوم الامتحانات والقيد والتسجيل لكل سنة دون قوائم غير المسددين.
+    // عند تحديد متدرب بعينه: اعرض حركات حوافظ التوريد مع الأقساط الثلاثة
+    // المسجلة في جدول أقساط 2025، ثم إجماليات الفئات لكل سنة.
     if (selectedTrainee !== "all") {
-      const detailRows: ReportRow[] = payments
+      const selectedRosterTrainee = traineeRosterByName.get(selectedTrainee);
+      const installment = findTraineeInstallment2025(
+        installments2025 || [],
+        selectedTrainee,
+        selectedRosterTrainee?.batch,
+      );
+      const installmentBatch = String(selectedRosterTrainee?.batch || installment?.batch || "").trim();
+      const selectedBatchMatches =
+        selectedBatches.length === 0 || selectedBatches.includes(installmentBatch);
+      const installmentPayments =
+        selectedBatchMatches &&
+        (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"))
+          ? buildTraineeInstallmentReportRows2025(
+              installment,
+              {
+                name: selectedTrainee,
+                batch: installmentBatch,
+                specialty: selectedRosterTrainee?.specialty || installment?.specialty || "",
+              },
+              traineeGrouping,
+            )
+          : [];
+
+      // لا نكرر قسط الشهر إذا كان له بالفعل سجل حافظة توريد في الشهر نفسه.
+      const existingTuitionMonths = new Set(
+        payments.flatMap((row) => {
+          if (annualTraineeFeeCategory(row.category) !== "الأقساط الدراسية") return [];
+          const date = normalizeDate(row.notifyDate);
+          return date ? [`${date.getFullYear()}-${date.getMonth()}`] : [];
+        }),
+      );
+      const selectedPayments = [
+        ...payments,
+        ...installmentPayments.filter((row) => {
+          const date = normalizeDate(row.notifyDate);
+          return !date || !existingTuitionMonths.has(`${date.getFullYear()}-${date.getMonth()}`);
+        }),
+      ];
+
+      const detailRows: ReportRow[] = selectedPayments
         .slice()
         .sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)))
         .map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail" as const }));
 
       const annualTotals = new Map<string, { year: number; category: string; amount: number }>();
-      payments.forEach((row) => {
+      selectedPayments.forEach((row) => {
         const totalCategory = annualTraineeFeeCategory(row.category);
         if (!totalCategory) return;
         const key = `${row.year}|${totalCategory}`;
@@ -2013,6 +2138,9 @@ export default function ReportsTab() {
         else annualTotals.set(key, { year: Number(row.year), category: totalCategory, amount: amountValue(row.amount) });
       });
 
+      const paymentSource = selectedPayments.some((row) => row.source === "تبويب الأقساط للعام 2025")
+        ? "حوافظ التوريد وجدول أقساط العام 2025"
+        : "حوافظ التوريد";
       const totalRows: ReportRow[] = Array.from(annualTotals.values())
         .sort((a, b) => a.year - b.year || a.category.localeCompare(b.category, "ar"))
         .map(({ year, category, amount }) => ({
@@ -2020,10 +2148,10 @@ export default function ReportsTab() {
           year,
           period: `إجمالي عام ${year}`,
           trainee: selectedTrainee,
-          batch: selectedBatches.length ? selectedBatches.join("، ") : "—",
+          batch: selectedBatches.length ? selectedBatches.join("، ") : (selectedRosterTrainee?.batch || "—"),
           category,
           description: `إجمالي ${category} لعام ${year}`,
-          source: "حوافظ التوريد",
+          source: paymentSource,
           amount,
           displayType: "الإجمالي السنوي",
           notes: "الإجمالي السنوي",
@@ -2255,7 +2383,7 @@ export default function ReportsTab() {
     });
     
     return result;
-  }, [source, matchedTraineeHafiza, selectedTrainee, selectedFees, selectedBatches, traineeGrouping, traineeDisplayMode, traineeRosterByName, deletedUnpaidFeeNames]);
+  }, [source, matchedTraineeHafiza, selectedTrainee, selectedFees, selectedBatches, traineeGrouping, traineeDisplayMode, traineeRosterByName, deletedUnpaidFeeNames, installments2025]);
   
   const feeTotalsRows = useMemo < ReportRow[] > (() => {
     if (source !== "feeTotals") return [];
