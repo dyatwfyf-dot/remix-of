@@ -2044,11 +2044,20 @@ export default function ReportsTab() {
     []
   );
   
-  const batchOptions = useMemo(
-    () => Array.from(new Set((traineeRoster || []).map((trainee) => String(trainee.batch || "").trim()).filter(Boolean)))
-    .sort((a, b) => a.localeCompare(b, "ar", { numeric: true })),
-    [traineeRoster]
-  );
+  // عند اختيار متدرب بعينه، اعرض أرقام الدفعات المسجل فيها فقط.
+  // وعند اختيار "كل المتدربين" تبقى جميع الدفعات متاحة.
+  const batchOptions = useMemo(() => {
+    const rosterBatches = (traineeRoster || [])
+      .filter((trainee) => selectedTrainee === "all" || String(trainee.name || "").trim() === selectedTrainee)
+      .map((trainee) => String(trainee.batch || "").trim());
+    const installmentBatches = selectedTrainee === "all"
+      ? []
+      : (installments2025 || [])
+          .filter((installment) => String(installment.name || "").trim() === selectedTrainee)
+          .map((installment) => String(installment.batch || "").trim());
+    return Array.from(new Set([...rosterBatches, ...installmentBatches].filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, "ar", { numeric: true }));
+  }, [traineeRoster, installments2025, selectedTrainee]);
   
   const traineeRows = useMemo < ReportRow[] > (() => {
     if (source !== "trainee") return [];
@@ -3651,7 +3660,11 @@ export default function ReportsTab() {
   options={[
     { value: "all", label: "كل المتدربين" },
     ...traineeOptions.map((name) => ({ value: name, label: name })),
-  ]} onChange={(next) => setSelectedTrainee(String(next))} placeholder="ابحث واختر المتدرب" />
+  ]} onChange={(next) => {
+    setSelectedTrainee(String(next));
+    // أعد اختيار الدفعات تلقائياً حتى لا تنتقل تصفية متدرب سابق إلى متدرب آخر.
+    setSelectedBatches([]);
+  }} placeholder="ابحث واختر المتدرب" />
 
                 {source === "trainee" && (
                   <>
@@ -3669,7 +3682,9 @@ export default function ReportsTab() {
                       options={batchOptions.map((batch) => ({ value: batch, label: batch }))}
                       onChange={(next) => setSelectedBatches(Array.isArray(next) ? next : [])}
                       multiple allLabel="كل الدفعات" placeholder="اختر رقم الدفعة"
-                      helperText="يمكن البحث وتحديد دفعة واحدة أو عدة دفعات." />
+                      helperText={selectedTrainee === "all"
+                        ? "اختر دفعة واحدة أو عدة دفعات لتصفية التقرير، أو اترك الاختيار على كل الدفعات."
+                        : "يعرض هذا الاختيار دفعات المتدرب المحدد فقط؛ اختر دفعة واحدة أو عدة دفعات، أو كل دفعاته."} />
 
 <ReportOptionPicker label="طريقة العرض" value={traineeDisplayMode}
   options={[
