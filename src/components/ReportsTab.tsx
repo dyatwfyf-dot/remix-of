@@ -2383,7 +2383,7 @@ export default function ReportsTab() {
     });
     
     return result;
-  }, [source, matchedTraineeHafiza, selectedTrainee, selectedFees, selectedBatches, traineeGrouping, traineeDisplayMode, traineeRosterByName, deletedUnpaidFeeNames]);
+  }, [source, matchedTraineeHafiza, selectedTrainee, selectedFees, selectedBatches, traineeGrouping, traineeDisplayMode, traineeRosterByName, deletedUnpaidFeeNames, installments2025]);
   
   const feeTotalsRows = useMemo < ReportRow[] > (() => {
     if (source !== "feeTotals") return [];
