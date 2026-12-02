@@ -1622,3 +1622,18 @@
   .mizan-reports-tab .reports-trainee-fee-card span {font-size:10px;line-height:1.35}
   .mizan-reports-tab .reports-trainee-fee-card strong {font-size:12px}
 }
+
+
+/* Match Tawfiq custody amount text to the report body while retaining extra-bold emphasis. */
+.mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
+.mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
+  font-size:14px!important;
+  font-weight:900!important;
+}
+@media print {
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
+  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
+    font-size:14px!important;
+    font-weight:900!important;
+  }
+}
