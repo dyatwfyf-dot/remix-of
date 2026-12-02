@@ -184,7 +184,7 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: 17px !important;
+  font-size: var(--print-cell-font-size, 17px) !important;
   font-weight: 800 !important;
 }
 
@@ -202,7 +202,7 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.accounts-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: 17px !important;
+  font-size: var(--print-cell-font-size, 17px) !important;
   font-weight: 800 !important;
 }
 
@@ -220,7 +220,7 @@ const adaptiveLedgerPrintCss = `
 #paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
   color: #000000 !important;
   font-family: ${reportArabicFontStack} !important;
-  font-size: 17px !important;
+  font-size: var(--print-cell-font-size, 17px) !important;
   font-weight: 800 !important;
 }
 
