@@ -831,14 +831,14 @@ ${reportArabicFontFacesCss}
   justify-content:center!important;
   gap:10px!important;
   padding:14px 12px!important;
-  border:1px solid rgba(31,41,55,.24)!important;
+  border:1px solid #000000!important;
   border-radius:14px!important;
   color:#172033!important;
   text-align:center!important;
   overflow-wrap:anywhere!important;
   word-break:normal!important;
   box-sizing:border-box!important;
-  box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8)!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.16)!important;
   -webkit-print-color-adjust:exact!important;
   print-color-adjust:exact!important;
 }
@@ -1081,14 +1081,14 @@ white-space:normal!important;
     justify-content:center!important;
     gap:10px!important;
     padding:14px 12px!important;
-    border:1px solid rgba(31,41,55,.24)!important;
+    border:1px solid #000000!important;
     border-radius:14px!important;
     color:#172033!important;
     text-align:center!important;
     overflow-wrap:anywhere!important;
     word-break:normal!important;
     box-sizing:border-box!important;
-    box-shadow:0 4px 12px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.8)!important;
+    box-shadow:0 3px 9px rgba(0,0,0,.16)!important;
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
