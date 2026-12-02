@@ -41,7 +41,7 @@ const adaptiveLedgerPrintCss = `
   vertical-align: middle !important;
   text-align: center !important;
   line-height: 1.35 !important;
-  padding: 3px 4px !important;
+  padding: var(--print-cell-padding, 3px 4px) !important;
 }
 #tableContainer table.hafiza-ledger-table thead,
 #tableContainer table.accounts-ledger-table thead,
@@ -112,7 +112,7 @@ const adaptiveLedgerPrintCss = `
   font-weight: 900 !important;
   color: #000000 !important;
   line-height: 1.4 !important;
-  padding: 5px 4px !important;
+  padding: var(--print-header-padding, 5px 4px) !important;
   white-space: normal !important;
   overflow-wrap: anywhere !important;
   word-break: normal !important;
