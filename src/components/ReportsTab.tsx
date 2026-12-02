@@ -874,6 +874,12 @@ ${reportArabicFontFacesCss}
 #tableContainer .reports-trainee-fee-card--research {background-color:#FCE8D5!important}
 #tableContainer .reports-trainee-fee-card--registration {background-color:#DCEBFA!important}
 ${reportsTabPrintTypographyCss}
+/* Tawfiq custody amount only: 14px in isolated browser print preview and print. */
+#tableContainer table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
+#tableContainer table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
+  font-size:14px!important;
+  font-weight:900!important;
+}
 #tableContainer .signature-person .signature-dotted-line{display:block!important;width:72%!important;height:2mm!important;margin:0 auto!important;background-image:radial-gradient(circle,#222 .45px,transparent .65px)!important;background-size:3px 2px!important;background-repeat:repeat-x!important;background-position:center bottom!important}
 `;
 
