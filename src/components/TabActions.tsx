@@ -14,217 +14,9 @@ import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
-import { reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 
-const adaptiveLedgerPrintCss = `
-/* Base semantic hints for ledger tables; final shared Excel-like rules size every column by content. */
-#tableContainer table.hafiza-ledger-table,
-#tableContainer table.accounts-ledger-table,
-#tableContainer table.journal-ledger-table {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  table-layout: auto !important;
-  border-collapse: collapse !important;
-  direction: rtl !important;
-}
-#tableContainer table.hafiza-ledger-table th,
-#tableContainer table.hafiza-ledger-table td,
-#tableContainer table.accounts-ledger-table th,
-#tableContainer table.accounts-ledger-table td,
-#tableContainer table.journal-ledger-table th,
-#tableContainer table.journal-ledger-table td {
-  box-sizing: border-box !important;
-  height: auto !important;
-  vertical-align: middle !important;
-  text-align: center !important;
-  line-height: 1.35 !important;
-  padding: var(--print-cell-padding, 3px 4px) !important;
-}
-#tableContainer table.hafiza-ledger-table thead,
-#tableContainer table.accounts-ledger-table thead,
-#tableContainer table.journal-ledger-table thead {
-  display: table-header-group !important;
-}
-
-/* رؤوس الجداول مثبتة للتمرير على الشاشة فقط؛ يجب إعادتها للتدفق الطبيعي
-   داخل مستند المعاينة والطباعة حتى لا تتراكب مع عنوان التقرير. */
-#tableContainer table.hafiza-ledger-table thead,
-#tableContainer table.hafiza-ledger-table thead tr,
-#tableContainer table.hafiza-ledger-table thead th,
-#tableContainer table.accounts-ledger-table thead,
-#tableContainer table.accounts-ledger-table thead tr,
-#tableContainer table.accounts-ledger-table thead th,
-#tableContainer table.journal-ledger-table thead,
-#tableContainer table.journal-ledger-table thead tr,
-#tableContainer table.journal-ledger-table thead th {
-  position: static !important;
-  inset: auto !important;
-  top: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-  z-index: auto !important;
-  transform: none !important;
-  box-shadow: none !important;
-}
-#tableContainer table.hafiza-ledger-table tbody tr,
-#tableContainer table.accounts-ledger-table tbody tr,
-#tableContainer table.journal-ledger-table tbody tr {
-  height: auto !important;
-  break-inside: avoid !important;
-  page-break-inside: avoid !important;
-}
-#tableContainer table.hafiza-ledger-table td.numeric-cell,
-#tableContainer table.hafiza-ledger-table td.date-cell,
-#tableContainer table.accounts-ledger-table td.numeric-cell,
-#tableContainer table.accounts-ledger-table td.date-cell,
-#tableContainer table.journal-ledger-table td.numeric-cell,
-#tableContainer table.journal-ledger-table td.date-cell {
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: keep-all !important;
-}
-@media print {
-  #tableContainer table.hafiza-ledger-table,
-  #tableContainer table.accounts-ledger-table,
-  #tableContainer table.journal-ledger-table {
-    table-layout: auto !important;
-    width: 100% !important;
-  }
-}
-
-/* Print and browser-preview typography matching ReportsTab's print system. */
-#tableContainer table.hafiza-ledger-table,
-#tableContainer table.accounts-ledger-table,
-#tableContainer table.journal-ledger-table {
-  color: #000000 !important;
-  font-family: ${reportArabicFontStack} !important;
-}
-
-#tableContainer table.hafiza-ledger-table thead th,
-#tableContainer table.accounts-ledger-table thead th,
-#tableContainer table.journal-ledger-table thead th {
-  font-family: ${reportHeadingFontStack} !important;
-  font-size: var(--print-header-font-size, 16px) !important;
-  font-weight: 900 !important;
-  color: #000000 !important;
-  line-height: 1.4 !important;
-  padding: var(--print-header-padding, 5px 4px) !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  hyphens: none !important;
-  vertical-align: middle !important;
-}
-
-#tableContainer table.hafiza-ledger-table thead th .pdf-cell-text,
-#tableContainer table.accounts-ledger-table thead th .pdf-cell-text,
-#tableContainer table.journal-ledger-table thead th .pdf-cell-text {
-  display: block !important;
-  max-width: 100% !important;
-  color: #000000 !important;
-  font-size: var(--print-header-font-size, 18px) !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-
-#tableContainer table.hafiza-ledger-table tbody td,
-#tableContainer table.accounts-ledger-table tbody td,
-#tableContainer table.journal-ledger-table tbody td {
-  font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 16px) !important;
-  font-weight: 800 !important;
-  line-height: var(--print-cell-line-height, 1.45) !important;
-}
-#tableContainer table.hafiza-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell),
-#tableContainer table.accounts-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell),
-#tableContainer table.journal-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) {
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-#tableContainer table.hafiza-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text,
-#tableContainer table.accounts-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text,
-#tableContainer table.journal-ledger-table tbody td:not(.numeric-cell):not(.date-cell):not(.num):not(.idx):not(.compact-cell):not(.ref-cell) .pdf-cell-text {
-  display: inline-block !important;
-  max-width: 100% !important;
-  font-size: var(--print-cell-font-size, 16px) !important;
-  line-height: inherit !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-#tableContainer table.hafiza-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
-#tableContainer table.accounts-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text,
-#tableContainer table.journal-ledger-table :is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell) .pdf-cell-text {
-  font-size: var(--print-cell-font-size, 16px) !important;
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: keep-all !important;
-}
-
-/* Hafiza receipts only: preserve whole words in headers and strengthen body text
-   in the browser preview, browser print and PDF print document. */
-#paperContainer #tableContainer table.hafiza-ledger-table thead th,
-#paperContainer #tableContainer table.hafiza-ledger-table thead th .pdf-cell-text {
-  white-space: normal !important;
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-#paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td,
-#paperContainer #tableContainer table.hafiza-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
-  color: #000000 !important;
-  font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
-}
-
-
-/* Current account ledger only: keep header words intact and improve readability
-   in the browser preview and printed/PDF output. */
-#paperContainer #tableContainer table.accounts-ledger-table thead tr:first-child th,
-#paperContainer #tableContainer table.accounts-ledger-table thead tr:first-child th .pdf-cell-text {
-  white-space: normal !important;
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-#paperContainer #tableContainer table.accounts-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td,
-#paperContainer #tableContainer table.accounts-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
-  color: #000000 !important;
-  font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
-}
-
-
-/* Daily journal only: preserve whole words in column headers and strengthen
-   row text in the browser preview and browser print/PDF document. */
-#paperContainer #tableContainer table.journal-ledger-table thead tr:first-child th,
-#paperContainer #tableContainer table.journal-ledger-table thead tr:first-child th .pdf-cell-text {
-  white-space: normal !important;
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-  hyphens: none !important;
-}
-#paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td,
-#paperContainer #tableContainer table.journal-ledger-table tbody tr:not(.total-row):not(.report-grand-total-row) > td .pdf-cell-text {
-  color: #000000 !important;
-  font-family: ${reportArabicFontStack} !important;
-  font-size: var(--print-cell-font-size, 17px) !important;
-  font-weight: 800 !important;
-}
-
-`;
 
 export type TabCol = { key: string;label: string };
 
@@ -350,7 +142,7 @@ export default function TabActions({
       reportDateLabel,
       tableHtml: tableHtml(),
       contentCss: pdfCss ? `${reportDocumentCss}\n${pdfCss}` : reportDocumentCss,
-      finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\n"),
+      finalCss: pdfFinalCss || "",
       defaultOrientation,
       defaultPageSize: "A4",
       preopenedWindow,
@@ -397,7 +189,7 @@ export default function TabActions({
         reportDateLabel,
         tableHtml: tableHtml(),
         contentCss: pdfCss ? `${reportDocumentCss}\n${pdfCss}` : reportDocumentCss,
-        finalCss: [adaptiveLedgerPrintCss, pdfFinalCss].filter(Boolean).join("\n"),
+        finalCss: pdfFinalCss || "",
         defaultOrientation: orientation,
         defaultPageSize: "A4",
         ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
