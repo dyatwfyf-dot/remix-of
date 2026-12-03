@@ -777,6 +777,43 @@ const AppTabs: React.FC = () => {
       #report-source table.usage-print-table tbody tr.t-prev > td *,
       #report-source table.usage-print-table tbody tr.t-cum > td * { color:inherit !important; }
 
+      /* Direct HTML PDF fallback: applies when the PDF renderer has no preview wrapper. */
+      .usage-print-table th.u-col-total-all,
+      .usage-print-table tbody tr > td.u-col-total-all { background:#f0eaf7!important;background-color:#f0eaf7!important;color:#49365f!important; }
+      .usage-print-table th.u-col-bab1-total,
+      .usage-print-table tbody tr > td.u-col-bab1-total { background:#e7f1fa!important;background-color:#e7f1fa!important;color:#244968!important; }
+      .usage-print-table th.u-col-bab2-total,
+      .usage-print-table tbody tr > td.u-col-bab2-total { background:#e8f3ec!important;background-color:#e8f3ec!important;color:#28553d!important; }
+      .usage-print-table th.u-col-bab4-total,
+      .usage-print-table tbody tr > td.u-col-bab4-total { background:#fcede3!important;background-color:#fcede3!important;color:#74472f!important; }
+      .usage-print-table th.u-col-bab1-fasl1,
+      .usage-print-table tbody tr > td.u-col-bab1-fasl1 { background:#fff5d8!important;background-color:#fff5d8!important;color:#70551c!important; }
+      .usage-print-table th.u-col-bab1-fasl2,
+      .usage-print-table tbody tr > td.u-col-bab1-fasl2 { background:#e5f4f5!important;background-color:#e5f4f5!important;color:#28585d!important; }
+      .usage-print-table th.u-col-bab2-fasl1,
+      .usage-print-table tbody tr > td.u-col-bab2-fasl1 { background:#edebfa!important;background-color:#edebfa!important;color:#453f75!important; }
+      .usage-print-table th.u-col-bab2-fasl2,
+      .usage-print-table tbody tr > td.u-col-bab2-fasl2 { background:#f9e8ee!important;background-color:#f9e8ee!important;color:#713c52!important; }
+      .usage-print-table th.u-col-total-all,
+      .usage-print-table th.u-col-bab1-total,
+      .usage-print-table th.u-col-bab2-total,
+      .usage-print-table th.u-col-bab4-total,
+      .usage-print-table th.u-col-bab1-fasl1,
+      .usage-print-table th.u-col-bab1-fasl2,
+      .usage-print-table th.u-col-bab2-fasl1,
+      .usage-print-table th.u-col-bab2-fasl2,
+      .usage-print-table tbody tr > td.u-col-total-all,
+      .usage-print-table tbody tr > td.u-col-bab1-total,
+      .usage-print-table tbody tr > td.u-col-bab2-total,
+      .usage-print-table tbody tr > td.u-col-bab4-total,
+      .usage-print-table tbody tr > td.u-col-bab1-fasl1,
+      .usage-print-table tbody tr > td.u-col-bab1-fasl2,
+      .usage-print-table tbody tr > td.u-col-bab2-fasl1,
+      .usage-print-table tbody tr > td.u-col-bab2-fasl2 {
+        -webkit-print-color-adjust:exact!important;
+        print-color-adjust:exact!important;
+      }
+
       /* Print/PDF: enforce aggregate column colors over alternating and total-row fills. */
       #paperContainer #tableContainer table.usage-print-table th.u-col-total-all,
       #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-total-all,
