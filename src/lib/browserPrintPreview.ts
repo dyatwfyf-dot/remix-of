@@ -4,6 +4,7 @@ import { reportLetterheadHtml } from "./printTableHtml";
 import { reportTableThemeCss } from "./reportTheme";
 import { printReportHtmlAsync } from "./nativePrinter";
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
+import { ledgerPrintIsolationCss } from "./ledgerPrintIsolationCss";
 import { reportArabicFontFacesCss, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
 
 const pageNumberMarginBoxCss = `@bottom-center {
@@ -1167,35 +1168,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 #tableContainer caption.report-first-page-heading > div {
   border: 0 !important; background: transparent !important; padding: 1mm 0 !important;
 }
-/* The isolated preview screen uses the same bounded layout as print. */
-#tableContainer table.hafiza-ledger-table,
-#tableContainer table.accounts-ledger-table,
-#tableContainer table.journal-ledger-table {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  table-layout: auto !important;
-  box-sizing: border-box !important;
-}
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono),
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono) .pdf-cell-text {
-  white-space: nowrap !important;
-  overflow-wrap: normal !important;
-  word-break: keep-all !important;
-  font-variant-numeric: tabular-nums !important;
-}
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, .details-cell, .name-cell, .text-cell, [data-col-key="description"], [data-col-key="statement"], [data-col-key="name"]),
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, .details-cell, .name-cell, .text-cell, [data-col-key="description"], [data-col-key="statement"], [data-col-key="name"]) .pdf-cell-text {
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
-}
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th).text-cell { min-width: 4em !important; }
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th).name-cell,
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th)[data-col-key="name"] { min-width: 7em !important; }
-#tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, [data-col-key="description"]) { min-width: 9em !important; }
-#tableContainer table.ledger-fit-tight :is(td, th):is(.text-cell, .name-cell, .desc-cell, .description-cell, [data-col-key]) { min-width: 0 !important; }
-#tableContainer table.ledger-fit-tight :is(td, th):is(.text-cell, .name-cell, .desc-cell, .description-cell) { overflow-wrap: anywhere !important; }
 /* Final pagination contract: natural document height, atomic rows, repeatable table heads. */
 @media print {
   html, body, #paperContainer, .sheet-paper, .sheet-viewport,
@@ -1242,37 +1214,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   td.reports-description-cell, td.reports-text-cell {
     white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
   }
-  /* Ledger tables: full printable width with content-sized columns, like the
-     other tabs. Amounts, dates and references stay on one line; only text
-     columns (description, names) wrap. */
-  #tableContainer table.hafiza-ledger-table,
-  #tableContainer table.accounts-ledger-table,
-  #tableContainer table.journal-ledger-table {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    table-layout: auto !important;
-    box-sizing: border-box !important;
-  }
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono),
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono) .pdf-cell-text {
-    white-space: nowrap !important;
-    overflow-wrap: normal !important;
-    word-break: keep-all !important;
-    font-variant-numeric: tabular-nums !important;
-  }
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, .details-cell, .name-cell, .text-cell, [data-col-key="description"], [data-col-key="statement"], [data-col-key="name"]),
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, .details-cell, .name-cell, .text-cell, [data-col-key="description"], [data-col-key="statement"], [data-col-key="name"]) .pdf-cell-text {
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-    word-break: normal !important;
-  }
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th).text-cell { min-width: 4em !important; }
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th).name-cell,
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th)[data-col-key="name"] { min-width: 7em !important; }
-  #tableContainer table:is(.hafiza-ledger-table, .accounts-ledger-table, .journal-ledger-table) :is(td, th):is(.desc-cell, .description-cell, [data-col-key="description"]) { min-width: 9em !important; }
-  #tableContainer table.ledger-fit-tight :is(td, th):is(.text-cell, .name-cell, .desc-cell, .description-cell, [data-col-key]) { min-width: 0 !important; }
-  #tableContainer table.ledger-fit-tight :is(td, th):is(.text-cell, .name-cell, .desc-cell, .description-cell) { overflow-wrap: anywhere !important; }
   #paperContainer #tableContainer table tr.total-row > td,
   #paperContainer #tableContainer table tr.total-row > th,
   #paperContainer #tableContainer table tr.report-grand-total-row > td,
@@ -1287,6 +1228,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   #paperContainer #tableContainer table tr.report-grand-total-row > th * { color:#ffffff !important; }
   .preview-toolbar { display: none !important; }
 }
+
+    /* Final table-class-specific financial ledger styles. */
+    ${ledgerPrintIsolationCss}
 </style>
 </head>
 <body>
@@ -1725,35 +1669,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         }
       }
 
-      function measureNaturalTableWidth(contentTable) {
-        const properties = ['width', 'min-width', 'max-width', 'table-layout'];
-        const previous = properties.map(function(property) {
-          return {
-            property: property,
-            value: contentTable.style.getPropertyValue(property),
-            priority: contentTable.style.getPropertyPriority(property)
-          };
-        });
-        let measuredWidth = 0;
-        try {
-          contentTable.style.setProperty('width', 'max-content', 'important');
-          contentTable.style.setProperty('min-width', 'max-content', 'important');
-          contentTable.style.setProperty('max-width', 'none', 'important');
-          contentTable.style.setProperty('table-layout', 'auto', 'important');
-          const bounds = contentTable.getBoundingClientRect();
-          measuredWidth = Math.max(bounds.width || 0, contentTable.scrollWidth || 0);
-        } finally {
-          previous.forEach(function(item) {
-            if (item.value) {
-              contentTable.style.setProperty(item.property, item.value, item.priority);
-            } else {
-              contentTable.style.removeProperty(item.property);
-            }
-          });
-        }
-        return measuredWidth;
-      }
-
       function updatePageSettings() {
         const orientation = selOrientation.value;
         const pageSize = selPageSize.value;
@@ -1794,22 +1709,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         );
         const fontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
-          : isLedgerTable
-            ? 17
-            : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
-        const headerFontSize = isReportsTabTable
-          ? Math.min(fontSize + 1, 15)
-          : isLedgerTable ? Math.min(fontSize + 2, 18) : fontSize;
-        const horizontalPadding = isLedgerTable ? 4 : columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
+          : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
+        const headerFontSize = isReportsTabTable ? Math.min(fontSize + 1, 15) : fontSize;
+        const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
-        // Ledger body text has a 17px preferred ceiling; the preview scale and
-        // measured fit pass may reduce it further when the printable width is exceeded.
-        const preferredFontSize = isLedgerTable ? Math.min(17, fontSize) : fontSize;
-        const scaledFontSize = preferredFontSize * scale;
+        // Restore the column-count-based values used on 19 November.
+        const scaledFontSize = fontSize * scale;
         const scaledHeaderFontSize = headerFontSize * scale;
         const scaledHorizontalPadding = horizontalPadding * scale;
         const scaledVerticalPadding = 3 * scale;
-        const scaledHeaderVerticalPadding = (isLedgerTable ? 5 : 4) * scale;
+        const scaledHeaderVerticalPadding = 4 * scale;
         paperContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         paperContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         paperContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
@@ -1830,64 +1739,20 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
         const denseTable = columnCount > 9;
-        contentTable.classList.toggle('a4-dense-table', denseTable && !isLedgerTable);
-        // Every table fills the printable width; the fit percentage only scales
-        // font size and cell padding (set above), so columns stay content-sized.
-        contentTable.style.setProperty('width', '100%', 'important');
-        contentTable.style.setProperty('min-width', '0', 'important');
-        contentTable.style.setProperty('max-width', '100%', 'important');
-        contentTable.style.setProperty('margin-inline', 'auto', 'important');
-        contentTable.style.setProperty('table-layout', 'auto', 'important');
-        contentTable.style.setProperty('box-sizing', 'border-box', 'important');
+        contentTable.classList.toggle('a4-dense-table', denseTable);
+
+        // Preserve the ordinary report fallback without imposing it on ledgers.
+        if (!isLedgerTable) {
+          contentTable.style.setProperty('width', '100%', 'important');
+          contentTable.style.setProperty('min-width', '0', 'important');
+          contentTable.style.setProperty('max-width', '100%', 'important');
+          contentTable.style.setProperty('margin-inline', 'auto', 'important');
+          contentTable.style.setProperty('table-layout', 'auto', 'important');
+          contentTable.style.setProperty('box-sizing', 'border-box', 'important');
+        }
+
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
-
-        // Measure the table with intrinsic content width instead of relying on
-        // its current 100% width (which can conceal overflow by compressing columns).
-        contentTable.classList.remove('ledger-fit-tight');
-        if (isLedgerTable) {
-          const availableWidth = Math.max(0, tableContainer.clientWidth);
-          const naturalWidth = measureNaturalTableWidth(contentTable);
-          let fitFont = scaledFontSize;
-          let fitHeader = scaledHeaderFontSize;
-          let fitPadding = scaledHorizontalPadding;
-
-          const applyLedgerFit = function() {
-            [paperContainer, tableContainer].forEach(function(el) {
-              el.style.setProperty('--print-cell-font-size', fitFont + 'px');
-              el.style.setProperty('--print-header-font-size', fitHeader + 'px');
-              el.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + fitPadding + 'px');
-              el.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + fitPadding + 'px');
-            });
-          };
-
-          if (availableWidth > 0 && naturalWidth > availableWidth + 1) {
-            // Apply the real width ratio first, then make small measured corrections
-            // for font metrics, borders and non-linear table column calculations.
-            const widthRatio = Math.min(1, availableWidth / naturalWidth);
-            fitFont = Math.max(8, scaledFontSize * widthRatio);
-            fitHeader = Math.max(8, scaledHeaderFontSize * widthRatio);
-            fitPadding = Math.max(1, scaledHorizontalPadding * widthRatio);
-            applyLedgerFit();
-
-            let fittedWidth = measureNaturalTableWidth(contentTable);
-            let guard = 0;
-            while (fittedWidth > availableWidth + 1 && fitFont > 8 && guard < 24) {
-              fitFont = Math.max(8, fitFont - 0.5);
-              fitHeader = Math.max(8, fitHeader - 0.5);
-              fitPadding = Math.max(1, fitPadding - 0.25);
-              applyLedgerFit();
-              fittedWidth = measureNaturalTableWidth(contentTable);
-              guard += 1;
-            }
-
-            // Keep all numeric/date content intact; only descriptive columns may
-            // wrap further when the minimum readable font still cannot fit.
-            if (fittedWidth > availableWidth + 1) {
-              contentTable.classList.add('ledger-fit-tight');
-            }
-          }
-        }
       }
 
       function downloadDirectPdf() {
