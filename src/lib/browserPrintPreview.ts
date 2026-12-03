@@ -158,6 +158,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     :root {
       --print-cell-font-size: 16px;
       --print-header-font-size: 16px;
+      --print-header-font-family: ${reportHeadingFontStack};
+      --print-data-font-family: ${reportDataFontStack};
+      --print-table-font-weight: 700;
+      --print-table-font-style: normal;
       --print-cell-padding: 4px 5px;
       --print-cell-line-height: 1.4;
     }
@@ -1288,6 +1292,52 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           <option value="0.75">75%</option>
         </select>
       </div>
+
+      <div class="toolbar-control">
+        <label>حجم الخط:</label>
+        <select id="selFontSize" title="حجم خط خلايا الجدول في المعاينة والطباعة">
+          <option value="auto" selected>تلقائي</option>
+          <option value="8">8 px</option>
+          <option value="9">9 px</option>
+          <option value="10">10 px</option>
+          <option value="11">11 px</option>
+          <option value="12">12 px</option>
+          <option value="13">13 px</option>
+          <option value="14">14 px</option>
+        </select>
+      </div>
+
+      <div class="toolbar-control">
+        <label>نمط الخط:</label>
+        <select id="selFontStyle" title="عادي أو غامق أو غامق جداً أو مائل">
+          <option value="normal" selected>عادي</option>
+          <option value="bold">غامق</option>
+          <option value="black">غامق جداً</option>
+          <option value="italic">مائل</option>
+        </select>
+      </div>
+
+      <div class="toolbar-control">
+        <label>خط الرؤوس:</label>
+        <select id="selHeaderFont" title="نوع الخط المستخدم في رؤوس الأعمدة">
+          <option value="cairo" selected>Cairo</option>
+          <option value="ibm">IBM Plex Arabic</option>
+          <option value="noto">Noto Sans Arabic</option>
+          <option value="tahoma">Tahoma</option>
+          <option value="arial">Arial</option>
+        </select>
+      </div>
+
+      <div class="toolbar-control">
+        <label>خط الصفوف:</label>
+        <select id="selDataFont" title="نوع الخط المستخدم في صفوف البيانات">
+          <option value="ibm" selected>IBM Plex Arabic</option>
+          <option value="cairo">Cairo</option>
+          <option value="noto">Noto Sans Arabic</option>
+          <option value="tahoma">Tahoma</option>
+          <option value="arial">Arial</option>
+        </select>
+      </div>
     </div>
 
     <div class="toolbar-center">
@@ -1341,6 +1391,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const selMargin = document.getElementById('selMargin');
       const selScale = document.getElementById('selScale');
       const selLineSpacing = document.getElementById('selLineSpacing');
+      const selFontSize = document.getElementById('selFontSize');
+      const selFontStyle = document.getElementById('selFontStyle');
+      const selHeaderFont = document.getElementById('selHeaderFont');
+      const selDataFont = document.getElementById('selDataFont');
       const paperContainer = document.getElementById('paperContainer');
       const tableContainer = document.getElementById('tableContainer');
       const dynamicRule = document.getElementById('dynamic-page-rule');
@@ -1357,40 +1411,31 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       // Apply live controls after all report-specific CSS so no fixed !important rule can cancel them.
       const liveSettingsStyle = document.createElement('style');
       liveSettingsStyle.id = 'live-print-settings';
-      function refreshLiveSettingsCss(pageSize, orientation, pageMargin) {
-        // This node is always the final stylesheet, so toolbar values override
-        // report-specific rules in both the preview and the browser print dialog.
+      function refreshLiveSettingsCss(pageSize, orientation, pageMargin, headingFontFamily, dataFontFamily, tableFontWeight, tableFontStyle) {
+        // Last stylesheet wins over report-specific !important declarations.
         const pageRule = buildDynamicPageRule(pageSize, orientation, pageMargin, true);
         liveSettingsStyle.textContent = [
           pageRule,
-          ':root { --print-page-margin: ' + pageMargin + '; }',
+          ':root { --print-page-margin: ' + pageMargin + '; --print-header-font-family: ' + headingFontFamily + '; --print-data-font-family: ' + dataFontFamily + '; --print-table-font-weight: ' + tableFontWeight + '; --print-table-font-style: ' + tableFontStyle + '; }',
           '#paperContainer.sheet-paper { padding: ' + pageMargin + ' !important; margin: 0 auto !important; }',
-          '#paperContainer #tableContainer table th,',
-          '#paperContainer #tableContainer table td {',
-          '  font-size: var(--print-cell-font-size, 14px) !important;',
-          '  line-height: var(--print-cell-line-height, 1.4) !important;',
-          '  padding: var(--print-cell-padding, 4px 5px) !important;',
-          '}',
+          '#paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '#paperContainer #tableContainer table th .pdf-cell-text,',
-          '#paperContainer #tableContainer table td .pdf-cell-text { font-size: inherit !important; line-height: inherit !important; }',
+          '#paperContainer #tableContainer table th .pdf-cell-text, #paperContainer #tableContainer table td .pdf-cell-text { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; font-style: inherit !important; line-height: inherit !important; }',
           '@media print {',
           '  html, body { margin: 0 !important; padding: 0 !important; }',
           '  .sheet-viewport { margin: 0 !important; padding: 0 !important; }',
           '  #paperContainer.sheet-paper { width: 100% !important; padding: 0 !important; margin: 0 auto !important; }',
           '  #paperContainer #tableContainer { width: 100% !important; margin: 0 !important; padding: 0 !important; }',
-          '  #paperContainer #tableContainer table th,',
-          '  #paperContainer #tableContainer table td {',
-          '    font-size: var(--print-cell-font-size, 14px) !important;',
-          '    line-height: var(--print-cell-line-height, 1.4) !important;',
-          '    padding: var(--print-cell-padding, 4px 5px) !important;',
-          '  }',
+          '  #paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '  #paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '  #paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '}'
+          '}',
         ].join('\\n');
         document.head.appendChild(liveSettingsStyle);
       }
-
       const btnPrint = document.getElementById('btnPrint');
       const btnDownloadPdf = document.getElementById('btnDownloadPdf');
       const btnClose = document.getElementById('btnClose');
