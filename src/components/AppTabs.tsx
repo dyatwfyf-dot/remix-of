@@ -56,10 +56,24 @@ const colArgb = (col: string) =>
   : col.includes("الفصل") ? ARGB.FASL : undefined;
 
 // صنف لون العمود الحسابي في الواجهة (الشاشة فقط)
+const usageColumnColorClass = (col: string): string => {
+  switch (col) {
+    case "اجمالي الاستخدامات": return "u-col-total-all";
+    case "اجمالي الباب الاول": return "u-col-bab1-total";
+    case "اجمالي الباب الثاني": return "u-col-bab2-total";
+    case "اجمالي الباب الرابع": return "u-col-bab4-total";
+    case "الفصل الاول_باب1": return "u-col-bab1-fasl1";
+    case "الفصل الثاني_باب1": return "u-col-bab1-fasl2";
+    case "الفصل الاول_باب2": return "u-col-bab2-fasl1";
+    case "الفصل الثاني_باب2": return "u-col-bab2-fasl2";
+    default: return "";
+  }
+};
+
 const formulaClass = (col: string) =>
-  (col === "اجمالي الاستخدامات" || col === "اجمالي عام الاستخدامات") ? "u-f u-f-total"
-  : col.includes("اجمالي الباب") ? "u-f u-f-bab"
-  : "u-f u-f-fasl";
+  (col === "اجمالي الاستخدامات" || col === "اجمالي عام الاستخدامات") ? `u-f u-f-total ${usageColumnColorClass(col)}`
+  : col.includes("اجمالي الباب") ? `u-f u-f-bab ${usageColumnColorClass(col)}`
+  : `u-f u-f-fasl ${usageColumnColorClass(col)}`;
 
 const MONTHS = [
   { id: 1, name: "يناير" }, { id: 2, name: "فبراير" }, { id: 3, name: "مارس" }, { id: 4, name: "أبريل" },
@@ -272,36 +286,36 @@ const THEAD_HTML = `
 <tr>
   <th rowspan="4">رقم الاستمارة</th><th rowspan="4">كشف التسوية</th>
   <th rowspan="4">التاريخ</th><th rowspan="4">البيان</th>
-  <th rowspan="4" class="c-total">اجمالي الاستخدامات</th>
+  <th rowspan="4" class="c-total u-col-total-all">اجمالي الاستخدامات</th>
   <th colspan="13" class="c-bab">اجمالي الباب الاول</th>
   <th colspan="21" class="c-bab">اجمالي الباب الثاني</th>
   <th colspan="7" class="c-bab">اجمالي الباب الرابع</th>
   <th rowspan="4">إجراء</th>
 </tr>
 <tr>
-  <th rowspan="3" class="c-bab">الإجمالي</th>
+  <th rowspan="3" class="c-bab u-col-bab1-total">الإجمالي</th>
   <th colspan="10" class="c-fasl">الفصل الاول</th>
   <th colspan="2" class="c-fasl">الفصل الثاني</th>
-  <th rowspan="3" class="c-bab">الإجمالي</th>
+  <th rowspan="3" class="c-bab u-col-bab2-total">الإجمالي</th>
   <th colspan="15" class="c-fasl">الفصل الاول</th>
   <th colspan="5" class="c-fasl">الفصل الثاني</th>
-  <th rowspan="3" class="c-bab">الإجمالي</th>
+  <th rowspan="3" class="c-bab u-col-bab4-total">الإجمالي</th>
   <th rowspan="3">مركز صحي قحزة</th><th rowspan="3">وحدة الغسيل الكلوي</th>
   <th rowspan="3">مشروع دعم الكلى</th><th rowspan="3">الصالة والمطبخ</th>
   <th rowspan="3">مركز صحي</th><th rowspan="3">الامانات</th>
 </tr>
 <tr>
-  <th rowspan="2" class="c-fasl">إجمالي ف1</th>
+  <th rowspan="2" class="c-fasl u-col-bab1-fasl1">إجمالي ف1</th>
   <th colspan="8" class="c-band">المرتبات والأجور</th>
-  <th rowspan="2" class="c-fasl">إجمالي ف2</th>
+  <th rowspan="2" class="c-fasl u-col-bab1-fasl2">إجمالي ف2</th>
   <th rowspan="2">ح/حكومة</th><th rowspan="2">اصابة عمل</th>
-  <th rowspan="2" class="c-fasl">إجمالي ف1</th>
+  <th rowspan="2" class="c-fasl u-col-bab2-fasl1">إجمالي ف1</th>
   <th rowspan="2">مياه</th><th rowspan="2">انارة</th><th rowspan="2">ادوات كتابية</th>
   <th rowspan="2">نشر واعلان</th><th rowspan="2">اتصالات</th><th rowspan="2">مؤتمرات</th>
   <th rowspan="2">نظافة</th><th rowspan="2">اخرى</th><th rowspan="2">نقل مهام</th>
   <th rowspan="2">انتقالات</th><th rowspan="2">ايجار مباني</th><th rowspan="2">ادوية</th>
   <th rowspan="2">اغذية</th><th rowspan="2">اخرى2</th>
-  <th rowspan="2" class="c-fasl">إجمالي ف2</th>
+  <th rowspan="2" class="c-fasl u-col-bab2-fasl2">إجمالي ف2</th>
   <th rowspan="2">صيانة مباني</th><th rowspan="2">وقود وزيوت</th>
   <th rowspan="2">قطع غيار نقل</th><th rowspan="2">قطع غيار معدات</th>
 </tr>
@@ -629,14 +643,18 @@ const AppTabs: React.FC = () => {
           const formulaType = (c === "اجمالي الاستخدامات" || c === "اجمالي عام الاستخدامات") ? " formula-total"
             : c.includes("اجمالي الباب") ? " formula-bab"
             : c.includes("الفصل") ? " formula-fasl" : "";
-          const cls = `num numeric-cell${isFormulaCol(c) ? " formula" + formulaType : ""}`;
+          const colorClass = usageColumnColorClass(c);
+          const cls = `num numeric-cell${isFormulaCol(c) ? " formula" + formulaType : ""}${colorClass ? " " + colorClass : ""}`;
           body += `<td class="${cls}">${row[c] === "" || row[c] === undefined ? "" : formatNumberEn(row[c])}</td>`;
         });
         body += `<td class="text-cell"></td></tr>`;
       });
       const totalRow = (label: string, cls: string, getter: (c: string) => number) => {
         let tr = `<tr class="${cls}"><td class="text-cell" colspan="4">${label}</td>`;
-        dataColumnsOrder.forEach((c) => (tr += `<td class="num numeric-cell">${numCell(getter(c))}</td>`));
+        dataColumnsOrder.forEach((c) => {
+          const colorClass = usageColumnColorClass(c);
+          tr += `<td class="num numeric-cell${colorClass ? " " + colorClass : ""}">${numCell(getter(c))}</td>`;
+        });
         tr += `<td class="text-cell"></td></tr>`;
         return tr;
       };
@@ -759,6 +777,64 @@ const AppTabs: React.FC = () => {
       #report-source table.usage-print-table tbody tr.t-prev > td *,
       #report-source table.usage-print-table tbody tr.t-cum > td * { color:inherit !important; }
 
+      /* Print/PDF: enforce aggregate column colors over alternating and total-row fills. */
+      #paperContainer #tableContainer table.usage-print-table th.u-col-total-all,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-total-all,
+      #report-source table.usage-print-table th.u-col-total-all,
+      #report-source table.usage-print-table tbody tr > td.u-col-total-all {
+        background:#f0eaf7!important;background-color:#f0eaf7!important;color:#49365f!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab1-total,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab1-total,
+      #report-source table.usage-print-table th.u-col-bab1-total,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab1-total {
+        background:#e7f1fa!important;background-color:#e7f1fa!important;color:#244968!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab2-total,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab2-total,
+      #report-source table.usage-print-table th.u-col-bab2-total,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab2-total {
+        background:#e8f3ec!important;background-color:#e8f3ec!important;color:#28553d!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab4-total,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab4-total,
+      #report-source table.usage-print-table th.u-col-bab4-total,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab4-total {
+        background:#fceDE3!important;background-color:#fceDE3!important;color:#74472f!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab1-fasl1,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab1-fasl1,
+      #report-source table.usage-print-table th.u-col-bab1-fasl1,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab1-fasl1 {
+        background:#fff5d8!important;background-color:#fff5d8!important;color:#70551c!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab1-fasl2,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab1-fasl2,
+      #report-source table.usage-print-table th.u-col-bab1-fasl2,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab1-fasl2 {
+        background:#e5f4f5!important;background-color:#e5f4f5!important;color:#28585d!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab2-fasl1,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab2-fasl1,
+      #report-source table.usage-print-table th.u-col-bab2-fasl1,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab2-fasl1 {
+        background:#edebfa!important;background-color:#edebfa!important;color:#453f75!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+      #paperContainer #tableContainer table.usage-print-table th.u-col-bab2-fasl2,
+      #paperContainer #tableContainer table.usage-print-table tbody tr > td.u-col-bab2-fasl2,
+      #report-source table.usage-print-table th.u-col-bab2-fasl2,
+      #report-source table.usage-print-table tbody tr > td.u-col-bab2-fasl2 {
+        background:#f9e8ee!important;background-color:#f9e8ee!important;color:#713c52!important;
+        -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+      }
+
       @media print { @page { size:A4 landscape; margin:3mm; } }
       ${runningLetterheadCss}
     </style></head><body>
@@ -875,7 +951,7 @@ const AppTabs: React.FC = () => {
                       {dataColumnsOrder.map((col) => {
                         const isFormula = isFormulaCol(col);
                         return (
-                          <td key={col} className={`u-cell ${isFormula ? formulaClass(col) : ""}`}>
+                          <td key={col} className={`u-cell ${isFormula ? formulaClass(col) : usageColumnColorClass(col)}`}>
                             {isFormula ? (
                               <FormulaCell value={col === "اجمالي الاستخدامات" ? (row[col] ?? row["اجمالي عام الاستخدامات"]) : row[col]} />
                             ) : (
@@ -901,7 +977,7 @@ const AppTabs: React.FC = () => {
                   <tr className="u-cur">
                     <td colSpan={4} className="u-label">إجمالي شهر {m.name}</td>
                     {dataColumnsOrder.map((c) => (
-                      <td key={c}>
+                      <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.current(c)} />
                       </td>
                     ))}
@@ -912,7 +988,7 @@ const AppTabs: React.FC = () => {
                   <tr className="u-prev">
                     <td colSpan={4} className="u-label">إجمالي الأشهر السابقة (قبل {m.name})</td>
                     {dataColumnsOrder.map((c) => (
-                      <td key={c}>
+                      <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.before(c)} />
                       </td>
                     ))}
@@ -923,7 +999,7 @@ const AppTabs: React.FC = () => {
                   <tr className="u-cum">
                     <td colSpan={4} className="u-label">الإجمالي العام (حتى {m.name})</td>
                     {dataColumnsOrder.map((c) => (
-                      <td key={c}>
+                      <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.cumulative(c)} />
                       </td>
                     ))}
