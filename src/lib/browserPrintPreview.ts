@@ -160,7 +160,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       --print-header-font-size: 16px;
       --print-header-font-family: ${reportHeadingFontStack};
       --print-data-font-family: ${reportDataFontStack};
-      --print-table-font-weight: 700;
+      --print-header-font-weight: 900;
+      --print-data-font-weight: 800;
       --print-table-font-style: normal;
       --print-cell-padding: 4px 5px;
       --print-cell-line-height: 1.4;
@@ -1310,8 +1311,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       <div class="toolbar-control">
         <label>نمط الخط:</label>
         <select id="selFontStyle" title="عادي أو غامق أو غامق جداً أو مائل">
-          <option value="normal" selected>عادي</option>
-          <option value="bold">غامق</option>
+          <option value="normal">عادي</option>
+          <option value="bold" selected>غامق</option>
           <option value="black">غامق جداً</option>
           <option value="italic">مائل</option>
         </select>
@@ -1411,15 +1412,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       // Apply live controls after all report-specific CSS so no fixed !important rule can cancel them.
       const liveSettingsStyle = document.createElement('style');
       liveSettingsStyle.id = 'live-print-settings';
-      function refreshLiveSettingsCss(pageSize, orientation, pageMargin, headingFontFamily, dataFontFamily, tableFontWeight, tableFontStyle) {
+      function refreshLiveSettingsCss(pageSize, orientation, pageMargin, headingFontFamily, dataFontFamily, headingFontWeight, dataFontWeight, tableFontStyle) {
         // Last stylesheet wins over report-specific !important declarations.
         const pageRule = buildDynamicPageRule(pageSize, orientation, pageMargin, true);
         liveSettingsStyle.textContent = [
           pageRule,
-          ':root { --print-page-margin: ' + pageMargin + '; --print-header-font-family: ' + headingFontFamily + '; --print-data-font-family: ' + dataFontFamily + '; --print-table-font-weight: ' + tableFontWeight + '; --print-table-font-style: ' + tableFontStyle + '; }',
+          ':root { --print-page-margin: ' + pageMargin + '; --print-header-font-family: ' + headingFontFamily + '; --print-data-font-family: ' + dataFontFamily + '; --print-header-font-weight: ' + headingFontWeight + '; --print-data-font-weight: ' + dataFontWeight + '; --print-table-font-style: ' + tableFontStyle + '; }',
           '#paperContainer.sheet-paper { padding: ' + pageMargin + ' !important; margin: 0 auto !important; }',
-          '#paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '#paperContainer #tableContainer table th .pdf-cell-text, #paperContainer #tableContainer table td .pdf-cell-text { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; font-style: inherit !important; line-height: inherit !important; }',
@@ -1428,8 +1429,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '  .sheet-viewport { margin: 0 !important; padding: 0 !important; }',
           '  #paperContainer.sheet-paper { width: 100% !important; padding: 0 !important; margin: 0 auto !important; }',
           '  #paperContainer #tableContainer { width: 100% !important; margin: 0 !important; padding: 0 !important; }',
-          '  #paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '  #paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-table-font-weight, 700) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '  #paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '  #paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '  #paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '}',
@@ -1792,7 +1793,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const headingFontFamily = fontStacks[selHeaderFont.value] || fontStacks.cairo;
         const dataFontFamily = fontStacks[selDataFont.value] || fontStacks.ibm;
         const fontStyleOption = selFontStyle.value;
-        const tableFontWeight = fontStyleOption === 'normal' ? 400 : fontStyleOption === 'black' ? 900 : 700;
+        const headingFontWeight = fontStyleOption === 'normal' ? 400 : 900;
+        const dataFontWeight = fontStyleOption === 'normal' ? 400 : fontStyleOption === 'black' ? 900 : 800;
         const tableFontStyle = fontStyleOption === 'italic' ? 'italic' : 'normal';
         refreshLiveSettingsCss(
           pageSize,
@@ -1800,7 +1802,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           pageMargin,
           headingFontFamily,
           dataFontFamily,
-          tableFontWeight,
+          headingFontWeight,
+          dataFontWeight,
           tableFontStyle
         );
 
