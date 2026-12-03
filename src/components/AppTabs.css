@@ -22,6 +22,24 @@
 .usage-emerald td.u-f-bab { background:#d3ebdf !important; color:#0b3d2e; }
 .usage-emerald td.u-f-fasl { background:#e7f5ee !important; color:#0f5132; }
 
+/* تمييز الأعمدة الحسابية بألوان مستقلة وخفيفة، ممتدة على العمود كاملاً. */
+.usage-emerald .u-table th.u-col-total-all,
+.usage-emerald .u-table td.u-col-total-all { background:#f0eaf7!important; color:#49365f!important; }
+.usage-emerald .u-table th.u-col-bab1-total,
+.usage-emerald .u-table td.u-col-bab1-total { background:#e7f1fa!important; color:#244968!important; }
+.usage-emerald .u-table th.u-col-bab2-total,
+.usage-emerald .u-table td.u-col-bab2-total { background:#e8f3ec!important; color:#28553d!important; }
+.usage-emerald .u-table th.u-col-bab4-total,
+.usage-emerald .u-table td.u-col-bab4-total { background:#fceDE3!important; color:#74472f!important; }
+.usage-emerald .u-table th.u-col-bab1-fasl1,
+.usage-emerald .u-table td.u-col-bab1-fasl1 { background:#fff5d8!important; color:#70551c!important; }
+.usage-emerald .u-table th.u-col-bab1-fasl2,
+.usage-emerald .u-table td.u-col-bab1-fasl2 { background:#e5f4f5!important; color:#28585d!important; }
+.usage-emerald .u-table th.u-col-bab2-fasl1,
+.usage-emerald .u-table td.u-col-bab2-fasl1 { background:#edebfa!important; color:#453f75!important; }
+.usage-emerald .u-table th.u-col-bab2-fasl2,
+.usage-emerald .u-table td.u-col-bab2-fasl2 { background:#f9e8ee!important; color:#713c52!important; }
+
 /* حقول الإدخال */
 .usage-emerald .u-input { background:transparent; color:#173d31; border:1px solid transparent; outline:none; transition:background .15s, border-color .15s, box-shadow .15s; }
 .usage-emerald .u-input:hover { background:#f0f9f4; }
