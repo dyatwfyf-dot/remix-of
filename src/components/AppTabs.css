@@ -81,3 +81,30 @@
 .usage-emerald tr.u-cur td *,
 .usage-emerald tr.u-prev td *,
 .usage-emerald tr.u-cum td * { color:inherit; }
+
+
+/* عمود الإجراءات ظاهر داخل تبويب سجل الاستخدامات فقط. */
+.usage-emerald .u-table th.u-action-column,
+.usage-emerald .u-table td.u-action-column {
+  min-width:46px;
+  width:46px;
+  padding:4px 3px!important;
+  text-align:center;
+  vertical-align:middle;
+  background:#fff3e8!important;
+  color:#74472f!important;
+  border-left:1px solid #e6c8ad!important;
+}
+.usage-emerald .u-table th.u-action-column {
+  font-weight:900;
+  white-space:nowrap;
+}
+
+/* احتياط إضافي إذا أعيد استخدام جدول الشاشة داخل سياق طباعة لاحقاً. */
+@media print {
+  .usage-emerald .u-table th.u-action-column,
+  .usage-emerald .u-table td.u-action-column,
+  .usage-print-table .u-action-column {
+    display:none!important;
+  }
+}
