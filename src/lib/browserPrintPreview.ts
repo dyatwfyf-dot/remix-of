@@ -1752,15 +1752,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
         );
-        const fontSize = isReportsTabTable
+        const automaticFontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
           : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
-        const headerFontSize = isReportsTabTable ? Math.min(fontSize + 1, 15) : fontSize;
+        const automaticHeaderFontSize = isReportsTabTable ? Math.min(automaticFontSize + 1, 15) : automaticFontSize;
+        const selectedFontSize = selFontSize.value === 'auto' ? automaticFontSize : Number(selFontSize.value);
+        const headerBaseFontSize = selFontSize.value === 'auto' ? automaticHeaderFontSize : selectedFontSize;
         const horizontalPadding = columnCount > 13 ? 1.5 : columnCount > 9 ? 2.5 : 4;
 
-        // Restore the column-count-based values used on 19 November.
-        const scaledFontSize = fontSize * scale;
-        const scaledHeaderFontSize = headerFontSize * scale;
+        // Fixed font-size choices are deliberately limited to 8–14px.
+        // The existing scale control still scales the chosen size and padding together.
+        const scaledFontSize = selectedFontSize * scale;
+        const scaledHeaderFontSize = headerBaseFontSize * scale;
         const scaledHorizontalPadding = horizontalPadding * scale;
         const scaledVerticalPadding = 3 * scale;
         const scaledHeaderVerticalPadding = 4 * scale;
@@ -1779,7 +1782,27 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const pageMargin = margin;
         dynamicRule.textContent = buildDynamicPageRule(pageSize, orientation, pageMargin, false);
         document.head.appendChild(dynamicRule);
-        refreshLiveSettingsCss(pageSize, orientation, pageMargin);
+        const fontStacks = {
+          cairo: '"Cairo", Tahoma, Arial, sans-serif',
+          ibm: '"IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+          noto: '"Noto Sans Arabic", Tahoma, Arial, sans-serif',
+          tahoma: 'Tahoma, Arial, sans-serif',
+          arial: 'Arial, Tahoma, sans-serif'
+        };
+        const headingFontFamily = fontStacks[selHeaderFont.value] || fontStacks.cairo;
+        const dataFontFamily = fontStacks[selDataFont.value] || fontStacks.ibm;
+        const fontStyleOption = selFontStyle.value;
+        const tableFontWeight = fontStyleOption === 'normal' ? 400 : fontStyleOption === 'black' ? 900 : 700;
+        const tableFontStyle = fontStyleOption === 'italic' ? 'italic' : 'normal';
+        refreshLiveSettingsCss(
+          pageSize,
+          orientation,
+          pageMargin,
+          headingFontFamily,
+          dataFontFamily,
+          tableFontWeight,
+          tableFontStyle
+        );
 
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
@@ -1833,6 +1856,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       selMargin.addEventListener('change', updatePageSettings);
       selScale.addEventListener('change', updatePageSettings);
       selLineSpacing.addEventListener('change', updatePageSettings);
+      selFontSize.addEventListener('change', updatePageSettings);
+      selFontStyle.addEventListener('change', updatePageSettings);
+      selHeaderFont.addEventListener('change', updatePageSettings);
+      selDataFont.addEventListener('change', updatePageSettings);
       window.addEventListener('beforeprint', updatePageSettings);
 
       btnPrint.addEventListener('click', function(event) {
@@ -1860,7 +1887,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         // Local Arabic fonts are required before opening the print dialog.
         var pending = [];
         if (document.fonts) {
-          ['900 16px "Cairo"', '500 16px "IBM Plex Sans Arabic"', '700 16px "IBM Plex Sans Arabic"'].forEach(function(font) {
+          [
+            '400 12px "Cairo"', '700 12px "Cairo"', '900 12px "Cairo"',
+            '400 12px "IBM Plex Sans Arabic"', '500 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"',
+            '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"'
+          ].forEach(function(font) {
             pending.push(document.fonts.load(font, 'المجلس الطبي').catch(function(error) {
               console.warn('[PDF] A local font could not be loaded; using the next available font:', font, error);
               return [];
