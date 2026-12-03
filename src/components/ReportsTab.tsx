@@ -873,11 +873,14 @@ ${reportArabicFontFacesCss}
 #tableContainer .reports-trainee-fee-card--research {background-color:#FCE8D5!important}
 #tableContainer .reports-trainee-fee-card--registration {background-color:#DCEBFA!important}
 ${reportsTabPrintTypographyCss}
-/* Tawfiq custody amount only: 14px in isolated browser print preview and print. */
+/* Tawfiq custody amount only: compact 12px numerals in isolated preview/print. */
 #tableContainer table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
 #tableContainer table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-  font-size:14px!important;
+  font-size:12px!important;
   font-weight:900!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
 }
 #tableContainer .signature-person .signature-dotted-line{display:block!important;width:72%!important;height:2mm!important;margin:0 auto!important;background-image:radial-gradient(circle,#222 .45px,transparent .65px)!important;background-size:3px 2px!important;background-repeat:repeat-x!important;background-position:center bottom!important}
 `;
@@ -3183,7 +3186,17 @@ export default function ReportsTab() {
       reportDateLabel: settings.showHeader ? reportDateLabel : "",
       tableHtml,
       contentCss: reportDocumentCss,
-      finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}`,
+      finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
+        /* Highest-priority amount rule: applies to Android PDF, browser preview and print. */
+        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
+        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
+          font-size:12px!important;
+          font-weight:900!important;
+          line-height:1.25!important;
+          font-variant-numeric:tabular-nums!important;
+          font-feature-settings:"tnum" 1!important;
+        }
+      ` : ""}`,
       defaultOrientation: printOrientation,
       defaultPageSize: printPageSize,
       defaultMarginMm: marginMm,

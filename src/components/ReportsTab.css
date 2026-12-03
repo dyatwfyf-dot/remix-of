@@ -1624,17 +1624,21 @@
 }
 
 
-/* Set Tawfiq custody amounts to a compact, extra-bold 13px in screen and print. */
+/* Tawfiq custody amount: compact 12px numerals on screen and in print. */
 .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
 .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-  font-size:13px!important;
+  font-size:12px!important;
   font-weight:900!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
 }
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:13px!important;
+    font-size:12px!important;
     font-weight:900!important;
+    line-height:1.25!important;
+    font-variant-numeric:tabular-nums!important;
   }
 }
 
@@ -1652,11 +1656,13 @@
 }
 
 
-/* Tawfiq custody amount: 14px in browser print preview and printed output. */
+/* Final print override for Tawfiq custody: keep amount numerals compact. */
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:14px!important;
+    font-size:12px!important;
     font-weight:900!important;
+    line-height:1.25!important;
+    font-variant-numeric:tabular-nums!important;
   }
 }
