@@ -54,15 +54,6 @@ const buildLedgerPrintCss = (className: string) => {
       word-break: normal !important;
       font-variant-numeric: tabular-nums !important;
     }
-    ${table} :is(th, td):is(.numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono),
-    ${table} :is(th, td)[data-col-key*="amount" i],
-    ${table} :is(th, td)[data-col-key*="date" i],
-    ${table} :is(th, td)[data-col-key*="no" i] {
-      white-space: nowrap !important;
-      overflow-wrap: normal !important;
-      word-break: keep-all !important;
-      font-variant-numeric: tabular-nums !important;
-    }
     ${table} tbody tr {
       height: auto !important;
       break-inside: avoid !important;
