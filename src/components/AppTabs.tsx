@@ -290,7 +290,7 @@ const THEAD_HTML = `
   <th colspan="13" class="c-bab">اجمالي الباب الاول</th>
   <th colspan="21" class="c-bab">اجمالي الباب الثاني</th>
   <th colspan="7" class="c-bab">اجمالي الباب الرابع</th>
-  <th rowspan="4">إجراء</th>
+  <th rowspan="4" class="u-action-column">إجراء</th>
 </tr>
 <tr>
   <th rowspan="3" class="c-bab u-col-bab1-total">الإجمالي</th>
@@ -323,6 +323,9 @@ const THEAD_HTML = `
   <th>اساسية</th><th>تعاقدية</th><th>اضافي</th><th>مكافات</th>
   <th>طبيعة عمل</th><th>بدل ريف</th><th>بدل سكن</th><th>تحديث</th>
 </tr>`;
+
+// نسخة الطباعة تستبعد عمود الإجراءات نهائياً مع إبقائه ظاهراً في جدول الشاشة.
+const PRINT_THEAD_HTML = THEAD_HTML.replace(/<th rowspan="4" class="u-action-column">إجراء<\/th>/, "");
 
 /* تنسيق الشاشة فقط (لا يؤثر على الطباعة ولا Excel) */
 
@@ -632,7 +635,7 @@ const AppTabs: React.FC = () => {
     MONTHS.forEach((m) => {
       const rows = rowsOfMonth(m.id);
       const t = monthTotals(m.id);
-      body += `<tr class="month"><td colspan="${TOTAL_COLS}">شهر ${m.name}</td></tr>`;
+      body += `<tr class="month"><td colspan="${TOTAL_COLS - 1}">شهر ${m.name}</td></tr>`;
       rows.forEach((row, rowIndex) => {
         body += `<tr class="${rowIndex % 2 === 0 ? "u-row-a" : "u-row-b"}">`;
         mainHeaders.forEach((h) => {
@@ -647,7 +650,7 @@ const AppTabs: React.FC = () => {
           const cls = `num numeric-cell${isFormulaCol(c) ? " formula" + formulaType : ""}${colorClass ? " " + colorClass : ""}`;
           body += `<td class="${cls}">${row[c] === "" || row[c] === undefined ? "" : formatNumberEn(row[c])}</td>`;
         });
-        body += `<td class="text-cell"></td></tr>`;
+        body += `</tr>`;
       });
       const totalRow = (label: string, cls: string, getter: (c: string) => number) => {
         let tr = `<tr class="${cls}"><td class="text-cell" colspan="4">${label}</td>`;
@@ -655,7 +658,7 @@ const AppTabs: React.FC = () => {
           const colorClass = usageColumnColorClass(c);
           tr += `<td class="num numeric-cell${colorClass ? " " + colorClass : ""}">${numCell(getter(c))}</td>`;
         });
-        tr += `<td class="text-cell"></td></tr>`;
+        tr += `</tr>`;
         return tr;
       };
       body += totalRow(`إجمالي شهر ${m.name}`, "t-cur", t.current);
@@ -878,7 +881,7 @@ const AppTabs: React.FC = () => {
     ${reportLetterheadHtml()}
     <h2>سجل مفردات الاستخدامات والنفقات العامة</h2>
     <div class="report-date">تاريخ التقرير: ${reportDateLabel}</div>
-    <table class="usage-print-table"><thead>${THEAD_HTML}</thead><tbody>${body}</tbody></table>
+    <table class="usage-print-table"><thead>${PRINT_THEAD_HTML}</thead><tbody>${body}</tbody></table>
     </body></html>`;
   };
 
@@ -998,7 +1001,7 @@ const AppTabs: React.FC = () => {
                         );
                       })}
                       {/* زر الحذف */}
-                      <td className="u-cell">
+                      <td className="u-cell u-action-column">
                         <button
                           onClick={() => handleDeleteRow(row.id)}
                           className="grid h-7 w-7 mx-auto place-items-center rounded-lg text-[#b4432f] hover:bg-[#fbe4df] active:scale-95"
