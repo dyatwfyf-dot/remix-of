@@ -1594,10 +1594,7 @@ export default function ReportsTab() {
             traineeDisplayMode,
             traineeSortColumn,
             traineeSortDirection,
-            traineeHasUserSorted,
-          }
-    satisfies 
-    TraineeReportSelection),
+            traineeHasUserSorted},satisfies TraineeReportSelection),
       );
     } catch (error) {
       console.error("تعذر حفظ اختيارات كشف مدفوعات المتدربين:", error);
