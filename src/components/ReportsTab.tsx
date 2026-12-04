@@ -62,29 +62,36 @@ const REPORT_SOURCES: readonly ReportSource[] = [
 ];
 
 
-type ReportPickerOption = { value: string; label: string };
+type ReportPickerOption = { value: string;label: string };
 
 function ReportOptionPicker({
-  label, options, value, onChange, multiple = false, allLabel, placeholder, helperText,
+  label,
+  options,
+  value,
+  onChange,
+  multiple = false,
+  allLabel,
+  placeholder,
+  helperText,
 }: {
   label: string;
   options: ReportPickerOption[];
   value: string | string[];
   onChange: (value: string | string[]) => void;
-  multiple?: boolean;
-  allLabel?: string;
-  placeholder?: string;
-  helperText?: string;
+  multiple ? : boolean;
+  allLabel ? : string;
+  placeholder ? : string;
+  helperText ? : string;
 }) {
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef < HTMLButtonElement > (null);
+  const closeButtonRef = useRef < HTMLButtonElement > (null);
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
   const isAllSelected = multiple && selectedValues.length === 0;
-  const selectedLabel = multiple
-    ? isAllSelected ? allLabel || "كل " + label : "تم اختيار " + selectedValues.length + " من " + options.length
-    : options.find((option) => option.value === selectedValues[0])?.label || placeholder || "اختر " + label;
-
+  const selectedLabel = multiple ?
+    isAllSelected ? allLabel || "كل " + label : "تم اختيار " + selectedValues.length + " من " + options.length :
+    options.find((option) => option.value === selectedValues[0])?.label || placeholder || "اختر " + label;
+  
   useEffect(() => {
     if (!open) return;
     const previousBodyOverflow = document.body.style.overflow;
@@ -101,23 +108,23 @@ function ReportOptionPicker({
       triggerRef.current?.focus();
     };
   }, [open]);
-
+  
   const choose = (optionValue: string) => {
     if (!multiple) {
       onChange(optionValue);
       setOpen(false);
       return;
     }
-    const next = isAllSelected
-      ? options.map((option) => option.value).filter((item) => item !== optionValue)
-      : selectedValues.includes(optionValue)
-        ? selectedValues.filter((item) => item !== optionValue)
-        : [...selectedValues, optionValue];
+    const next = isAllSelected ?
+      options.map((option) => option.value).filter((item) => item !== optionValue) :
+      selectedValues.includes(optionValue) ?
+      selectedValues.filter((item) => item !== optionValue) :
+      [...selectedValues, optionValue];
     onChange(next.length === options.length ? [] : next);
   };
-
+  
   const closePicker = () => setOpen(false);
-
+  
   return (
     <div className={"report-option-picker " + (multiple ? "is-multiple" : "is-single")}>
       <span className="report-option-picker-label">{label}</span>
@@ -196,14 +203,15 @@ function ReportOptionPicker({
   );
 }
 
-type CustomCustodyColumn = TabCol & { positionAfter?: string };
+type CustomCustodyColumn = TabCol & { positionAfter ? : string };
 
 const buildCustomCustodyColumns = (
   baseColumns: TabCol[],
   customColumns: CustomCustodyColumn[],
 ): TabCol[] => {
   const ordered = [...baseColumns];
-  const lastInsertedAfter = new Map<string, string>();
+  const lastInsertedAfter = new Map < string,
+    string > ();
   customColumns.forEach((column) => {
     const anchor = column.positionAfter || baseColumns[baseColumns.length - 1]?.key || "";
     const lastInsertedKey = lastInsertedAfter.get(anchor);
@@ -300,7 +308,8 @@ const TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025 = [
   { key: "يوليو 2024", monthLabel: "يوليو", monthIndex: 6, year: 2024, date: "2024-07-01" },
   { key: "أغسطس 2024", monthLabel: "أغسطس", monthIndex: 7, year: 2024, date: "2024-08-01" },
   { key: "مارس 2025", monthLabel: "مارس", monthIndex: 2, year: 2025, date: "2025-03-01" },
-] as const;
+] as
+const;
 
 const PERIODS: Array < { value: PeriodType;label: string } > = [
   { value: "all", label: "كامل المدة (من 2026)" },
@@ -396,10 +405,10 @@ const findTraineeInstallments2025 = (
 };
 
 const buildTraineeInstallmentReportRows2025 = (
-  installments: Installment[],
-  trainee: { name: string; specialty: string },
-  grouping: TraineeGrouping,
-): ReportRow[] =>
+    installments: Installment[],
+    trainee: { name: string;specialty: string },
+    grouping: TraineeGrouping,
+  ): ReportRow[] =>
   (installments || []).flatMap((installment) =>
     TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025.flatMap(({ key, monthLabel, monthIndex, year, date }) => {
       const amount = amountValue(installment.payments?.[key]);
@@ -438,26 +447,26 @@ const formatCurrency = (val ? : number | string | null): string => {
 // In these reports, a dot between three-digit groups is a thousands separator,
 // not a decimal point. This also keeps the browser print clone from turning
 // "8.000" back into 8 when it normalizes an input value a second time.
-const parseCustodyCurrencyValue = (value?: number | string | null): number => {
+const parseCustodyCurrencyValue = (value ? : number | string | null): number => {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (value === undefined || value === null) return 0;
-
+  
   const normalized = String(value)
     .trim()
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[٬,\s\u00a0]/g, "")
     .replace(/٫/g, ".");
-
+  
   if (!normalized) return 0;
-
+  
   const isDotGroupedThousands = /^[-+]?\d{1,3}(?:\.\d{3})+$/.test(normalized);
   const numericText = isDotGroupedThousands ? normalized.replace(/\./g, "") : normalized;
   const parsed = Number(numericText);
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const formatCustodyCurrency = (val?: number | string | null): string => {
+const formatCustodyCurrency = (val ? : number | string | null): string => {
   return parseCustodyCurrencyValue(val).toLocaleString("de-DE", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -494,7 +503,8 @@ const TRAINEE_PAYMENT_FEE_CATEGORIES = [
   "رسوم امتحان الكتابي النهائي",
   "رسوم الامتحان السريري الشفوي",
   "رسوم البحث العلمي والرسالة",
-] as const;
+] as
+const;
 
 const TRAINEE_REPORT_SELECTION_STORAGE_KEY = "reports-trainee-payment-selection-v1";
 
@@ -520,41 +530,39 @@ const readSavedTraineeReportSelection = (): TraineeReportSelection => {
     traineeSortDirection: "asc",
     traineeHasUserSorted: false,
   };
-
+  
   try {
     const saved = window.localStorage.getItem(TRAINEE_REPORT_SELECTION_STORAGE_KEY);
     const parsed: unknown = saved ? JSON.parse(saved) : null;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return defaults;
-
-    const value = parsed as Record<string, unknown>;
+    
+    const value = parsed as Record < string,
+      unknown > ;
     return {
-      selectedTrainee:
-        typeof value.selectedTrainee === "string" && value.selectedTrainee.trim()
-          ? value.selectedTrainee
-          : defaults.selectedTrainee,
-      selectedFees: Array.isArray(value.selectedFees)
-        ? value.selectedFees.filter(
-            (fee): fee is string =>
-              typeof fee === "string" &&
-              TRAINEE_PAYMENT_FEE_CATEGORIES.includes(
-                fee as (typeof TRAINEE_PAYMENT_FEE_CATEGORIES)[number],
-              ),
-          )
-        : defaults.selectedFees,
-      selectedBatches: Array.isArray(value.selectedBatches)
-        ? value.selectedBatches.filter(
-            (batch): batch is string => typeof batch === "string" && batch.trim().length > 0,
-          )
-        : defaults.selectedBatches,
+      selectedTrainee: typeof value.selectedTrainee === "string" && value.selectedTrainee.trim() ?
+        value.selectedTrainee :
+        defaults.selectedTrainee,
+      selectedFees: Array.isArray(value.selectedFees) ?
+        value.selectedFees.filter(
+          (fee): fee is string =>
+          typeof fee === "string" &&
+          TRAINEE_PAYMENT_FEE_CATEGORIES.includes(
+            fee as(typeof TRAINEE_PAYMENT_FEE_CATEGORIES)[number],
+          ),
+        ) :
+        defaults.selectedFees,
+      selectedBatches: Array.isArray(value.selectedBatches) ?
+        value.selectedBatches.filter(
+          (batch): batch is string => typeof batch === "string" && batch.trim().length > 0,
+        ) :
+        defaults.selectedBatches,
       traineeGrouping: value.traineeGrouping === "year" ? "year" : defaults.traineeGrouping,
-      traineeDisplayMode:
-        value.traineeDisplayMode === "detail" || value.traineeDisplayMode === "summary"
-          ? value.traineeDisplayMode
-          : defaults.traineeDisplayMode,
-      traineeSortColumn:
-        typeof value.traineeSortColumn === "string" && value.traineeSortColumn.trim()
-          ? value.traineeSortColumn
-          : defaults.traineeSortColumn,
+      traineeDisplayMode: value.traineeDisplayMode === "detail" || value.traineeDisplayMode === "summary" ?
+        value.traineeDisplayMode :
+        defaults.traineeDisplayMode,
+      traineeSortColumn: typeof value.traineeSortColumn === "string" && value.traineeSortColumn.trim() ?
+        value.traineeSortColumn :
+        defaults.traineeSortColumn,
       traineeSortDirection: value.traineeSortDirection === "desc" ? "desc" : defaults.traineeSortDirection,
       traineeHasUserSorted: value.traineeHasUserSorted === true,
     };
@@ -596,7 +604,8 @@ const TRAINEE_FEE_SUMMARY_CARDS = [
   { category: "رسوم الامتحان السريري الشفوي", label: "رسوم الامتحان الشفوي السريري", color: "clinical" },
   { category: "رسوم البحث العلمي والرسالة", label: "رسوم البحث العلمي", color: "research" },
   { category: "رسوم قيد وتسجيل", label: "رسوم القيد والتسجيل", color: "registration" },
-] as const;
+] as
+const;
 
 const normalizeTraineeNameText = (value: unknown): string =>
   String(value ?? "")
@@ -783,7 +792,7 @@ ${reportArabicFontFacesCss}
 #tableContainer .reports-unpaid-name-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-items:center!important;gap:8px 10px!important;width:100%!important;direction:rtl!important;align-items:center!important}
 #tableContainer .reports-unpaid-name-item{display:inline-flex!important;align-items:center!important;justify-content:center!important;justify-self:center!important;width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:auto!important;padding:4px 12px!important;border:1px solid #d6b95f!important;border-radius:4px!important;background-color:#fff8df!important;color:#000000!important;font-family:${reportArabicFontStack}!important;font-weight:800!important;text-align:center!important;box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important}
 #tableContainer .reports-unpaid-name-text{display:block!important;width:auto!important;max-width:100%!important;min-width:0!important;text-align:center!important;color:#000000!important;font-family:${reportArabicFontStack}!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-weight:800!important}
-#tableContainer .reports-unpaid-name-grid[data-fee-category="قسط الرسوم الدراسية السنوية"] .reports-unpaid-name-item{background-color:#edf7ed!important;border-color:#7aa985!important}
+#tableContainer .reports-unpaid-name-grid[data-fee-category=" اجمالي اقساط الرسوم الدراسية السنوية"] .reports-unpaid-name-item{background-color:#edf7ed!important;border-color:#7aa985!important}
 #tableContainer .reports-unpaid-name-grid[data-fee-category="رسوم قيد وتسجيل"] .reports-unpaid-name-item{background-color:#fff5dc!important;border-color:#d4a94b!important}
 #tableContainer .reports-unpaid-name-grid[data-fee-category="رسوم امتحان الكتابي الأول"] .reports-unpaid-name-item{background-color:#eaf2ff!important;border-color:#7c9ecb!important}
 #tableContainer .reports-unpaid-name-grid[data-fee-category="رسوم امتحان الكتابي النهائي"] .reports-unpaid-name-item{background-color:#f2ecfb!important;border-color:#9b83c4!important}
@@ -1142,7 +1151,7 @@ const buildReportsScreenPrintHtml = (
   reportDateLabel: string,
   recordCount: number,
   settings ? : InstallmentsPrintSettings,
-  traineeFeeCards?: readonly { label: string; color: string; amount: number }[],
+  traineeFeeCards ? : readonly { label: string;color: string;amount: number } [],
 ) => {
   const sourceTable = document.getElementById("reports-table") as HTMLTableElement | null;
   if (!sourceTable) throw new Error("تعذر العثور على جدول التقرير الحالي");
@@ -1169,10 +1178,10 @@ const buildReportsScreenPrintHtml = (
   const sourceRows = Array.from(sourceTable.rows);
   const printRows = Array.from(table.rows);
   const dateColumnKeys = new Set(
-    Array.from(sourceTable.querySelectorAll<HTMLTableCellElement>("thead th[data-col-key]"))
-      .filter((header) => /(date|period|month|year|تاريخ|فترة|شهر|سنة)/i.test(`${header.dataset.colKey || ""} ${header.textContent || ""}`))
-      .map((header) => header.dataset.colKey || "")
-      .filter(Boolean),
+    Array.from(sourceTable.querySelectorAll < HTMLTableCellElement > ("thead th[data-col-key]"))
+    .filter((header) => /(date|period|month|year|تاريخ|فترة|شهر|سنة)/i.test(`${header.dataset.colKey || ""} ${header.textContent || ""}`))
+    .map((header) => header.dataset.colKey || "")
+    .filter(Boolean),
   );
   printRows.forEach((printRow, rowIndex) => {
     const sourceRow = sourceRows[rowIndex];
@@ -1224,7 +1233,7 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("hyphens", "none", "important");
         printCell.style.setProperty("min-width", "10mm", "important");
         printCell.style.setProperty("max-width", "none", "important");
-        printCell.querySelectorAll<HTMLElement>(".reports-header-label").forEach((element) => {
+        printCell.querySelectorAll < HTMLElement > (".reports-header-label").forEach((element) => {
           element.style.setProperty("display", "block", "important");
           element.style.setProperty("min-width", "0", "important");
           element.style.setProperty("max-width", "100%", "important");
@@ -1315,18 +1324,18 @@ const buildReportsScreenPrintHtml = (
   // for both the Youssef loan and Tawfiq custody reports. The cloned cells above
   // receive inline computed colors, so override both cells and nested text nodes here.
   if (isCustodyReport && settings?.colored !== false) {
-    table.querySelectorAll<HTMLTableRowElement>(
+    table.querySelectorAll < HTMLTableRowElement > (
       "tbody tr.total-row, tbody tr.report-grand-total-row",
     ).forEach((row) => {
       Array.from(row.cells).forEach((cell) => {
         cell.style.setProperty("color", "#ffffff", "important");
-        cell.querySelectorAll<HTMLElement>("*").forEach((element) => {
+        cell.querySelectorAll < HTMLElement > ("*").forEach((element) => {
           element.style.setProperty("color", "#ffffff", "important");
         });
       });
     });
   }
-
+  
   // Preserve the exact screen colors for the two categorized fee totals in print/PDF.
   if (settings?.colored !== false) {
     ["reports-exam-fee-total-row", "reports-tuition-fee-total-row", "reports-registration-fee-total-row"].forEach((rowClass) => {
@@ -1358,9 +1367,9 @@ const buildReportsScreenPrintHtml = (
     if (control instanceof HTMLSelectElement) {
       value = control.selectedOptions[0]?.textContent?.trim() || "";
     } else if (control instanceof HTMLInputElement) {
-      value = isCustomCustodyCell
-        ? control.getAttribute("data-print-value") ?? ""
-        : control.value || (isCustodyReport ? "" : control.placeholder || "");
+      value = isCustomCustodyCell ?
+        control.getAttribute("data-print-value") ?? "" :
+        control.value || (isCustodyReport ? "" : control.placeholder || "");
       if (isCustodyReport && control.closest("td")?.getAttribute("data-col-key") === "amount" && value !== "") {
         value = formatCustodyCurrency(value);
       }
@@ -1406,7 +1415,7 @@ const buildReportsScreenPrintHtml = (
   const printShell = document.createElement("div");
   printShell.className = "reports-print-table-shell" + shortCustodyShellClass;
   printShell.appendChild(table);
-
+  
   if (source === "trainee" && traineeFeeCards?.length) {
     const cards = document.createElement("section");
     cards.className = "reports-trainee-fee-cards reports-trainee-fee-cards-print";
@@ -1417,23 +1426,23 @@ const buildReportsScreenPrintHtml = (
     ).join("");
     printShell.appendChild(cards);
   }
-
+  
   if (isCustodyReport) {
     const sourceSignatures = sourceTable.closest(".reports-table-panel")?.querySelector(".reports-custody-signatures");
     if (sourceSignatures) {
       const signatures = sourceSignatures.cloneNode(true) as HTMLElement;
-      signatures.querySelectorAll<HTMLInputElement>("input").forEach((input) => {
+      signatures.querySelectorAll < HTMLInputElement > ("input").forEach((input) => {
         const printableValue = document.createElement("span");
-        printableValue.className = input.classList.contains("signature-dept-field")
-          ? "signature-dept-field"
-          : "signature-name-field";
+        printableValue.className = input.classList.contains("signature-dept-field") ?
+          "signature-dept-field" :
+          "signature-name-field";
         printableValue.textContent = input.value;
         input.replaceWith(printableValue);
       });
       printShell.appendChild(signatures);
     }
   }
-
+  
   return printShell.outerHTML;
 };
 
@@ -1441,7 +1450,7 @@ export default function ReportsTab() {
   const { year: fiscalYear } = useFiscalYear();
   const { reportDate, reportDateLabel } = useReportDate();
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
-  const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
+  const [printSettingsIntent, setPrintSettingsIntent] = useState < "print" | "pdf" > ("print");
   const hafiza = useStore((state) => state.hafiza);
   const installments2025 = useStore((state) => state.installments2025);
   const trainees = useStore((state) => state.trainees);
@@ -1449,12 +1458,12 @@ export default function ReportsTab() {
   const accounts = useStore((state) => state.accounts);
   const revenue = useStore((state) => state.revenue);
   
-  const [source, setSource] = useState<ReportSource>(() => {
+  const [source, setSource] = useState < ReportSource > (() => {
     try {
       const saved = localStorage.getItem(REPORT_SOURCE_STORAGE_KEY);
-      return saved && REPORT_SOURCES.includes(saved as ReportSource)
-        ? (saved as ReportSource)
-        : "youssefLoan";
+      return saved && REPORT_SOURCES.includes(saved as ReportSource) ?
+        (saved as ReportSource) :
+        "youssefLoan";
     } catch {
       return "youssefLoan";
     }
@@ -1462,33 +1471,33 @@ export default function ReportsTab() {
   const [period, setPeriod] = useState < PeriodType > ("all");
   const [customCustodyColumnLabel, setCustomCustodyColumnLabel] = useState("");
   const [customCustodyColumnPosition, setCustomCustodyColumnPosition] = useState("amount");
-  const [editingCustodyAmountKey, setEditingCustodyAmountKey] = useState<string | null>(null);
-  const [customCustodyColumns, setCustomCustodyColumns] = useState<CustomCustodyColumn[]>(() => {
+  const [editingCustodyAmountKey, setEditingCustodyAmountKey] = useState < string | null > (null);
+  const [customCustodyColumns, setCustomCustodyColumns] = useState < CustomCustodyColumn[] > (() => {
     try {
       const saved = localStorage.getItem("reports-custom-custody-columns-v1");
       const parsed: unknown = saved ? JSON.parse(saved) : [];
-      return Array.isArray(parsed)
-        ? parsed.filter((column): column is CustomCustodyColumn =>
-            !!column && typeof column.key === "string" && typeof column.label === "string" &&
-            column.key.startsWith("customCustody_") && column.label.trim().length > 0)
-            .map((column) => ({ ...column, positionAfter: typeof column.positionAfter === "string" ? column.positionAfter : "amount" }))
-        : [];
+      return Array.isArray(parsed) ?
+        parsed.filter((column): column is CustomCustodyColumn =>
+          !!column && typeof column.key === "string" && typeof column.label === "string" &&
+          column.key.startsWith("customCustody_") && column.label.trim().length > 0)
+        .map((column) => ({ ...column, positionAfter: typeof column.positionAfter === "string" ? column.positionAfter : "amount" })) :
+        [];
     } catch { return []; }
   });
-
-  const [customCustodyCellData, setCustomCustodyCellData] = useState<Record<string, string>>(() => {
+  
+  const [customCustodyCellData, setCustomCustodyCellData] = useState < Record < string, string >> (() => {
     try {
       const saved = localStorage.getItem(CUSTOM_CUSTODY_CELL_DATA_STORAGE_KEY);
       const parsed: unknown = saved ? JSON.parse(saved) : {};
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
       return Object.fromEntries(
-        Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string")
+        Object.entries(parsed).filter((entry): entry is[string, string] => typeof entry[1] === "string")
       );
     } catch {
       return {};
     }
   });
-
+  
   useEffect(() => {
     try {
       localStorage.setItem("reports-custom-custody-columns-v1", JSON.stringify(customCustodyColumns));
@@ -1496,7 +1505,7 @@ export default function ReportsTab() {
       console.error("تعذر حفظ أعمدة كشف العهدة والسلف:", error);
     }
   }, [customCustodyColumns]);
-
+  
   useEffect(() => {
     try {
       localStorage.setItem(CUSTOM_CUSTODY_CELL_DATA_STORAGE_KEY, JSON.stringify(customCustodyCellData));
@@ -1504,12 +1513,13 @@ export default function ReportsTab() {
       console.error("تعذر حفظ بيانات خلايا الأعمدة المخصصة:", error);
     }
   }, [customCustodyCellData]);
-
+  
   const addCustomCustodyColumn = () => {
     const label = customCustodyColumnLabel.trim();
     if (!label) { toast.error("أدخل عنوان العمود أولاً"); return; }
     if (customCustodyColumns.some((column) => column.label.trim() === label)) {
-      toast.error("هذا العمود موجود بالفعل"); return;
+      toast.error("هذا العمود موجود بالفعل");
+      return;
     }
     setCustomCustodyColumns((current) => [
       ...current, {
@@ -1521,7 +1531,7 @@ export default function ReportsTab() {
     setCustomCustodyColumnLabel("");
     toast.success("تمت إضافة العمود إلى كشف العهدة والسلف");
   };
-
+  
   const removeCustomCustodyColumn = (key: string) => {
     setCustomCustodyColumns((current) => current.filter((column) => column.key !== key));
     setCustomCustodyCellData((current) =>
@@ -1530,7 +1540,7 @@ export default function ReportsTab() {
       )
     );
   };
-
+  
   useEffect(() => {
     try {
       localStorage.setItem(REPORT_SOURCE_STORAGE_KEY, source);
@@ -1541,10 +1551,10 @@ export default function ReportsTab() {
   const [year, setYear] = useState < number > (fiscalYear);
   const [month, setMonth] = useState < number > (new Date().getMonth());
   
-  const [savedTraineeReportSelection] = useState<TraineeReportSelection>(() => readSavedTraineeReportSelection());
-  const [selectedTrainee, setSelectedTrainee] = useState<string>(() => savedTraineeReportSelection.selectedTrainee);
-  const [selectedFees, setSelectedFees] = useState<string[]>(() => savedTraineeReportSelection.selectedFees);
-  const [selectedBatches, setSelectedBatches] = useState<string[]>(() => savedTraineeReportSelection.selectedBatches);
+  const [savedTraineeReportSelection] = useState < TraineeReportSelection > (() => readSavedTraineeReportSelection());
+  const [selectedTrainee, setSelectedTrainee] = useState < string > (() => savedTraineeReportSelection.selectedTrainee);
+  const [selectedFees, setSelectedFees] = useState < string[] > (() => savedTraineeReportSelection.selectedFees);
+  const [selectedBatches, setSelectedBatches] = useState < string[] > (() => savedTraineeReportSelection.selectedBatches);
   const [selectedTraineeFeeStatus, setSelectedTraineeFeeStatus] = useState < string > ("all");
   const [feeDemandTrainee, setFeeDemandTrainee] = useState < ReportRow | null > (null);
   const [feeDemandIncludeRegistration, setFeeDemandIncludeRegistration] = useState(false);
@@ -1563,29 +1573,31 @@ export default function ReportsTab() {
     } catch {}
     return { department: "الشؤون المالية", director: "", signer: "" };
   });
-  const [traineeGrouping, setTraineeGrouping] = useState<TraineeGrouping>(() => savedTraineeReportSelection.traineeGrouping);
-  const [traineeDisplayMode, setTraineeDisplayMode] = useState<TraineeDisplayMode>(() => savedTraineeReportSelection.traineeDisplayMode);
+  const [traineeGrouping, setTraineeGrouping] = useState < TraineeGrouping > (() => savedTraineeReportSelection.traineeGrouping);
+  const [traineeDisplayMode, setTraineeDisplayMode] = useState < TraineeDisplayMode > (() => savedTraineeReportSelection.traineeDisplayMode);
   
   const [sortColumn, setSortColumn] = useState < string > ("date");
   const [sortDirection, setSortDirection] = useState < "asc" | "desc" > ("asc");
-  const [traineeSortColumn, setTraineeSortColumn] = useState<string>(() => savedTraineeReportSelection.traineeSortColumn);
-  const [traineeSortDirection, setTraineeSortDirection] = useState<"asc" | "desc">(() => savedTraineeReportSelection.traineeSortDirection);
+  const [traineeSortColumn, setTraineeSortColumn] = useState < string > (() => savedTraineeReportSelection.traineeSortColumn);
+  const [traineeSortDirection, setTraineeSortDirection] = useState < "asc" | "desc" > (() => savedTraineeReportSelection.traineeSortDirection);
   const [traineeHasUserSorted, setTraineeHasUserSorted] = useState(() => savedTraineeReportSelection.traineeHasUserSorted);
-
+  
   useEffect(() => {
     try {
       window.localStorage.setItem(
         TRAINEE_REPORT_SELECTION_STORAGE_KEY,
         JSON.stringify({
-          selectedTrainee,
-          selectedFees,
-          selectedBatches,
-          traineeGrouping,
-          traineeDisplayMode,
-          traineeSortColumn,
-          traineeSortDirection,
-          traineeHasUserSorted,
-        } satisfies TraineeReportSelection),
+            selectedTrainee,
+            selectedFees,
+            selectedBatches,
+            traineeGrouping,
+            traineeDisplayMode,
+            traineeSortColumn,
+            traineeSortDirection,
+            traineeHasUserSorted,
+          }
+    satisfies 
+    TraineeReportSelection),
       );
     } catch (error) {
       console.error("تعذر حفظ اختيارات كشف مدفوعات المتدربين:", error);
@@ -1650,7 +1662,7 @@ export default function ReportsTab() {
       return new Set();
     }
   });
-
+  
   useEffect(() => {
     try {
       localStorage.setItem(TRAINEE_FEE_UNPAID_NAMES_DELETED_KEY, JSON.stringify([...deletedUnpaidFeeNames]));
@@ -1658,7 +1670,7 @@ export default function ReportsTab() {
       console.error("تعذر حفظ أسماء المتدربين المحذوفة من قائمة غير المسددين:", error);
     }
   }, [deletedUnpaidFeeNames]);
-
+  
   useEffect(() => {
     try {
       localStorage.setItem(TRAINEE_FEE_STATUS_DELETED_ROWS_KEY, JSON.stringify([...deletedFeeStatusRows]));
@@ -1871,73 +1883,73 @@ export default function ReportsTab() {
   
   const hafizaRows = useMemo < ReportRow[] > (
     () =>
-    source !== "hafiza" && source !== "combined"
-      ? []
-      : hafiza
-          .filter((row) => inPeriod(row.date))
-          .map((row) => ({
-            date: row.date,
-            description: row.description || "—",
-            name: row.name || "—",
-            hafizaNo: row.hafizaNo || "—",
-            amount: amountValue(row.hafizaAmount),
-            income: amountValue(row.income ?? row.notifyAmount),
-          })),
+    source !== "hafiza" && source !== "combined" ?
+    [] :
+    hafiza
+    .filter((row) => inPeriod(row.date))
+    .map((row) => ({
+      date: row.date,
+      description: row.description || "—",
+      name: row.name || "—",
+      hafizaNo: row.hafizaNo || "—",
+      amount: amountValue(row.hafizaAmount),
+      income: amountValue(row.income ?? row.notifyAmount),
+    })),
     [source, hafiza, year, selectedMonthSet, period]
   );
   
   const accountRows = useMemo < ReportRow[] > (
     () =>
-    source !== "account" && source !== "expenses" && source !== "combined"
-      ? []
-      : accounts
-          .filter((row) => inPeriod(row.date))
-          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
-          .map((row) => ({
-            date: row.date,
-            description: row.description || "—",
-            name: row.name || "—",
-            income: amountValue(row.income),
-            expense: amountValue(row.expense),
-            docNo: row.checkNo ? `شيك: ${row.checkNo}` : row.notifyNo ? `إشعار: ${row.notifyNo}` : row.hafizaNo ? `حافظة: ${row.hafizaNo}` : "—",
-          })),
+    source !== "account" && source !== "expenses" && source !== "combined" ?
+    [] :
+    accounts
+    .filter((row) => inPeriod(row.date))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map((row) => ({
+      date: row.date,
+      description: row.description || "—",
+      name: row.name || "—",
+      income: amountValue(row.income),
+      expense: amountValue(row.expense),
+      docNo: row.checkNo ? `شيك: ${row.checkNo}` : row.notifyNo ? `إشعار: ${row.notifyNo}` : row.hafizaNo ? `حافظة: ${row.hafizaNo}` : "—",
+    })),
     [source, accounts, year, selectedMonthSet, period]
   );
   
   const expenseRows = useMemo < ReportRow[] > (
     () =>
-    source !== "expenses" && source !== "combined"
-      ? []
-      : accountRows
-          .filter((row) => Number(row.expense) > 0)
-          .map((row) => ({
-            date: row.date,
-            item: row.description,
-            name: row.name,
-            expense: amountValue(row.expense),
-          })),
+    source !== "expenses" && source !== "combined" ?
+    [] :
+    accountRows
+    .filter((row) => Number(row.expense) > 0)
+    .map((row) => ({
+      date: row.date,
+      item: row.description,
+      name: row.name,
+      expense: amountValue(row.expense),
+    })),
     [source, accountRows]
   );
   
   const revenueRows = useMemo < ReportRow[] > (
     () =>
-    source !== "revenue" && source !== "combined"
-      ? []
-      : Object.entries(revenue)
-          .map(([key, amount]) => {
-            const parts = key.split("-");
-            const rowYear = Number(parts[0]);
-            const rowMonth = Number(parts[1]) - 1;
-            return {
-              date: `${MONTHS[rowMonth] || parts[1]} ${rowYear}`,
-              item: revenueName(key),
-              amount: amountValue(amount),
-              _year: rowYear,
-              _month: rowMonth,
-            };
-          })
-          .filter((row) => (period === "all" ? row._year >= 2026 : row._year === year && selectedMonthSet.has(row._month as number)))
-          .map(({ _year, _month, ...row }) => row),
+    source !== "revenue" && source !== "combined" ?
+    [] :
+    Object.entries(revenue)
+    .map(([key, amount]) => {
+      const parts = key.split("-");
+      const rowYear = Number(parts[0]);
+      const rowMonth = Number(parts[1]) - 1;
+      return {
+        date: `${MONTHS[rowMonth] || parts[1]} ${rowYear}`,
+        item: revenueName(key),
+        amount: amountValue(amount),
+        _year: rowYear,
+        _month: rowMonth,
+      };
+    })
+    .filter((row) => (period === "all" ? row._year >= 2026 : row._year === year && selectedMonthSet.has(row._month as number)))
+    .map(({ _year, _month, ...row }) => row),
     [source, revenue, year, selectedMonthSet, period]
   );
   
@@ -1979,9 +1991,9 @@ export default function ReportsTab() {
       if (!name || !traineeRosterByName.has(name)) return [];
       const rowBatch = String(row.batch || "").trim();
       const matchingRosterEntries = traineeRoster.filter((entry) => String(entry.name || "").trim() === name);
-      const matchingRosterEntry = rowBatch
-        ? matchingRosterEntries.find((entry) => String(entry.batch || "").trim() === rowBatch)
-        : matchingRosterEntries.length === 1 ? matchingRosterEntries[0] : undefined;
+      const matchingRosterEntry = rowBatch ?
+        matchingRosterEntries.find((entry) => String(entry.batch || "").trim() === rowBatch) :
+        matchingRosterEntries.length === 1 ? matchingRosterEntries[0] : undefined;
       const trainee = {
         name,
         batch: rowBatch || String(matchingRosterEntry?.batch || "").trim(),
@@ -1991,9 +2003,10 @@ export default function ReportsTab() {
     }),
     [hafiza, traineeRoster, traineeRosterByName]
   );
-
+  
   const traineeFeeCardTotals = useMemo(() => {
-    const totals = new Map<string, number>(TRAINEE_FEE_SUMMARY_CARDS.map(({ category }) => [category, 0]));
+    const totals = new Map < string,
+      number > (TRAINEE_FEE_SUMMARY_CARDS.map(({ category }) => [category, 0]));
     if (source !== "trainee") return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: 0 }));
     matchedTraineeHafiza.forEach(({ row, trainee }) => {
       const date = normalizeDate(row.notifyDate || row.date);
@@ -2005,7 +2018,7 @@ export default function ReportsTab() {
       const category = canonicalTraineePaymentFeeCategory(row.description);
       if (category && totals.has(category)) totals.set(category, (totals.get(category) || 0) + amountValue(row.notifyAmount));
     });
-
+    
     // اجمع الأقساط المسجلة لكل دفعة للمتدرب، مع منع تكرار الشهر داخل الدفعة نفسها إذا ظهر في الحوافظ.
     if (selectedTrainee !== "all") {
       const traineeInstallments = findTraineeInstallments2025(
@@ -2016,7 +2029,7 @@ export default function ReportsTab() {
       const existingTuitionMonths = new Set(
         matchedTraineeHafiza.flatMap(({ row, trainee }) => {
           if (trainee.name !== selectedTrainee ||
-              canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
+            canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
           const date = normalizeDate(row.notifyDate || row.date);
           return date ? [`${trainee.batch}|${date.getFullYear()}-${date.getMonth()}`] : [];
         }),
@@ -2033,7 +2046,7 @@ export default function ReportsTab() {
         });
       });
     }
-
+    
     return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: totals.get(card.category) || 0 }));
   }, [source, matchedTraineeHafiza, selectedTrainee, selectedBatches, installments2025, traineeRosterByName]);
   
@@ -2053,11 +2066,11 @@ export default function ReportsTab() {
     const rosterBatches = (traineeRoster || [])
       .filter((trainee) => selectedTrainee === "all" || String(trainee.name || "").trim() === selectedTrainee)
       .map((trainee) => String(trainee.batch || "").trim());
-    const installmentBatches = selectedTrainee === "all"
-      ? []
-      : (installments2025 || [])
-          .filter((installment) => String(installment.name || "").trim() === selectedTrainee)
-          .map((installment) => String(installment.batch || "").trim());
+    const installmentBatches = selectedTrainee === "all" ?
+      [] :
+      (installments2025 || [])
+      .filter((installment) => String(installment.name || "").trim() === selectedTrainee)
+      .map((installment) => String(installment.batch || "").trim());
     return Array.from(new Set([...rosterBatches, ...installmentBatches].filter(Boolean)))
       .sort((a, b) => a.localeCompare(b, "ar", { numeric: true }));
   }, [traineeRoster, installments2025, selectedTrainee]);
@@ -2112,17 +2125,17 @@ export default function ReportsTab() {
         selectedBatches,
       );
       const installmentPayments =
-        (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"))
-          ? buildTraineeInstallmentReportRows2025(
-              traineeInstallments,
-              {
-                name: selectedTrainee,
-                specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
-              },
-              traineeGrouping,
-            )
-          : [];
-
+        (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية")) ?
+        buildTraineeInstallmentReportRows2025(
+          traineeInstallments,
+          {
+            name: selectedTrainee,
+            specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
+          },
+          traineeGrouping,
+        ) :
+        [];
+      
       // منع تكرار القسط يعتمد على الدفعة والشهر، لا على الشهر وحده.
       const existingTuitionMonths = new Set(
         payments.flatMap((row) => {
@@ -2138,13 +2151,15 @@ export default function ReportsTab() {
           return !date || !existingTuitionMonths.has(`${String(row.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`);
         }),
       ];
-
+      
       const detailRows: ReportRow[] = selectedPayments
         .slice()
         .sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)))
-        .map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail" as const }));
-
-      const annualTotals = new Map<string, { year: number; batch: string; category: string; amount: number }>();
+        .map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
+           }));
+      
+      const annualTotals = new Map < string,
+        { year: number;batch: string;category: string;amount: number } > ();
       selectedPayments.forEach((row) => {
         const totalCategory = annualTraineeFeeCategory(row.category);
         if (!totalCategory) return;
@@ -2154,10 +2169,10 @@ export default function ReportsTab() {
         if (current) current.amount += amountValue(row.amount);
         else annualTotals.set(key, { year: Number(row.year), batch, category: totalCategory, amount: amountValue(row.amount) });
       });
-
-      const paymentSource = selectedPayments.some((row) => row.source === "تبويب الأقساط للعام 2025")
-        ? "حوافظ التوريد وجدول أقساط العام 2025"
-        : "حوافظ التوريد";
+      
+      const paymentSource = selectedPayments.some((row) => row.source === "تبويب الأقساط للعام 2025") ?
+        "حوافظ التوريد وجدول أقساط العام 2025" :
+        "حوافظ التوريد";
       const totalRows: ReportRow[] = Array.from(annualTotals.values())
         .sort((a, b) => a.year - b.year || a.batch.localeCompare(b.batch, "ar", { numeric: true }) || a.category.localeCompare(b.category, "ar"))
         .map(({ year, batch, category, amount }) => ({
@@ -2176,7 +2191,7 @@ export default function ReportsTab() {
         }));
       return [...detailRows, ...totalRows];
     }
-
+    
     const buildUnpaidFeeSections = (categories: readonly string[]): ReportRow[] =>
       categories.flatMap((category) => {
         const paidNames = new Set(
@@ -2196,38 +2211,42 @@ export default function ReportsTab() {
           unpaidTrainee2: unpaidNames[index * 3 + 1] || "",
           unpaidTrainee3: unpaidNames[index * 3 + 2] || "",
           category,
-          summaryLevel: "fee-unpaid-name" as const,
+          summaryLevel: "fee-unpaid-name"
+    
         }));
         return [
           {
             id: `unpaid-fee-heading-${category}`,
             trainee: `المتدربون الذين لم يسددوا: ${category}`,
             category,
-            summaryLevel: "fee-unpaid-heading" as const,
+            summaryLevel: "fee-unpaid-heading"
+    
           },
           ...(unpaidNames.length ? unpaidNameRows : [{
             id: `unpaid-fee-empty-${category}`,
             trainee: "لا يوجد متدربون غير مسددين لهذا الرسم",
             unpaidTrainee2: "",
             category,
-            summaryLevel: "fee-unpaid-name" as const,
+            summaryLevel: "fee-unpaid-name"
+      
           }]),
         ];
       });
-
+    
     // عند اختيار رسم واحد أو أكثر، تُعرض قوائم غير المسددين لهذه الرسوم.
     if (selectedFees.length > 0) {
-      const paidRows = payments.map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail" as const }));
+      const paidRows = payments.map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
+      }));
       if (selectedTrainee !== "all") return paidRows;
       return [...paidRows, ...buildUnpaidFeeSections(selectedFees)];
     }
-
+    
     // إظهار كل متدرب من القائمة الأساسية لم يظهر اسمه مطلقاً في حوافظ التوريد كغير مسدد.
     const traineesWithAnyHafizaData = new Set(
       matchedTraineeHafiza.map(({ trainee }) => trainee.name)
     );
-    const unpaidTraineeRows: ReportRow[] = selectedTrainee === "all"
-      ? Array.from(traineeRosterByName.values())
+    const unpaidTraineeRows: ReportRow[] = selectedTrainee === "all" ?
+      Array.from(traineeRosterByName.values())
       .filter((trainee) =>
         !traineesWithAnyHafizaData.has(trainee.name) &&
         (selectedBatches.length === 0 || selectedBatches.includes(trainee.batch))
@@ -2244,8 +2263,8 @@ export default function ReportsTab() {
         displayType: "لم يسدد أي رسوم",
         notes: "لا توجد أي بيانات لهذا المتدرب في حوافظ التوريد",
         summaryLevel: "unpaid",
-      }))
-      : [];
+      })) :
+      [];
     
     const categories = Array.from(new Set(payments.map((row) => String(row.category)))).sort((a, b) => a.localeCompare(b, "ar"));
     const result: ReportRow[] = [...unpaidTraineeRows];
@@ -2256,7 +2275,8 @@ export default function ReportsTab() {
         result.push(...categoryPayments.map((row) => ({
           ...row,
           displayType: "تفصيلي",
-          summaryLevel: "detail" as const
+          summaryLevel: "detail"
+
         })));
       }
       if (traineeDisplayMode === "summary" || traineeDisplayMode === "both") {
@@ -2374,13 +2394,13 @@ export default function ReportsTab() {
         }));
       result.push(...nameYearRows);
     }
-
+    
     // عند اختيار كل الرسوم، تظهر قوائم غير المسددين لكل فئة على حدة،
     // وتشمل جميع الدفعات ما لم يحدد المستخدم دفعات بعينها.
     if (selectedTrainee === "all") {
       result.push(...buildUnpaidFeeSections(TRAINEE_PAYMENT_FEE_CATEGORIES));
     }
-
+    
     // قائمة ختامية لكل نوع رسم، والأسماء من قاعدة بيانات المتدربين
     // مع إثبات السداد من سجلات حوافظ التوريد المطابقة.
     const feeRosterCategories = selectedFees.length === 0 ? TRAINEE_PAYMENT_FEE_CATEGORIES : selectedFees;
@@ -2436,8 +2456,8 @@ export default function ReportsTab() {
       examLastDate: Date | null;
       registrationAwaitingNotice: boolean;
       examAwaitingNotice: boolean;
-      registrationPayments: Array<{ date: string; hafizaNo: string; notifyNo: string; amount: number }>;
-      examPayments: Array<{ date: string; hafizaNo: string; notifyNo: string; amount: number }>;
+      registrationPayments: Array < { date: string;hafizaNo: string;notifyNo: string;amount: number } > ;
+      examPayments: Array < { date: string;hafizaNo: string;notifyNo: string;amount: number } > ;
     };
     
     // بطاقة بيانات المتدرب هي المصدر الأساسي لأسماء التقرير وبياناته الأكاديمية.
@@ -2872,7 +2892,7 @@ export default function ReportsTab() {
       const strB = String(bVal);
       return activeSortDir === "asc" ? strA.localeCompare(strB, "ar") : strB.localeCompare(strA, "ar");
     };
-
+    
     const orderedRows = isCustodySource || (source === "trainee" && !traineeHasUserSorted) ?
       filtered :
       source === "trainee" ?
@@ -2887,9 +2907,8 @@ export default function ReportsTab() {
         return filtered.map((row) =>
           row.summaryLevel === "detail" ? sortedDetailRows[detailIndex++] : row
         );
-      })() :
-      [...filtered].sort(compareRowsByActiveColumn);
-
+      })() : [...filtered].sort(compareRowsByActiveColumn);
+    
     // احتساب إجمالي المبلغ من السجلات الظاهرة فقط، مع منع جمع صفوف الملخص
     // مع تفاصيلها مرة أخرى في كشف المتدربين.
     const detailRows = orderedRows.filter((row) => row.summaryLevel === "detail");
@@ -2937,15 +2956,15 @@ export default function ReportsTab() {
           );
         } else if (row.summaryLevel === "trainee-fee-total") {
           const isAnnualTraineeTotal = row.displayType === "الإجمالي السنوي";
-          const annualCategory = isAnnualTraineeTotal
-            ? annualTraineeFeeCategory(row.category)
-            : null;
+          const annualCategory = isAnnualTraineeTotal ?
+            annualTraineeFeeCategory(row.category) :
+            null;
           matchingDetails = detailRows.filter(
             (item) =>
             item.trainee === row.trainee &&
-            (isAnnualTraineeTotal
-              ? annualCategory !== null && annualTraineeFeeCategory(item.category) === annualCategory
-              : item.category === row.category) &&
+            (isAnnualTraineeTotal ?
+              annualCategory !== null && annualTraineeFeeCategory(item.category) === annualCategory :
+              item.category === row.category) &&
             Number(item.year) === Number(row.year) &&
             (isAnnualTraineeTotal || (item.batch === row.batch && item.period === row.period))
           );
@@ -2959,7 +2978,7 @@ export default function ReportsTab() {
       }
       return row;
     });
-
+    
     // أضف إجمالياً مالياً عاماً للتقارير التي تحتوي على مبالغ ولا تملك صف إجمالي أصلياً.
     // يُحتسب من الصفوف الظاهرة بعد التصفية والحذف، ويستبعد الرصيد الافتتاحي والصفوف الملخصة.
     const financialDetailRows = filtered.filter((row) =>
@@ -2978,7 +2997,7 @@ export default function ReportsTab() {
     const sumField = (field: "amount" | "income" | "expense") =>
       financialDetailRows.reduce((sum, row) => sum + amountValue(row[field]), 0);
     let generatedTotal: ReportRow | null = null;
-
+    
     if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source) && financialDetailRows.length > 0) {
       generatedTotal = {
         id: `financial-grand-total-${source}`,
@@ -3000,7 +3019,7 @@ export default function ReportsTab() {
         total: "نعم",
       };
     }
-
+    
     return generatedTotal ? [...normalizedRows, generatedTotal] : normalizedRows;
   }, [reportRows, sortColumn, sortDirection, source, selectedTrainee, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
   
@@ -3083,7 +3102,7 @@ export default function ReportsTab() {
     setPrintSettingsOpen(true);
   };
   
-    const printReportWithSettings = async (settings: InstallmentsPrintSettings) => {
+  const printReportWithSettings = async (settings: InstallmentsPrintSettings) => {
     // Reserve the preview tab while the confirmation button still has
     // a user gesture. Preparing a large report can take long enough for
     // Chromium to block a later window.open() call as an unsolicited popup.
@@ -3093,14 +3112,14 @@ export default function ReportsTab() {
       toast.error("تعذر فتح نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة");
       return;
     }
-
+    
     try {
-    const isCustodyReport = source === "youssefLoan" || source === "tawfiqCustody";
-    const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
-    const printPageSize = settings.pageSize || "A4";
-    const marginMm = settings.margin === "narrow" ? 2 : settings.margin === "wide" ? 10 : settings.margin === "normal" ? 6 : (isCustodyReport ? 5 : 6);
-    const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings, traineeFeeCardTotals);
-    const finalCss = `
+      const isCustodyReport = source === "youssefLoan" || source === "tawfiqCustody";
+      const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
+      const printPageSize = settings.pageSize || "A4";
+      const marginMm = settings.margin === "narrow" ? 2 : settings.margin === "wide" ? 10 : settings.margin === "normal" ? 6 : (isCustodyReport ? 5 : 6);
+      const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings, traineeFeeCardTotals);
+      const finalCss = `
    #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; 
    max-width: auto!important; overflow:visible!important; }
    #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; }
@@ -3171,22 +3190,22 @@ export default function ReportsTab() {
    #tableContainer table.reports-data-table tbody td[data-col-key="idx"],
    #tableContainer table.reports-data-table tbody td.reports-no-wrap-cell { color:#000000!important; font-family:${reportArabicFontStack}!important; font-variant-numeric:tabular-nums!important; font-feature-settings:"tnum" 1!important; font-weight:800!important; }
   `;
-    const pdfFileDate = String(reportDate || new Date().toISOString().slice(0, 10))
-      .replace(/[^0-9-]/g, "")
-      .slice(0, 10);
-    const pdfFileBaseName = source === "youssefLoan"
-      ? "loan-yousef"
-      : source === "tawfiqCustody"
-        ? "custody-tawfiq"
-        : source === "trainee"
-          ? "trainee-payments"
-          : "financial-report";
-    const opened = openBrowserPrintPreview({
-      title,
-      reportDateLabel: settings.showHeader ? reportDateLabel : "",
-      tableHtml,
-      contentCss: reportDocumentCss,
-      finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
+      const pdfFileDate = String(reportDate || new Date().toISOString().slice(0, 10))
+        .replace(/[^0-9-]/g, "")
+        .slice(0, 10);
+      const pdfFileBaseName = source === "youssefLoan" ?
+        "loan-yousef" :
+        source === "tawfiqCustody" ?
+        "custody-tawfiq" :
+        source === "trainee" ?
+        "trainee-payments" :
+        "financial-report";
+      const opened = openBrowserPrintPreview({
+        title,
+        reportDateLabel: settings.showHeader ? reportDateLabel : "",
+        tableHtml,
+        contentCss: reportDocumentCss,
+        finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
         /* Highest-priority amount rule: applies to Android PDF, browser preview and print. */
         #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
         #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
@@ -3197,30 +3216,30 @@ export default function ReportsTab() {
           font-feature-settings:"tnum" 1!important;
         }
       ` : ""}`,
-      defaultOrientation: printOrientation,
-      defaultPageSize: printPageSize,
-      defaultMarginMm: marginMm,
-      preparePdfExport: printSettingsIntent === "pdf",
-      downloadFileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
-      preopenedWindow,
-    });
-    if (!opened) {
-      try { preopenedWindow?.close(); } catch {}
-      toast.error("تعذر فتح معاينة التقرير. تحقق من خدمة الطباعة أو إعدادات النوافذ المنبثقة");
-      return;
-    }
-    if (printSettingsIntent === "pdf") {
-      toast.success(nativePrinting
-        ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
-        : "تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
-    }
+        defaultOrientation: printOrientation,
+        defaultPageSize: printPageSize,
+        defaultMarginMm: marginMm,
+        preparePdfExport: printSettingsIntent === "pdf",
+        downloadFileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
+        preopenedWindow,
+      });
+      if (!opened) {
+        try { preopenedWindow?.close(); } catch {}
+        toast.error("تعذر فتح معاينة التقرير. تحقق من خدمة الطباعة أو إعدادات النوافذ المنبثقة");
+        return;
+      }
+      if (printSettingsIntent === "pdf") {
+        toast.success(nativePrinting ?
+          "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة" :
+          "تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
+      }
     } catch (error) {
       try { preopenedWindow?.close(); } catch {}
       console.error("[Reports] Failed to prepare report preview:", error);
       toast.error("تعذر تجهيز التقرير للتصدير. أعد المحاولة، وإذا استمرت المشكلة راجع وحدة التحكم");
     }
   };
-
+  
   const openUnpaidTraineeFeeDemand = (traineeName: string, category: string) => {
     setFeeDemandIncludeRegistration(category === "رسوم قيد وتسجيل");
     setFeeDemandIncludeExam(category === "رسوم امتحان الكتابي الأول");
@@ -3235,7 +3254,7 @@ export default function ReportsTab() {
       claimFeeCategory: category,
     });
   };
-
+  
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
     const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -3247,9 +3266,9 @@ export default function ReportsTab() {
     })[char] || char);
     const traineeName = String(feeDemandTrainee.trainee || feeDemandTrainee.name || "").trim();
     const selectedFeeCategory = String(feeDemandTrainee.claimFeeCategory || "");
-    const clinicalFeeLabel = selectedFeeCategory === "رسوم الامتحان السريري الشفوي"
-      ? selectedFeeCategory
-      : "رسوم امتحان شفوي/سريري";
+    const clinicalFeeLabel = selectedFeeCategory === "رسوم الامتحان السريري الشفوي" ?
+      selectedFeeCategory :
+      "رسوم امتحان شفوي/سريري";
     const outstandingFees = [
       { label: "رسوم القيد والتسجيل", amount: feeDemandIncludeRegistration && amountValue(feeDemandTrainee.registrationPaid) <= 0 ? Math.max(0, amountValue(feeDemandRegistrationAmount)) : 0 },
       { label: "رسوم امتحان الكتابي الأول", amount: feeDemandIncludeExam && amountValue(feeDemandTrainee.examPaid) <= 0 ? Math.max(0, amountValue(feeDemandExamAmount)) : 0 },
@@ -3533,7 +3552,7 @@ export default function ReportsTab() {
     }
    }
   `;
-
+    
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
@@ -3548,27 +3567,27 @@ export default function ReportsTab() {
     if (!opened) toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
   };
   useEffect(() => {
-    const reportsRoot = document.querySelector<HTMLElement>(".mizan-reports-tab");
-    const navigationBar = document.querySelector<HTMLElement>(".app-main-nav");
+    const reportsRoot = document.querySelector < HTMLElement > (".mizan-reports-tab");
+    const navigationBar = document.querySelector < HTMLElement > (".app-main-nav");
     if (!reportsRoot || !navigationBar) return;
-
+    
     const updateStickyOffset = () => {
       const navigationHeight = Math.ceil(navigationBar.getBoundingClientRect().height);
       reportsRoot.style.setProperty("--reports-sticky-nav-offset", String(navigationHeight) + "px");
     };
-
+    
     updateStickyOffset();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateStickyOffset) : null;
     observer?.observe(navigationBar);
     window.addEventListener("resize", updateStickyOffset);
-
+    
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", updateStickyOffset);
       reportsRoot.style.removeProperty("--reports-sticky-nav-offset");
     };
   }, []);
-
+  
   return (
     <div className="mizan-reports-tab min-h-screen p-2 sm:p-4" dir="rtl">
       <style>{`/* Screen table sizing: content-driven columns, wrapped text and natural row heights. */
