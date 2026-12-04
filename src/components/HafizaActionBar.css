@@ -1,0 +1,99 @@
+.mizan-hafiza-tab .hafiza-action-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 8px;
+  background: linear-gradient(145deg, rgba(29, 55, 84, .97), rgba(19, 39, 64, .97));
+  border: 1px solid #87a8c9;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(24, 42, 60, .25);
+  backdrop-filter: blur(12px);
+}
+
+.mizan-hafiza-tab .hafiza-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+
+.mizan-hafiza-tab .hafiza-toolbar-btn,
+.mizan-hafiza-tab .hafiza-import-btn > label {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: clamp(10px, 2.9vw, 13px);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .2);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 7px rgba(8, 20, 35, .24);
+  transition: filter .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+.mizan-hafiza-tab .hafiza-toolbar-btn svg { flex: 0 0 auto; }
+
+.mizan-hafiza-tab .hafiza-add-btn {
+  background: linear-gradient(145deg, #16855b, #075f43);
+  border-color: #8de4bd;
+}
+
+.mizan-hafiza-tab .hafiza-import-btn { min-width: 0; }
+
+.mizan-hafiza-tab .hafiza-import-btn > label {
+  border-color: #8fc8ff;
+  background: linear-gradient(145deg, #2879bd, #164b84);
+}
+
+.mizan-hafiza-tab .hafiza-clear-btn {
+  background: linear-gradient(145deg, #bd4650, #812832);
+  border-color: #ffadb2;
+}
+
+.mizan-hafiza-tab .hafiza-toolbar-btn:hover:not(:disabled),
+.mizan-hafiza-tab .hafiza-import-btn > label:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 10px rgba(8, 20, 35, .3);
+}
+
+.mizan-hafiza-tab .hafiza-toolbar-btn:focus-visible,
+.mizan-hafiza-tab .hafiza-import-btn > label:focus-within {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.mizan-hafiza-tab .hafiza-toolbar-btn:disabled { cursor: not-allowed; }
+
+@media (max-width: 640px) {
+  .mizan-hafiza-tab .hafiza-action-bar {
+    padding: 6px;
+    border-radius: 13px;
+  }
+
+  .mizan-hafiza-tab .hafiza-action-buttons { gap: 5px; }
+
+  .mizan-hafiza-tab .hafiza-toolbar-btn,
+  .mizan-hafiza-tab .hafiza-import-btn > label {
+    min-height: 42px;
+    gap: 4px;
+    padding: 6px 4px;
+  }
+
+  .mizan-hafiza-tab .hafiza-toolbar-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import "./HafizaActionBar.css";
 import { useStore, type Trainee } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
@@ -12,7 +13,6 @@ import {
   Trash2,
   Save,
   Eraser,
-  CheckSquare,
   Calendar,
   Hash,
   FileText,
@@ -99,7 +99,7 @@ export default function HafizaTab() {
   const [activeCell, setActiveCell] = useState<{ rowId: string; colKey: string } | null>(null);
   const [cellValue, setCellValue] = useState("");
 
-  const [showForm, setShowForm] = useState(true);
+  const [showForm, setShowForm] = useState(false);
 
   const { rows: filtered, sortKey, sortDir, toggleSort, filters, setFilter, clearFilters } =
     useTableControls(hafiza, COLS.map((c) => c.key));
@@ -169,17 +169,6 @@ export default function HafizaTab() {
     toast.success("تم مسح جميع سجلات الحوافظ بنجاح");
   };
 
-  const handleCopyAmountsToNotify = () => {
-    if (filtered.length === 0) {
-      toast.error("لا توجد سجلات حالية لنقل مبالغها");
-      return;
-    }
-    filtered.forEach((row) => {
-      updateHafiza(row.id, { ...row, notifyAmount: Number(row.hafizaAmount) || 0 });
-    });
-    toast.success(`تمت تسوية ونسخ المبالغ لـ (${filtered.length}) سجل بنجاح!`);
-  };
-
   const handleCellClick = (rowId: string, colKey: string, currentVal: unknown) => {
     setActiveCell({ rowId, colKey });
     setCellValue(String(currentVal ?? ""));
@@ -219,30 +208,21 @@ export default function HafizaTab() {
         </div>
       </div>
 
-      {/* شريط الأزرار الرئيسي - كل سطر يحتوي على زرين */}
-      <div className="mb-3.5 backdrop-blur-md p-3 rounded-2xl border border-black shadow-md">
-        <div className="grid grid-cols-2 gap-2.5">
-          {/* السطر 1: زر النموذج وزر نسخ المبالغ */}
+      {/* شريط إجراءات الحوافظ: صف واحد ثابت أثناء التمرير */}
+      <div className="hafiza-action-bar mb-3.5" role="toolbar" aria-label="إجراءات حوافظ التوريد">
+        <div className="hafiza-action-buttons">
           <button
             type="button"
-            onClick={() => setShowForm((s) => !s)}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-[#FFD7D7] bg-[#290B8E] shadow-xs shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40 active:scale-95 transition-all"
+            onClick={() => setShowForm(true)}
+            aria-expanded={showForm}
+            aria-controls="hafiza-entry-form"
+            className="hafiza-toolbar-btn hafiza-add-btn"
           >
- <Plus className="w-4 h-4" />
-     {showForm ? "إخفاء النموذج" : "إضافة حافظة"}
+            <Plus className="w-4 h-4" />
+            إضافة حافظة
           </button>
 
-          <button
-            type="button"
-            onClick={handleCopyAmountsToNotify}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border border-black text-white bg-[#870808] shadow-md shadow-sky-500/25 hover:shadow-lg hover:shadow-sky-500/40 active:scale-95 transition-all"
-          >
-            <CheckSquare className="w-4 h-4" />
-            نسخ للإشعار
-          </button>
-
-          {/* السطر 2: زر الاستيراد وزر مسح الكل */}
-          <div className="flex items-center justify-center rounded-xl overflow-hidden bg-[#255706] text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-500/25 hover:shadow-lg active:scale-95 transition-all">
+          <div className="hafiza-import-btn">
             <ImportButton kind="hafiza" />
           </div>
 
@@ -250,7 +230,7 @@ export default function HafizaTab() {
             type="button"
             onClick={handleClearHafiza}
             disabled={hafiza.length === 0}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#255706] shadow-md shadow-rose-500/25 hover:shadow-lg hover:shadow-rose-500/40 active:scale-95 transition-all disabled:opacity-40"
+            className="hafiza-toolbar-btn hafiza-clear-btn disabled:opacity-40"
           >
             <Trash2 className="w-4 h-4" />
             مسح السجلات
@@ -259,7 +239,7 @@ export default function HafizaTab() {
       </div>
 
       {/* نموذج إضافة حافظة */}
-      <div className={`transition-all duration-300 ${showForm ? "max-h-[1400px] mb-3.5 opacity-100" : "max-h-0 overflow-hidden opacity-0"}`}>
+      <div id="hafiza-entry-form" className={`transition-all duration-300 ${showForm ? "max-h-[1400px] mb-3.5 opacity-100" : "max-h-0 overflow-hidden opacity-0"}`}>
 <Card className="border border-black rounded-2xl shadow-lg overflow-hidden">
   <CardHeader className="p-3.5 pb-2 border border-black bg-[hsla(214,92%,47%,1)]">
             <div className="flex items-center justify-between">
