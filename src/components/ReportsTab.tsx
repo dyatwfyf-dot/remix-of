@@ -1594,7 +1594,7 @@ export default function ReportsTab() {
             traineeDisplayMode,
             traineeSortColumn,
             traineeSortDirection,
-            traineeHasUserSorted},satisfies TraineeReportSelection),
+            traineeHasUserSorted} satisfies TraineeReportSelection),
       );
     } catch (error) {
       console.error("تعذر حفظ اختيارات كشف مدفوعات المتدربين:", error);
@@ -2190,7 +2190,7 @@ export default function ReportsTab() {
     }
     
     const buildUnpaidFeeSections = (categories: readonly string[]): ReportRow[] =>
-      categories.flatMap((category) => {
+      categories.flatMap<ReportRow>((category) => {
         const paidNames = new Set(
           payments.filter((row) => row.category === category).map((row) => String(row.trainee || "").trim())
         );
@@ -2232,7 +2232,7 @@ export default function ReportsTab() {
     
     // عند اختيار رسم واحد أو أكثر، تُعرض قوائم غير المسددين لهذه الرسوم.
     if (selectedFees.length > 0) {
-      const paidRows = payments.map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
+      const paidRows = payments.map<ReportRow>((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
       }));
       if (selectedTrainee !== "all") return paidRows;
       return [...paidRows, ...buildUnpaidFeeSections(selectedFees)];
@@ -2269,7 +2269,7 @@ export default function ReportsTab() {
     categories.forEach((category) => {
       const categoryPayments = payments.filter((row) => row.category === category).sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)));
       if (traineeDisplayMode === "detail" || traineeDisplayMode === "both") {
-        result.push(...categoryPayments.map((row) => ({
+        result.push(...categoryPayments.map<ReportRow>((row) => ({
           ...row,
           displayType: "تفصيلي",
           summaryLevel: "detail"
