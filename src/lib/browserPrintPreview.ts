@@ -54,6 +54,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   }
   const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
+  const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
+    const key = cell.dataset.colKey || "";
+    return cell.matches(
+      ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell"
+    ) || /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(key);
+  };
   const absolutizeRootAssetUrls = (value: string) => value.replace(
     /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
     (_match, quote: string, path: string) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
@@ -61,6 +67,37 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   parsedContent.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
     const inlineStyle = element.getAttribute("style");
     if (inlineStyle) element.setAttribute("style", absolutizeRootAssetUrls(inlineStyle));
+    // Imported tab markup sometimes carries inline `anywhere`/`break-all`
+    // declarations (including !important), which would otherwise defeat the
+    // shared preview stylesheet. Keep natural word boundaries consistently.
+    const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
+    if (overflowWrap === "anywhere" || overflowWrap === "break-word") {
+      element.style.setProperty("overflow-wrap", "normal", "important");
+    }
+    const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
+    if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
+      element.style.setProperty("word-break", "normal", "important");
+    }
+    if (element.style.getPropertyValue("hyphens").trim().toLowerCase() === "auto") {
+      element.style.setProperty("hyphens", "none", "important");
+    }
+    const cell = element.closest<HTMLTableCellElement>("td, th");
+    if (element.style.getPropertyValue("white-space").trim().toLowerCase() === "nowrap" &&
+      (!cell || cell.tagName === "TH" || !isNumericOrIdentifierCell(cell))) {
+      element.style.setProperty("white-space", "normal", "important");
+    }
+  });
+  // Normalize every cell, including CSS-class-driven nowrap rules. Numeric,
+  // date and reference fields remain single-line; all prose can wrap at spaces.
+  parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
+    const preserveNoWrap = cell.tagName === "TD" && isNumericOrIdentifierCell(cell);
+    const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
+    cellAndText.forEach((element) => {
+      element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
+      element.style.setProperty("word-break", "normal", "important");
+      element.style.setProperty("overflow-wrap", "normal", "important");
+      element.style.setProperty("hyphens", "none", "important");
+    });
   });
   parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
     const source = image.getAttribute("src");
@@ -1243,6 +1280,22 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
     /* Final table-class-specific financial ledger styles. */
     ${ledgerPrintIsolationCss}
+/* Final word-wrap contract for every document rendered in the shared preview.
+   Natural spaces remain the wrap points; unlike anywhere/break-all, this
+   never splits ordinary words into individual characters. Imported cell styles
+   are normalized before insertion, while numeric/date/reference cells retain nowrap. */
+#paperContainer #tableContainer,
+#paperContainer #tableContainer * {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+#paperContainer #tableContainer :is(p, li, dt, dd, blockquote, h1, h2, h3, h4, caption) {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
 </style>
 </head>
 <body>
