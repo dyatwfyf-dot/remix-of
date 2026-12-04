@@ -1096,8 +1096,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     .preview-report-content table thead th,
     .preview-report-content table thead th .pdf-cell-text {
       font-family: ${reportHeadingFontStack} !important;
-      font-weight: 800 !important;
+      font-weight: 900 !important;
       font-size: var(--print-header-font-size, 16px) !important;
+      font-style: var(--print-table-font-style, normal) !important;
       color: #000000 !important;
     }
     #tableContainer table tbody td,
@@ -1105,7 +1106,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     .preview-report-content table tbody td,
     .preview-report-content table tbody td .pdf-cell-text {
       font-family: ${reportDataFontStack} !important;
-      font-weight: 500 !important;
+      font-weight: 800 !important;
+      font-size: var(--print-cell-font-size, 16px) !important;
+      font-style: var(--print-table-font-style, normal) !important;
       color: #000000 !important;
       line-height: var(--print-cell-line-height, 1.4) !important;
       padding: var(--print-cell-padding, 4px 5px) !important;
@@ -1131,7 +1134,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     .preview-report-content table tbody td.reports-numeric-cell,
     .preview-report-content table tbody td.reports-no-wrap-cell {
       font-family: ${reportDataFontStack} !important;
-      font-weight: 700 !important;
+      font-weight: 800 !important;
+      font-size: var(--print-cell-font-size, 16px) !important;
+      font-style: var(--print-table-font-style, normal) !important;
       font-variant-numeric: tabular-nums !important;
       font-feature-settings: "tnum" 1 !important;
     }
@@ -1144,7 +1149,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer .sig-name,
     .preview-report-content .sig-name {
       font-family: ${reportDataFontStack} !important;
-      font-weight: 600 !important;
+      font-weight: 800 !important;
+      font-size: var(--print-cell-font-size, 16px) !important;
+      font-style: var(--print-table-font-style, normal) !important;
       color: #000000 !important;
     }
     #tableContainer table tbody tr.total-row > td,
