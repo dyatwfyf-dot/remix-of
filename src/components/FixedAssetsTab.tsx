@@ -137,14 +137,12 @@ export default function FixedAssetsTab() {
     supplierAddress: uniqueSuggestions(...assets.map((asset) => asset.supplierAddress)),
     checkNumber: uniqueSuggestions(...assets.map((asset) => asset.checkNumber)),
     custodyHolder: uniqueSuggestions(...assets.map((asset) => asset.cashCustodyHolder)),
-    creditTerms: uniqueSuggestions(...assets.map((asset) => asset.creditTerms)),
     sourceDocument: uniqueSuggestions(...assets.map((asset) => asset.sourceDocument)),
     department: uniqueSuggestions(...assets.map((asset) => asset.department)),
     section: uniqueSuggestions(...assets.map((asset) => asset.section)),
     location: uniqueSuggestions(...assets.map((asset) => asset.location)),
     custodian: uniqueSuggestions(...assets.map((asset) => asset.custodian)),
     referenceNumber: uniqueSuggestions(...events.map((event) => event.referenceNumber)),
-    movementNotes: uniqueSuggestions(...events.map((event) => event.notes)),
   }), [assets, events]);
 
   const filteredAssets = useMemo(() => {
@@ -487,14 +485,12 @@ export default function FixedAssetsTab() {
         <SuggestionList id="fa-suggest-supplier-address" values={suggestions.supplierAddress} />
         <SuggestionList id="fa-suggest-check" values={suggestions.checkNumber} />
         <SuggestionList id="fa-suggest-custody" values={suggestions.custodyHolder} />
-        <SuggestionList id="fa-suggest-credit-terms" values={suggestions.creditTerms} />
         <SuggestionList id="fa-suggest-document" values={suggestions.sourceDocument} />
         <SuggestionList id="fa-suggest-department" values={suggestions.department} />
         <SuggestionList id="fa-suggest-section" values={suggestions.section} />
         <SuggestionList id="fa-suggest-location" values={suggestions.location} />
         <SuggestionList id="fa-suggest-custodian" values={suggestions.custodian} />
         <SuggestionList id="fa-suggest-reference" values={suggestions.referenceNumber} />
-        <SuggestionList id="fa-suggest-movement-notes" values={suggestions.movementNotes} />
       </div>
 
       {formOpen && (
@@ -530,8 +526,8 @@ export default function FixedAssetsTab() {
                   {form.purchaseMethod === "bank_check" && <Field label="رقم الشيك البنكي *"><input list="fa-suggest-check" required value={form.checkNumber || ""} onChange={(event) => updateField("checkNumber", event.target.value)} placeholder="أدخل رقم الشيك" dir="ltr" /></Field>}
                   {form.purchaseMethod === "cash_custody" && <Field label="اسم صاحب العهدة / السلفة *"><input list="fa-suggest-custody" required value={form.cashCustodyHolder || ""} onChange={(event) => updateField("cashCustodyHolder", event.target.value)} placeholder="اسم الشخص الذي صُرفت من عهدته أو سلفته" /></Field>}
                   {form.purchaseMethod === "credit" && <>
-                    <Field label="هاتف المورد"><input value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field>
-                    <Field label="عنوان المورد"><input value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field>
+                    <Field label="هاتف المورد"><input list="fa-suggest-supplier-phone" value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field>
+                    <Field label="عنوان المورد"><input list="fa-suggest-supplier-address" value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field>
                     <Field label="تاريخ استحقاق المبلغ"><input type="date" value={form.creditDueDate || ""} onChange={(event) => updateField("creditDueDate", event.target.value)} /></Field>
                     <Field label="شروط / تفاصيل الشراء الآجل" className="fa-field-full"><textarea rows={2} value={form.creditTerms || ""} onChange={(event) => updateField("creditTerms", event.target.value)} placeholder="مدة السداد، طريقة الاتفاق، تفاصيل الفاتورة أو أي ملاحظات" /></Field>
                   </>}
