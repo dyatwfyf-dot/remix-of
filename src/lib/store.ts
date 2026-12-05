@@ -994,17 +994,39 @@ export const useStore = create<State>()(
               ? { ...s.openingBalanceByYear, ...d.openingBalanceByYear }
               : s.openingBalanceByYear,
             fixedAssets: d.fixedAssets
-              ? [...s.fixedAssets, ...d.fixedAssets.map((asset: any) => ({
-                  ...asset, id: asset.id || uid(),
-                  code: asset.code || `FA-IMPORT-${uid().slice(0, 6).toUpperCase()}`,
-                  acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
-                  createdAt: asset.createdAt || getToday(), updatedAt: asset.updatedAt || getToday(),
-                }))]
+              ? (() => {
+                  const merged = [...s.fixedAssets];
+                  const ids = new Set(merged.map((asset) => asset.id));
+                  const codes = new Set(merged.map((asset) => asset.code));
+                  d.fixedAssets.forEach((asset: any) => {
+                    const normalized = {
+                      ...asset,
+                      id: asset.id || uid(),
+                      code: asset.code || `FA-IMPORT-${uid().slice(0, 6).toUpperCase()}`,
+                      acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
+                      createdAt: asset.createdAt || getToday(),
+                      updatedAt: asset.updatedAt || getToday(),
+                    };
+                    if (ids.has(normalized.id) || codes.has(normalized.code)) return;
+                    ids.add(normalized.id);
+                    codes.add(normalized.code);
+                    merged.push(normalized);
+                  });
+                  return merged;
+                })()
               : s.fixedAssets,
             fixedAssetEvents: d.fixedAssetEvents
-              ? [...s.fixedAssetEvents, ...d.fixedAssetEvents.map((event: any) => ({
-                  ...event, id: event.id || uid(), date: event.date || getToday(),
-                }))]
+              ? (() => {
+                  const merged = [...s.fixedAssetEvents];
+                  const ids = new Set(merged.map((event) => event.id));
+                  d.fixedAssetEvents.forEach((event: any) => {
+                    const normalized = { ...event, id: event.id || uid(), date: event.date || getToday() };
+                    if (ids.has(normalized.id)) return;
+                    ids.add(normalized.id);
+                    merged.push(normalized);
+                  });
+                  return merged;
+                })()
               : s.fixedAssetEvents,
           };
         }),
