@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Building2, CalendarDays, ClipboardCheck, Clock3, FileText, History, MapPin, Package, Pencil, Plus, Search, UserRound, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Barcode as BarcodeIcon, Building2, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, FileSpreadsheet, FileText, History, MapPin, Package, Pencil, Plus, Printer, Search, UserRound, Wrench, X } from "lucide-react";
+import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { useStore, type FixedAsset, type FixedAssetEvent, type FixedAssetStatus, type NewFixedAsset } from "@/lib/store";
 import "./FixedAssetsTab.css";
@@ -58,6 +59,29 @@ const formatDate = (value: string) => {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ar-YE");
 };
 
+
+const CODE39: Record<string, string> = {
+  "0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn",
+  "A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnnn","I":"nnwnnwwnnn","J":"nnnnwwwnn",
+  "K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn",
+  "U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","$":"nwnwnwnnn","/":"nwnwnnnwn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn",
+};
+function Code39Barcode({ value }: { value: string }) {
+  const encoded = "*" + value.toUpperCase().replace(/[^0-9A-Z. $/+%-]/g, "-") + "*";
+  let x = 0;
+  const bars: ReactNode[] = [];
+  for (const character of encoded) {
+    const pattern = CODE39[character] || CODE39["-"];
+    pattern.split("").forEach((width, index) => {
+      const size = width === "w" ? 3 : 1;
+      if (index % 2 === 0) bars.push(<rect key={character + "-" + x} x={x} y="0" width={size} height="42" />);
+      x += size + 1;
+    });
+    x += 1;
+  }
+  return <svg className="fa-code39" viewBox={`0 0 ${x} 42`} role="img" aria-label={"باركود " + value}><g fill="#102b3b">{bars}</g></svg>;
+}
+
 function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return <label className={"fa-field " + className}><span>{label}</span>{children}</label>;
 }
@@ -74,6 +98,7 @@ export default function FixedAssetsTab() {
   const assets = useStore((state) => state.fixedAssets);
   const events = useStore((state) => state.fixedAssetEvents);
   const addFixedAsset = useStore((state) => state.addFixedAsset);
+  const recordFixedAssetEvent = useStore((state) => state.recordFixedAssetEvent);
   const updateFixedAsset = useStore((state) => state.updateFixedAsset);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -81,6 +106,10 @@ export default function FixedAssetsTab() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingAsset, setEditingAsset] = useState<FixedAsset | null>(null);
   const [historyAsset, setHistoryAsset] = useState<FixedAsset | null>(null);
+  const [movementAsset, setMovementAsset] = useState<FixedAsset | null>(null);
+  const [movementType, setMovementType] = useState<"handover" | "transfer">("handover");
+  const [movementForm, setMovementForm] = useState({ date: today(), custodian: "", department: "", section: "", location: "", referenceNumber: "", notes: "" });
+  const [labelAsset, setLabelAsset] = useState<FixedAsset | null>(null);
   const [form, setForm] = useState<NewFixedAsset>(emptyForm);
 
   const filteredAssets = useMemo(() => {
@@ -143,6 +172,70 @@ export default function FixedAssetsTab() {
     closeForm();
   };
 
+  const exportToExcel = () => {
+    const rows = filteredAssets.map((asset) => ({
+      "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
+      "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
+      "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
+      "القيمة (ر.ي)": Number(asset.acquisitionValue) || 0, "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
+      "الإدارة": asset.department, "القسم": asset.section, "الموقع": asset.location,
+      "المسؤول عن العهدة": asset.custodian, "الحالة": statusLabel(asset.status), "المستند": asset.sourceDocument, "ملاحظات": asset.notes,
+    }));
+    const eventRows = events.filter((event) => filteredAssets.some((asset) => asset.id === event.assetId)).map((event) => ({
+      "رقم الأصل": filteredAssets.find((asset) => asset.id === event.assetId)?.code || "",
+      "التاريخ": event.date, "نوع الحركة": event.type, "بيان الحركة": event.summary,
+      "رقم المحضر": event.referenceNumber || "", "التفاصيل": event.notes || "",
+    }));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "سجل الأصول");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(eventRows), "حركة الأصول");
+    XLSX.writeFile(workbook, "سجل_الأصول_الثابتة.xlsx");
+    toast.success("تم تصدير سجل الأصول وحركاتها إلى Excel.");
+  };
+
+  const openMovement = (asset: FixedAsset, type: "handover" | "transfer") => {
+    setMovementAsset(asset);
+    setMovementType(type);
+    setMovementForm({
+      date: today(), custodian: type === "handover" ? "" : asset.custodian,
+      department: asset.department, section: asset.section, location: asset.location,
+      referenceNumber: "", notes: "",
+    });
+  };
+
+  const saveMovement = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!movementAsset) return;
+    if (movementType === "handover" && !movementForm.custodian.trim()) {
+      toast.error("يرجى تحديد اسم مستلم العهدة.");
+      return;
+    }
+    if (movementType === "transfer" && !movementForm.location.trim()) {
+      toast.error("يرجى تحديد الموقع الجديد للأصل.");
+      return;
+    }
+    const changes = {
+      custodian: movementForm.custodian.trim(),
+      department: movementForm.department.trim(),
+      section: movementForm.section.trim(),
+      location: movementForm.location.trim(),
+    };
+    updateFixedAsset(movementAsset.id, changes);
+    recordFixedAssetEvent({
+      assetId: movementAsset.id, type: movementType, date: movementForm.date || today(),
+      summary: movementType === "handover" ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل بين الإدارات أو المواقع",
+      referenceNumber: movementForm.referenceNumber.trim(),
+      notes: [
+        movementType === "handover" ? "المستلم: " + changes.custodian : "الموقع الجديد: " + changes.location,
+        "الإدارة: " + (changes.department || "غير محددة"),
+        "القسم: " + (changes.section || "غير محدد"),
+        movementForm.notes.trim(),
+      ].filter(Boolean).join("؛ "),
+    });
+    toast.success(movementType === "handover" ? "تم تسجيل تسليم العهدة." : "تم تسجيل نقل الأصل.");
+    setMovementAsset(null);
+  };
+
   const assetEvents = historyAsset
     ? events.filter((event) => event.assetId === historyAsset.id).sort((a, b) => b.date.localeCompare(a.date))
     : [];
@@ -157,7 +250,7 @@ export default function FixedAssetsTab() {
             <p className="text-xs font-semibold text-slate-500">حصر ممتلكات المجلس ومتابعة مواقعها وعهدتها وحالتها</p>
           </div>
         </div>
-        <button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button>
+        <div className="flex flex-wrap items-center gap-2"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
       </section>
 
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -182,7 +275,7 @@ export default function FixedAssetsTab() {
         </select>
       </section>
 
-      <section className="fa-table-panel">
+      <section className="fa-table-panel fa-print-area">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-3 sm:px-4">
           <div><h3 className="font-black text-slate-900">بطاقات الأصول</h3><p className="text-xs font-semibold text-slate-500">المعروض {filteredAssets.length} من {assets.length}</p></div>
           <span className="text-xs font-bold text-slate-500">لا يُحذف الأصل المعتمد؛ بل تُحدّث حالته إلى مستبعد أو مفقود</span>
@@ -209,6 +302,9 @@ export default function FixedAssetsTab() {
                   <td><StatusPill status={asset.status} /></td>
                   <td><div className="flex items-center justify-center gap-1">
                     <button type="button" className="fa-icon-button" title="تعديل البطاقة" onClick={() => openEditForm(asset)}><Pencil className="h-4 w-4" /></button>
+                    <button type="button" className="fa-icon-button" title="تسليم العهدة" onClick={() => openMovement(asset, "handover")}><UserRound className="h-4 w-4" /></button>
+                    <button type="button" className="fa-icon-button" title="نقل الأصل" onClick={() => openMovement(asset, "transfer")}><ArrowLeftRight className="h-4 w-4" /></button>
+                    <button type="button" className="fa-icon-button" title="بطاقة الأصل والباركود" onClick={() => setLabelAsset(asset)}><BarcodeIcon className="h-4 w-4" /></button>
                     <button type="button" className="fa-icon-button" title="سجل حركة الأصل" onClick={() => setHistoryAsset(asset)}><History className="h-4 w-4" /></button>
                   </div></td>
                 </tr>
@@ -264,6 +360,47 @@ export default function FixedAssetsTab() {
                 <button type="submit" className="fa-primary-button">{editingAsset ? "حفظ التعديلات" : "حفظ وإثبات الأصل"}</button>
               </footer>
             </form>
+          </section>
+        </div>
+      )}
+
+      {movementAsset && (
+        <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setMovementAsset(null); }}>
+          <section className="fa-modal" role="dialog" aria-modal="true" aria-labelledby="fa-movement-title">
+            <header className="fa-modal-header"><div><h3 id="fa-movement-title">{movementType === "handover" ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل"}</h3><p>{movementAsset.code} — {movementAsset.name}</p></div><button type="button" className="fa-icon-button fa-close-button" onClick={() => setMovementAsset(null)} aria-label="إغلاق"><X className="h-5 w-5" /></button></header>
+            <form className="fa-modal-body" onSubmit={saveMovement}>
+              <div className="fa-form-section"><h4><ClipboardCheck className="h-4 w-4" /> بيانات المحضر</h4>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field label="تاريخ المحضر"><input type="date" required value={movementForm.date} onChange={(e) => setMovementForm((v) => ({ ...v, date: e.target.value }))} /></Field>
+                  <Field label="رقم المحضر"><input value={movementForm.referenceNumber} onChange={(e) => setMovementForm((v) => ({ ...v, referenceNumber: e.target.value }))} placeholder="يُترك فارغاً إن لم يوجد" /></Field>
+                  <Field label={movementType === "handover" ? "اسم مستلم العهدة *" : "المسؤول الحالي عن العهدة"}><input value={movementForm.custodian} onChange={(e) => setMovementForm((v) => ({ ...v, custodian: e.target.value }))} required={movementType === "handover"} /></Field>
+                  <Field label="الإدارة"><input value={movementForm.department} onChange={(e) => setMovementForm((v) => ({ ...v, department: e.target.value }))} /></Field>
+                  <Field label="القسم"><input value={movementForm.section} onChange={(e) => setMovementForm((v) => ({ ...v, section: e.target.value }))} /></Field>
+                  <Field label={movementType === "transfer" ? "الموقع الجديد *" : "الموقع"}><input value={movementForm.location} onChange={(e) => setMovementForm((v) => ({ ...v, location: e.target.value }))} required={movementType === "transfer"} /></Field>
+                  <Field label="ملاحظات المحضر" className="sm:col-span-2"><textarea rows={2} value={movementForm.notes} onChange={(e) => setMovementForm((v) => ({ ...v, notes: e.target.value }))} /></Field>
+                </div>
+              </div>
+              <div className="fa-print-document" dir="rtl">
+                <h2>المجلس الطبي</h2><h3>{movementType === "handover" ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل ثابت"}</h3>
+                <p>رقم الأصل: <b>{movementAsset.code}</b> — اسم الأصل: <b>{movementAsset.name}</b></p>
+                <p>الرقم التسلسلي: {movementAsset.serialNumber || "غير محدد"} — التصنيف: {categoryLabel(movementAsset.category)}</p>
+                <p>التاريخ: {formatDate(movementForm.date)} — رقم المحضر: {movementForm.referenceNumber || "غير محدد"}</p>
+                <p>المسؤول/المستلم: {movementForm.custodian || "غير محدد"}</p><p>الإدارة والقسم: {[movementForm.department, movementForm.section].filter(Boolean).join(" / ") || "غير محدد"}</p><p>الموقع: {movementForm.location || "غير محدد"}</p>
+                <p>ملاحظات: {movementForm.notes || "—"}</p>
+                <div className="fa-signature-grid"><span>توقيع المسلم: __________________</span><span>توقيع المستلم: __________________</span><span>اعتماد الإدارة: __________________</span></div>
+              </div>
+              <footer className="fa-modal-footer"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة المحضر</button><button type="button" className="fa-secondary-button" onClick={() => setMovementAsset(null)}>إلغاء</button><button type="submit" className="fa-primary-button"><CheckCircle2 className="h-4 w-4" /> حفظ الحركة</button></footer>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {labelAsset && (
+        <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLabelAsset(null); }}>
+          <section className="fa-modal fa-label-modal" role="dialog" aria-modal="true" aria-labelledby="fa-label-title">
+            <header className="fa-modal-header"><div><h3 id="fa-label-title">بطاقة تعريف الأصل</h3><p>{labelAsset.code}</p></div><button type="button" className="fa-icon-button fa-close-button" onClick={() => setLabelAsset(null)} aria-label="إغلاق"><X className="h-5 w-5" /></button></header>
+            <div className="fa-modal-body"><div className="fa-asset-label" dir="rtl"><strong>المجلس الطبي</strong><h3>{labelAsset.name}</h3><p>رقم الأصل: <b>{labelAsset.code}</b></p><Code39Barcode value={labelAsset.code} /><small>يُستخدم رقم الأصل للبحث والتتبع في السجل</small></div></div>
+            <footer className="fa-modal-footer"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة البطاقة</button><button type="button" className="fa-primary-button" onClick={() => setLabelAsset(null)}>إغلاق</button></footer>
           </section>
         </div>
       )}
