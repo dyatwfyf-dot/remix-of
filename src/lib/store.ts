@@ -119,7 +119,8 @@ export type FixedAssetValueBasis = "invoice" | "estimated" | "unknown";
 export type FixedAsset = {
   id: string; code: string; name: string; category: string; serialNumber: string;
   acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; quantity: number; acquisitionValue: number;
-  valueBasis: FixedAssetValueBasis; sourceDocument: string; department: string; section: string;
+  unitType?: string; unitPrice?: number; supplierName?: string;
+  valueBasis: FixedAssetValueBasis; sourceDocument: department: string; section: string;
   location: string; custodian: string; status: FixedAssetStatus; notes: string;
   createdAt: string; updatedAt: string;
 };
