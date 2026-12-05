@@ -97,6 +97,12 @@ function Code39Barcode({ value }: { value: string }) {
 function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return <label className={"fa-field " + className}><span>{label}</span>{children}</label>;
 }
+function SuggestionList({ id, values }: { id: string; values: string[] }) {
+  return <datalist id={id}>{values.map((value) => <option key={value} value={value} />)}</datalist>;
+}
+const uniqueSuggestions = (...values: Array<string | null | undefined>) =>
+  Array.from(new Set(values.map((value) => String(value || "").trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, "ar"));
+
 function StatusPill({ status }: { status: FixedAssetStatus }) {
   const tone = status === "active" ? "fa-status-active"
     : status === "maintenance" ? "fa-status-warning"
@@ -123,6 +129,23 @@ export default function FixedAssetsTab() {
   const [movementForm, setMovementForm] = useState({ date: today(), custodian: "", department: "", section: "", location: "", referenceNumber: "", notes: "" });
   const [labelAsset, setLabelAsset] = useState<FixedAsset | null>(null);
   const [form, setForm] = useState<NewFixedAsset>(emptyForm);
+  const suggestions = useMemo(() => ({
+    name: uniqueSuggestions(...assets.map((asset) => asset.name)),
+    serial: uniqueSuggestions(...assets.map((asset) => asset.serialNumber)),
+    supplier: uniqueSuggestions(...assets.map((asset) => asset.supplierName)),
+    supplierPhone: uniqueSuggestions(...assets.map((asset) => asset.supplierPhone)),
+    supplierAddress: uniqueSuggestions(...assets.map((asset) => asset.supplierAddress)),
+    checkNumber: uniqueSuggestions(...assets.map((asset) => asset.checkNumber)),
+    custodyHolder: uniqueSuggestions(...assets.map((asset) => asset.cashCustodyHolder)),
+    creditTerms: uniqueSuggestions(...assets.map((asset) => asset.creditTerms)),
+    sourceDocument: uniqueSuggestions(...assets.map((asset) => asset.sourceDocument)),
+    department: uniqueSuggestions(...assets.map((asset) => asset.department)),
+    section: uniqueSuggestions(...assets.map((asset) => asset.section)),
+    location: uniqueSuggestions(...assets.map((asset) => asset.location)),
+    custodian: uniqueSuggestions(...assets.map((asset) => asset.custodian)),
+    referenceNumber: uniqueSuggestions(...events.map((event) => event.referenceNumber)),
+    movementNotes: uniqueSuggestions(...events.map((event) => event.notes)),
+  }), [assets, events]);
 
   const filteredAssets = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -456,6 +479,24 @@ export default function FixedAssetsTab() {
         )}
       </section>
 
+      <div className="sr-only" aria-hidden="true">
+        <SuggestionList id="fa-suggest-name" values={suggestions.name} />
+        <SuggestionList id="fa-suggest-serial" values={suggestions.serial} />
+        <SuggestionList id="fa-suggest-supplier" values={suggestions.supplier} />
+        <SuggestionList id="fa-suggest-supplier-phone" values={suggestions.supplierPhone} />
+        <SuggestionList id="fa-suggest-supplier-address" values={suggestions.supplierAddress} />
+        <SuggestionList id="fa-suggest-check" values={suggestions.checkNumber} />
+        <SuggestionList id="fa-suggest-custody" values={suggestions.custodyHolder} />
+        <SuggestionList id="fa-suggest-credit-terms" values={suggestions.creditTerms} />
+        <SuggestionList id="fa-suggest-document" values={suggestions.sourceDocument} />
+        <SuggestionList id="fa-suggest-department" values={suggestions.department} />
+        <SuggestionList id="fa-suggest-section" values={suggestions.section} />
+        <SuggestionList id="fa-suggest-location" values={suggestions.location} />
+        <SuggestionList id="fa-suggest-custodian" values={suggestions.custodian} />
+        <SuggestionList id="fa-suggest-reference" values={suggestions.referenceNumber} />
+        <SuggestionList id="fa-suggest-movement-notes" values={suggestions.movementNotes} />
+      </div>
+
       {formOpen && (
         <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}>
           <section className="fa-modal" role="dialog" aria-modal="true" aria-labelledby="fa-form-title">
@@ -467,9 +508,9 @@ export default function FixedAssetsTab() {
               <div className="fa-form-section">
                 <h4><Package className="h-4 w-4" /> البيانات الأساسية</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Field label="اسم الأصل *"><input required value={form.name} onChange={(event) => updateField("name", event.target.value)} placeholder="مثلاً: جهاز حاسوب مكتبي" /></Field>
+                  <Field label="اسم الأصل *"><input list="fa-suggest-name" required value={form.name} onChange={(event) => updateField("name", event.target.value)} placeholder="مثلاً: جهاز حاسوب مكتبي" /></Field>
                   <Field label="تصنيف الأصل"><select value={form.category} onChange={(event) => updateField("category", event.target.value)}>{CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-                  <Field label="الرقم التسلسلي / رقم المصنع"><input value={form.serialNumber} onChange={(event) => updateField("serialNumber", event.target.value)} dir="ltr" placeholder="Serial / Model" /></Field>
+                  <Field label="الرقم التسلسلي / رقم المصنع"><input list="fa-suggest-serial" value={form.serialNumber} onChange={(event) => updateField("serialNumber", event.target.value)} dir="ltr" placeholder="Serial / Model" /></Field>
                   <Field label="حالة الأصل"><select value={form.status} onChange={(event) => updateField("status", event.target.value)}>{STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="الكمية / عدد الوحدات *"><input required type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={(event) => updateField("quantity", Number(event.target.value))} /></Field>
                   <Field label="نوع الوحدة"><select value={form.unitType || "قطعة"} onChange={(event) => updateField("unitType", event.target.value)}>{["قطعة","جهاز","مجموعة","طقم","صندوق","متر","لتر","كيلوجرام","أخرى"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></Field>
@@ -483,28 +524,28 @@ export default function FixedAssetsTab() {
                   <Field label="سعر الوحدة بالريال اليمني"><input type="number" min="0" step="1" inputMode="numeric" value={form.unitPrice ?? 0} onChange={(event) => updateField("unitPrice", Number(event.target.value))} /></Field>
                   <Field label="الإجمالي (الكمية × سعر الوحدة)"><input type="text" readOnly value={formatMoney((Number(form.quantity) || 0) * (Number(form.unitPrice) || 0)) + " ر.ي"} /></Field>
                   <Field label="مصدر القيمة"><select value={form.valueBasis} onChange={(event) => updateField("valueBasis", event.target.value)}>{VALUE_BASES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-                  <Field label={form.purchaseMethod === "credit" ? "اسم المورد *" : "اسم المورد"}><input required={form.purchaseMethod === "credit"} value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
-                  {<><Field label="هاتف المورد"><input value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field><Field label="عنوان المورد"><input value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field></>}
+                  <Field label={form.purchaseMethod === "credit" ? "اسم المورد *" : "اسم المورد"}><input list="fa-suggest-supplier" required={form.purchaseMethod === "credit"} value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
+                  {<><Field label="هاتف المورد"><input list="fa-suggest-supplier-phone" value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field><Field label="عنوان المورد"><input list="fa-suggest-supplier-address" value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field></>}
                   <Field label="طريقة الشراء / السداد"><select value={form.purchaseMethod || "unspecified"} onChange={(event) => updateField("purchaseMethod", event.target.value as NewFixedAsset["purchaseMethod"])}><option value="unspecified">حدد طريقة الشراء / السداد</option><option value="bank_check">شيك بنكي</option><option value="cash_custody">عهدة نقدية</option><option value="credit">آجل</option></select></Field>
-                  {form.purchaseMethod === "bank_check" && <Field label="رقم الشيك البنكي *"><input required value={form.checkNumber || ""} onChange={(event) => updateField("checkNumber", event.target.value)} placeholder="أدخل رقم الشيك" dir="ltr" /></Field>}
-                  {form.purchaseMethod === "cash_custody" && <Field label="اسم صاحب العهدة / السلفة *"><input required value={form.cashCustodyHolder || ""} onChange={(event) => updateField("cashCustodyHolder", event.target.value)} placeholder="اسم الشخص الذي صُرفت من عهدته أو سلفته" /></Field>}
+                  {form.purchaseMethod === "bank_check" && <Field label="رقم الشيك البنكي *"><input list="fa-suggest-check" required value={form.checkNumber || ""} onChange={(event) => updateField("checkNumber", event.target.value)} placeholder="أدخل رقم الشيك" dir="ltr" /></Field>}
+                  {form.purchaseMethod === "cash_custody" && <Field label="اسم صاحب العهدة / السلفة *"><input list="fa-suggest-custody" required value={form.cashCustodyHolder || ""} onChange={(event) => updateField("cashCustodyHolder", event.target.value)} placeholder="اسم الشخص الذي صُرفت من عهدته أو سلفته" /></Field>}
                   {form.purchaseMethod === "credit" && <>
                     <Field label="هاتف المورد"><input value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field>
                     <Field label="عنوان المورد"><input value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field>
                     <Field label="تاريخ استحقاق المبلغ"><input type="date" value={form.creditDueDate || ""} onChange={(event) => updateField("creditDueDate", event.target.value)} /></Field>
                     <Field label="شروط / تفاصيل الشراء الآجل" className="fa-field-full"><textarea rows={2} value={form.creditTerms || ""} onChange={(event) => updateField("creditTerms", event.target.value)} placeholder="مدة السداد، طريقة الاتفاق، تفاصيل الفاتورة أو أي ملاحظات" /></Field>
                   </>}
-                  <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
+                  <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input list="fa-suggest-document" value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
                 </div>
                 <p className="fa-hint">عند إثبات أصل قديم دون فاتورة، اختر «حصر أصل موجود» وحدد القيمة التقديرية أو اتركها غير محددة. لا ينشأ عن ذلك قيد شراء تلقائي.</p>
               </div>
               <div className="fa-form-section">
                 <h4><UserRound className="h-4 w-4" /> الموقع والعهدة</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Field label="الإدارة"><input value={form.department} onChange={(event) => updateField("department", event.target.value)} placeholder="الإدارة المستفيدة" /></Field>
-                  <Field label="القسم"><input value={form.section} onChange={(event) => updateField("section", event.target.value)} placeholder="القسم" /></Field>
-                  <Field label="الموقع / الغرفة"><input value={form.location} onChange={(event) => updateField("location", event.target.value)} placeholder="المبنى، الدور، الغرفة" /></Field>
-                  <Field label="الموظف المسؤول عن العهدة"><input value={form.custodian} onChange={(event) => updateField("custodian", event.target.value)} placeholder="اسم الموظف" /></Field>
+                  <Field label="الإدارة"><input list="fa-suggest-department" value={form.department} onChange={(event) => updateField("department", event.target.value)} placeholder="الإدارة المستفيدة" /></Field>
+                  <Field label="القسم"><input list="fa-suggest-section" value={form.section} onChange={(event) => updateField("section", event.target.value)} placeholder="القسم" /></Field>
+                  <Field label="الموقع / الغرفة"><input list="fa-suggest-location" value={form.location} onChange={(event) => updateField("location", event.target.value)} placeholder="المبنى، الدور، الغرفة" /></Field>
+                  <Field label="الموظف المسؤول عن العهدة"><input list="fa-suggest-custodian" value={form.custodian} onChange={(event) => updateField("custodian", event.target.value)} placeholder="اسم الموظف" /></Field>
                 </div>
               </div>
               <div className="fa-form-section">
@@ -528,11 +569,11 @@ export default function FixedAssetsTab() {
               <div className="fa-form-section"><h4><ClipboardCheck className="h-4 w-4" /> بيانات المحضر</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label="تاريخ المحضر"><input type="date" required value={movementForm.date} onChange={(e) => setMovementForm((v) => ({ ...v, date: e.target.value }))} /></Field>
-                  <Field label="رقم المحضر"><input value={movementForm.referenceNumber} onChange={(e) => setMovementForm((v) => ({ ...v, referenceNumber: e.target.value }))} placeholder="يُترك فارغاً إن لم يوجد" /></Field>
-                  <Field label={movementType === "handover" ? "اسم مستلم العهدة *" : "المسؤول الحالي عن العهدة"}><input value={movementForm.custodian} onChange={(e) => setMovementForm((v) => ({ ...v, custodian: e.target.value }))} required={movementType === "handover"} /></Field>
-                  <Field label="الإدارة"><input value={movementForm.department} onChange={(e) => setMovementForm((v) => ({ ...v, department: e.target.value }))} /></Field>
-                  <Field label="القسم"><input value={movementForm.section} onChange={(e) => setMovementForm((v) => ({ ...v, section: e.target.value }))} /></Field>
-                  <Field label={movementType === "transfer" ? "الموقع الجديد *" : "الموقع"}><input value={movementForm.location} onChange={(e) => setMovementForm((v) => ({ ...v, location: e.target.value }))} required={movementType === "transfer"} /></Field>
+                  <Field label="رقم المحضر"><input list="fa-suggest-reference" value={movementForm.referenceNumber} onChange={(e) => setMovementForm((v) => ({ ...v, referenceNumber: e.target.value }))} placeholder="يُترك فارغاً إن لم يوجد" /></Field>
+                  <Field label={movementType === "handover" ? "اسم مستلم العهدة *" : "المسؤول الحالي عن العهدة"}><input list="fa-suggest-custodian" value={movementForm.custodian} onChange={(e) => setMovementForm((v) => ({ ...v, custodian: e.target.value }))} required={movementType === "handover"} /></Field>
+                  <Field label="الإدارة"><input list="fa-suggest-department" value={movementForm.department} onChange={(e) => setMovementForm((v) => ({ ...v, department: e.target.value }))} /></Field>
+                  <Field label="القسم"><input list="fa-suggest-section" value={movementForm.section} onChange={(e) => setMovementForm((v) => ({ ...v, section: e.target.value }))} /></Field>
+                  <Field label={movementType === "transfer" ? "الموقع الجديد *" : "الموقع"}><input list="fa-suggest-location" value={movementForm.location} onChange={(e) => setMovementForm((v) => ({ ...v, location: e.target.value }))} required={movementType === "transfer"} /></Field>
                   <Field label="ملاحظات المحضر" className="sm:col-span-2"><textarea rows={2} value={movementForm.notes} onChange={(e) => setMovementForm((v) => ({ ...v, notes: e.target.value }))} /></Field>
                 </div>
               </div>
