@@ -113,6 +113,23 @@ export type CustomTab = {
   rows: Record<string, string | number>[];
 };
 
+export type FixedAssetStatus = "active" | "maintenance" | "damaged" | "out-of-service" | "disposed" | "missing";
+export type FixedAssetAcquisitionType = "purchase" | "donation" | "grant" | "transfer" | "inventory";
+export type FixedAssetValueBasis = "invoice" | "estimated" | "unknown";
+export type FixedAsset = {
+  id: string; code: string; name: string; category: string; serialNumber: string;
+  acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; acquisitionValue: number;
+  valueBasis: FixedAssetValueBasis; sourceDocument: string; department: string; section: string;
+  location: string; custodian: string; status: FixedAssetStatus; notes: string;
+  createdAt: string; updatedAt: string;
+};
+export type NewFixedAsset = Omit<FixedAsset, "id" | "code" | "createdAt" | "updatedAt"> & { code?: string };
+export type FixedAssetEvent = {
+  id: string; assetId: string;
+  type: "created" | "updated" | "custody-change" | "status-change" | "inventory" | "maintenance" | "disposed";
+  date: string; summary: string; notes: string;
+};
+
 // ==========================================
 // 2. واجهة حالة المتجر (State Interface)
 // ==========================================
@@ -131,6 +148,8 @@ type State = {
   openingBalance: number; // الرصيد الافتتاحي لعام 2026 (كما كان)
   revenue: RevenueMap;
   customTabs: CustomTab[];
+  fixedAssets: FixedAsset[];
+  fixedAssetEvents: FixedAssetEvent[];
   installmentCustomColumns2026: InstallmentCustomColumn[];
   installmentConditionalRules2026: InstallmentConditionalRule[];
 
@@ -188,6 +207,9 @@ type State = {
 
   setOpeningBalance: (n: number) => void;
   setRevenue: (year: number, month: number, itemKey: string, amount: number) => void;
+  addFixedAsset: (asset: NewFixedAsset) => FixedAsset;
+  updateFixedAsset: (id: string, changes: Partial<NewFixedAsset>) => void;
+  recordFixedAssetEvent: (event: Omit<FixedAssetEvent, "id">) => void;
 
   importData: (d: any) => void;
   exportAllData: () => any;
@@ -361,6 +383,8 @@ export const useStore = create<State>()(
       openingBalance: 811664,
       revenue: {},
       customTabs: [],
+      fixedAssets: [],
+      fixedAssetEvents: [],
       installmentCustomColumns2026: [],
       installmentConditionalRules2026: [],
 
@@ -808,6 +832,71 @@ export const useStore = create<State>()(
       setRevenue: (year, month, itemKey, amount) =>
         set((s) => ({ revenue: { ...s.revenue, [`${year}-${month}-${itemKey}`]: amount } })),
 
+      addFixedAsset: (asset) => {
+        const today = getToday();
+        const item: FixedAsset = {
+          ...asset, id: uid(),
+          code: asset.code?.trim() || `FA-${String(get().fixedAssets.length + 1).padStart(6, "0")}`,
+          name: asset.name.trim(),
+          acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
+          createdAt: today, updatedAt: today,
+        };
+        set((state) => ({
+          fixedAssets: [...state.fixedAssets, item],
+          fixedAssetEvents: [...state.fixedAssetEvents, {
+            id: uid(), assetId: item.id, type: "created", date: today,
+            summary: "إثبات الأصل في سجل الأصول الثابتة",
+            notes: item.acquisitionType === "inventory"
+              ? "تم تسجيل الأصل من خلال حصر الأصول الموجودة."
+              : "تم إنشاء بطاقة أصل جديدة.",
+          }],
+        }));
+        return item;
+      },
+      updateFixedAsset: (id, changes) =>
+        set((state) => {
+          const current = state.fixedAssets.find((asset) => asset.id === id);
+          if (!current) return state;
+          const next: FixedAsset = {
+            ...current, ...changes,
+            name: changes.name !== undefined ? changes.name.trim() : current.name,
+            acquisitionValue: changes.acquisitionValue !== undefined
+              ? Math.max(0, Number(changes.acquisitionValue) || 0)
+              : current.acquisitionValue,
+            updatedAt: getToday(),
+          };
+          const events: FixedAssetEvent[] = [];
+          const custodyFields = ["department", "section", "location", "custodian"] as const;
+          const custodyChanges = custodyFields
+            .filter((key) => changes[key] !== undefined && changes[key] !== current[key])
+            .map((key) => `${key}: ${current[key] || "غير محدد"} ← ${changes[key] || "غير محدد"}`);
+          const statusChanged = changes.status !== undefined && changes.status !== current.status;
+          const otherChanged = Object.keys(changes).some((key) =>
+            ![...custodyFields, "status"].includes(key as typeof custodyFields[number] | "status") &&
+            changes[key as keyof NewFixedAsset] !== current[key as keyof FixedAsset],
+          );
+          if (custodyChanges.length) events.push({
+            id: uid(), assetId: id, type: "custody-change", date: getToday(),
+            summary: "تغيير بيانات العهدة أو موقع الأصل", notes: custodyChanges.join("؛ "),
+          });
+          if (statusChanged) events.push({
+            id: uid(), assetId: id, type: next.status === "disposed" ? "disposed" : "status-change",
+            date: getToday(), summary: `تغيير حالة الأصل إلى ${next.status}`, notes: changes.notes || "",
+          });
+          if (otherChanged && !custodyChanges.length && !statusChanged) events.push({
+            id: uid(), assetId: id, type: "updated", date: getToday(),
+            summary: "تحديث بيانات بطاقة الأصل", notes: "تم تعديل بيانات الأصل.",
+          });
+          return {
+            fixedAssets: state.fixedAssets.map((asset) => asset.id === id ? next : asset),
+            fixedAssetEvents: [...state.fixedAssetEvents, ...events],
+          };
+        }),
+      recordFixedAssetEvent: (event) =>
+        set((state) => ({
+          fixedAssetEvents: [...state.fixedAssetEvents, { ...event, id: uid(), date: event.date || getToday() }],
+        })),
+
       importData: (d) =>
         set((s) => {
           const importedAccounts = d.accounts
@@ -904,6 +993,19 @@ export const useStore = create<State>()(
             openingBalanceByYear: d.openingBalanceByYear
               ? { ...s.openingBalanceByYear, ...d.openingBalanceByYear }
               : s.openingBalanceByYear,
+            fixedAssets: d.fixedAssets
+              ? [...s.fixedAssets, ...d.fixedAssets.map((asset: any) => ({
+                  ...asset, id: asset.id || uid(),
+                  code: asset.code || `FA-IMPORT-${uid().slice(0, 6).toUpperCase()}`,
+                  acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
+                  createdAt: asset.createdAt || getToday(), updatedAt: asset.updatedAt || getToday(),
+                }))]
+              : s.fixedAssets,
+            fixedAssetEvents: d.fixedAssetEvents
+              ? [...s.fixedAssetEvents, ...d.fixedAssetEvents.map((event: any) => ({
+                  ...event, id: event.id || uid(), date: event.date || getToday(),
+                }))]
+              : s.fixedAssetEvents,
           };
         }),
 
@@ -928,6 +1030,8 @@ export const useStore = create<State>()(
         installmentCustomColumnsByYear: get().installmentCustomColumnsByYear,
         installmentConditionalRulesByYear: get().installmentConditionalRulesByYear,
         openingBalanceByYear: get().openingBalanceByYear,
+        fixedAssets: get().fixedAssets,
+        fixedAssetEvents: get().fixedAssetEvents,
       }),
       clearAll: () =>
         set({
@@ -943,9 +1047,13 @@ export const useStore = create<State>()(
           installments2025: [],
           installmentsByYear: {},
           revenue: {},
+          fixedAssets: [],
+          fixedAssetEvents: [],
         }),
       clearTab: (tab) =>
         set((s) => {
+          if (tab === "fixedAssets" || tab === "fixed-assets")
+            return { ...s, fixedAssets: [], fixedAssetEvents: [] };
           if (tab === "hafiza" || tab === "hafizas") return { ...s, hafiza: [], hafizas: [] };
           if (tab === "traineeFinancialRecords" || tab === "trainee-data")
             return {
@@ -1037,6 +1145,8 @@ export const useStore = create<State>()(
         installmentCustomColumnsByYear: state.installmentCustomColumnsByYear,
         installmentConditionalRulesByYear: state.installmentConditionalRulesByYear,
         openingBalanceByYear: state.openingBalanceByYear,
+        fixedAssets: state.fixedAssets,
+        fixedAssetEvents: state.fixedAssetEvents,
       }),
     },
   ),
