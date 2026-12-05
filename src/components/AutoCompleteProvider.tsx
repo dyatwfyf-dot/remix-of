@@ -116,7 +116,17 @@ function collectRows(value: unknown, rows: StoredRow[], seen: WeakSet<object>, d
 function legacyValues(group: FieldGroup, caption: string): string[] {
   const state = useStore.getState() as unknown as StoredRow;
   const rows: StoredRow[] = [];
-  collectRows(state, rows, new WeakSet<object>());
+  let source: unknown = state;
+  if (group === "asset-name") source = state.fixedAssets || [];
+  else if (group === "supplier" || group === "cash-custody" || group === "custodian" || group === "serial-number" || group === "check-number" || group === "document") {
+    source = state.fixedAssets || [];
+  } else if (group === "person-name") {
+    source = [
+      state.trainees, state.installments, state.installments2025, state.installmentsByYear,
+      state.hafiza, state.hafizas, state.accounts, state.traineeFinancialRecords,
+    ];
+  }
+  collectRows(source, rows, new WeakSet<object>());
   const wantedKeys = GROUP_KEYS[group].map(normalize);
   const captionKey = normalize(caption);
   const values = new Set<string>();
