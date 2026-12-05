@@ -290,7 +290,9 @@
   @page { size:A4 portrait; margin:12mm; }
   body * { visibility:hidden !important; }
   .fa-print-area, .fa-print-area * { visibility:visible !important; }
-  .fa-print-area { position:absolute !important; inset:0 auto auto 0 !important; width:100% !important; overflow:visible !important; border:0 !important; box-shadow:none !important; }
+  .fa-page-heading, .fa-page-heading * { visibility:visible !important; }
+  .fa-page-heading { position:absolute !important; top:0; right:0; left:0; padding:0 0 8px !important; border:0 !important; box-shadow:none !important; }
+  .fa-print-area { position:absolute !important; top:24mm !important; inset-inline:0 !important; width:100% !important; overflow:visible !important; border:0 !important; box-shadow:none !important; }
   .fa-print-area .overflow-x-auto { overflow:visible !important; }
   .fa-assets-table { min-width:0 !important; width:100% !important; font-size:8pt !important; }
   .fa-assets-table th,.fa-assets-table td { padding:5px 3px !important; color:#111 !important; border:1px solid #555 !important; }
@@ -300,6 +302,7 @@
   .fa-print-document * { visibility:visible !important; }
   body:has(.fa-print-document) .fa-print-area { display:none !important; }
   body:has(.fa-print-document) .fa-print-document { display:block !important; }
+  body:has(.fa-asset-label) .fa-asset-label, body:has(.fa-asset-label) .fa-asset-label * { visibility:visible !important; }
   body:has(.fa-asset-label) .fa-asset-label { position:absolute !important; top:20mm; left:50%; transform:translateX(-50%); width:100mm; max-width:none; }
   body:has(.fa-asset-label) .fa-print-area { display:none !important; }
   body:has(.fa-asset-label) .fa-print-document { display:none !important; }
