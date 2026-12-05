@@ -116,7 +116,7 @@ export default function FixedAssetsTab() {
     setEditingAsset(null);
   };
   const updateField = (key: keyof NewFixedAsset, value: string | number) => {
-    setForm((current) => ({ ...current, [key]: value }));
+    setForm((current) => ({ ...current, [key]: value }) as NewFixedAsset);
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
