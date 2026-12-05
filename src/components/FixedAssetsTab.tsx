@@ -134,7 +134,7 @@ export default function FixedAssetsTab() {
   }, [assets, search, categoryFilter, statusFilter]);
 
   const totalValue = assets.reduce((sum, asset) => asset.status === "disposed"
-    ? sum : sum + (Number(asset.acquisitionValue) || 0), 0);
+    ? sum : sum + assetTotal(asset), 0);
   const totalAssetCount = assets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
   const filteredAssetCount = filteredAssets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
   const activeCount = assets.reduce((sum, asset) => sum + (asset.status === "active" ? assetQuantity(asset) : 0), 0);
