@@ -120,6 +120,7 @@ export type FixedAsset = {
   id: string; code: string; name: string; category: string; serialNumber: string;
   acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; quantity: number; acquisitionValue: number;
   unitType?: string; unitPrice?: number; supplierName?: string;
+  purchaseMethod?: "bank_check" | "cash_custody" | "credit" | "unspecified"; checkNumber?: string;
   valueBasis: FixedAssetValueBasis; sourceDocument: string; department: string; section: string;
   location: string; custodian: string; status: FixedAssetStatus; notes: string;
   createdAt: string; updatedAt: string;
