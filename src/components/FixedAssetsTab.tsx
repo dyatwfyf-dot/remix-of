@@ -41,7 +41,7 @@ const VALUE_BASES = [
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "", category: "furniture", serialNumber: "", acquisitionDate: today(),
-  acquisitionType: "inventory", quantity: 1, unitType: "قطعة", unitPrice: 0, supplierName: "", acquisitionValue: 0, valueBasis: "unknown",
+  acquisitionType: "inventory", quantity: 1, unitType: "قطعة", unitPrice: 0, supplierName: "", purchaseMethod: "unspecified", checkNumber: "", acquisitionValue: 0, valueBasis: "unknown",
   sourceDocument: "", department: "", section: "", location: "", custodian: "",
   status: "active", notes: "",
 });
@@ -52,12 +52,14 @@ const formFromAsset = (asset: FixedAsset): NewFixedAsset => ({
   unitType: asset.unitType || "قطعة",
   unitPrice: Number.isFinite(Number(asset.unitPrice)) && Number(asset.unitPrice) > 0 ? Number(asset.unitPrice) : (Number(asset.acquisitionValue) || 0) / Math.max(1, Math.floor(Number(asset.quantity) || 1)),
   supplierName: asset.supplierName || "",
+  purchaseMethod: asset.purchaseMethod || "unspecified", checkNumber: asset.checkNumber || "",
   acquisitionValue: asset.acquisitionValue, valueBasis: asset.valueBasis,
   sourceDocument: asset.sourceDocument, department: asset.department, section: asset.section,
   location: asset.location, custodian: asset.custodian, status: asset.status, notes: asset.notes,
 });
 const categoryLabel = (value: string) => CATEGORIES.find((item) => item.value === value)?.label || "أخرى";
 const statusLabel = (value: FixedAssetStatus) => STATUSES.find((item) => item.value === value)?.label || value;
+const purchaseMethodLabel = (value?: FixedAsset["purchaseMethod"]) => ({ bank_check: "شيك بنكي", cash_custody: "عهدة نقدية", credit: "آجل", unspecified: "غير محدد" }[value || "unspecified"]);
 const formatMoney = (value: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
 const assetQuantity = (asset: Pick<FixedAsset, "quantity">) => Math.max(1, Math.floor(Number(asset.quantity) || 1));
 const assetUnitPrice = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) => Number.isFinite(Number(asset.unitPrice)) && Number(asset.unitPrice) > 0 ? Number(asset.unitPrice) : (Number(asset.acquisitionValue) || 0) / assetQuantity(asset);
@@ -168,6 +170,10 @@ export default function FixedAssetsTab() {
       toast.error("قيمة الأصل لا يمكن أن تكون سالبة.");
       return;
     }
+    if (form.purchaseMethod === "bank_check" && !String(form.checkNumber || "").trim()) {
+      toast.error("يرجى إدخال رقم الشيك البنكي.");
+      return;
+    }
     const quantity = Math.floor(Number(form.quantity));
     if (!Number.isFinite(quantity) || quantity < 1) {
       toast.error("يرجى إدخال كمية صحيحة لا تقل عن 1.");
@@ -180,6 +186,8 @@ export default function FixedAssetsTab() {
       unitType: String(form.unitType || "قطعة").trim() || "قطعة",
       unitPrice: Math.max(0, Number(form.unitPrice) || 0),
       supplierName: String(form.supplierName || "").trim(),
+      purchaseMethod: form.purchaseMethod || "unspecified",
+      checkNumber: form.purchaseMethod === "bank_check" ? String(form.checkNumber || "").trim() : "",
       acquisitionValue: Math.max(0, quantity * (Number(form.unitPrice) || 0)),
     };
     if (editingAsset) {
@@ -197,7 +205,8 @@ export default function FixedAssetsTab() {
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
       "الكمية": assetQuantity(asset), "نوع الوحدة": asset.unitType || "قطعة",
       "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset),
-      "اسم المورد": asset.supplierName || "", "الرقم التسلسلي": asset.serialNumber,
+      "اسم المورد": asset.supplierName || "", "طريقة الشراء / السداد": purchaseMethodLabel(asset.purchaseMethod),
+      "رقم الشيك": asset.purchaseMethod === "bank_check" ? asset.checkNumber || "" : "", "الرقم التسلسلي": asset.serialNumber,
       "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
       "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
@@ -236,6 +245,8 @@ export default function FixedAssetsTab() {
         <td class="numeric-cell">${formatMoney(assetUnitPrice(asset))}</td>
         <td class="numeric-cell total-cell">${formatMoney(assetTotal(asset))}</td>
         <td>${escapeHtml(asset.supplierName || "—")}</td>
+        <td>${escapeHtml(purchaseMethodLabel(asset.purchaseMethod))}</td>
+        <td>${escapeHtml(asset.purchaseMethod === "bank_check" ? asset.checkNumber || "—" : "—")}</td>
         <td>${escapeHtml([asset.department, asset.section].filter(Boolean).join(" / ") || "—")}</td>
         <td>${escapeHtml(asset.custodian || "—")}</td>
         <td>${escapeHtml(asset.location || "—")}</td>
@@ -253,10 +264,10 @@ export default function FixedAssetsTab() {
       </div>
       <table class="fa-preview-table" dir="rtl">
         <thead><tr>
-          <th>م</th><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الكمية</th><th>نوع الوحدة</th><th>سعر الوحدة (ر.ي)</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th>
+          <th>م</th><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الكمية</th><th>نوع الوحدة</th><th>سعر الوحدة (ر.ي)</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>طريقة الشراء / السداد</th><th>رقم الشيك</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th>
         </tr></thead>
-        <tbody>${rows || '<tr><td colspan="13">لا توجد أصول مطابقة لمعايير البحث والتصفية</td></tr>'}</tbody>
-        <tfoot><tr><th colspan="4">الإجمالي العام</th><th>${formatMoney(totalQuantity)}</th><th>—</th><th>—</th><th>${formatMoney(totalAmount)} ر.ي</th><th colspan="5">عدد البطاقات: ${formatMoney(filteredAssets.length)}</th></tr></tfoot>
+        <tbody>${rows || '<tr><td colspan="15">لا توجد أصول مطابقة لمعايير البحث والتصفية</td></tr>'}</tbody>
+        <tfoot><tr><th colspan="4">الإجمالي العام</th><th>${formatMoney(totalQuantity)}</th><th>—</th><th>—</th><th>${formatMoney(totalAmount)} ر.ي</th><th colspan="7">عدد البطاقات: ${formatMoney(filteredAssets.length)}</th></tr></tfoot>
       </table>
       <div class="fa-report-signatures"><span>إعداد: ....................................</span><span>مراجعة: ....................................</span><span>اعتماد: ....................................</span></div>
     `;
@@ -396,8 +407,8 @@ export default function FixedAssetsTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="fa-assets-table w-full min-w-[1380px]">
-              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>نوع الوحدة</th><th>التصنيف</th><th>سعر الوحدة</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+            <table className="fa-assets-table w-full min-w-[1580px]">
+              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>نوع الوحدة</th><th>التصنيف</th><th>سعر الوحدة</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>طريقة الشراء / السداد</th><th>رقم الشيك</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
               <tbody>{filteredAssets.map((asset) => (
                 <tr key={asset.id}>
                   <td className="font-black" dir="ltr">{asset.code}</td>
@@ -408,6 +419,8 @@ export default function FixedAssetsTab() {
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetUnitPrice(asset))}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetTotal(asset))}</td>
                   <td>{asset.supplierName || "—"}</td>
+                  <td>{purchaseMethodLabel(asset.purchaseMethod)}</td>
+                  <td>{asset.purchaseMethod === "bank_check" ? asset.checkNumber || "—" : "—"}</td>
                   <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
                   <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
                   <td><StatusPill status={asset.status} /></td>
@@ -453,6 +466,8 @@ export default function FixedAssetsTab() {
                   <Field label="الإجمالي (الكمية × سعر الوحدة)"><input type="text" readOnly value={formatMoney((Number(form.quantity) || 0) * (Number(form.unitPrice) || 0)) + " ر.ي"} /></Field>
                   <Field label="مصدر القيمة"><select value={form.valueBasis} onChange={(event) => updateField("valueBasis", event.target.value)}>{VALUE_BASES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="اسم المورد"><input value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
+                  <Field label="طريقة الشراء / السداد"><select value={form.purchaseMethod || "unspecified"} onChange={(event) => updateField("purchaseMethod", event.target.value as NewFixedAsset["purchaseMethod"])}><option value="unspecified">حدد طريقة الشراء / السداد</option><option value="bank_check">شيك بنكي</option><option value="cash_custody">عهدة نقدية</option><option value="credit">آجل</option></select></Field>
+                  {form.purchaseMethod === "bank_check" && <Field label="رقم الشيك البنكي *"><input required value={form.checkNumber || ""} onChange={(event) => updateField("checkNumber", event.target.value)} placeholder="أدخل رقم الشيك" dir="ltr" /></Field>}
                   <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
                 </div>
                 <p className="fa-hint">عند إثبات أصل قديم دون فاتورة، اختر «حصر أصل موجود» وحدد القيمة التقديرية أو اتركها غير محددة. لا ينشأ عن ذلك قيد شراء تلقائي.</p>
