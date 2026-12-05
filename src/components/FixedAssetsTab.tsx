@@ -68,7 +68,7 @@ const CODE39: Record<string, string> = {
 };
 function Code39Barcode({ value }: { value: string }) {
   const encoded = "*" + value.toUpperCase().replace(/[^0-9A-Z. $/+%-]/g, "-") + "*";
-  let x = 0;
+  let x = 10;
   const bars: ReactNode[] = [];
   for (const character of encoded) {
     const pattern = CODE39[character] || CODE39["-"];
@@ -79,7 +79,7 @@ function Code39Barcode({ value }: { value: string }) {
     });
     x += 1;
   }
-  return <svg className="fa-code39" viewBox={`0 0 ${x} 42`} role="img" aria-label={"باركود " + value}><g fill="#102b3b">{bars}</g></svg>;
+  return <svg className="fa-code39" viewBox={`0 0 ${x + 10} 42`} role="img" aria-label={"باركود " + value}><g fill="#102b3b">{bars}</g></svg>;
 }
 
 function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
@@ -226,7 +226,7 @@ export default function FixedAssetsTab() {
       summary: movementType === "handover" ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل بين الإدارات أو المواقع",
       referenceNumber: movementForm.referenceNumber.trim(),
       notes: [
-        movementType === "handover" ? "المستلم: " + changes.custodian : "الموقع الجديد: " + changes.location,
+        movementType === "handover" ? "المسلم: " + (movementAsset.custodian || "غير محدد") + "؛ المستلم: " + changes.custodian : "الموقع السابق: " + (movementAsset.location || "غير محدد") + "؛ الموقع الجديد: " + changes.location,
         "الإدارة: " + (changes.department || "غير محددة"),
         "القسم: " + (changes.section || "غير محدد"),
         movementForm.notes.trim(),
@@ -385,7 +385,7 @@ export default function FixedAssetsTab() {
                 <p>رقم الأصل: <b>{movementAsset.code}</b> — اسم الأصل: <b>{movementAsset.name}</b></p>
                 <p>الرقم التسلسلي: {movementAsset.serialNumber || "غير محدد"} — التصنيف: {categoryLabel(movementAsset.category)}</p>
                 <p>التاريخ: {formatDate(movementForm.date)} — رقم المحضر: {movementForm.referenceNumber || "غير محدد"}</p>
-                <p>المسؤول/المستلم: {movementForm.custodian || "غير محدد"}</p><p>الإدارة والقسم: {[movementForm.department, movementForm.section].filter(Boolean).join(" / ") || "غير محدد"}</p><p>الموقع: {movementForm.location || "غير محدد"}</p>
+                <p>المسؤول السابق: {movementAsset.custodian || "غير محدد"} — المسؤول/المستلم الجديد: {movementForm.custodian || "غير محدد"}</p><p>الموقع السابق: {movementAsset.location || "غير محدد"} — الموقع الجديد: {movementForm.location || "غير محدد"}</p><p>الإدارة والقسم: {[movementForm.department, movementForm.section].filter(Boolean).join(" / ") || "غير محدد"}</p><p>الموقع: {movementForm.location || "غير محدد"}</p>
                 <p>ملاحظات: {movementForm.notes || "—"}</p>
                 <div className="fa-signature-grid"><span>توقيع المسلم: __________________</span><span>توقيع المستلم: __________________</span><span>اعتماد الإدارة: __________________</span></div>
               </div>
