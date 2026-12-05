@@ -329,6 +329,137 @@ export default function FixedAssetsTab() {
     }
   };
 
+  const openMovementPrintPreview = () => {
+    if (!movementAsset) return;
+    const escapeHtml = (value: unknown) => String(value ?? "—").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[character] || character);
+    const handover = movementType === "handover";
+    const documentTitle = handover ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل ثابت";
+    const reportDate = formatDate(movementForm.date || today());
+    const oldCustodian = movementAsset.custodian || "غير محدد";
+    const newCustodian = movementForm.custodian || "غير محدد";
+    const oldLocation = movementAsset.location || "غير محدد";
+    const newLocation = movementForm.location || "غير محدد";
+    const tableHtml = `
+      <article class="fa-official-minutes" dir="rtl">
+        <header class="minutes-header">
+          <div class="minutes-brand">
+            <div class="minutes-emblem">م</div>
+            <div><strong>المجلس الطبي</strong><span>الإدارة المالية والإدارية</span><span>سجل الأصول الثابتة والعهد</span></div>
+          </div>
+          <div class="minutes-document-ref">
+            <span>رقم المحضر</span><b>${escapeHtml(movementForm.referenceNumber || "................")}</b>
+            <span>التاريخ</span><b>${escapeHtml(reportDate)}</b>
+          </div>
+        </header>
+        <div class="minutes-title-band"><small>وثيقة إدارية رسمية</small><h1>${documentTitle}</h1><p>خاص بتوثيق حركة أصل من الأصول الثابتة وحفظ مسؤولية العهدة</p></div>
+        <section class="minutes-section">
+          <h2><span>01</span> بيانات الأصل</h2>
+          <div class="minutes-data-grid">
+            <div><label>رقم الأصل</label><b dir="ltr">${escapeHtml(movementAsset.code)}</b></div>
+            <div><label>اسم الأصل</label><b>${escapeHtml(movementAsset.name)}</b></div>
+            <div><label>التصنيف</label><b>${escapeHtml(categoryLabel(movementAsset.category))}</b></div>
+            <div><label>الرقم التسلسلي</label><b>${escapeHtml(movementAsset.serialNumber || "غير محدد")}</b></div>
+            <div><label>الكمية</label><b>${escapeHtml(formatMoney(assetQuantity(movementAsset)))}</b></div>
+            <div><label>نوع الوحدة</label><b>${escapeHtml(movementAsset.unitType || "قطعة")}</b></div>
+          </div>
+        </section>
+        <section class="minutes-section">
+          <h2><span>02</span> تفاصيل ${handover ? "التسليم والاستلام" : "النقل والتحديث"}</h2>
+          <table class="minutes-table">
+            <tbody>
+              ${handover ? `
+                <tr><th>المسلم / المسؤول السابق</th><td>${escapeHtml(oldCustodian)}</td></tr>
+                <tr><th>المستلم / المسؤول الجديد</th><td>${escapeHtml(newCustodian)}</td></tr>
+              ` : `
+                <tr><th>الموقع السابق</th><td>${escapeHtml(oldLocation)}</td></tr>
+                <tr><th>الموقع الجديد</th><td>${escapeHtml(newLocation)}</td></tr>
+                <tr><th>المسؤول عن العهدة</th><td>${escapeHtml(newCustodian)}</td></tr>
+              `}
+              <tr><th>الإدارة</th><td>${escapeHtml(movementForm.department || "غير محددة")}</td></tr>
+              <tr><th>القسم</th><td>${escapeHtml(movementForm.section || "غير محدد")}</td></tr>
+              <tr><th>الموقع المعتمد</th><td>${escapeHtml(movementForm.location || "غير محدد")}</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="minutes-declaration">
+          <h2>إقرار واستلام</h2>
+          <p>${handover
+            ? "أقرّ أنا المستلم الموضح اسمي أعلاه باستلام الأصل المبين في هذا المحضر، وأتعهد بالمحافظة عليه واستخدامه في الأغراض المخصصة له، وإبلاغ الإدارة عن أي تلف أو فقد أو تغيير في حالته."
+            : "تم توثيق نقل الأصل الموضح أعلاه إلى الموقع والإدارة المحددين في هذا المحضر، وتحديث بيانات المسؤولية والعهدة وفق الإجراءات الإدارية المعتمدة."}</p>
+          <div class="minutes-notes"><b>ملاحظات إضافية:</b><span>${escapeHtml(movementForm.notes || "لا توجد ملاحظات")}</span></div>
+        </section>
+        <section class="minutes-signatures">
+          <div><b>${handover ? "المسلم" : "المسؤول السابق"}</b><span>الاسم: ........................................</span><span>التوقيع: ......................................</span><span>التاريخ: .......................................</span></div>
+          <div><b>${handover ? "المستلم" : "المسؤول المستلم"}</b><span>الاسم: ........................................</span><span>التوقيع: ......................................</span><span>التاريخ: .......................................</span></div>
+          <div><b>اعتماد الإدارة</b><span>الاسم والصفة: ...............................</span><span>التوقيع والختم: ............................</span><span>التاريخ: .......................................</span></div>
+        </section>
+        <footer class="minutes-footer"><span>المجلس الطبي — سجل الأصول الثابتة</span><span>تحفظ نسخة ضمن ملف الأصل وسجل حركاته</span></footer>
+      </article>`;
+    const preopenedWindow = window.open("", "_blank");
+    if (!preopenedWindow) {
+      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
+      return;
+    }
+    const opened = openBrowserPrintPreview({
+      title: documentTitle,
+      tableHtml,
+      contentCss: reportDocumentCss,
+      finalCss: `
+        #tableContainer { max-width: 100% !important; margin: 0 auto !important; padding: 12mm 14mm 10mm !important; background:#fff !important; }
+        .fa-official-minutes { color:#203746; font-family:"Cairo","Tahoma",sans-serif; font-size:12px; line-height:1.8; }
+        .minutes-header { display:flex; justify-content:space-between; align-items:center; gap:20px; padding-bottom:13px; border-bottom:3px double #9a783b; }
+        .minutes-brand { display:flex; align-items:center; gap:12px; color:#174c68; }
+        .minutes-emblem { width:54px; height:54px; display:grid; place-items:center; border:2px solid #b18a3d; border-radius:50%; color:#174c68; font-size:24px; font-weight:950; }
+        .minutes-brand strong { display:block; font-size:21px; font-weight:950; }
+        .minutes-brand span { display:block; color:#687d89; font-size:10px; font-weight:800; }
+        .minutes-document-ref { display:grid; grid-template-columns:auto auto; gap:3px 12px; min-width:175px; padding:8px 11px; border:1px solid #c8d5dc; background:#f5f8fa; border-radius:6px; font-size:10px; }
+        .minutes-document-ref span { color:#637784; font-weight:800; } .minutes-document-ref b { color:#173f57; }
+        .minutes-title-band { text-align:center; margin:18px 0 17px; padding:13px 10px; border:1px solid #d7c69d; border-right:5px solid #b18a3d; background:linear-gradient(100deg,#f7f9fa,#f5f0e4); }
+        .minutes-title-band small { color:#9a783b; font-size:10px; font-weight:900; }
+        .minutes-title-band h1 { margin:2px 0; color:#153f58; font-size:23px; font-weight:950; }
+        .minutes-title-band p { margin:0; color:#6a7d87; font-size:10px; font-weight:750; }
+        .minutes-section { margin:15px 0; break-inside:avoid; }
+        .minutes-section h2,.minutes-declaration h2 { display:flex; align-items:center; gap:8px; margin:0 0 9px; color:#174c68; font-size:13px; font-weight:950; }
+        .minutes-section h2 span { display:inline-grid; place-items:center; width:25px; height:25px; border-radius:5px; background:#174c68; color:#fff; font-size:10px; }
+        .minutes-data-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid #b9c9d1; border-radius:6px; overflow:hidden; }
+        .minutes-data-grid div { min-height:55px; padding:7px 9px; border-left:1px solid #d5dfe4; border-bottom:1px solid #d5dfe4; }
+        .minutes-data-grid div:nth-child(3n) { border-left:0; }
+        .minutes-data-grid label { display:block; color:#71838d; font-size:9px; font-weight:800; }
+        .minutes-data-grid b { display:block; color:#1e3d50; font-size:11px; font-weight:900; }
+        .minutes-table { width:100%; border-collapse:collapse; }
+        .minutes-table th,.minutes-table td { padding:8px 10px; border:1px solid #b9c9d1; text-align:right; }
+        .minutes-table th { width:34%; background:#eef3f5; color:#294f63; font-weight:900; }
+        .minutes-table td { color:#263f4d; font-weight:750; }
+        .minutes-declaration { margin:17px 0 12px; padding:11px 13px; border:1px solid #d5dfe4; border-right:4px solid #b18a3d; background:#fbfcfc; break-inside:avoid; }
+        .minutes-declaration p { margin:0; text-align:justify; font-weight:700; line-height:2.1; }
+        .minutes-notes { display:flex; gap:8px; min-height:36px; margin-top:9px; padding-top:7px; border-top:1px dashed #c5d1d7; }
+        .minutes-notes b { white-space:nowrap; color:#174c68; } .minutes-notes span { font-weight:700; }
+        .minutes-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin-top:28px; break-inside:avoid; }
+        .minutes-signatures div { min-height:115px; padding:9px; border:1px solid #bdcbd2; border-top:3px solid #174c68; border-radius:4px; }
+        .minutes-signatures b { display:block; margin-bottom:12px; color:#174c68; text-align:center; font-size:11px; }
+        .minutes-signatures span { display:block; margin:7px 0; color:#405865; font-size:9px; font-weight:750; }
+        .minutes-footer { display:flex; justify-content:space-between; gap:10px; margin-top:24px; padding-top:8px; border-top:1px solid #c6d2d8; color:#75858d; font-size:9px; font-weight:800; }
+        @media print {
+          @page { size:A4 portrait; margin:10mm; }
+          #tableContainer { padding:0 !important; }
+          .minutes-signatures,.minutes-declaration,.minutes-section { break-inside:avoid; }
+          .minutes-footer { position:fixed; bottom:0; left:0; right:0; }
+        }
+      `,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 10,
+      fitToContent: true,
+      preopenedWindow,
+    });
+    if (!opened) {
+      try { preopenedWindow.close(); } catch {}
+      toast.error("تعذر تجهيز معاينة المحضر.");
+    }
+  };
+
   const openMovement = (asset: FixedAsset, type: "handover" | "transfer") => {
     setMovementAsset(asset);
     setMovementType(type);
@@ -472,7 +603,7 @@ export default function FixedAssetsTab() {
                   <Field label="الرقم التسلسلي / رقم المصنع"><input value={form.serialNumber} onChange={(event) => updateField("serialNumber", event.target.value)} dir="ltr" placeholder="Serial / Model" /></Field>
                   <Field label="حالة الأصل"><select value={form.status} onChange={(event) => updateField("status", event.target.value)}>{STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="الكمية / عدد الوحدات *"><input required type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={(event) => updateField("quantity", Number(event.target.value))} /></Field>
-                  <Field label="نوع الوحدة"><select value={form.unitType || "قطعة"} onChange={(event) => updateField("unitType", event.target.value)}>{["قطعة","جهاز","مجموعة","طقم","صندوق","متر","لتر","كيلوجرام","أخرى"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></Field>
+                  <Field label="نوع الوحدة"><select value={form.unitType || "قطعة"} onChange={(event) => updateField("unitType", event.target.value)}>{["قطعة","كرسي","ماسة","طاولة","درج","جهاز","مجموعة","طقم","صندوق","متر","لتر","كيلوجرام","أخرى"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></Field>
                 </div>
               </div>
               <div className="fa-form-section">
@@ -536,16 +667,8 @@ export default function FixedAssetsTab() {
                   <Field label="ملاحظات المحضر" className="sm:col-span-2"><textarea rows={2} value={movementForm.notes} onChange={(e) => setMovementForm((v) => ({ ...v, notes: e.target.value }))} /></Field>
                 </div>
               </div>
-              <div className="fa-print-document" dir="rtl">
-                <h2>المجلس الطبي</h2><h3>{movementType === "handover" ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل ثابت"}</h3>
-                <p>رقم الأصل: <b>{movementAsset.code}</b> — اسم الأصل: <b>{movementAsset.name}</b></p>
-                <p>الرقم التسلسلي: {movementAsset.serialNumber || "غير محدد"} — التصنيف: {categoryLabel(movementAsset.category)}</p>
-                <p>التاريخ: {formatDate(movementForm.date)} — رقم المحضر: {movementForm.referenceNumber || "غير محدد"}</p>
-                <p>المسؤول السابق: {movementAsset.custodian || "غير محدد"} — المسؤول/المستلم الجديد: {movementForm.custodian || "غير محدد"}</p><p>الموقع السابق: {movementAsset.location || "غير محدد"} — الموقع الجديد: {movementForm.location || "غير محدد"}</p><p>الإدارة والقسم: {[movementForm.department, movementForm.section].filter(Boolean).join(" / ") || "غير محدد"}</p><p>الموقع: {movementForm.location || "غير محدد"}</p>
-                <p>ملاحظات: {movementForm.notes || "—"}</p>
-                <div className="fa-signature-grid"><span>توقيع المسلم: __________________</span><span>توقيع المستلم: __________________</span><span>اعتماد الإدارة: __________________</span></div>
-              </div>
-              <footer className="fa-modal-footer"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة المحضر</button><button type="button" className="fa-secondary-button" onClick={() => setMovementAsset(null)}>إلغاء</button><button type="submit" className="fa-primary-button"><CheckCircle2 className="h-4 w-4" /> حفظ الحركة</button></footer>
+              <div className="fa-minutes-preview-note"><ClipboardCheck className="h-4 w-4" /><span>سيتم إنشاء محضر رسمي منسق بحجم A4 داخل معاينة الطباعة، متضمناً بيانات الأصل والإقرار والتوقيعات.</span></div>
+              <footer className="fa-modal-footer"><button type="button" className="fa-secondary-button" onClick={openMovementPrintPreview}><Printer className="h-4 w-4" /> معاينة المحضر وطباعته</button><button type="button" className="fa-secondary-button" onClick={() => setMovementAsset(null)}>إلغاء</button><button type="submit" className="fa-primary-button"><CheckCircle2 className="h-4 w-4" /> حفظ الحركة</button></footer>
             </form>
           </section>
         </div>
