@@ -9,7 +9,8 @@ type FieldGroup =
   | "person-name" | "asset-name" | "supplier" | "cash-custody" | "custodian"
   | "batch" | "specialty" | "phone" | "department" | "section" | "location"
   | "description" | "check-number" | "serial-number" | "document" | "account"
-  | "generic";
+  | "category" | "unit-type" | "asset-status" | "asset-code" | "purchase-method"
+  | "hafiza-number" | "notify-number" | "generic";
 
 type StoredRow = Record<string, unknown>;
 type HistoryMap = Record<string, string[]>;
@@ -31,6 +32,13 @@ const GROUP_KEYS: Record<FieldGroup, string[]> = {
   "serial-number": ["serialNumber"],
   document: ["sourceDocument", "referenceNumber"],
   account: ["account", "debitAccount", "creditAccount"],
+  category: ["category"],
+  "unit-type": ["unitType"],
+  "asset-status": ["status"],
+  "asset-code": ["code"],
+  "purchase-method": ["purchaseMethod"],
+  "hafiza-number": ["hafizaNo"],
+  "notify-number": ["notifyNo"],
   generic: [],
 };
 
@@ -39,12 +47,15 @@ const normalize = (value: string) =>
     .replace(/[ـ\s_\-./\\:؛،*]+/g, "").trim();
 
 function getFieldCaption(element: HTMLInputElement | HTMLTextAreaElement): string {
-  const explicit = element.getAttribute("aria-label") || element.getAttribute("placeholder");
-  if (explicit?.trim()) return explicit.trim();
+  const ariaLabel = element.getAttribute("aria-label");
+  if (ariaLabel?.trim()) return ariaLabel.trim();
 
   const label = element.closest("label");
   const labelText = label?.querySelector("span")?.textContent || label?.childNodes[0]?.textContent;
   if (labelText?.trim()) return labelText.trim();
+
+  const placeholder = element.getAttribute("placeholder");
+  if (placeholder?.trim()) return placeholder.trim();
 
   const cell = element.closest("td");
   const row = cell?.parentElement;
@@ -60,12 +71,12 @@ function getFieldCaption(element: HTMLInputElement | HTMLTextAreaElement): strin
 
 function classifyField(caption: string): FieldGroup {
   const value = normalize(caption);
-  if (value.includes("اسم") && value.includes("المورد") || value.includes("supplier")) return "supplier";
+  if (value.includes("المورد") || value.includes("supplier")) return "supplier";
   if (value.includes("صاحبالعهدة") || value.includes("العهدة") || value.includes("السلفة")) return "cash-custody";
   if (value.includes("اسمالاصل") || value.includes("assetname")) return "asset-name";
   if (value.includes("المسؤول") || value.includes("امينالعهدة") || value.includes("custodian")) return "custodian";
   if (value.includes("الهاتف") || value.includes("الجوال") || value.includes("التواصل") || value.includes("phone")) return "phone";
-  if (value.includes("الدفعة") || value.includes("الدفعة") || value.includes("batch")) return "batch";
+  if (value.includes("الدفعة") || value.includes("batch")) return "batch";
   if (value.includes("التخصص") || value.includes("specialty")) return "specialty";
   if (value.includes("الادارة") || value.includes("department")) return "department";
   if (value.includes("القسم") || value.includes("section")) return "section";
@@ -74,6 +85,13 @@ function classifyField(caption: string): FieldGroup {
   if (value.includes("التسلسلي") || value.includes("serialnumber")) return "serial-number";
   if (value.includes("المستند") || value.includes("الفاتورة") || value.includes("document")) return "document";
   if (value.includes("الحساب") || value.includes("account")) return "account";
+  if (value.includes("التصنيف") || value.includes("الفئة") || value.includes("category")) return "category";
+  if (value.includes("نوعالوحدة") || value.includes("unittype")) return "unit-type";
+  if (value.includes("الحالة") || value.includes("status")) return "asset-status";
+  if (value.includes("رقمالاصل") || value.includes("كودالاصل") || value.includes("assetcode")) return "asset-code";
+  if (value.includes("طريقةالشراء") || value.includes("طريقةالسداد") || value.includes("purchasemethod")) return "purchase-method";
+  if (value.includes("رقمالحافظة") || value.includes("hafizano")) return "hafiza-number";
+  if (value.includes("رقمالاشعار") || value.includes("رقمالإشعار") || value.includes("notifyno")) return "notify-number";
   if (value.includes("الوصف") || value.includes("ملاحظ") || value.includes("التفاصيل") || value.includes("description")) return "description";
   if (value.includes("المتدرب") || value.includes("الشخص") || value === "الاسم" || value === "name") return "person-name";
   return "generic";
@@ -118,7 +136,7 @@ function legacyValues(group: FieldGroup, caption: string): string[] {
   const rows: StoredRow[] = [];
   let source: unknown = state;
   if (group === "asset-name") source = state.fixedAssets || [];
-  else if (group === "supplier" || group === "cash-custody" || group === "custodian" || group === "serial-number" || group === "check-number" || group === "document") {
+  else if (["supplier", "cash-custody", "custodian", "serial-number", "check-number", "document", "category", "unit-type", "asset-status", "asset-code", "purchase-method"].includes(group)) {
     source = state.fixedAssets || [];
   } else if (group === "person-name") {
     source = [
@@ -149,7 +167,7 @@ function legacyValues(group: FieldGroup, caption: string): string[] {
 function isEligibleInput(element: EventTarget | null): element is HTMLInputElement {
   if (!(element instanceof HTMLInputElement)) return false;
   if (element.disabled || element.readOnly || element.hasAttribute("data-no-autocomplete")) return false;
-  return ["text", "email", "tel", "url"].includes(element.type);
+  return ["text", "email", "tel", "url", "number"].includes(element.type);
 }
 
 function isEligibleTextarea(element: EventTarget | null): element is HTMLTextAreaElement {
