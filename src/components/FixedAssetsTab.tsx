@@ -1,6 +1,8 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeftRight, Barcode as BarcodeIcon, Building2, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, FileSpreadsheet, FileText, History, MapPin, Package, Pencil, Plus, Printer, Search, UserRound, Wrench, X } from "lucide-react";
 import * as XLSX from "xlsx";
+import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { reportDocumentCss } from "@/lib/reportPdf";
 import { toast } from "sonner";
 import { useStore, type FixedAsset, type FixedAssetEvent, type FixedAssetStatus, type NewFixedAsset } from "@/lib/store";
 import "./FixedAssetsTab.css";
@@ -39,7 +41,7 @@ const VALUE_BASES = [
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "", category: "furniture", serialNumber: "", acquisitionDate: today(),
-  acquisitionType: "inventory", quantity: 1, acquisitionValue: 0, valueBasis: "unknown",
+  acquisitionType: "inventory", quantity: 1, unitType: "قطعة", unitPrice: 0, supplierName: "", acquisitionValue: 0, valueBasis: "unknown",
   sourceDocument: "", department: "", section: "", location: "", custodian: "",
   status: "active", notes: "",
 });
@@ -47,6 +49,9 @@ const formFromAsset = (asset: FixedAsset): NewFixedAsset => ({
   code: asset.code, name: asset.name, category: asset.category, serialNumber: asset.serialNumber,
   acquisitionDate: asset.acquisitionDate, acquisitionType: asset.acquisitionType,
   quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
+  unitType: asset.unitType || "قطعة",
+  unitPrice: Number.isFinite(Number(asset.unitPrice)) && Number(asset.unitPrice) > 0 ? Number(asset.unitPrice) : (Number(asset.acquisitionValue) || 0) / Math.max(1, Math.floor(Number(asset.quantity) || 1)),
+  supplierName: asset.supplierName || "",
   acquisitionValue: asset.acquisitionValue, valueBasis: asset.valueBasis,
   sourceDocument: asset.sourceDocument, department: asset.department, section: asset.section,
   location: asset.location, custodian: asset.custodian, status: asset.status, notes: asset.notes,
@@ -55,6 +60,8 @@ const categoryLabel = (value: string) => CATEGORIES.find((item) => item.value ==
 const statusLabel = (value: FixedAssetStatus) => STATUSES.find((item) => item.value === value)?.label || value;
 const formatMoney = (value: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
 const assetQuantity = (asset: Pick<FixedAsset, "quantity">) => Math.max(1, Math.floor(Number(asset.quantity) || 1));
+const assetUnitPrice = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) => Number.isFinite(Number(asset.unitPrice)) && Number(asset.unitPrice) > 0 ? Number(asset.unitPrice) : (Number(asset.acquisitionValue) || 0) / assetQuantity(asset);
+const assetTotal = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) => assetQuantity(asset) * assetUnitPrice(asset);
 const formatDate = (value: string) => {
   if (!value) return "غير محدد";
   const date = new Date(value);
@@ -170,7 +177,10 @@ export default function FixedAssetsTab() {
       ...form,
       name: form.name.trim(),
       quantity,
-      acquisitionValue: Math.max(0, Number(form.acquisitionValue) || 0),
+      unitType: String(form.unitType || "قطعة").trim() || "قطعة",
+      unitPrice: Math.max(0, Number(form.unitPrice) || 0),
+      supplierName: String(form.supplierName || "").trim(),
+      acquisitionValue: Math.max(0, quantity * (Number(form.unitPrice) || 0)),
     };
     if (editingAsset) {
       updateFixedAsset(editingAsset.id, normalized);
@@ -185,7 +195,8 @@ export default function FixedAssetsTab() {
   const exportToExcel = () => {
     const rows = filteredAssets.map((asset) => ({
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
-      "الكمية / عدد الوحدات": assetQuantity(asset),
+      "الكمية": assetQuantity(asset), "نوع الوحدة": asset.unitType || "قطعة",
+      "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "اسم المورد": asset.supplierName || "",
       "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
       "القيمة (ر.ي)": Number(asset.acquisitionValue) || 0, "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
@@ -205,6 +216,87 @@ export default function FixedAssetsTab() {
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(eventRows), "حركة الأصول");
     XLSX.writeFile(workbook, "سجل_الأصول_الثابتة.xlsx");
     toast.success("تم تصدير سجل الأصول وحركاتها إلى Excel.");
+  };
+
+
+  const openPrintPreview = () => {
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[character] || character);
+    const reportDate = new Date().toLocaleDateString("ar-YE");
+    const rows = filteredAssets.map((asset, index) => `
+      <tr>
+        <td class="numeric-cell">${index + 1}</td>
+        <td class="numeric-cell">${escapeHtml(asset.code)}</td>
+        <td class="asset-name-cell">${escapeHtml(asset.name)}</td>
+        <td>${escapeHtml(categoryLabel(asset.category))}</td>
+        <td class="numeric-cell">${formatMoney(assetQuantity(asset))}</td>
+        <td>${escapeHtml(asset.unitType || "قطعة")}</td>
+        <td class="numeric-cell">${formatMoney(assetUnitPrice(asset))}</td>
+        <td class="numeric-cell total-cell">${formatMoney(assetTotal(asset))}</td>
+        <td>${escapeHtml(asset.supplierName || "—")}</td>
+        <td>${escapeHtml([asset.department, asset.section].filter(Boolean).join(" / ") || "—")}</td>
+        <td>${escapeHtml(asset.custodian || "—")}</td>
+        <td>${escapeHtml(asset.location || "—")}</td>
+        <td>${escapeHtml(statusLabel(asset.status))}</td>
+      </tr>`).join("");
+    const totalQuantity = filteredAssets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
+    const totalAmount = filteredAssets.reduce((sum, asset) => sum + assetTotal(asset), 0);
+    const tableHtml = `
+      <div class="fa-report-heading" dir="rtl">
+        <div class="fa-report-brand">المجلس الطبي</div>
+        <div class="fa-report-kicker">الإدارة المالية والإدارية</div>
+        <h1>تقرير سجل الأصول الثابتة</h1>
+        <p>بيان تفصيلي بالأصول والكميات وأسعار الوحدات والموردين والقيمة الإجمالية</p>
+        <div class="fa-report-meta"><span>تاريخ التقرير: ${reportDate}</span><span>عدد بطاقات الأصول: ${formatMoney(filteredAssets.length)}</span><span>إجمالي الوحدات: ${formatMoney(totalQuantity)}</span></div>
+      </div>
+      <table class="fa-preview-table" dir="rtl">
+        <thead><tr>
+          <th>م</th><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الكمية</th><th>نوع الوحدة</th><th>سعر الوحدة (ر.ي)</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th>
+        </tr></thead>
+        <tbody>${rows || '<tr><td colspan="13">لا توجد أصول مطابقة لمعايير البحث والتصفية</td></tr>'}</tbody>
+        <tfoot><tr><th colspan="4">الإجمالي العام</th><th>${formatMoney(totalQuantity)}</th><th>—</th><th>—</th><th>${formatMoney(totalAmount)} ر.ي</th><th colspan="5">عدد البطاقات: ${formatMoney(filteredAssets.length)}</th></tr></tfoot>
+      </table>
+      <div class="fa-report-signatures"><span>إعداد: ....................................</span><span>مراجعة: ....................................</span><span>اعتماد: ....................................</span></div>
+    `;
+    const preopenedWindow = window.open("", "_blank");
+    if (!preopenedWindow) {
+      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
+      return;
+    }
+    const opened = openBrowserPrintPreview({
+      title: "تقرير سجل الأصول الثابتة",
+      tableHtml,
+      contentCss: reportDocumentCss,
+      finalCss: `
+        #tableContainer { max-width: 100% !important; margin: 0 auto !important; padding: 16px 20px 24px !important; background: #fff !important; border-top: 7px solid #174c68 !important; }
+        .fa-report-heading { margin: 0 0 18px; padding: 0 0 14px; text-align: center; border-bottom: 3px double #b18a3d; color: #17364b; }
+        .fa-report-brand { font-family: "Cairo",sans-serif; font-size: 20px; font-weight: 950; color: #174c68; }
+        .fa-report-kicker { margin-top: 2px; font-size: 12px; font-weight: 800; color: #8b6b2e; }
+        .fa-report-heading h1 { margin: 9px 0 4px; font-family: "Cairo",sans-serif; font-size: 23px; font-weight: 950; color: #123d57; }
+        .fa-report-heading p { font-size: 12px; font-weight: 700; color: #526b7b; }
+        .fa-report-meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:13px; padding:8px 11px; border:1px solid #c7d9e2; border-radius:7px; background:#f0f6f9; font-size:11px; font-weight:850; }
+        .fa-preview-table { width:100%; border-collapse:collapse; table-layout:auto; font-size:10px; }
+        .fa-preview-table th { padding:8px 5px; border:1px solid #42677b; background:#174c68 !important; color:#fff !important; font-family:"Cairo",sans-serif; font-weight:900; text-align:center; vertical-align:middle; }
+        .fa-preview-table td { padding:7px 5px; border:1px solid #b9cbd4; color:#203e50; font-weight:750; text-align:center; vertical-align:middle; }
+        .fa-preview-table tbody tr:nth-child(even) { background:#f1f6f8 !important; }
+        .fa-preview-table .asset-name-cell { min-width:120px; text-align:right; font-weight:900; }
+        .fa-preview-table .total-cell { background:#eaf2f7 !important; color:#103f5a; font-weight:950; }
+        .fa-preview-table tfoot th { background:#e4edf2 !important; color:#123e57 !important; border:1px solid #42677b; font-weight:950; }
+        .fa-report-signatures { display:flex; justify-content:space-between; gap:18px; margin-top:38px; color:#203e50; font-size:11px; font-weight:850; }
+        @media screen { #tableContainer { min-height:calc(100vh - 100px); } }
+        @media print { #tableContainer { border-top-width:5px !important; padding:8mm 5mm !important; } .fa-preview-table { font-size:8.5px !important; } .fa-preview-table th,.fa-preview-table td { padding:5px 3px !important; } .fa-report-signatures { break-inside:avoid; } }
+      `,
+      defaultOrientation: "landscape",
+      defaultPageSize: "A4",
+      defaultMarginMm: 8,
+      fitToContent: true,
+      preopenedWindow,
+    });
+    if (!opened) {
+      try { preopenedWindow.close(); } catch {}
+      toast.error("تعذر تجهيز معاينة التقرير.");
+    }
   };
 
   const openMovement = (asset: FixedAsset, type: "handover" | "transfer") => {
@@ -264,7 +356,7 @@ export default function FixedAssetsTab() {
             <p className="text-xs font-semibold text-slate-500">حصر ممتلكات المجلس ومتابعة مواقعها وعهدتها وحالتها</p>
           </div>
         </div>
-        <div className="fa-action-grid"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
+        <div className="fa-action-grid"><button type="button" className="fa-secondary-button" onClick={openPrintPreview}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
       </section>
 
       <section className="fa-summary-grid">
@@ -304,16 +396,19 @@ export default function FixedAssetsTab() {
         ) : (
           <div className="overflow-x-auto">
             <table className="fa-assets-table w-full min-w-[980px]">
-              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>التصنيف</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>القيمة (ر.ي)</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>نوع الوحدة</th><th>التصنيف</th><th>سعر الوحدة</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
               <tbody>{filteredAssets.map((asset) => (
                 <tr key={asset.id}>
                   <td className="font-black" dir="ltr">{asset.code}</td>
                   <td><div className="font-black text-slate-900">{asset.name}</div>{asset.serialNumber && <div className="text-[11px] text-slate-500" dir="ltr">{asset.serialNumber}</div>}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetQuantity(asset))}</td>
+                  <td>{asset.unitType || "قطعة"}</td>
                   <td>{categoryLabel(asset.category)}</td>
+                  <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetUnitPrice(asset))}</td>
                   <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
                   <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
-                  <td className="font-black tabular-nums" dir="ltr">{formatMoney(asset.acquisitionValue)}</td>
+                  <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetTotal(asset))}</td>
+                  <td>{asset.supplierName || "—"}</td>
                   <td><StatusPill status={asset.status} /></td>
                   <td><div className="fa-row-action-grid">
                     <button type="button" className="fa-icon-button" title="تعديل البطاقة" onClick={() => openEditForm(asset)}><Pencil className="h-4 w-4" /></button>
@@ -345,6 +440,7 @@ export default function FixedAssetsTab() {
                   <Field label="الرقم التسلسلي / رقم المصنع"><input value={form.serialNumber} onChange={(event) => updateField("serialNumber", event.target.value)} dir="ltr" placeholder="Serial / Model" /></Field>
                   <Field label="حالة الأصل"><select value={form.status} onChange={(event) => updateField("status", event.target.value)}>{STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="الكمية / عدد الوحدات *"><input required type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={(event) => updateField("quantity", Number(event.target.value))} /></Field>
+                  <Field label="نوع الوحدة"><select value={form.unitType || "قطعة"} onChange={(event) => updateField("unitType", event.target.value)}>{["قطعة","جهاز","مجموعة","طقم","صندوق","متر","لتر","كيلوجرام","أخرى"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></Field>
                 </div>
               </div>
               <div className="fa-form-section">
@@ -352,8 +448,10 @@ export default function FixedAssetsTab() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label="تاريخ الشراء / التملك / الحصر"><input type="date" value={form.acquisitionDate} onChange={(event) => updateField("acquisitionDate", event.target.value)} /></Field>
                   <Field label="مصدر التملك"><select value={form.acquisitionType} onChange={(event) => updateField("acquisitionType", event.target.value)}>{ACQUISITION_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-                  <Field label="القيمة بالريال اليمني"><input type="number" min="0" step="1" inputMode="numeric" value={form.acquisitionValue} onChange={(event) => updateField("acquisitionValue", Number(event.target.value))} /></Field>
+                  <Field label="سعر الوحدة بالريال اليمني"><input type="number" min="0" step="1" inputMode="numeric" value={form.unitPrice ?? 0} onChange={(event) => updateField("unitPrice", Number(event.target.value))} /></Field>
+                  <Field label="الإجمالي (الكمية × سعر الوحدة)"><input type="text" readOnly value={formatMoney((Number(form.quantity) || 0) * (Number(form.unitPrice) || 0)) + " ر.ي"} /></Field>
                   <Field label="مصدر القيمة"><select value={form.valueBasis} onChange={(event) => updateField("valueBasis", event.target.value)}>{VALUE_BASES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
+                  <Field label="اسم المورد"><input value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
                   <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
                 </div>
                 <p className="fa-hint">عند إثبات أصل قديم دون فاتورة، اختر «حصر أصل موجود» وحدد القيمة التقديرية أو اتركها غير محددة. لا ينشأ عن ذلك قيد شراء تلقائي.</p>
