@@ -128,7 +128,7 @@ export default function FixedAssetsTab() {
       .filter((asset) => statusFilter === "all" || asset.status === statusFilter)
       .filter((asset) => !query || [
         asset.code, asset.name, asset.serialNumber, asset.department,
-        asset.section, asset.location, asset.custodian,
+        asset.section, asset.location, asset.custodian, asset.supplierName,
       ].some((value) => String(value || "").toLowerCase().includes(query)))
       .sort((a, b) => a.code.localeCompare(b.code, "en"));
   }, [assets, search, categoryFilter, statusFilter]);
@@ -197,9 +197,10 @@ export default function FixedAssetsTab() {
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
       "الكمية": assetQuantity(asset), "نوع الوحدة": asset.unitType || "قطعة",
       "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset),
-      "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
+      "اسم المورد": asset.supplierName || "", "الرقم التسلسلي": asset.serialNumber,
+      "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
-      "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "نوع الوحدة": asset.unitType || "قطعة", "اسم المورد": asset.supplierName || "", "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
+      "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
       "الإدارة": asset.department, "القسم": asset.section, "الموقع": asset.location,
       "المسؤول عن العهدة": asset.custodian, "الحالة": statusLabel(asset.status), "المستند": asset.sourceDocument, "ملاحظات": asset.notes,
     }));
@@ -395,7 +396,7 @@ export default function FixedAssetsTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="fa-assets-table w-full min-w-[980px]">
+            <table className="fa-assets-table w-full min-w-[1380px]">
               <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>نوع الوحدة</th><th>التصنيف</th><th>سعر الوحدة</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
               <tbody>{filteredAssets.map((asset) => (
                 <tr key={asset.id}>
@@ -405,10 +406,10 @@ export default function FixedAssetsTab() {
                   <td>{asset.unitType || "قطعة"}</td>
                   <td>{categoryLabel(asset.category)}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetUnitPrice(asset))}</td>
-                  <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
-                  <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetTotal(asset))}</td>
                   <td>{asset.supplierName || "—"}</td>
+                  <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
+                  <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
                   <td><StatusPill status={asset.status} /></td>
                   <td><div className="fa-row-action-grid">
                     <button type="button" className="fa-icon-button" title="تعديل البطاقة" onClick={() => openEditForm(asset)}><Pencil className="h-4 w-4" /></button>
