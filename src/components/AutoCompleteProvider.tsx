@@ -44,6 +44,7 @@ const GROUP_KEYS: Record<FieldGroup, string[]> = {
 
 const normalize = (value: string) =>
   value.toLocaleLowerCase("ar").normalize("NFKC").replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
     .replace(/[ـ\s_\-./\\:؛،*]+/g, "").trim();
 
 function getFieldCaption(element: HTMLInputElement | HTMLTextAreaElement): string {
