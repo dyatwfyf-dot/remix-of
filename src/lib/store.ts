@@ -118,7 +118,7 @@ export type FixedAssetAcquisitionType = "purchase" | "donation" | "grant" | "tra
 export type FixedAssetValueBasis = "invoice" | "estimated" | "unknown";
 export type FixedAsset = {
   id: string; code: string; name: string; category: string; serialNumber: string;
-  acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; acquisitionValue: number;
+  acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; quantity: number; acquisitionValue: number;
   valueBasis: FixedAssetValueBasis; sourceDocument: string; department: string; section: string;
   location: string; custodian: string; status: FixedAssetStatus; notes: string;
   createdAt: string; updatedAt: string;
@@ -838,6 +838,7 @@ export const useStore = create<State>()(
           ...asset, id: uid(),
           code: asset.code?.trim() || `FA-${String(get().fixedAssets.length + 1).padStart(6, "0")}`,
           name: asset.name.trim(),
+          quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
           acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
           createdAt: today, updatedAt: today,
         };
@@ -860,6 +861,9 @@ export const useStore = create<State>()(
           const next: FixedAsset = {
             ...current, ...changes,
             name: changes.name !== undefined ? changes.name.trim() : current.name,
+            quantity: changes.quantity !== undefined
+              ? Math.max(1, Math.floor(Number(changes.quantity) || 1))
+              : Math.max(1, Math.floor(Number(current.quantity) || 1)),
             acquisitionValue: changes.acquisitionValue !== undefined
               ? Math.max(0, Number(changes.acquisitionValue) || 0)
               : current.acquisitionValue,
@@ -1003,6 +1007,7 @@ export const useStore = create<State>()(
                       ...asset,
                       id: asset.id || uid(),
                       code: asset.code || `FA-IMPORT-${uid().slice(0, 6).toUpperCase()}`,
+                      quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
                       acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
                       createdAt: asset.createdAt || getToday(),
                       updatedAt: asset.updatedAt || getToday(),

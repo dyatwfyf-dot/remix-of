@@ -39,13 +39,14 @@ const VALUE_BASES = [
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "", category: "furniture", serialNumber: "", acquisitionDate: today(),
-  acquisitionType: "inventory", acquisitionValue: 0, valueBasis: "unknown",
+  acquisitionType: "inventory", quantity: 1, acquisitionValue: 0, valueBasis: "unknown",
   sourceDocument: "", department: "", section: "", location: "", custodian: "",
   status: "active", notes: "",
 });
 const formFromAsset = (asset: FixedAsset): NewFixedAsset => ({
   code: asset.code, name: asset.name, category: asset.category, serialNumber: asset.serialNumber,
   acquisitionDate: asset.acquisitionDate, acquisitionType: asset.acquisitionType,
+  quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
   acquisitionValue: asset.acquisitionValue, valueBasis: asset.valueBasis,
   sourceDocument: asset.sourceDocument, department: asset.department, section: asset.section,
   location: asset.location, custodian: asset.custodian, status: asset.status, notes: asset.notes,
@@ -53,6 +54,7 @@ const formFromAsset = (asset: FixedAsset): NewFixedAsset => ({
 const categoryLabel = (value: string) => CATEGORIES.find((item) => item.value === value)?.label || "أخرى";
 const statusLabel = (value: FixedAssetStatus) => STATUSES.find((item) => item.value === value)?.label || value;
 const formatMoney = (value: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
+const assetQuantity = (asset: Pick<FixedAsset, "quantity">) => Math.max(1, Math.floor(Number(asset.quantity) || 1));
 const formatDate = (value: string) => {
   if (!value) return "غير محدد";
   const date = new Date(value);
@@ -126,9 +128,11 @@ export default function FixedAssetsTab() {
 
   const totalValue = assets.reduce((sum, asset) => asset.status === "disposed"
     ? sum : sum + (Number(asset.acquisitionValue) || 0), 0);
-  const activeCount = assets.filter((asset) => asset.status === "active").length;
-  const needsAttention = assets.filter((asset) =>
-    ["maintenance", "damaged", "out-of-service", "missing"].includes(asset.status)).length;
+  const totalAssetCount = assets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
+  const filteredAssetCount = filteredAssets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
+  const activeCount = assets.reduce((sum, asset) => sum + (asset.status === "active" ? assetQuantity(asset) : 0), 0);
+  const needsAttention = assets.reduce((sum, asset) =>
+    sum + (["maintenance", "damaged", "out-of-service", "missing"].includes(asset.status) ? assetQuantity(asset) : 0), 0);
 
   const openNewForm = () => {
     setEditingAsset(null);
@@ -157,9 +161,15 @@ export default function FixedAssetsTab() {
       toast.error("قيمة الأصل لا يمكن أن تكون سالبة.");
       return;
     }
+    const quantity = Math.floor(Number(form.quantity));
+    if (!Number.isFinite(quantity) || quantity < 1) {
+      toast.error("يرجى إدخال كمية صحيحة لا تقل عن 1.");
+      return;
+    }
     const normalized = {
       ...form,
       name: form.name.trim(),
+      quantity,
       acquisitionValue: Math.max(0, Number(form.acquisitionValue) || 0),
     };
     if (editingAsset) {
@@ -175,17 +185,21 @@ export default function FixedAssetsTab() {
   const exportToExcel = () => {
     const rows = filteredAssets.map((asset) => ({
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
+      "الكمية / عدد الوحدات": assetQuantity(asset),
       "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
       "القيمة (ر.ي)": Number(asset.acquisitionValue) || 0, "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
       "الإدارة": asset.department, "القسم": asset.section, "الموقع": asset.location,
       "المسؤول عن العهدة": asset.custodian, "الحالة": statusLabel(asset.status), "المستند": asset.sourceDocument, "ملاحظات": asset.notes,
     }));
-    const eventRows = events.filter((event) => filteredAssets.some((asset) => asset.id === event.assetId)).map((event) => ({
-      "رقم الأصل": filteredAssets.find((asset) => asset.id === event.assetId)?.code || "",
-      "التاريخ": event.date, "نوع الحركة": event.type, "بيان الحركة": event.summary,
-      "رقم المحضر": event.referenceNumber || "", "التفاصيل": event.notes || "",
-    }));
+    const eventRows = events.filter((event) => filteredAssets.some((asset) => asset.id === event.assetId)).map((event) => {
+      const asset = filteredAssets.find((item) => item.id === event.assetId);
+      return {
+        "رقم الأصل": asset?.code || "", "الكمية / عدد الوحدات": asset ? assetQuantity(asset) : 1,
+        "التاريخ": event.date, "نوع الحركة": event.type, "بيان الحركة": event.summary,
+        "رقم المحضر": event.referenceNumber || "", "التفاصيل": event.notes || "",
+      };
+    });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "سجل الأصول");
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(eventRows), "حركة الأصول");
@@ -254,9 +268,9 @@ export default function FixedAssetsTab() {
       </section>
 
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <article className="fa-summary-card"><span>إجمالي الأصول المسجلة</span><strong>{formatMoney(assets.length)}</strong><Package className="h-5 w-5" /></article>
-        <article className="fa-summary-card"><span>الأصول النشطة</span><strong>{formatMoney(activeCount)}</strong><ClipboardCheck className="h-5 w-5" /></article>
-        <article className="fa-summary-card"><span>تحتاج متابعة</span><strong>{formatMoney(needsAttention)}</strong><Wrench className="h-5 w-5" /></article>
+        <article className="fa-summary-card"><span>إجمالي الوحدات المسجلة</span><strong>{formatMoney(totalAssetCount)}</strong><Package className="h-5 w-5" /></article>
+        <article className="fa-summary-card"><span>الوحدات النشطة</span><strong>{formatMoney(activeCount)}</strong><ClipboardCheck className="h-5 w-5" /></article>
+        <article className="fa-summary-card"><span>وحدات تحتاج متابعة</span><strong>{formatMoney(needsAttention)}</strong><Wrench className="h-5 w-5" /></article>
         <article className="fa-summary-card"><span>إجمالي القيمة المسجلة</span><strong>{formatMoney(totalValue)}</strong><span className="fa-summary-currency">ر.ي</span></article>
       </section>
 
@@ -277,7 +291,7 @@ export default function FixedAssetsTab() {
 
       <section className="fa-table-panel fa-print-area">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-3 sm:px-4">
-          <div><h3 className="font-black text-slate-900">بطاقات الأصول</h3><p className="text-xs font-semibold text-slate-500">المعروض {filteredAssets.length} من {assets.length}</p></div>
+          <div><h3 className="font-black text-slate-900">بطاقات الأصول</h3><p className="text-xs font-semibold text-slate-500">المعروض {filteredAssets.length} بطاقة تضم {formatMoney(filteredAssetCount)} من {formatMoney(totalAssetCount)} وحدة</p></div>
           <span className="text-xs font-bold text-slate-500">لا يُحذف الأصل المعتمد؛ بل تُحدّث حالته إلى مستبعد أو مفقود</span>
         </div>
         {filteredAssets.length === 0 ? (
@@ -290,11 +304,12 @@ export default function FixedAssetsTab() {
         ) : (
           <div className="overflow-x-auto">
             <table className="fa-assets-table w-full min-w-[980px]">
-              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>القيمة (ر.ي)</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+              <thead><tr><th>رقم الأصل</th><th>اسم الأصل</th><th>الكمية</th><th>التصنيف</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>القيمة (ر.ي)</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
               <tbody>{filteredAssets.map((asset) => (
                 <tr key={asset.id}>
                   <td className="font-black" dir="ltr">{asset.code}</td>
                   <td><div className="font-black text-slate-900">{asset.name}</div>{asset.serialNumber && <div className="text-[11px] text-slate-500" dir="ltr">{asset.serialNumber}</div>}</td>
+                  <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetQuantity(asset))}</td>
                   <td>{categoryLabel(asset.category)}</td>
                   <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
                   <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
@@ -329,6 +344,7 @@ export default function FixedAssetsTab() {
                   <Field label="تصنيف الأصل"><select value={form.category} onChange={(event) => updateField("category", event.target.value)}>{CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="الرقم التسلسلي / رقم المصنع"><input value={form.serialNumber} onChange={(event) => updateField("serialNumber", event.target.value)} dir="ltr" placeholder="Serial / Model" /></Field>
                   <Field label="حالة الأصل"><select value={form.status} onChange={(event) => updateField("status", event.target.value)}>{STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
+                  <Field label="الكمية / عدد الوحدات *"><input required type="number" min="1" step="1" inputMode="numeric" value={form.quantity} onChange={(event) => updateField("quantity", Number(event.target.value))} /></Field>
                 </div>
               </div>
               <div className="fa-form-section">
@@ -399,7 +415,7 @@ export default function FixedAssetsTab() {
         <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLabelAsset(null); }}>
           <section className="fa-modal fa-label-modal" role="dialog" aria-modal="true" aria-labelledby="fa-label-title">
             <header className="fa-modal-header"><div><h3 id="fa-label-title">بطاقة تعريف الأصل</h3><p>{labelAsset.code}</p></div><button type="button" className="fa-icon-button fa-close-button" onClick={() => setLabelAsset(null)} aria-label="إغلاق"><X className="h-5 w-5" /></button></header>
-            <div className="fa-modal-body"><div className="fa-asset-label" dir="rtl"><strong>المجلس الطبي</strong><h3>{labelAsset.name}</h3><p>رقم الأصل: <b>{labelAsset.code}</b></p><Code39Barcode value={labelAsset.code} /><small>يُستخدم رقم الأصل للبحث والتتبع في السجل</small></div></div>
+            <div className="fa-modal-body"><div className="fa-asset-label" dir="rtl"><strong>المجلس الطبي</strong><h3>{labelAsset.name}</h3><p>رقم الأصل: <b>{labelAsset.code}</b></p><p>الكمية: <b>{formatMoney(assetQuantity(labelAsset))}</b></p><Code39Barcode value={labelAsset.code} /><small>يُستخدم رقم الأصل للبحث والتتبع في السجل</small></div></div>
             <footer className="fa-modal-footer"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة البطاقة</button><button type="button" className="fa-primary-button" onClick={() => setLabelAsset(null)}>إغلاق</button></footer>
           </section>
         </div>
