@@ -264,26 +264,26 @@ export default function FixedAssetsTab() {
             <p className="text-xs font-semibold text-slate-500">حصر ممتلكات المجلس ومتابعة مواقعها وعهدتها وحالتها</p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
+        <div className="fa-action-grid"><button type="button" className="fa-secondary-button" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
       </section>
 
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="fa-summary-grid">
         <article className="fa-summary-card"><span>إجمالي الوحدات المسجلة</span><strong>{formatMoney(totalAssetCount)}</strong><Package className="h-5 w-5" /></article>
         <article className="fa-summary-card"><span>الوحدات النشطة</span><strong>{formatMoney(activeCount)}</strong><ClipboardCheck className="h-5 w-5" /></article>
         <article className="fa-summary-card"><span>وحدات تحتاج متابعة</span><strong>{formatMoney(needsAttention)}</strong><Wrench className="h-5 w-5" /></article>
         <article className="fa-summary-card"><span>إجمالي القيمة المسجلة</span><strong>{formatMoney(totalValue)}</strong><span className="fa-summary-currency">ر.ي</span></article>
       </section>
 
-      <section className="fa-filter-panel flex flex-col gap-2 p-3 sm:flex-row">
-        <label className="fa-search-field min-w-0 flex-1">
+      <section className="fa-filter-panel fa-filter-grid p-3">
+        <label className="fa-search-field">
           <Search className="h-4 w-4 shrink-0" />
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="ابحث برقم الأصل أو اسمه أو الموظف أو الموقع..." />
         </label>
-        <select className="fa-select sm:w-52" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+        <select className="fa-select" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
           <option value="all">جميع التصنيفات</option>
           {CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
-        <select className="fa-select sm:w-52" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+        <select className="fa-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
           <option value="all">جميع الحالات</option>
           {STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
@@ -315,7 +315,7 @@ export default function FixedAssetsTab() {
                   <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(asset.acquisitionValue)}</td>
                   <td><StatusPill status={asset.status} /></td>
-                  <td><div className="flex items-center justify-center gap-1">
+                  <td><div className="fa-row-action-grid">
                     <button type="button" className="fa-icon-button" title="تعديل البطاقة" onClick={() => openEditForm(asset)}><Pencil className="h-4 w-4" /></button>
                     <button type="button" className="fa-icon-button" title="تسليم العهدة" onClick={() => openMovement(asset, "handover")}><UserRound className="h-4 w-4" /></button>
                     <button type="button" className="fa-icon-button" title="نقل الأصل" onClick={() => openMovement(asset, "transfer")}><ArrowLeftRight className="h-4 w-4" /></button>
@@ -354,7 +354,7 @@ export default function FixedAssetsTab() {
                   <Field label="مصدر التملك"><select value={form.acquisitionType} onChange={(event) => updateField("acquisitionType", event.target.value)}>{ACQUISITION_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
                   <Field label="القيمة بالريال اليمني"><input type="number" min="0" step="1" inputMode="numeric" value={form.acquisitionValue} onChange={(event) => updateField("acquisitionValue", Number(event.target.value))} /></Field>
                   <Field label="مصدر القيمة"><select value={form.valueBasis} onChange={(event) => updateField("valueBasis", event.target.value)}>{VALUE_BASES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-                  <Field label="رقم الفاتورة / محضر الحصر / المستند" className="sm:col-span-2"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
+                  <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
                 </div>
                 <p className="fa-hint">عند إثبات أصل قديم دون فاتورة، اختر «حصر أصل موجود» وحدد القيمة التقديرية أو اتركها غير محددة. لا ينشأ عن ذلك قيد شراء تلقائي.</p>
               </div>
@@ -429,7 +429,7 @@ export default function FixedAssetsTab() {
               <button type="button" className="fa-icon-button fa-close-button" onClick={() => setHistoryAsset(null)} aria-label="إغلاق"><X className="h-5 w-5" /></button>
             </header>
             <div className="fa-history-body">
-              <div className="grid grid-cols-1 gap-2 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-3">
+              <div className="fa-history-meta-grid">
                 <span><UserRound className="ml-1 inline h-3.5 w-3.5" /> {historyAsset.custodian || "لا يوجد مسؤول محدد"}</span>
                 <span><Building2 className="ml-1 inline h-3.5 w-3.5" /> {historyAsset.department || "لا توجد إدارة محددة"}</span>
                 <span><MapPin className="ml-1 inline h-3.5 w-3.5" /> {historyAsset.location || "لا يوجد موقع محدد"}</span>
