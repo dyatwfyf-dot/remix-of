@@ -285,6 +285,8 @@
 .fa-asset-label small { display:block; margin-top:8px; color:#647b89; font-size:10px; }
 .fa-code39 { display:block; width:100%; height:66px; margin:12px auto 4px; }
 .fa-print-document { display:none; }
+.fa-minutes-preview-note { display:flex; align-items:flex-start; gap:9px; padding:11px 13px; border:1px solid #c5d6df; border-right:4px solid #b18a3d; border-radius:9px; background:linear-gradient(120deg,#f7fafb,#f5f0e4); color:#31566b; font-size:12px; font-weight:800; line-height:1.8; }
+.fa-minutes-preview-note svg { flex:0 0 auto; margin-top:2px; color:#9a783b; }
 .fa-signature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px 18px; margin-top:48px; font-weight:800; }
 .fa-summary-grid, .fa-filter-grid, .fa-history-meta-grid {
   display:grid;
