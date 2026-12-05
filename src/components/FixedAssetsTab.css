@@ -276,3 +276,34 @@
 @media (prefers-reduced-motion: reduce) {
   .fixed-assets-tab *, .fixed-assets-tab *::before, .fixed-assets-tab *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+.fa-excel-button { display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:7px; border:1px solid #28734f; border-radius:12px; padding:8px 14px; background:linear-gradient(155deg,#66bd8d,#238354 55%,#145d3b); color:#fff; font-size:12px; font-weight:900; box-shadow:0 4px 0 #104b30,0 7px 13px rgb(20 90 55 / 18%),inset 0 1px 1px rgb(255 255 255 / 40%); cursor:pointer; }
+.fa-excel-button:active { transform:translateY(2px); box-shadow:0 1px 0 #104b30; }
+.fa-asset-label { max-width:420px; margin:auto; border:2px solid #173e59; border-radius:12px; padding:22px; text-align:center; background:#fff; color:#173e59; }
+.fa-asset-label > strong { font-size:14px; font-weight:950; }
+.fa-asset-label h3 { margin:12px 0 8px; font-size:19px; font-weight:950; }
+.fa-asset-label p { font-size:13px; }
+.fa-asset-label small { display:block; margin-top:8px; color:#647b89; font-size:10px; }
+.fa-code39 { display:block; width:100%; height:66px; margin:12px auto 4px; }
+.fa-print-document { display:none; }
+.fa-signature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px 18px; margin-top:48px; font-weight:800; }
+@media print {
+  @page { size:A4 portrait; margin:12mm; }
+  body * { visibility:hidden !important; }
+  .fa-print-area, .fa-print-area * { visibility:visible !important; }
+  .fa-page-heading, .fa-page-heading * { visibility:visible !important; }
+  .fa-page-heading { position:absolute !important; top:0; right:0; left:0; padding:0 0 8px !important; border:0 !important; box-shadow:none !important; }
+  .fa-print-area { position:absolute !important; top:24mm !important; inset-inline:0 !important; width:100% !important; overflow:visible !important; border:0 !important; box-shadow:none !important; }
+  .fa-print-area .overflow-x-auto { overflow:visible !important; }
+  .fa-assets-table { min-width:0 !important; width:100% !important; font-size:8pt !important; }
+  .fa-assets-table th,.fa-assets-table td { padding:5px 3px !important; color:#111 !important; border:1px solid #555 !important; }
+  .fa-assets-table th { position:static !important; background:#e8eef2 !important; }
+  .fa-assets-table td:last-child,.fa-assets-table th:last-child { display:none !important; }
+  .fa-print-document { display:block !important; visibility:visible !important; position:absolute !important; top:0; right:0; left:0; padding:12mm; color:#111; background:#fff; font-size:12pt; line-height:2; }
+  .fa-print-document * { visibility:visible !important; }
+  body:has(.fa-print-document) .fa-print-area { display:none !important; }
+  body:has(.fa-print-document) .fa-print-document { display:block !important; }
+  body:has(.fa-asset-label) .fa-asset-label, body:has(.fa-asset-label) .fa-asset-label * { visibility:visible !important; }
+  body:has(.fa-asset-label) .fa-asset-label { position:absolute !important; top:20mm; left:50%; transform:translateX(-50%); width:100mm; max-width:none; }
+  body:has(.fa-asset-label) .fa-print-area { display:none !important; }
+  body:has(.fa-asset-label) .fa-print-document { display:none !important; }
+}

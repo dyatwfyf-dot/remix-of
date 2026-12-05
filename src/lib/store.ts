@@ -126,8 +126,8 @@ export type FixedAsset = {
 export type NewFixedAsset = Omit<FixedAsset, "id" | "code" | "createdAt" | "updatedAt"> & { code?: string };
 export type FixedAssetEvent = {
   id: string; assetId: string;
-  type: "created" | "updated" | "custody-change" | "status-change" | "inventory" | "maintenance" | "disposed";
-  date: string; summary: string; notes: string;
+  type: "created" | "updated" | "custody-change" | "status-change" | "inventory" | "maintenance" | "disposed" | "handover" | "transfer";
+  date: string; summary: string; notes: string; referenceNumber?: string;
 };
 
 // ==========================================
