@@ -41,7 +41,7 @@ const VALUE_BASES = [
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "", category: "furniture", serialNumber: "", acquisitionDate: today(),
-  acquisitionType: "inventory", quantity: 1, unitType: "قطعة", unitPrice: 0, supplierName: "", purchaseMethod: "unspecified", checkNumber: "", acquisitionValue: 0, valueBasis: "unknown",
+  acquisitionType: "inventory", quantity: 1, unitType: "قطعة", unitPrice: 0, supplierName: "", supplierPhone: "", supplierAddress: "", purchaseMethod: "unspecified", checkNumber: "", cashCustodyHolder: "", creditDueDate: "", creditTerms: "", acquisitionValue: 0, valueBasis: "unknown",
   sourceDocument: "", department: "", section: "", location: "", custodian: "",
   status: "active", notes: "",
 });
@@ -51,8 +51,9 @@ const formFromAsset = (asset: FixedAsset): NewFixedAsset => ({
   quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
   unitType: asset.unitType || "قطعة",
   unitPrice: Number.isFinite(Number(asset.unitPrice)) && Number(asset.unitPrice) > 0 ? Number(asset.unitPrice) : (Number(asset.acquisitionValue) || 0) / Math.max(1, Math.floor(Number(asset.quantity) || 1)),
-  supplierName: asset.supplierName || "",
+  supplierName: asset.supplierName || "", supplierPhone: asset.supplierPhone || "", supplierAddress: asset.supplierAddress || "",
   purchaseMethod: asset.purchaseMethod || "unspecified", checkNumber: asset.checkNumber || "",
+  cashCustodyHolder: asset.cashCustodyHolder || "", creditDueDate: asset.creditDueDate || "", creditTerms: asset.creditTerms || "",
   acquisitionValue: asset.acquisitionValue, valueBasis: asset.valueBasis,
   sourceDocument: asset.sourceDocument, department: asset.department, section: asset.section,
   location: asset.location, custodian: asset.custodian, status: asset.status, notes: asset.notes,
@@ -174,6 +175,14 @@ export default function FixedAssetsTab() {
       toast.error("يرجى إدخال رقم الشيك البنكي.");
       return;
     }
+    if (form.purchaseMethod === "cash_custody" && !String(form.cashCustodyHolder || "").trim()) {
+      toast.error("يرجى إدخال اسم صاحب العهدة أو السلفة النقدية.");
+      return;
+    }
+    if (form.purchaseMethod === "credit" && !String(form.supplierName || "").trim()) {
+      toast.error("يرجى إدخال اسم المورد في حالة الشراء الآجل.");
+      return;
+    }
     const quantity = Math.floor(Number(form.quantity));
     if (!Number.isFinite(quantity) || quantity < 1) {
       toast.error("يرجى إدخال كمية صحيحة لا تقل عن 1.");
@@ -186,8 +195,13 @@ export default function FixedAssetsTab() {
       unitType: String(form.unitType || "قطعة").trim() || "قطعة",
       unitPrice: Math.max(0, Number(form.unitPrice) || 0),
       supplierName: String(form.supplierName || "").trim(),
+      supplierPhone: String(form.supplierPhone || "").trim(),
+      supplierAddress: String(form.supplierAddress || "").trim(),
       purchaseMethod: form.purchaseMethod || "unspecified",
       checkNumber: form.purchaseMethod === "bank_check" ? String(form.checkNumber || "").trim() : "",
+      cashCustodyHolder: form.purchaseMethod === "cash_custody" ? String(form.cashCustodyHolder || "").trim() : "",
+      creditDueDate: form.purchaseMethod === "credit" ? String(form.creditDueDate || "") : "",
+      creditTerms: form.purchaseMethod === "credit" ? String(form.creditTerms || "").trim() : "",
       acquisitionValue: Math.max(0, quantity * (Number(form.unitPrice) || 0)),
     };
     if (editingAsset) {
@@ -205,8 +219,12 @@ export default function FixedAssetsTab() {
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
       "الكمية": assetQuantity(asset), "نوع الوحدة": asset.unitType || "قطعة",
       "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset),
-      "اسم المورد": asset.supplierName || "", "طريقة الشراء / السداد": purchaseMethodLabel(asset.purchaseMethod),
-      "رقم الشيك": asset.purchaseMethod === "bank_check" ? asset.checkNumber || "" : "", "الرقم التسلسلي": asset.serialNumber,
+      "اسم المورد": asset.supplierName || "", "هاتف المورد": asset.supplierPhone || "", "عنوان المورد": asset.supplierAddress || "",
+      "طريقة الشراء / السداد": purchaseMethodLabel(asset.purchaseMethod),
+      "صاحب العهدة / السلفة": asset.purchaseMethod === "cash_custody" ? asset.cashCustodyHolder || "" : "",
+      "رقم الشيك": asset.purchaseMethod === "bank_check" ? asset.checkNumber || "" : "",
+      "تاريخ استحقاق الآجل": asset.purchaseMethod === "credit" ? asset.creditDueDate || "" : "",
+      "شروط / تفاصيل الآجل": asset.purchaseMethod === "credit" ? asset.creditTerms || "" : "", "الرقم التسلسلي": asset.serialNumber,
       "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
       "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
@@ -244,8 +262,8 @@ export default function FixedAssetsTab() {
         <td>${escapeHtml(asset.unitType || "قطعة")}</td>
         <td class="numeric-cell">${formatMoney(assetUnitPrice(asset))}</td>
         <td class="numeric-cell total-cell">${formatMoney(assetTotal(asset))}</td>
-        <td>${escapeHtml(asset.supplierName || "—")}</td>
-        <td>${escapeHtml(purchaseMethodLabel(asset.purchaseMethod))}</td>
+        <td>${escapeHtml([asset.supplierName, asset.supplierPhone, asset.supplierAddress].filter(Boolean).join(" — ") || "—")}</td>
+        <td>${escapeHtml([purchaseMethodLabel(asset.purchaseMethod), asset.purchaseMethod === "cash_custody" ? `صاحب العهدة: ${asset.cashCustodyHolder || "—"}` : "", asset.purchaseMethod === "credit" ? `استحقاق: ${asset.creditDueDate || "غير محدد"}؛ ${asset.creditTerms || ""}` : ""].filter(Boolean).join(" | "))}</td>
         <td>${escapeHtml(asset.purchaseMethod === "bank_check" ? asset.checkNumber || "—" : "—")}</td>
         <td>${escapeHtml([asset.department, asset.section].filter(Boolean).join(" / ") || "—")}</td>
         <td>${escapeHtml(asset.custodian || "—")}</td>
@@ -264,7 +282,7 @@ export default function FixedAssetsTab() {
       </div>
       <table class="fa-preview-table" dir="rtl">
         <thead><tr>
-          <th>م</th><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الكمية</th><th>نوع الوحدة</th><th>سعر الوحدة (ر.ي)</th><th>الإجمالي (ر.ي)</th><th>المورد</th><th>طريقة الشراء / السداد</th><th>رقم الشيك</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th>
+          <th>م</th><th>رقم الأصل</th><th>اسم الأصل</th><th>التصنيف</th><th>الكمية</th><th>نوع الوحدة</th><th>سعر الوحدة (ر.ي)</th><th>الإجمالي (ر.ي)</th><th>المورد وبيانات التواصل</th><th>طريقة السداد وتفاصيلها</th><th>رقم الشيك</th><th>الإدارة / القسم</th><th>المسؤول</th><th>الموقع</th><th>الحالة</th>
         </tr></thead>
         <tbody>${rows || '<tr><td colspan="15">لا توجد أصول مطابقة لمعايير البحث والتصفية</td></tr>'}</tbody>
         <tfoot><tr><th colspan="4">الإجمالي العام</th><th>${formatMoney(totalQuantity)}</th><th>—</th><th>—</th><th>${formatMoney(totalAmount)} ر.ي</th><th colspan="7">عدد البطاقات: ${formatMoney(filteredAssets.length)}</th></tr></tfoot>
@@ -418,8 +436,8 @@ export default function FixedAssetsTab() {
                   <td>{categoryLabel(asset.category)}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetUnitPrice(asset))}</td>
                   <td className="font-black tabular-nums" dir="ltr">{formatMoney(assetTotal(asset))}</td>
-                  <td>{asset.supplierName || "—"}</td>
-                  <td>{purchaseMethodLabel(asset.purchaseMethod)}</td>
+                  <td>{[asset.supplierName, asset.supplierPhone, asset.supplierAddress].filter(Boolean).join(" — ") || "—"}</td>
+                  <td>{purchaseMethodLabel(asset.purchaseMethod)}{asset.purchaseMethod === "cash_custody" && asset.cashCustodyHolder ? <div className="text-xs text-slate-600">صاحب العهدة: {asset.cashCustodyHolder}</div> : null}{asset.purchaseMethod === "credit" ? <div className="text-xs text-slate-600">{asset.creditDueDate ? `استحقاق: ${asset.creditDueDate}` : ""} {asset.creditTerms || ""}</div> : null}</td>
                   <td>{asset.purchaseMethod === "bank_check" ? asset.checkNumber || "—" : "—"}</td>
                   <td>{[asset.department, asset.section].filter(Boolean).join(" / ") || "—"}</td>
                   <td>{asset.custodian || "—"}</td><td>{asset.location || "—"}</td>
@@ -465,9 +483,18 @@ export default function FixedAssetsTab() {
                   <Field label="سعر الوحدة بالريال اليمني"><input type="number" min="0" step="1" inputMode="numeric" value={form.unitPrice ?? 0} onChange={(event) => updateField("unitPrice", Number(event.target.value))} /></Field>
                   <Field label="الإجمالي (الكمية × سعر الوحدة)"><input type="text" readOnly value={formatMoney((Number(form.quantity) || 0) * (Number(form.unitPrice) || 0)) + " ر.ي"} /></Field>
                   <Field label="مصدر القيمة"><select value={form.valueBasis} onChange={(event) => updateField("valueBasis", event.target.value)}>{VALUE_BASES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-                  <Field label="اسم المورد"><input value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
+                  <Field label={form.purchaseMethod === "credit" ? "اسم المورد *" : "اسم المورد"}><input required={form.purchaseMethod === "credit"} value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الموردة" /></Field>
+                  {form.purchaseMethod !== "credit" && <><Field label="هاتف المورد"><input value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field><Field label="عنوان المورد"><input value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field></>}
                   <Field label="طريقة الشراء / السداد"><select value={form.purchaseMethod || "unspecified"} onChange={(event) => updateField("purchaseMethod", event.target.value as NewFixedAsset["purchaseMethod"])}><option value="unspecified">حدد طريقة الشراء / السداد</option><option value="bank_check">شيك بنكي</option><option value="cash_custody">عهدة نقدية</option><option value="credit">آجل</option></select></Field>
                   {form.purchaseMethod === "bank_check" && <Field label="رقم الشيك البنكي *"><input required value={form.checkNumber || ""} onChange={(event) => updateField("checkNumber", event.target.value)} placeholder="أدخل رقم الشيك" dir="ltr" /></Field>}
+                  {form.purchaseMethod === "cash_custody" && <Field label="اسم صاحب العهدة / السلفة *"><input required value={form.cashCustodyHolder || ""} onChange={(event) => updateField("cashCustodyHolder", event.target.value)} placeholder="اسم الشخص الذي صُرفت من عهدته أو سلفته" /></Field>}
+                  {form.purchaseMethod === "credit" && <>
+                    <Field label="اسم المورد *"><input required value={form.supplierName || ""} onChange={(event) => updateField("supplierName", event.target.value)} placeholder="اسم المورد أو الجهة الدائنة" /></Field>
+                    <Field label="هاتف المورد"><input value={form.supplierPhone || ""} onChange={(event) => updateField("supplierPhone", event.target.value)} placeholder="رقم التواصل" dir="ltr" /></Field>
+                    <Field label="عنوان المورد"><input value={form.supplierAddress || ""} onChange={(event) => updateField("supplierAddress", event.target.value)} placeholder="عنوان المورد" /></Field>
+                    <Field label="تاريخ استحقاق المبلغ"><input type="date" value={form.creditDueDate || ""} onChange={(event) => updateField("creditDueDate", event.target.value)} /></Field>
+                    <Field label="شروط / تفاصيل الشراء الآجل" className="fa-field-full"><textarea rows={2} value={form.creditTerms || ""} onChange={(event) => updateField("creditTerms", event.target.value)} placeholder="مدة السداد، طريقة الاتفاق، تفاصيل الفاتورة أو أي ملاحظات" /></Field>
+                  </>}
                   <Field label="رقم الفاتورة / محضر الحصر / المستند" className="fa-field-full"><input value={form.sourceDocument} onChange={(event) => updateField("sourceDocument", event.target.value)} placeholder="رقم المستند أو مرجعه" /></Field>
                 </div>
                 <p className="fa-hint">عند إثبات أصل قديم دون فاتورة، اختر «حصر أصل موجود» وحدد القيمة التقديرية أو اتركها غير محددة. لا ينشأ عن ذلك قيد شراء تلقائي.</p>
