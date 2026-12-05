@@ -16,6 +16,7 @@ import {
   ContactRound,
   Plus,
   Bell,
+  Building2,
   X,
 } from "lucide-react";
 
@@ -30,6 +31,7 @@ const RevenueTab = memo(lazy(() => import("@/components/RevenueTab")));
 const ExpensesTab = memo(lazy(() => import("@/components/ExpensesTab")));
 const ReportsTab = memo(lazy(() => import("@/components/ReportsTab")));
 const AppTabs = memo(lazy(() => import("@/components/AppTabs")));
+const FixedAssetsTab = memo(lazy(() => import("@/components/FixedAssetsTab")));
 
 // استيراد وظائف الـ PWA
 import { canInstall, onInstallAvailability, promptInstall } from "@/lib/pwa";
@@ -77,7 +79,8 @@ type Tab =
   | "revenue"
   | "expenses-table"
   | "reports"
-  | "general-expenses-ledger";
+  | "general-expenses-ledger"
+  | "fixed-assets";
 
 type TabItem = {
   value: Tab;
@@ -170,6 +173,14 @@ const tabs: TabItem[] = [
     icon: <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6" />,
     activeClass: "bg-primary",
   },
+  {
+    value: "fixed-assets",
+    navTintClass: "bg-secondary border-border text-secondary-foreground",
+    label: "الأصول الثابتة",
+    shortLabel: "الأصول",
+    icon: <Building2 className="w-5 h-5 sm:w-6 sm:h-6" />,
+    activeClass: "bg-primary",
+  },
 ];
 
  // تحميل مكوّن التبويب مسبقاً عند الاقتراب من زرّه، حتى يبدأ تنزيل الشيفرة قبل النقر.
@@ -185,6 +196,7 @@ const tabPreloaders: Record<Tab, () => Promise<unknown>> = {
   "expenses-table": () => import("@/components/ExpensesTab"),
   reports: () => import("@/components/ReportsTab"),
   "general-expenses-ledger": () => import("@/components/AppTabs"),
+  "fixed-assets": () => import("@/components/FixedAssetsTab"),
 };
 
 const preloadedTabs = new Set<Tab>();
@@ -567,6 +579,11 @@ function Index() {
           {mountedTabs.has("general-expenses-ledger") && (
             <div style={{ display: activeTab === "general-expenses-ledger" ? "block" : "none" }} aria-hidden={activeTab !== "general-expenses-ledger"}>
               <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل سجل النفقات…</div>}><AppTabs /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("fixed-assets") && (
+            <div style={{ display: activeTab === "fixed-assets" ? "block" : "none" }} aria-hidden={activeTab !== "fixed-assets"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل سجل الأصول الثابتة…</div>}><FixedAssetsTab /></Suspense>
             </div>
           )}
           </>
