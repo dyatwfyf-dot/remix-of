@@ -199,7 +199,7 @@ export default function FixedAssetsTab() {
       "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "اسم المورد": asset.supplierName || "",
       "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
-      "القيمة (ر.ي)": Number(asset.acquisitionValue) || 0, "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
+      "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "نوع الوحدة": asset.unitType || "قطعة", "اسم المورد": asset.supplierName || "", "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
       "الإدارة": asset.department, "القسم": asset.section, "الموقع": asset.location,
       "المسؤول عن العهدة": asset.custodian, "الحالة": statusLabel(asset.status), "المستند": asset.sourceDocument, "ملاحظات": asset.notes,
     }));
