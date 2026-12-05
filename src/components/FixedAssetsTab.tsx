@@ -196,7 +196,7 @@ export default function FixedAssetsTab() {
     const rows = filteredAssets.map((asset) => ({
       "رقم الأصل": asset.code, "اسم الأصل": asset.name, "التصنيف": categoryLabel(asset.category),
       "الكمية": assetQuantity(asset), "نوع الوحدة": asset.unitType || "قطعة",
-      "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "اسم المورد": asset.supplierName || "",
+      "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset),
       "الرقم التسلسلي": asset.serialNumber, "تاريخ التملك": asset.acquisitionDate,
       "مصدر التملك": ACQUISITION_TYPES.find((item) => item.value === asset.acquisitionType)?.label || asset.acquisitionType,
       "سعر الوحدة (ر.ي)": assetUnitPrice(asset), "الإجمالي (ر.ي)": assetTotal(asset), "نوع الوحدة": asset.unitType || "قطعة", "اسم المورد": asset.supplierName || "", "مصدر القيمة": VALUE_BASES.find((item) => item.value === asset.valueBasis)?.label || asset.valueBasis,
