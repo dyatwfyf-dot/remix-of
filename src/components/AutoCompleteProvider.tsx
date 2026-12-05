@@ -149,7 +149,7 @@ function legacyValues(group: FieldGroup, caption: string): string[] {
 function isEligibleInput(element: EventTarget | null): element is HTMLInputElement {
   if (!(element instanceof HTMLInputElement)) return false;
   if (element.disabled || element.readOnly || element.hasAttribute("data-no-autocomplete")) return false;
-  return ["text", "search", "email", "tel", "url"].includes(element.type);
+  return ["text", "email", "tel", "url"].includes(element.type);
 }
 
 function isEligibleTextarea(element: EventTarget | null): element is HTMLTextAreaElement {
