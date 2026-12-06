@@ -1156,14 +1156,21 @@ export async function importFromExcel(
     const isAccount = ["الحساب الجاري", "الحسابات الجارية", "current account", "account ledger"].some((token) => n.includes(token));
     const isInstallments = ["قسط", "الأقساط", "الاقساط", "installment"].some((token) => n.includes(token));
     const isRevenue = ["ايراد", "إيراد", "موارد", "revenue"].some((token) => n.includes(token));
-    const isMonthly = ["كشف شهري", "كشف حساب شهري", "monthly statement"].some((token) => n.includes(token));
-    if (only === "hafiza") return isJournal || isAccount || isInstallments || isRevenue || isMonthly;
-    if (only === "account") return isJournal || isHafiza || isInstallments || isRevenue || isMonthly;
-    if (only === "journal") return isHafiza || isAccount || isInstallments || isRevenue;
-    if (only === "installments") return isJournal || isHafiza || isAccount || isRevenue || isMonthly;
-    if (only === "revenue") return isJournal || isHafiza || isAccount || isInstallments || isMonthly;
-    if (only === "monthly") return isJournal || isHafiza || isAccount || isInstallments || isRevenue;
-    return false;
+    // "كشف حساب شهري" عنوان ملتبس: قد يحتوي على بيانات الحساب الجاري،
+    // لذلك لا نستبعده مبكراً اعتماداً على الاسم وحده.
+    const isMonthly = ["كشف شهري", "monthly statement"].some((token) => n.includes(token));
+
+    // لا نتخطى الاسم إلا إذا دلّ على نوع واحد فقط غير النوع المطلوب.
+    // الأسماء المركبة/الملتبسة تظل خاضعة لفحص بنية الأعمدة للحفاظ على دقة الاستيراد.
+    const namedKinds: ImportKind[] = [];
+    if (isJournal) namedKinds.push("journal");
+    if (isHafiza) namedKinds.push("hafiza");
+    if (isAccount) namedKinds.push("account");
+    if (isInstallments) namedKinds.push("installments");
+    if (isRevenue) namedKinds.push("revenue");
+    if (isMonthly) namedKinds.push("monthly");
+
+    return namedKinds.length === 1 && namedKinds[0] !== only;
   };
 
   for (const name of wb.SheetNames) {
