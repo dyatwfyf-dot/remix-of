@@ -4,6 +4,8 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 import seedTrainees from "@/data/trainees.json";
 import seedInstallments from "@/data/installments.json";
 import seedTraineeFinancialDatabase from "@/data/traineeFinancialDatabase.json";
+import { INSTALLMENT_MONTHS } from "./installmentMonths";
+export { INSTALLMENT_MONTHS } from "./installmentMonths";
 
 // ==========================================
 // 1. تعريف الأنواع (Types)
@@ -11,21 +13,6 @@ import seedTraineeFinancialDatabase from "@/data/traineeFinancialDatabase.json";
 
 export type Trainee = { name: string; batch: string; specialty: string };
 export type TraineeFinancialRecord = Record<string, string | number>;
-
-export const INSTALLMENT_MONTHS = [
-  "يناير",
-  "فبراير",
-  "مارس",
-  "ابريل",
-  "مايو",
-  "يونيو",
-  "يوليو",
-  "اغسطس",
-  "سبتمبر",
-  "اكتوبر",
-  "نوفمبر",
-  "ديسمبر",
-] as const;
 
 // أول سنة مالية يدعمها النظام (السنة التي بدأ فيها التطبيق)
 export const FIRST_FISCAL_YEAR = 2026;

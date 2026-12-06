@@ -1,8 +1,11 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import type { ImportKind } from "@/lib/exportImport";
 import { importExcelInWorker } from "@/lib/excelImportWorkerClient";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 
 const LABELS: Record<ImportKind, string> = {
   hafiza: "حافظة",
@@ -15,11 +18,17 @@ const LABELS: Record<ImportKind, string> = {
 
 export default function ImportButton({ kind }: { kind: ImportKind }) {
   const ref = useRef<HTMLInputElement>(null);
+  const busy = useRef(false);
+  const [importing, setImporting] = useState(false);
   const importData = useStore((s) => s.importData);
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (busy.current) return;
+    busy.current = true;
+    setImporting(true);
+    const loadingToast = toast.loading("جارٍ قراءة ملف Excel…");
     try {
       const data = await importExcelInWorker(f, kind);
       let count = 0;
@@ -37,15 +46,22 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
       }
     } catch (err) {
       console.error(err);
-      toast.error("فشل قراءة الملف");
+      toast.error(excelImportErrorMessage(err));
+    } finally {
+      toast.dismiss(loadingToast);
+      busy.current = false;
+      setImporting(false);
+      if (ref.current) ref.current.value = "";
     }
-    if (ref.current) ref.current.value = "";
   };
 
   return (
-    <label className="px-3 py-1.5 border-2 border-primary text-White rounded-lg text-sm font-semibold cursor-pointer hover:bg-primary/5 inline-flex items-center gap-1">
-      استيراد Excel
-      <input ref={ref} type="file" accept=".xlsx,.xls" onChange={onFile} className="hidden" />
-    </label>
+    <span className="inline-flex">
+      <Button type="button" variant="outline" size="sm" disabled={importing} onClick={() => ref.current?.click()}>
+        <FileSpreadsheet aria-hidden="true" />
+        {importing ? "جارٍ الاستيراد…" : "استيراد Excel"}
+      </Button>
+      <input ref={ref} type="file" accept=".xlsx,.xls" onChange={onFile} disabled={importing} className="hidden" />
+    </span>
   );
 }

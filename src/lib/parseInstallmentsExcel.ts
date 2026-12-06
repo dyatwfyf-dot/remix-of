@@ -212,8 +212,16 @@ export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): 
     dense: false,
     sheetRows: MAX_INSTALLMENT_IMPORT_ROWS + 2,
   });
-  const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-  if (!worksheet) return [];
+  for (const sheetName of workbook.SheetNames) {
+    const worksheet = workbook.Sheets[sheetName];
+    if (!worksheet) continue;
+    const rows = parseInstallmentsSheet(worksheet, year);
+    if (rows.length) return rows;
+  }
+  throw new Error("لم يتم العثور على صفوف متدربين متوافقة في أوراق الملف؛ تأكد من وجود عمود الاسم وعناوين أشهر الأقساط.");
+}
+
+function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: 2025 | 2026): Installment[] {
   const months = year === 2025 ? MONTHS_2025 : MONTHS_2026;
   // تجاهل الامتداد الذي تضيفه التنسيقات/الخلايا الفارغة في !ref. نبني شبكة مضغوطة
   // من الخلايا ذات القيم الفعلية فقط، لذا لا تؤثر الأعمدة الفارغة أو المدمجة على الحد.
@@ -264,9 +272,7 @@ export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): 
     originalColumnIndices,
   );
   if (headerRowIndex < 0) {
-    throw new Error(
-      "لم يتم العثور على عناوين متوافقة؛ تأكد من وجود عمود الاسم وعناوين أشهر الأقساط.",
-    );
+    return [];
   }
   const headers = headersForRow(
     grid,

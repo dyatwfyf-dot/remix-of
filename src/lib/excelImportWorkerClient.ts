@@ -3,20 +3,13 @@ import type { ImportKind } from "./exportImport";
 import type { ExcelWorkerRequest } from "@/workers/excelImportWorker";
 import ExcelImportWorker from "../workers/excelImportWorker?worker";
 import { MAX_INSTALLMENT_IMPORT_BYTES } from "./installmentImportLimits";
+import { runExcelWithFallback, WorkerUnavailableError } from "./excelImportTransport";
 
 type WorkerSuccess<T> = { ok: true; data: T };
 type WorkerFailure = { ok: false; error: string };
 type WorkerResponse<T> = WorkerSuccess<T> | WorkerFailure;
 
 const WORKER_TIMEOUT_MS = 60_000;
-const MAX_MAIN_THREAD_FALLBACK_BYTES = 256 * 1024;
-
-class WorkerUnavailableError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "WorkerUnavailableError";
-  }
-}
 
 function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -44,7 +37,7 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
       finish(() =>
         reject(
           new Error(
-            "استغرق تحليل ملف الأقساط وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
+            "استغرق تحليل ملف Excel وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
           ),
         ),
       );
@@ -76,43 +69,18 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
   });
 }
 
-async function runWithFallback<T>(
+function runWithFallback<T>(
   file: File,
   request: (buffer: ArrayBuffer) => ExcelWorkerRequest,
   fallback: (buffer: ArrayBuffer) => Promise<T>,
   options: { maxFileBytes?: number; maxFallbackBytes?: number } = {},
 ): Promise<T> {
-  const maxFileBytes = options.maxFileBytes;
-  const maxFallbackBytes = options.maxFallbackBytes ?? MAX_MAIN_THREAD_FALLBACK_BYTES;
-  if (maxFileBytes !== undefined && file.size > maxFileBytes) {
-    throw new Error(
-      `حجم الملف يتجاوز الحد الآمن (${Math.round(maxFileBytes / (1024 * 1024))} ميجابايت). قسّم الملف ثم أعد الاستيراد.`,
-    );
-  }
-
-  // نقرأ الملف مرة واحدة فقط. لا نعيد تحميله كاملاً إلى الذاكرة عند فشل Worker.
-  const buffer = await file.arrayBuffer();
-  if (typeof Worker === "undefined") {
-    if (buffer.byteLength <= maxFallbackBytes) return fallback(buffer);
-    throw new Error("متصفح الجهاز لا يدعم عامل Excel اللازم لاستيراد هذا الملف بأمان.");
-  }
-
-  try {
-    return await runWorker<T>(request(buffer), buffer);
-  } catch (error) {
-    // لا نعيد تحليل الملفات الكبيرة على الخيط الرئيسي؛ ذلك كان يجمّد WebView.
-    // يسمح بالمسار التوافقي فقط عند فشل بدء Worker وللملفات الصغيرة جداً.
-    if (error instanceof WorkerUnavailableError && buffer.byteLength <= maxFallbackBytes) {
-      console.warn("[Excel] Worker unavailable; using bounded small-file fallback", error);
-      return fallback(buffer);
-    }
-    if (error instanceof WorkerUnavailableError) {
-      throw new Error(
-        "تعذر تشغيل محلل Excel بالخلفية. حدّث Android System WebView ثم أعد المحاولة.",
-      );
-    }
-    throw error;
-  }
+  return runExcelWithFallback(
+    file,
+    typeof Worker === "undefined" ? null : (buffer) => runWorker<T>(request(buffer), buffer),
+    fallback,
+    options,
+  );
 }
 
 export function importExcelInWorker(file: File, kind: ImportKind) {

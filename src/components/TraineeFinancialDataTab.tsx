@@ -16,6 +16,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { toast } from "sonner";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 import database from "@/data/traineeFinancialDatabase.json";
 import { useStore, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
@@ -1031,10 +1032,14 @@ export default function TraineeFinancialDataTab() {
     if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
+  const importBusy = useRef(false);
   const importExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
     const file = event.target.files?.[0];
-    event.target.value = "";
     if (!file) return;
+    if (importBusy.current) return;
+    importBusy.current = true;
+    const loadingToast = toast.loading("جارٍ قراءة ملف المتدربين…");
     try {
       const XLSX = await import("xlsx");
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
@@ -1102,7 +1107,11 @@ export default function TraineeFinancialDataTab() {
       toast.success(`تم استيراد ${imported.length} سجلًا إلى تبويب بيانات المتدربين`);
     } catch (error) {
       console.error("Trainee database import failed", error);
-      toast.error("تعذر قراءة ملف Excel؛ تحقق من سلامة الملف ثم أعد المحاولة");
+      toast.error(excelImportErrorMessage(error));
+    } finally {
+      toast.dismiss(loadingToast);
+      importBusy.current = false;
+      input.value = "";
     }
   };
 

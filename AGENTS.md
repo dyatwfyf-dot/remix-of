@@ -10,5 +10,8 @@
 <!-- LOVABLE:END -->
 
 - Route all browser report printing through the shared Chrome preview utility; this keeps page settings and A4 containment consistent.
+- Excel workers may import only worker-safe runtime dependencies; UI/export tools load only when exporting, so browser globals cannot stop file parsing.
+- Worker fallback uses original file size for safety and re-reads only small detached buffers; transfer must never bypass file-size limits or lose input data.
+- Keep file-input controls mounted while action menus close; the operating-system picker returns its result after the menu click.
 - Route PDF downloads through src/lib/reportPdf.ts with measured row pagination and isolated document styles; this preserves Arabic, report colors, and paper dimensions across tabs.
 - Ledger tables (hafiza/accounts/journal) use content-sized auto table layout at 100% width. Body text remains black and bold with a preferred 17px size controlled by `--print-cell-font-size`; preview fit scaling and measured step-down may reduce it. Amounts/dates stay on one line, while name/description cells wrap naturally. Do not hard-code a body font size for these tables.

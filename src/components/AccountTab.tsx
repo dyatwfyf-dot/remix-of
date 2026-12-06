@@ -1,12 +1,13 @@
 import "./AccountTab.css";
 import { useFiscalYear } from "@/lib/fiscalYear";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useRef } from "react";
 import { useStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
 import { toast } from "sonner";
 import { importExcelInWorker } from "@/lib/excelImportWorkerClient";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { useTableControls, sortIndicator } from "@/hooks/useTableControls";
 import {
   X,
@@ -585,19 +586,27 @@ const isOpeningRow = (row: any) => String(row.description ?? "").includes("ال�
     setEditingRow(null);
   };
 
+  const importBusy = useRef(false);
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
     const file = e.target.files?.[0];
     if (!file) return;
-    e.target.value = "";
+    if (importBusy.current) return;
+    importBusy.current = true;
+    const loadingToast = toast.loading("جارٍ قراءة ملف الحساب…");
     try {
       const data = await importExcelInWorker(file, "account");
       const importedAccounts = data.accounts;
-      if (importedAccounts.length === 0) throw new Error("الملف فارغ");
+      if (importedAccounts.length === 0) throw new Error("لم يتم العثور على سجلات حساب؛ تأكد من وجود أعمدة البيان والإيرادات والمصروفات.");
       useStore.getState().importData({ accounts: importedAccounts });
       toast.success(`تم استيراد ${importedAccounts.length} سجل مالي بنجاح`);
     } catch (error) {
       console.error("[Excel] Account import failed", error);
-      toast.error("فشل استيراد ملف الإكسل");
+      toast.error(excelImportErrorMessage(error));
+    } finally {
+      toast.dismiss(loadingToast);
+      importBusy.current = false;
+      input.value = "";
     }
   };
 

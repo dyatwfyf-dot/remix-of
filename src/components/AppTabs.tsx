@@ -19,6 +19,7 @@ import { reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { downloadReportDocumentPdf } from "@/lib/reportPdf";
 import { importUsageInWorker } from "@/lib/excelImportWorkerClient";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { deliverBlobToUser, saveBlobToInternalStorage } from "@/lib/nativeFileStorage";
 
 
@@ -437,11 +438,15 @@ const AppTabs: React.FC = () => {
   };
 
   const handleImportClick = () => fileInputRef.current?.click();
+  const importBusy = useRef(false);
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    e.target.value = "";
+    const input = e.target;
+    if (importBusy.current) return;
+    importBusy.current = true;
+    const loadingToast = toast.loading("جارٍ قراءة ملف الاستخدامات…");
     try {
       const imported = await importUsageInWorker(file, importMonthId);
       if (!imported.length) {
@@ -457,7 +462,11 @@ const AppTabs: React.FC = () => {
       toast.success(`تم استيراد ${imported.length} صف إلى ${importedMonths.size} شهر`);
     } catch (error) {
       console.error("[Excel] Usage import failed", error);
-      toast.error("تعذّر قراءة الملف. تأكد أنه ملف Excel صالح أو صادر من هذا الجدول.");
+      toast.error(excelImportErrorMessage(error));
+    } finally {
+      toast.dismiss(loadingToast);
+      importBusy.current = false;
+      input.value = "";
     }
   };
 

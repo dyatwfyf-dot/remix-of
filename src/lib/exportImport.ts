@@ -1,6 +1,6 @@
 import type * as XLSXTypes from "xlsx";
 import type { Account, Hafiza, Installment, Journal } from "./store";
-import { INSTALLMENT_MONTHS } from "./store";
+import { INSTALLMENT_MONTHS } from "./installmentMonths";
 import monthlySchema from "@/data/monthlyStatement.json";
 import revenueSchema from "@/data/revenueTemplate.json";
 import {
@@ -20,14 +20,11 @@ import {
   colLetterToIndex,
   findColByName,
 } from "./journalTemplate";
-import {
-  appendXlsxSheet,
-  createExcelWorkbook,
-  downloadWorkbook,
-  getExcelPalette,
-  loadReportLetterhead,
-} from "./excelExport";
-import { formatReportDate } from "./reportDate";
+// UI/export dependencies must not execute when this module is read by a worker.
+async function loadExcelExportTools() {
+  const [tools, date] = await Promise.all([import("./excelExport"), import("./reportDate")]);
+  return { ...tools, formatReportDate: date.formatReportDate };
+}
 
 const JOURNAL_SHEET_NAME = "المجلس الطبي يومية";
 
@@ -320,6 +317,7 @@ export async function exportToExcel(
   reportDate?: string,
 ) {
   const XLSX = await import("xlsx");
+  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
   const sourceSheets: { name: string; source: XLSXTypes.WorkSheet; title: string; count: number }[] = [];
@@ -435,7 +433,8 @@ export async function importFromExcel(
 ) {
   const XLSX = await import("xlsx");
   const buf = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
-  const wb = XLSX.read(buf);
+  if (!buf.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");
+  const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
 
   const result: {
     hafiza: Hafiza[];
@@ -510,12 +509,12 @@ export async function importFromExcel(
       "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
       "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
     ];
-    for (let i = 0; i < Math.min(aoa.length, 15); i++) {
-      const row = (aoa[i] || []).map(norm);
-      const hits = row.filter((c) => markers.some((m) => c.includes(m))).length;
+    for (let i = 0; i < aoa.length; i++) {
+      const row = (aoa[i] || []).map(normHeader);
+      const hits = row.filter((c) => markers.some((m) => c === normHeader(m))).length;
       if (hits >= 2) return i;
     }
-    return 0;
+    return -1;
   };
 
   const sheetToRows = (sheet: XLSXTypes.WorkSheet): Record<string, unknown>[] => {
@@ -526,6 +525,7 @@ export async function importFromExcel(
     });
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
+    if (headerIdx < 0) return [];
     const headers = ((aoa[headerIdx] as unknown[]) || []).map(normHeader);
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
@@ -1447,6 +1447,7 @@ function buildQuarterlySheet(journal: Journal[], year: number, quarter: number, 
 
 export async function exportMonthlyStatement(journal: Journal[], year: number, reportDate?: string) {
   const XLSX = await import("xlsx");
+  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
   const workbook = await createExcelWorkbook();
@@ -1672,6 +1673,7 @@ export async function exportPeriodicStatement(
   selection: ReportPeriodSelection & { reportDate?: string },
 ) {
   const XLSX = await import("xlsx");
+  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
   const { startMonth, endMonth } = getPeriodRange(selection);
   const periodLabel = getReportPeriodLabel(selection);
   const movementLabel = getReportMovementLabel(selection);
@@ -1878,6 +1880,7 @@ export async function exportRevenueStatement(
   reportDate?: string,
 ) {
   const XLSX = await import("xlsx");
+  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
   const workbook = await createExcelWorkbook();

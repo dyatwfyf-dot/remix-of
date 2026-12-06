@@ -59,8 +59,8 @@ export default function WebActionMenu({
         <span>{label}</span>
       </button>
 
-      {open && (
         <div
+          hidden={!open}
           role="menu"
           aria-label={label}
           className="absolute right-0 top-full z-50 mt-1 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-right shadow-xl"
@@ -76,7 +76,7 @@ export default function WebActionMenu({
                   aria-disabled={action.disabled}
                   onClick={() => {
                     if (action.disabled) return;
-                    // تأخير الإغلاق يسمح للـ label وinput المخفي في ImportButton بتنفيذ نقرتهما الأصلية.
+                    // Keep content mounted when closed so file inputs can receive selection events.
                     window.setTimeout(() => setOpen(false), 0);
                   }}
                   className={`w-full rounded-lg text-right ${
@@ -123,7 +123,6 @@ export default function WebActionMenu({
             );
           })}
         </div>
-      )}
     </div>
   );
 }
