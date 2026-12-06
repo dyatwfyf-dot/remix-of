@@ -229,6 +229,27 @@ describe("Excel parser regressions", () => {
     expect(rows[1]).toMatchObject({ fees: 2000, payments: { فبراير: 700 } });
   });
 
+  it("skips clearly unrelated sheets before parsing a targeted hafiza import", async () => {
+    const result = await importFromExcel(workbook([
+      ["قيود اليومية", [
+        ["رقم القيد", "التاريخ", "البيان", "مدين", "دائن"],
+        ["J-1", "2026-12-01", "قيد لا يجب استيراده", 100, 100],
+      ]],
+      ["الحساب الجاري", [
+        ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
+        ["أحمد", "حركة لا يجب استيرادها", "2026-12-01", 100, 0],
+      ]],
+      ["حوافظ", [
+        ["الاسم", "رقم الحافظة", "التاريخ", "مبلغ الحافظة"],
+        ["سارة", "H-9", "2026-12-02", "١٬٢٥٠٫٥٠"],
+      ]],
+    ]), "hafiza");
+    expect(result.hafiza).toHaveLength(1);
+    expect(result.hafiza[0]).toMatchObject({ name: "سارة", hafizaNo: "H-9", hafizaAmount: 1250.5 });
+    expect(result.accounts).toHaveLength(0);
+    expect(result.journal).toHaveLength(0);
+  });
+
   it("imports all rows of multi-sheet hafiza workbooks", async () => {
     const rows = Array.from({ length: 1200 }, (_, i) => [`اسم ${i}`, String(i + 1), "2026-12-06", 1234, 1000]);
     const result = await importFromExcel(workbook([
