@@ -511,7 +511,7 @@ export async function importFromExcel(
     matchesJournalLabel(value, [
       "البيان", "بيان", "شرح القيد", "بيان القيد", "شرح", "وصف القيد",
       "الوصف", "التفاصيل", "ملاحظات", "بيان الحركة", "شرح العملية",
-      "description", "narration", "memo", "details",
+      "description", "narration", "narrative", "memo", "details",
     ]);
   const isJournalDateHeader = (value: unknown) =>
     matchesJournalLabel(value, [
@@ -647,7 +647,7 @@ export async function importFromExcel(
         : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
-    return legacyImport ? 0 : -1;
+    return only === "journal" ? -1 : legacyImport ? 0 : -1;
   };
 
   const sheetToRows = (sheet: XLSXTypes.WorkSheet): Record<string, unknown>[] => {
@@ -1196,6 +1196,7 @@ export async function importFromExcel(
             "description",
             "details",
             "narration",
+            "narrative",
             "memo",
           ),
         );
