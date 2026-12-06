@@ -7,6 +7,7 @@ import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
 import { toast } from "sonner";
 import { importExcelInWorker } from "@/lib/excelImportWorkerClient";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { useTableControls, sortIndicator } from "@/hooks/useTableControls";
 import {
   X,
@@ -586,18 +587,26 @@ const isOpeningRow = (row: any) => String(row.description ?? "").includes("ال�
   };
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
-    e.target.value = "";
+    const loadingToast = toast.loading("جارٍ قراءة ملف الحساب الجاري…");
     try {
       const data = await importExcelInWorker(file, "account");
       const importedAccounts = data.accounts;
-      if (importedAccounts.length === 0) throw new Error("الملف فارغ");
+      if (importedAccounts.length === 0) {
+        throw new Error(
+          "لم يتم العثور على سجلات حساب جاري. تحقق من وجود أعمدة الاسم أو البيان والتاريخ والإيرادات أو المصروفات.",
+        );
+      }
       useStore.getState().importData({ accounts: importedAccounts });
       toast.success(`تم استيراد ${importedAccounts.length} سجل مالي بنجاح`);
     } catch (error) {
       console.error("[Excel] Account import failed", error);
-      toast.error("فشل استيراد ملف الإكسل");
+      toast.error(excelImportErrorMessage(error));
+    } finally {
+      toast.dismiss(loadingToast);
+      input.value = "";
     }
   };
 

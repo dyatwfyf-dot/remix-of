@@ -520,6 +520,15 @@ export async function importFromExcel(
       [normHeader("balance")]: normHeader("الرصيد"),
       [normHeader("description")]: normHeader("البيان"),
       [normHeader("statement")]: normHeader("البيان"),
+      [normHeader("بيان")]: normHeader("البيان"),
+      [normHeader("الوصف")]: normHeader("البيان"),
+      [normHeader("وصف")]: normHeader("البيان"),
+      [normHeader("الشرح")]: normHeader("البيان"),
+      [normHeader("شرح")]: normHeader("البيان"),
+      [normHeader("تفاصيل")]: normHeader("البيان"),
+      [normHeader("الحركة")]: normHeader("البيان"),
+      [normHeader("العملية")]: normHeader("البيان"),
+      [normHeader("ملاحظات")]: normHeader("البيان"),
       [normHeader("debit")]: normHeader("مدين"),
       [normHeader("مبلغ مدين")]: normHeader("مدين"),
       [normHeader("debit amount")]: normHeader("مدين"),
@@ -529,10 +538,37 @@ export async function importFromExcel(
       [normHeader("income")]: normHeader("الإيرادات"),
       [normHeader("revenue")]: normHeader("الإيرادات"),
       [normHeader("إيراد")]: normHeader("الإيرادات"),
+      [normHeader("إيداع")]: normHeader("الإيرادات"),
+      [normHeader("إيداعات")]: normHeader("الإيرادات"),
+      [normHeader("دائن")]: normHeader("الإيرادات"),
+      [normHeader("وارد")]: normHeader("الإيرادات"),
+      [normHeader("مقبوضات")]: normHeader("الإيرادات"),
+      [normHeader("له")]: normHeader("الإيرادات"),
+      [normHeader("مبالغ دائنة")]: normHeader("الإيرادات"),
       [normHeader("expenses")]: normHeader("المصروفات"),
       [normHeader("expense")]: normHeader("المصروفات"),
       [normHeader("expenditure")]: normHeader("المصروفات"),
       [normHeader("النفقات")]: normHeader("المصروفات"),
+      [normHeader("مصروف")]: normHeader("المصروفات"),
+      [normHeader("سحب")]: normHeader("المصروفات"),
+      [normHeader("مسحوبات")]: normHeader("المصروفات"),
+      [normHeader("مدين")]: normHeader("المصروفات"),
+      [normHeader("منصرف")]: normHeader("المصروفات"),
+      [normHeader("مدفوعات")]: normHeader("المصروفات"),
+      [normHeader("منه")]: normHeader("المصروفات"),
+      [normHeader("رقم الحافظه")]: normHeader("رقم الحافظة"),
+      [normHeader("الحافظة")]: normHeader("رقم الحافظة"),
+      [normHeader("حافظه")]: normHeader("رقم الحافظة"),
+      [normHeader("رقم السند")]: normHeader("رقم الحافظة"),
+      [normHeader("رقم التوريد")]: normHeader("رقم الحافظة"),
+      [normHeader("رقم الإشعار")]: normHeader("رقم الحافظة"),
+      [normHeader("إيصال")]: normHeader("رقم الحافظة"),
+      [normHeader("رقم الإيصال")]: normHeader("رقم الحافظة"),
+      [normHeader("مبلغ الحافظه")]: normHeader("مبلغ الحافظة"),
+      [normHeader("القيمة")]: normHeader("مبلغ الحافظة"),
+      [normHeader("المبلغ المودع")]: normHeader("مبلغ الحافظة"),
+      [normHeader("المبلغ")]: normHeader("مبلغ الحافظة"),
+      [normHeader("توريد")]: normHeader("مبلغ التوريد"),
     };
     const alias = Object.entries(aliases).find(([candidate]) => candidate.toLowerCase() === key)?.[1];
     return alias || key;
@@ -578,10 +614,16 @@ export async function importFromExcel(
   };
   const isJournalTableHeaderRow = (row: unknown[]) => {
     const headers = row || [];
+    const hasAmount = headers.some(isJournalDebitAmountHeader) ||
+      headers.some(isJournalCreditAmountHeader) ||
+      headers.some((value) =>
+        ["المبلغ", "القيمة", "amount", "transaction amount", "value"].some(
+          (alias) => journalHeaderText(value) === journalHeaderText(alias),
+        ),
+      );
     return headers.some(isJournalDescriptionHeader) &&
       headers.some(isJournalDateHeader) &&
-      headers.some(isJournalDebitAmountHeader) &&
-      headers.some(isJournalCreditAmountHeader);
+      hasAmount;
   };
   const hasJournalTableHeader = (sheet: XLSXTypes.WorkSheet) => {
     const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
@@ -614,6 +656,17 @@ export async function importFromExcel(
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
     if (isJournalTableHeaderRow(cols)) return "journal";
+    const hasColumn = (value: string) =>
+      cols.some((column) => canonicalColumn(column) === canonicalColumn(value));
+    if (only === "account" &&
+      (hasColumn("البيان") || hasColumn("التاريخ")) &&
+      (hasColumn("الإيرادات") || hasColumn("المصروفات"))) {
+      return "account";
+    }
+    if (only === "hafiza" &&
+      (hasColumn("رقم الحافظة") || hasColumn("مبلغ الحافظة") || hasColumn("مبلغ التوريد"))) {
+      return "hafiza";
+    }
     if (legacyImport) {
       // اقرأ بنية الأعمدة قبل الاعتماد على اسم الورقة؛ قد تسمى ورقة القيد "كشف الحساب".
       if (isJournalTableHeaderRow(cols) ||
@@ -1117,6 +1170,7 @@ export async function importFromExcel(
     );
     const hasJournalColumns = (only !== "monthly") && hasJournalTableHeader(sheet);
     const isMonthlySheet =
+      (!only || only === "monthly") &&
       !isJournalNamedSheet &&
       !hasJournalColumns &&
       (
@@ -1147,7 +1201,9 @@ export async function importFromExcel(
       }
     }
 
-    const tplRows = parseJournalTemplate(wb.Sheets[name]);
+    const tplRows = !only || only === "journal" || only === "monthly"
+      ? parseJournalTemplate(wb.Sheets[name])
+      : null;
     if (tplRows && tplRows.length) {
       if (!only || only === "journal" || only === "monthly") result.journal.push(...tplRows);
       continue;
@@ -1316,12 +1372,25 @@ export async function importFromExcel(
           ),
         );
 
-        const debit = parseJournalAmount(
-          get(r, "مدين", "المبلغ المدين", "مبلغ مدين", "منه", "المبلغ", "مدين ريال", "debit", "debit amount", "dr"),
+        const debitValue = parseJournalAmount(
+          get(r, "مدين", "المبلغ المدين", "مبلغ مدين", "منه", "مدين ريال", "debit", "debit amount", "dr"),
         );
-        const credit = parseJournalAmount(
+        const creditValue = parseJournalAmount(
           get(r, "دائن", "المبلغ الدائن", "مبلغ دائن", "له", "دائن ريال", "credit", "credit amount", "cr"),
         );
+        const unifiedAmount = parseJournalAmount(
+          get(r, "المبلغ", "القيمة", "amount", "transaction amount", "value"),
+        );
+        const transactionType = cellStr(
+          get(r, "نوع الحركة", "النوع", "الاتجاه", "direction", "transaction type", "type"),
+        ).toLowerCase();
+        let debit = debitValue;
+        let credit = creditValue;
+        if (!debit && !credit && unifiedAmount) {
+          const isCredit = /دائن|له|إيداع|وارد|credit|income|deposit/.test(transactionType);
+          if (isCredit) credit = unifiedAmount;
+          else debit = unifiedAmount;
+        }
 
         // عند وجود عمود حساب موحد، اربط الاسم بالجانب ذي المبلغ.
         // وإذا كان السطر يمثل طرفين بمبلغين ولا توجد أسماء منفصلة لهما،

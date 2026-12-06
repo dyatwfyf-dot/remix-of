@@ -70,6 +70,37 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("imports account sheets named كشف الحساب الجاري with debit and credit aliases", async () => {
+    const result = await importFromExcel(workbook([["كشف الحساب الجاري", [
+      ["الاسم", "الوصف", "التاريخ", "دائن", "مدين", "رقم الحافظه", "المبلغ"],
+      ["أحمد", "إيداع نقدي", "2026/12/06", "١٬٠٠٠٫٥٠", "200", "H-7", "١٬٠٠٠٫٥٠"],
+    ]]]), "account");
+    expect(result.accounts).toHaveLength(1);
+    expect(result.accounts[0]).toMatchObject({
+      name: "أحمد",
+      description: "إيداع نقدي",
+      income: 1000.5,
+      expense: 200,
+      hafizaNo: "H-7",
+      hafizaAmount: 1000.5,
+    });
+  });
+
+  it("imports hafiza aliases from a sheet that looks like a monthly statement", async () => {
+    const result = await importFromExcel(workbook([["كشف حوافظ 2026", [
+      ["الاسم", "رقم الحافظه", "التاريخ", "المبلغ", "توريد"],
+      ["سارة", "H-8", "06/12/2026", "١٬٢٥٠٫٧٥", "1,100.25"],
+    ]]]), "hafiza");
+    expect(result.hafiza).toHaveLength(1);
+    expect(result.hafiza[0]).toMatchObject({
+      name: "سارة",
+      hafizaNo: "H-8",
+      date: "2026-12-06",
+      hafizaAmount: 1250.75,
+      notifyAmount: 1100.25,
+    });
+  });
+
   it("imports journal rows even when the worksheet name contains statement/account words", async () => {
     const result = await importFromExcel(workbook([["كشف الحساب", [
       ["المجلس الطبي - بيانات القيود"],
@@ -138,6 +169,21 @@ describe("Excel parser regressions", () => {
       creditAccount: "البنك",
       debit: 1200.75,
       credit: 1200.75,
+    });
+  });
+
+  it("imports a generic journal sheet with one account and one amount column", async () => {
+    const result = await importFromExcel(workbook([["Sheet1", [
+      ["Entry Number", "Date", "Description", "Account", "Amount", "Type"],
+      ["J-105", "2026/12/06", "إيداع بنكي", "البنك", "١٬٣٠٠٫٢٥", "دائن"],
+    ]]]), "journal");
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "J-105",
+      date: "2026-12-06",
+      description: "إيداع بنكي",
+      account: "البنك",
+      credit: 1300.25,
     });
   });
 
