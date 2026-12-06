@@ -523,14 +523,14 @@ export async function importFromExcel(
     return ["مدين", "المبلغ المدين", "مبلغ مدين", "منه", "debit", "debit amount", "dr"]
       .some((alias) => header === journalHeaderText(alias)) ||
       header.startsWith("مدين ريال") || header.startsWith("مبلغ مدين ") ||
-      header.startsWith("المبلغ المدين ") || header.startsWith("debit ");
+      header.startsWith("المبلغ المدين ") || header.startsWith("debit amount ");
   };
   const isJournalCreditAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
     return ["دائن", "المبلغ الدائن", "مبلغ دائن", "له", "credit", "credit amount", "cr"]
       .some((alias) => header === journalHeaderText(alias)) ||
       header.startsWith("دائن ريال") || header.startsWith("مبلغ دائن ") ||
-      header.startsWith("المبلغ الدائن ") || header.startsWith("credit ");
+      header.startsWith("المبلغ الدائن ") || header.startsWith("credit amount ");
   };
   const isJournalTableHeaderRow = (row: unknown[]) => {
     const headers = row || [];
