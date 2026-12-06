@@ -506,6 +506,22 @@ export async function importFromExcel(
       return "journal";
     }
     if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
+    const has = (s: string) => cols.some((c) => normHeader(c).includes(normHeader(s)));
+    if (
+      has("الحساب المدين") ||
+      has("الحساب الدائن") ||
+      has("بيان القيد") ||
+      has("شرح القيد")
+    ) return "journal";
+    // بعض ملفات الحساب الجاري تسمّي ورقتها «كشف الحساب الجاري»؛ افحص الاسم
+    // الصريح قبل أعمدة الحافظة حتى لا تُصنّف كحافظة أو كشف شهري.
+    if (n.includes("الحساب الجاري") || n.includes("الحسابات الجارية")) return "account";
+    if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+    if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
+    if (has("مبلغ التوريد") || has("رقم الحافظة") || has("مبلغ الحافظة")) return "hafiza";
+    if (has("الإيرادات") || has("المصروفات")) {
+      return "account";
+    }
     if (
       n.includes("كشف") ||
       n.includes("حساب المدة") ||
@@ -513,17 +529,12 @@ export async function importFromExcel(
       n.includes("شهر فبراير")
     )
       return "monthly";
-    if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
-    if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
     if (n.includes("الحساب") || n.includes("حساب")) return "account";
-    const has = (s: string) => cols.some((c) => normHeader(c).includes(normHeader(s)));
     if (
-      has("الحساب المدين") ||
       (has("مدين") && has("دائن")) ||
-      has("بيان القيد") ||
-      has("شرح القيد")
+      has("الحساب المدين")
     ) return "journal";
-    if (has("الإيرادات") || has("المصروفات") || has("الرصيد")) return "account";
+    if (has("الرصيد")) return "account";
     if (INSTALLMENT_MONTHS.some((m) => has(m))) return "installments";
     if (has("مبلغ التوريد") || has("رقم الحافظة")) return "hafiza";
     return null;
@@ -957,7 +968,9 @@ export async function importFromExcel(
         only === "monthly"
       );
 
-    if ((!only || only === "monthly" || only === "journal") && isMonthlySheet) {
+    // لا تمرر أوراق «كشف الحساب» إلى محلل الكشف الشهري أثناء استيراد القيود؛
+    // دع الترويسات تحدد إن كانت بيانات حساب أو قيداً عادياً.
+    if ((!only || only === "monthly") && isMonthlySheet) {
       const mRows = parseMonthlySheet(wb.Sheets[name], name);
       if (mRows.length) {
         result.journal.push(...mRows);
