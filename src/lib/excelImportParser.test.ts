@@ -91,9 +91,14 @@ describe("Excel parser regressions", () => {
       "account",
     );
 
-    // The opening-balance row remains excluded by the existing import rule.
-    expect(result.accounts).toHaveLength(1);
+    // AccountTab reads this imported row to establish the year's opening balance.
+    expect(result.accounts).toHaveLength(2);
     expect(result.accounts[0]).toMatchObject({
+      date: "2026-01-01",
+      description: "الرصيد الافتتاحي للعام 2026",
+      income: 1076264,
+    });
+    expect(result.accounts[1]).toMatchObject({
       date: "2026-01-01",
       description: "مصروف شراء مستلزمات",
       hafizaAmount: 43000,
