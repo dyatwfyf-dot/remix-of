@@ -1,4 +1,4 @@
-import type { Installment } from "./store";
+import type { Installment, TraineeFinancialRecord } from "./store";
 import type { ImportKind } from "./exportImport";
 import type { ExcelWorkerRequest } from "@/workers/excelImportWorker";
 import ExcelImportWorker from "../workers/excelImportWorker?worker";
@@ -79,7 +79,7 @@ function runWithFallback<T>(
     file,
     typeof Worker === "undefined" ? null : (buffer) => runWorker<T>(request(buffer), buffer),
     fallback,
-    options,
+    { maxFileBytes: 20 * 1024 * 1024, maxFallbackBytes: 256 * 1024, ...options },
   );
 }
 
@@ -118,4 +118,15 @@ export function importInstallmentsInWorker(file: File, year: 2025 | 2026) {
       maxFallbackBytes: 256 * 1024,
     },
   ) as Promise<Installment[]>;
+}
+
+export function importTraineeFinancialsInWorker(file: File) {
+  return runWithFallback(
+    file,
+    (buffer) => ({ mode: "trainee-financials", buffer }),
+    async (buffer) => {
+      const { parseTraineeFinancialExcel } = await import("./parseTraineeFinancialExcel");
+      return parseTraineeFinancialExcel(buffer);
+    },
+  ) as Promise<{ records: TraineeFinancialRecord[]; customColumns: string[]; sourceSheets: number }>;
 }

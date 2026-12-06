@@ -1,11 +1,13 @@
 import { importFromExcel, type ImportKind } from "@/lib/exportImport";
 import { parseInstallmentsExcel } from "@/lib/parseInstallmentsExcel";
 import { parseUsageExcel } from "@/lib/parseUsageExcel";
+import { parseTraineeFinancialExcel } from "@/lib/parseTraineeFinancialExcel";
 
 export type ExcelWorkerRequest =
   | { mode: "shared"; buffer: ArrayBuffer; name: string; kind: ImportKind }
   | { mode: "installments"; buffer: ArrayBuffer; year: 2025 | 2026 }
-  | { mode: "usage"; buffer: ArrayBuffer; importMonthId: number };
+  | { mode: "usage"; buffer: ArrayBuffer; importMonthId: number }
+  | { mode: "trainee-financials"; buffer: ArrayBuffer };
 
 self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
   try {
@@ -13,6 +15,11 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
     if (request.mode === "installments") {
       const installments = parseInstallmentsExcel(request.buffer, request.year);
       self.postMessage({ ok: true, data: installments });
+      return;
+    }
+
+    if (request.mode === "trainee-financials") {
+      self.postMessage({ ok: true, data: parseTraineeFinancialExcel(request.buffer) });
       return;
     }
 

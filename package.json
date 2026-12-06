@@ -12,7 +12,9 @@
     "preview": "nitro preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "build:android:debug": "npm run build:android:web && npx cap sync android && cd android && ./gradlew assembleDebug"
+    "build:android:debug": "npm run build:android:web && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "test": "vitest run",
+    "test:excel": "vitest run src/lib/excelImportParser.test.ts src/lib/excelImportTransport.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "8.5.0",
@@ -103,6 +105,7 @@
     "typescript-eslint": "^8.56.1",
     "vite": "^8.2.0",
     "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.123.0"
   },
   "overrides": {

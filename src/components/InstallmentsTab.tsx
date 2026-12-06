@@ -2,7 +2,7 @@
    ملاحظة: التغييرات تنسيقية فقط (CSS / classNames / ثوابت أحجام)
 */
 import "./InstallmentsTab.css";
-import React, { useDeferredValue, useEffect, useMemo,
+import React, { useDeferredValue, useEffect, useMemo, useRef,
   useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useStore,
@@ -11,6 +11,7 @@ import { useShallow } from "zustand/react/shallow";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { fmt } from "@/lib/format";
 import { importInstallmentsInWorker } from "@/lib/excelImportWorkerClient";
+import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { toast } from "sonner";
 import { useTableControls } from "@/hooks/useTableControls";
 import {
@@ -311,6 +312,7 @@ export default function InstallmentsTab() {
   const [importError, setImportError] =
   useState < string | null > (null);
   const [importingYear, setImportingYear] = useState<2025 | 2026 | null>(null);
+  const importingYearRef = useRef<2025 | 2026 | null>(null);
   const [page2025, setPage2025] = useState(1);
   const [page2026, setPage2026] = useState(1);
   const [printSettingsYear,
@@ -2465,11 +2467,11 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
-    if (importingYear !== null) {
-      input.value = "";
+    if (importingYearRef.current !== null) {
       toast.error("هناك عملية استيراد أخرى قيد التنفيذ.");
       return;
     }
+    importingYearRef.current = year;
     setImportingYear(year);
     const loadingToast = toast.loading(`جارٍ فحص ملف الأقساط لعام ${year}…`);
     try {
@@ -2503,16 +2505,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       console.error(
         `[Excel] Installments ${year} import failed`,
         error);
-      const detail =
-        error instanceof Error ?
-        error.message : String(
-          error);
-      setImportError(
-        `حدث خطأ في قراءة الملف: ${detail}`
-        );
-      toast.error(detail || "فشل استيراد الملف");
+      const detail = excelImportErrorMessage(error);
+      setImportError(detail);
+      toast.error(detail);
     } finally {
       toast.dismiss(loadingToast);
+      importingYearRef.current = null;
       setImportingYear(null);
       input.value = "";
     }

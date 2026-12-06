@@ -399,7 +399,7 @@ const headerMapFromRows = (rows: unknown[][], index: number) => {
   return map;
 };
 
-/** يستخرج صفوف ورقة واحدة (يُستخدم لكل أوراق الملف ثم نختار الأفضل) */
+/** يستخرج صفوف ورقة واحدة؛ أوراق الغلاف أو التعليمات لا تنتج صفوفاً صالحة. */
 function parseUsageSheet(matrix: unknown[][], importMonthId: number, sheetIndex: number) {
   let headerRowIndex = -1;
   let headerMap = new Map<number, string>();
@@ -472,9 +472,9 @@ function parseUsageSheet(matrix: unknown[][], importMonthId: number, sheetIndex:
 export function parseUsageExcel(buffer: ArrayBuffer, importMonthId: number) {
   const workbook = XLSX.read(new Uint8Array(buffer), { type: "array", cellDates: true });
 
-  // نفحص كل أوراق الملف ونأخذ الورقة التي تحتوي أكبر عدد من الصفوف الصالحة،
-  // فلا يهم اسم الورقة ولا ترتيبها ولا تشابه أسماء الأعمدة.
-  let best: Record<string, unknown>[] = [];
+  // قد تقسم المصنفات إلى صفحات؛ نجمع كل الأوراق ذات عناوين بيانات صالحة،
+  // بينما تُهمل تلقائياً أوراق الغلاف والتعليمات التي لا تطابق مخطط الاستخدامات.
+  const imported: Record<string, unknown>[] = [];
   workbook.SheetNames.forEach((sheetName, sheetIndex) => {
     const worksheet = workbook.Sheets[sheetName];
     if (!worksheet) return;
@@ -483,9 +483,8 @@ export function parseUsageExcel(buffer: ArrayBuffer, importMonthId: number) {
       defval: "",
       blankrows: false,
     });
-    const rows = parseUsageSheet(matrix, importMonthId, sheetIndex);
-    if (rows.length > best.length) best = rows;
+    imported.push(...parseUsageSheet(matrix, importMonthId, sheetIndex));
   });
 
-  return best;
+  return imported;
 }

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
+import { importTraineeFinancialsInWorker } from "@/lib/excelImportWorkerClient";
 import database from "@/data/traineeFinancialDatabase.json";
 import { useStore, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
@@ -1034,77 +1035,25 @@ export default function TraineeFinancialDataTab() {
 
   const importBusy = useRef(false);
   const importExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const input = event.target;
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
-    if (importBusy.current) return;
+    if (importBusy.current) {
+      toast.error("هناك عملية استيراد أخرى قيد التنفيذ.");
+      return;
+    }
     importBusy.current = true;
-    const loadingToast = toast.loading("جارٍ قراءة ملف المتدربين…");
+    const loadingToast = toast.loading("جارٍ قراءة ملف المتدربين في الخلفية…");
     try {
-      const XLSX = await import("xlsx");
-      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
-      let imported: TraineeFinancialRecord[] | null = null;
-      let nextCustomColumns = customColumns;
-      for (const sheetName of workbook.SheetNames) {
-        const sheet = workbook.Sheets[sheetName];
-        const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-          header: 1,
-          defval: "",
-          raw: true,
-        });
-        const headerIndex = matrix.findIndex((row) => {
-          const values = new Set(row.map(normalize));
-          return values.has(HEADERS[2]) && values.has(HEADERS[6]);
-        });
-        if (headerIndex < 0) continue;
-        const sourceHeaders = matrix[headerIndex].map(normalize);
-        const importedCustomColumns = sourceHeaders.filter(
-          (header) =>
-            header &&
-            !HEADERS.includes(header) &&
-            !TRAINEE_FEE_SCHEDULE_HEADERS.includes(header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number]) &&
-            !PAYMENT_SUMMARY_HEADERS.includes(header as (typeof PAYMENT_SUMMARY_HEADERS)[number]) &&
-            header !== STUDY_YEARS_HEADER &&
-            header !== REGISTRY_HEADER,
-        );
-        const mergedCustomColumns = [...new Set([...customColumns, ...importedCustomColumns])];
-        nextCustomColumns = mergedCustomColumns;
-        const importedColumns = [...VISIBLE_BASE_HEADERS, ...mergedCustomColumns];
-        const indexes = importedColumns.map((header) => sourceHeaders.indexOf(header));
-        const rows = matrix.slice(headerIndex + 1).flatMap((row) => {
-          if (!row.some((value) => normalize(value))) return [];
-          const record = Object.fromEntries(
-            importedColumns.map((header, i) => [
-              header,
-              indexes[i] < 0 ? "" : ((row[indexes[i]] as string | number | undefined) ?? ""),
-            ]),
-          );
-          if (!normalize(record[HEADERS[2]])) return [];
-          return [record as TraineeFinancialRecord];
-        });
-        imported = rows;
-        break;
-      }
-      if (!imported) {
-        toast.error(
-          "لم أجد ورقة تحتوي الأعمدة المطلوبة (اسم المتدرب، رسوم القيد والتسجيل)",
-        );
-        return;
-      }
-      if (!imported.length) {
-        toast.error("لم يتم العثور على صفوف متدربين في الملف");
-        return;
-      }
-      if (
-        !window.confirm(
-          `سيتم استبدال ${records.length} صفًا بـ ${imported.length} صفًا من الملف. هل تريد المتابعة؟`,
-        )
-      )
-        return;
+      const result = await importTraineeFinancialsInWorker(file);
+      if (!window.confirm(
+        `سيتم استبدال ${records.length} صفًا بـ ${result.records.length} صفًا من ${result.sourceSheets} ورقة صالحة. هل تريد المتابعة؟`,
+      )) return;
+      const nextCustomColumns = [...new Set([...customColumns, ...result.customColumns])];
       setCustomColumns(nextCustomColumns);
-      setRecords(imported);
+      setRecords(result.records);
       setEditingIndex(null);
-      toast.success(`تم استيراد ${imported.length} سجلًا إلى تبويب بيانات المتدربين`);
+      toast.success(`تم استيراد ${result.records.length} سجلًا من ${result.sourceSheets} ورقة إلى بيانات المتدربين`);
     } catch (error) {
       console.error("Trainee database import failed", error);
       toast.error(excelImportErrorMessage(error));

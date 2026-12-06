@@ -468,6 +468,31 @@ export async function importFromExcel(
     String(s ?? "")
       .replace(/\s+/g, " ")
       .trim();
+  const canonicalColumn = (value: unknown) => {
+    const key = normHeader(value);
+    const aliases: Record<string, string> = {
+      [normHeader("اسم المتدرب")]: normHeader("الاسم"),
+      [normHeader("اسم الطالب")]: normHeader("الاسم"),
+      [normHeader("student name")]: normHeader("الاسم"),
+      [normHeader("trainee name")]: normHeader("الاسم"),
+      [normHeader("description")]: normHeader("البيان"),
+      [normHeader("statement")]: normHeader("البيان"),
+      [normHeader("debit")]: normHeader("مدين"),
+      [normHeader("مبلغ مدين")]: normHeader("مدين"),
+      [normHeader("debit amount")]: normHeader("مدين"),
+      [normHeader("credit")]: normHeader("دائن"),
+      [normHeader("مبلغ دائن")]: normHeader("دائن"),
+      [normHeader("credit amount")]: normHeader("دائن"),
+      [normHeader("income")]: normHeader("الإيرادات"),
+      [normHeader("revenue")]: normHeader("الإيرادات"),
+      [normHeader("إيراد")]: normHeader("الإيرادات"),
+      [normHeader("expenses")]: normHeader("المصروفات"),
+      [normHeader("expense")]: normHeader("المصروفات"),
+      [normHeader("expenditure")]: normHeader("المصروفات"),
+      [normHeader("النفقات")]: normHeader("المصروفات"),
+    };
+    return aliases[key] || key;
+  };
 
   const cellStr = (v: unknown): string => {
     if (v == null || v === "") return "";
@@ -510,7 +535,7 @@ export async function importFromExcel(
       "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
     ];
     for (let i = 0; i < aoa.length; i++) {
-      const row = (aoa[i] || []).map(normHeader);
+      const row = (aoa[i] || []).map(canonicalColumn);
       const hits = row.filter((c) => markers.some((m) => c === normHeader(m))).length;
       if (hits >= 2) return i;
     }
@@ -526,7 +551,7 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const headers = ((aoa[headerIdx] as unknown[]) || []).map(normHeader);
+    const headers = ((aoa[headerIdx] as unknown[]) || []).map(canonicalColumn);
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
