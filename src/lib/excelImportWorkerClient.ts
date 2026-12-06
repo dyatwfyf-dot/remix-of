@@ -80,7 +80,7 @@ async function runWithLegacyFallback<T>(
       : (buffer) => runWorker<T>(
           request(buffer),
           buffer,
-          options.timeoutMessage || "استغرق تحليل ملف القيود اليومية وقتاً أطول من المتوقع.",
+          options.timeoutMessage || "استغرق تحليل ملف Excel وقتاً أطول من المتوقع.",
         ),
     fallback,
     {
