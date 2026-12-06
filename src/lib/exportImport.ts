@@ -633,12 +633,100 @@ export async function importFromExcel(
   const hasJournalTableHeader = (matrix: unknown[][]) =>
     matrix.some((row) => isJournalTableHeaderRow(row));
 
-  const sheetToMatrix = (sheet: XLSXTypes.WorkSheet): unknown[][] =>
-    XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+  const hasImportCellValue = (value: unknown): boolean => {
+    if (!value || typeof value !== "object") return false;
+    const cell = value as { v?: unknown; f?: unknown };
+    // Keep numeric zero, false, and formula cells; ignore formatting-only blank cells.
+    return (
+      (cell.v !== undefined && cell.v !== null && cell.v !== "") ||
+      (cell.f !== undefined && cell.f !== null && cell.f !== "")
+    );
+  };
+
+  const compactWorksheetRange = (sheet: XLSXTypes.WorkSheet): boolean => {
+    let minRow = Number.POSITIVE_INFINITY;
+    let minColumn = Number.POSITIVE_INFINITY;
+    let maxRow = -1;
+    let maxColumn = -1;
+
+    const includeCell = (row: number, column: number, cell: unknown) => {
+      if (
+        !Number.isInteger(row) || row < 0 ||
+        !Number.isInteger(column) || column < 0 ||
+        !hasImportCellValue(cell)
+      ) return;
+
+      minRow = Math.min(minRow, row);
+      minColumn = Math.min(minColumn, column);
+      maxRow = Math.max(maxRow, row);
+      maxColumn = Math.max(maxColumn, column);
+    };
+
+    if (Array.isArray(sheet)) {
+      // SheetJS dense worksheets are sparse arrays: Object.keys visits stored cells
+      // only, rather than iterating every column covered by an inflated !ref.
+      const denseSheet = sheet as unknown as Record<string, unknown>;
+      for (const rowKey of Object.keys(denseSheet)) {
+        if (!/^\d+$/.test(rowKey)) continue;
+        const row = denseSheet[rowKey];
+        if (!Array.isArray(row)) continue;
+        for (const columnKey of Object.keys(row)) {
+          if (!/^\d+$/.test(columnKey)) continue;
+          includeCell(Number(rowKey), Number(columnKey), row[Number(columnKey)]);
+        }
+      }
+    } else {
+      // Keep compatibility with sparse worksheet objects as well.
+      const sparseSheet = sheet as XLSXTypes.WorkSheet;
+      for (const address of Object.keys(sparseSheet)) {
+        if (address.startsWith("!")) continue;
+        let position: { r: number; c: number };
+        try {
+          position = XLSX.utils.decode_cell(address);
+        } catch {
+          continue;
+        }
+        includeCell(position.r, position.c, sparseSheet[address]);
+      }
+    }
+
+    if (maxRow < 0 || maxColumn < 0) return false;
+
+    // Preserve the original top-left origin. sheet_to_json returns offsets
+    // relative to !ref, and the journal template relies on its original columns.
+    let startRow = minRow;
+    let startColumn = minColumn;
+    const originalRange = sheet["!ref"];
+    if (originalRange) {
+      try {
+        const originalStart = XLSX.utils.decode_range(originalRange).s;
+        startRow = Math.min(startRow, originalStart.r);
+        startColumn = Math.min(startColumn, originalStart.c);
+      } catch {
+        // Fall back to the first populated cell when !ref is malformed.
+      }
+    }
+
+    const compactRange = XLSX.utils.encode_range({
+      s: { r: startRow, c: startColumn },
+      e: { r: maxRow, c: maxColumn },
+    });
+    if (sheet["!ref"] !== compactRange) {
+      // sheet_to_json uses !ref as its iteration boundary. Replacing an inflated
+      // Excel dimension avoids scanning thousands of formatting-only columns.
+      sheet["!ref"] = compactRange;
+    }
+    return true;
+  };
+
+  const sheetToMatrix = (sheet: XLSXTypes.WorkSheet): unknown[][] => {
+    if (!compactWorksheetRange(sheet)) return [];
+    return XLSX.utils.sheet_to_json<unknown[]>(sheet, {
       header: 1,
       defval: "",
       blankrows: false,
     });
+  };
   const parseJournalAmount = (value: unknown): number => {
     if (typeof value === "number") return Number.isFinite(value) ? value : 0;
     if (value == null || value === "") return 0;
