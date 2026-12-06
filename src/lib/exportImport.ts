@@ -815,7 +815,7 @@ export async function importFromExcel(
       let debitCol: string | null = null;
       let debitAmt = 0;
       for (let c = DEBIT_FIRST - 1; c <= DEBIT_LAST - 1; c++) {
-        const v = parseNumericValue(row[c]);
+        const v = parseJournalAmount(row[c]);
         if (v) {
           debitCol = XLSX.utils.encode_col(c);
           debitAmt = v;
@@ -826,7 +826,7 @@ export async function importFromExcel(
       let creditCol: string | null = null;
       let creditAmt = 0;
       for (let c = CREDIT_FIRST - 1; c <= CREDIT_LAST - 1; c++) {
-        const v = parseNumericValue(row[c]);
+        const v = parseJournalAmount(row[c]);
         if (v) {
           creditCol = XLSX.utils.encode_col(c);
           creditAmt = v;
@@ -868,8 +868,8 @@ export async function importFromExcel(
         creditAccount: creditName,
         debitCol: debitCol || undefined,
         creditCol: creditCol || undefined,
-        debit: debitAmt || parseNumericValue(row[51]),
-        credit: creditAmt || parseNumericValue(row[100]),
+        debit: debitAmt || parseJournalAmount(row[51]),
+        credit: creditAmt || parseJournalAmount(row[100]),
       });
     }
     return out;
