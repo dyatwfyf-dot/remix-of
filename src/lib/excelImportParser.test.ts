@@ -481,18 +481,20 @@ describe("Excel parser regressions", () => {
     rows[2][7] = "المبلغ الكلي";
     rows[2][11] = "المبلغ الاجمالي";
     rows[3][5] = "حساب الصندوق";
+    rows[3][8] = "حساب عهدة مضاف";
     rows[3][9] = "حساب البنك";
+    rows[3][13] = "حساب بنك مضاف";
     rows[4][0] = "DYN-001";
     rows[4][1] = "1";
     rows[4][2] = "2026-12-06";
     rows[4][3] = "قيد بأعمدة متغيرة";
-    rows[4][5] = 875;
-    rows[4][9] = 875;
+    rows[4][8] = 875;
+    rows[4][13] = 875;
     rows[4][7] = 875;
     rows[4][11] = 875;
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!ref"] = "A1:L6";
+    ws["!ref"] = "A1:N6";
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "المجلس الطبي يومية");
     const result = await importFromExcel(
@@ -505,8 +507,8 @@ describe("Excel parser regressions", () => {
       formNo: "DYN-001",
       date: "2026-12-06",
       description: "قيد بأعمدة متغيرة",
-      debitAccount: "حساب الصندوق",
-      creditAccount: "حساب البنك",
+      debitAccount: "حساب عهدة مضاف",
+      creditAccount: "حساب بنك مضاف",
       debit: 875,
       credit: 875,
     });
