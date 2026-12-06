@@ -499,11 +499,11 @@ export async function importFromExcel(
     return String(v).trim();
   };
 
-  const legacyLedgerImport = only === "account" || only === "journal";
+  const legacyImport = only === "account" || only === "journal" || only === "hafiza";
 
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
-    if (legacyLedgerImport) {
+    if (legacyImport) {
       if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) return "journal";
       if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
       if (
@@ -562,14 +562,14 @@ export async function importFromExcel(
       "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
       "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
     ];
-    for (let i = 0; i < (legacyLedgerImport ? Math.min(aoa.length, 15) : aoa.length); i++) {
-      const row = (aoa[i] || []).map(legacyLedgerImport ? norm : canonicalColumn);
-      const hits = legacyLedgerImport
+    for (let i = 0; i < (legacyImport ? Math.min(aoa.length, 15) : aoa.length); i++) {
+      const row = (aoa[i] || []).map(legacyImport ? norm : canonicalColumn);
+      const hits = legacyImport
         ? row.filter((cell) => markers.some((marker) => cell.includes(marker))).length
         : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
-    return legacyLedgerImport ? 0 : -1;
+    return legacyImport ? 0 : -1;
   };
 
   const sheetToRows = (sheet: XLSXTypes.WorkSheet): Record<string, unknown>[] => {
@@ -581,7 +581,7 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const headers = ((aoa[headerIdx] as unknown[]) || []).map(legacyLedgerImport ? normHeader : canonicalColumn);
+    const headers = ((aoa[headerIdx] as unknown[]) || []).map(legacyImport ? normHeader : canonicalColumn);
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
