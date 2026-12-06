@@ -25,7 +25,7 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (kind === "account" || kind === "journal") {
+    if (kind === "account" || kind === "journal" || kind === "hafiza") {
       try {
         const data = await importExcelInWorker(f, kind);
         let count = 0;
@@ -78,7 +78,7 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
     }
   };
 
-  if (kind === "account" || kind === "journal") {
+  if (kind === "account" || kind === "journal" || kind === "hafiza") {
     return (
       <label className="px-3 py-1.5 border-2 border-primary text-White rounded-lg text-sm font-semibold cursor-pointer hover:bg-primary/5 inline-flex items-center gap-1">
         استيراد Excel
