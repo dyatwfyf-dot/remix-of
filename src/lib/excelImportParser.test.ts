@@ -31,6 +31,56 @@ describe("Excel parser regressions", () => {
     expect(result.accounts[0]).toMatchObject({ name: "أحمد", income: 1500, expense: 200 });
   });
 
+  it("imports journal rows even when the worksheet name contains statement/account words", async () => {
+    const result = await importFromExcel(workbook([["كشف الحساب", [
+      ["المجلس الطبي - بيانات القيود"],
+      ["ملاحظة تمهيدية"],
+      ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ["J-101", "2026-12-01", "إثبات إيراد", "الصندوق", "الإيرادات", 1500, 1500],
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "J-101",
+      date: "2026-12-01",
+      description: "إثبات إيراد",
+      debitAccount: "الصندوق",
+      creditAccount: "الإيرادات",
+      debit: 1500,
+      credit: 1500,
+    });
+  });
+
+  it("finds journal headers after long cover sections and supports English aliases", async () => {
+    const result = await importFromExcel(workbook([["Sheet1", [
+      ...Array.from({ length: 24 }, (_, index) => [`Cover note ${index + 1}`]),
+      ["Entry Number", "Date", "Description", "Debit Account", "Credit Account", "Debit Amount", "Credit Amount"],
+      ["EN-22", "2026-12-02", "Opening entry", "Cash", "Revenue", "1,200.50", "1,200.50"],
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "EN-22",
+      date: "2026-12-02",
+      description: "Opening entry",
+      debitAccount: "Cash",
+      creditAccount: "Revenue",
+      debit: 1200.5,
+      credit: 1200.5,
+    });
+  });
+
+  it("parses Arabic-Indic digits and Arabic thousands separators in journal amounts", async () => {
+    const result = await importFromExcel(workbook([["اليومية", [
+      ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ["J-103", "2026-12-03", "توريد نقدي", "الصندوق", "البنك", "١٬٢٣٤٫٥٠", "1,234.50"],
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]?.debit).toBe(1234.5);
+    expect(result.journal[0]?.credit).toBe(1234.5);
+  });
+
   it("skips covers and merges installment sheets", () => {
     const rows = parseInstallmentsExcel(workbook([
       ["غلاف", [["غلاف الملف"], ["تعليمات الاستيراد"]]],
