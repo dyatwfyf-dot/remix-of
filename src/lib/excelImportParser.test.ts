@@ -12,6 +12,71 @@ function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
 }
 
 describe("Excel parser regressions", () => {
+  it("compacts an inflated XFD worksheet dimension before reading hafiza rows", async () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["م", "الاسم", "الدفعة", "التخصص", "التاريخ", "رقم الحافظة", "البيان", "مبلغ الحافظة", "تاريخ التوريد", "رقم الاشعار", "مبلغ التوريد"],
+      ["", "سارة", "السادسة", "باطنة", "2026-12-06", "H-2026", "رسوم دراسية", 1250, "2026-12-06", "N-2026", 1000],
+    ]);
+    // Simulate Excel's XFD dimension caused by formatting-only cells.
+    ws["!ref"] = "A1:XFD40";
+    XLSX.utils.book_append_sheet(wb, ws, "الحوافظ");
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "hafiza",
+    );
+
+    expect(result.hafiza).toHaveLength(1);
+    expect(result.hafiza[0]).toMatchObject({
+      name: "سارة",
+      batch: "السادسة",
+      specialty: "باطنة",
+      hafizaNo: "H-2026",
+      hafizaAmount: 1250,
+      notifyNo: "N-2026",
+      notifyAmount: 1000,
+    });
+  });
+
+  it("preserves the full wide journal template while compacting trailing formatted columns", async () => {
+    const wb = XLSX.utils.book_new();
+    const rows: unknown[][] = Array.from({ length: 5 }, () => []);
+    rows[0][5] = "دفتر اليومية العامة - العام المالي 2026م";
+    rows[2][1] = "رقم الاستمارة";
+    rows[2][2] = "كشف التسوية";
+    rows[2][3] = "التاريخ";
+    rows[2][4] = "البيان";
+    rows[2][51] = "المبلغ الكلي";
+    rows[2][100] = "عمود ختامي";
+    rows[3][5] = "حساب النقدية";
+    rows[3][52] = "حساب البنك حسابات جارية";
+    rows[4][1] = "001";
+    rows[4][2] = "1";
+    rows[4][3] = "2026-01-01";
+    rows[4][4] = "قيد تجريبي";
+    rows[4][5] = 300;
+    rows[4][52] = 300;
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    // The actual content reaches column CW; XFD is only a formatting tail.
+    ws["!ref"] = "A1:XFD8";
+    XLSX.utils.book_append_sheet(wb, ws, "المجلس الطبي يومية");
+
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "journal",
+    );
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "001",
+      settlement: "1",
+      date: "2026-01-01",
+      description: "قيد تجريبي",
+      debit: 300,
+      credit: 300,
+    });
+  });
+
   it("imports hafiza headers below a short cover section", async () => {
     const result = await importFromExcel(workbook([["حوافظ", [
       ...Array.from({ length: 5 }, (_, i) => [`عنوان ${i}`]),
