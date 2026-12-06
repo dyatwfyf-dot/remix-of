@@ -51,6 +51,20 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("does not route a regular journal table through the wide template parser", async () => {
+    const result = await importFromExcel(workbook([["كشف اليومية", [
+      ["رقم الاستمارة", "كشف التسوية", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ["001", "01", "2026-12-01", "القيد الأول", "الصندوق", "البنك", 900, 900],
+      ["002", "02", "2026-12-02", "القيد الثاني", "المصروفات", "الصندوق", 250, 250],
+      ["003", "03", "2026-12-03", "القيد الثالث", "الصندوق", "الإيرادات", 700, 700],
+      ["004", "04", "2026-12-04", "القيد الرابع", "البنك", "الصندوق", 400, 400],
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(4);
+    expect(result.journal.map((entry) => entry.debit)).toEqual([900, 250, 700, 400]);
+    expect(result.journal.map((entry) => entry.credit)).toEqual([900, 250, 700, 400]);
+  });
+
   it("finds journal headers after long cover sections and supports English aliases", async () => {
     const result = await importFromExcel(workbook([["Sheet1", [
       ...Array.from({ length: 24 }, (_, index) => [`Cover note ${index + 1}`]),
