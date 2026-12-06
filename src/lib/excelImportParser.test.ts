@@ -70,6 +70,22 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("keeps ambiguous account and journal worksheet names eligible for structural detection", async () => {
+    const accountResult = await importFromExcel(workbook([["كشف حساب شهري", [
+      ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
+      ["أحمد", "إيداع", "2026-12-06", 1500, 200],
+    ]]]), "account");
+    expect(accountResult.accounts).toHaveLength(1);
+    expect(accountResult.accounts[0]).toMatchObject({ name: "أحمد", income: 1500, expense: 200 });
+
+    const journalResult = await importFromExcel(workbook([["كشف الحساب الجاري - قيود اليومية", [
+      ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ["J-202", "2026-12-06", "قيد اختباري", "الصندوق", "البنك", 500, 500],
+    ]]]), "journal");
+    expect(journalResult.journal).toHaveLength(1);
+    expect(journalResult.journal[0]).toMatchObject({ formNo: "J-202", debit: 500, credit: 500 });
+  });
+
   it("imports account sheets named كشف الحساب الجاري with debit and credit aliases", async () => {
     const result = await importFromExcel(workbook([["كشف الحساب الجاري", [
       ["الاسم", "الوصف", "التاريخ", "دائن", "مدين", "رقم الحافظه", "المبلغ"],
