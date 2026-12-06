@@ -1047,7 +1047,10 @@ export async function importFromExcel(
     if (creditStart < 0 || debitTotalCol < debitStart) return null;
 
     const creditTotalCol = totalColumns.find((index) => index > creditStart);
-    const creditEnd = creditTotalCol ?? maxColumnExclusive;
+    // يمتد الفحص حتى آخر عمود يحتوي بيانات فعلية، مع تخطي أعمدة الإجماليات؛
+    // وبذلك تُقرأ الحسابات التي قد تُضاف بعد الأعمدة الحالية أيضاً.
+    const creditEnd = maxColumnExclusive;
+    const totalColumnSet = new Set(totalColumns);
     const hasTemplateTotal = totalColumns.length > 0;
     const hasJournalTitle = headerIdx > 0 &&
       aoa.slice(0, headerIdx).some((rawRow) =>
@@ -1093,7 +1096,8 @@ export async function importFromExcel(
 
       let debitCol: string | null = null;
       let debitAmt = 0;
-      for (let column = debitStart; column < debitTotalCol; column++) {
+      for (let column = debitStart; column < creditStart; column++) {
+        if (totalColumnSet.has(column)) continue;
         const amount = parseJournalAmount(row[column]);
         if (amount) {
           debitCol = XLSX.utils.encode_col(column);
@@ -1105,6 +1109,7 @@ export async function importFromExcel(
       let creditCol: string | null = null;
       let creditAmt = 0;
       for (let column = creditStart; column < creditEnd; column++) {
+        if (totalColumnSet.has(column)) continue;
         const amount = parseJournalAmount(row[column]);
         if (amount) {
           creditCol = XLSX.utils.encode_col(column);
