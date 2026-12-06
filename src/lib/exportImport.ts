@@ -644,18 +644,22 @@ export async function importFromExcel(
     // Ignore formula-generated zeroes only while calculating the compact
     // worksheet boundary; the cells themselves are not deleted, so genuine
     // zero values inside the retained table remain available to the parser.
-    if (hasFormula && hasCachedValue) {
+    if (hasFormula) {
+      // An uncached formula cannot provide an importable value either.
+      if (!hasCachedValue) return false;
+
       const cachedValue = cell.v;
       const isFormulaZero =
         (typeof cachedValue === "number" && cachedValue === 0) ||
         (typeof cachedValue === "string" &&
           /^[-+]?0+(?:[.,]0+)?$/.test(cachedValue.trim()));
       if (isFormulaZero) return false;
+
+      return true;
     }
 
-    // Preserve literal numeric zero, false, and formulas with meaningful
-    // cached results; ignore cells that contain formatting only.
-    return hasCachedValue || hasFormula;
+    // Preserve literal numeric zero and false; ignore formatting-only cells.
+    return hasCachedValue;
   };
 
   const compactWorksheetRange = (sheet: XLSXTypes.WorkSheet): boolean => {
