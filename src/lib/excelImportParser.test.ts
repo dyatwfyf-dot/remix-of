@@ -392,6 +392,39 @@ describe("Excel parser regressions", () => {
     expect(result.journal[0]?.credit).toBe(1234.5);
   });
 
+  it("imports journal rows without a date column using today's local date", async () => {
+    const result = await importFromExcel(workbook([["القيود", [
+      ["اسم الحساب", "البيان", "مدين", "دائن"],
+      ["الصندوق", "إثبات نقدية", 1250, 0],
+    ]]]), "journal");
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({ date: today, description: "إثبات نقدية", debit: 1250 });
+  });
+
+  it("keeps compound journal lines when only the first line has a description", async () => {
+    const result = await importFromExcel(workbook([["قيود", [
+      ["التاريخ", "البيان", "اسم الحساب", "مدين", "دائن"],
+      ["2026-12-06", "قيد مركب", "الصندوق", 900, 0],
+      ["2026-12-06", "", "البنك", 0, 900],
+    ]]]), "journal");
+    expect(result.journal).toHaveLength(2);
+    expect(result.journal[0]).toMatchObject({ description: "قيد مركب", debit: 900 });
+    expect(result.journal[1]).toMatchObject({ description: "البنك", credit: 900 });
+  });
+
+  it("detects a generic Sheet1 journal worksheet using account and amount headers", async () => {
+    const result = await importFromExcel(workbook([["Sheet1", [
+      ["اسم الحساب", "مدين", "دائن"],
+      ["الصندوق", 1500, 0],
+      ["البنك", 0, 1500],
+    ]]]), "journal");
+    expect(result.journal).toHaveLength(2);
+    expect(result.journal[0]).toMatchObject({ account: "الصندوق", debit: 1500 });
+    expect(result.journal[1]).toMatchObject({ account: "البنك", credit: 1500 });
+  });
+
   it("skips covers and merges installment sheets", () => {
     const rows = parseInstallmentsExcel(workbook([
       ["غلاف", [["غلاف الملف"], ["تعليمات الاستيراد"]]],
