@@ -637,6 +637,15 @@ export async function importFromExcel(
       return upper && lower && upper !== lower ? `${upper} ${lower}` : lower || upper;
     });
   const findJournalHeaderRow = (matrix: unknown[][]): number => {
+    // فضّل الترويسات التي تتضمن التاريخ، مع قبول الترويسات التي لا تتضمنه.
+    for (let index = 0; index < matrix.length; index++) {
+      const row = matrix[index] || [];
+      if (isJournalTableHeaderRow(row) && row.some(isJournalDateHeader)) return index;
+      if (index + 1 < matrix.length) {
+        const merged = mergeJournalHeaderRows(row, matrix[index + 1] || []);
+        if (isJournalTableHeaderRow(merged) && merged.some(isJournalDateHeader)) return index;
+      }
+    }
     for (let index = 0; index < matrix.length; index++) {
       if (isJournalTableHeaderRow(matrix[index] || [])) return index;
       if (index + 1 < matrix.length &&
@@ -1641,11 +1650,15 @@ export async function importFromExcel(
           r,
           "التاريخ",
           "تاريخ",
+          "تاريخ السند",
           "تاريخ القيد",
           "التاريخ الميلادي",
           "تاريخ العملية",
           "تاريخ الحركة",
+          "اليوم",
+          "تاريخه",
           "date",
+          "doc date",
           "posting date",
           "transaction date",
         );
