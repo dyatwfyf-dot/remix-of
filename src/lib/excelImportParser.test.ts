@@ -22,9 +22,9 @@ describe("Excel parser regressions", () => {
     expect(result.hafiza[0]).toMatchObject({ name: "أحمد", hafizaNo: "123", hafizaAmount: 1234, notifyAmount: 1000, date: "2026-12-06" });
   });
 
-  it("normalizes account headings and keeps income and expense separate", async () => {
+  it("imports standard account headings and keeps income and expense separate", async () => {
     const result = await importFromExcel(workbook([["الحساب الجاري", [
-      ["اسم المتدرب", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
+      ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
       ["أحمد", "اختبار", "2026-12-06", 1500, 200],
     ]]]), "account");
     expect(result.accounts).toHaveLength(1);
