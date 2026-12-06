@@ -667,11 +667,11 @@ export async function importFromExcel(
       // only, rather than iterating every column covered by an inflated !ref.
       const denseSheet = sheet as unknown as Record<string, unknown>;
       for (const rowKey of Object.keys(denseSheet)) {
-        if (!/^\\d+$/.test(rowKey)) continue;
+        if (!/^\d+$/.test(rowKey)) continue;
         const row = denseSheet[rowKey];
         if (!Array.isArray(row)) continue;
         for (const columnKey of Object.keys(row)) {
-          if (!/^\\d+$/.test(columnKey)) continue;
+          if (!/^\d+$/.test(columnKey)) continue;
           includeCell(Number(rowKey), Number(columnKey), row[Number(columnKey)]);
         }
       }
@@ -680,7 +680,7 @@ export async function importFromExcel(
       const sparseSheet = sheet as XLSXTypes.WorkSheet;
       for (const address of Object.keys(sparseSheet)) {
         if (address.startsWith("!")) continue;
-        let position: XLSXTypes.CellAddress;
+        let position: { r: number; c: number };
         try {
           position = XLSX.utils.decode_cell(address);
         } catch {
