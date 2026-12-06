@@ -22,6 +22,25 @@ describe("Excel parser regressions", () => {
     expect(result.hafiza[0]).toMatchObject({ name: "أحمد", hafizaNo: "123", hafizaAmount: 1234, notifyAmount: 1000, date: "2026-12-06" });
   });
 
+  it("finds hafiza headers after a long cover and normalizes common aliases and formatted amounts", async () => {
+    const result = await importFromExcel(workbook([["Import", [
+      ...Array.from({ length: 22 }, (_, index) => [`Cover ${index + 1}`]),
+      ["Student Name", "Batch Number", "Specialty", "Receipt Number", "Receipt Amount", "Supply Date", "Notice Number", "Supply Amount"],
+      ["سارة", "B-7", "باطنة", "R-22", "١٬٢٣٤٫٥٠", "2026/12/06", "N-9", "1,000.25"],
+    ]]]), "hafiza");
+    expect(result.hafiza).toHaveLength(1);
+    expect(result.hafiza[0]).toMatchObject({
+      name: "سارة",
+      batch: "B-7",
+      specialty: "باطنة",
+      hafizaNo: "R-22",
+      hafizaAmount: 1234.5,
+      notifyDate: "2026-12-06",
+      notifyNo: "N-9",
+      notifyAmount: 1000.25,
+    });
+  });
+
   it("imports standard account headings and keeps income and expense separate", async () => {
     const result = await importFromExcel(workbook([["الحساب الجاري", [
       ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
@@ -29,6 +48,26 @@ describe("Excel parser regressions", () => {
     ]]]), "account");
     expect(result.accounts).toHaveLength(1);
     expect(result.accounts[0]).toMatchObject({ name: "أحمد", income: 1500, expense: 200 });
+  });
+
+  it("finds current-account headers after a long cover and supports English aliases", async () => {
+    const result = await importFromExcel(workbook([["Current Data", [
+      ...Array.from({ length: 22 }, (_, index) => [`Instructions ${index + 1}`]),
+      ["NAME", "DESCRIPTION", "DATE", "INCOME", "EXPENSE", "RECEIPT NUMBER", "RECEIPT AMOUNT", "NOTICE NUMBER", "SUPPLY DATE"],
+      ["سارة", "توريد رسوم", "2026/12/06", "١٬٥٠٠٫٥٠", "200.25", "R-22", "١٬٥٠٠٫٥٠", "N-9", "06/12/2026"],
+    ]]]), "account");
+    expect(result.accounts).toHaveLength(1);
+    expect(result.accounts[0]).toMatchObject({
+      name: "سارة",
+      description: "توريد رسوم",
+      date: "2026-12-06",
+      income: 1500.5,
+      expense: 200.25,
+      hafizaNo: "R-22",
+      hafizaAmount: 1500.5,
+      notifyNo: "N-9",
+      notifyDate: "2026-12-06",
+    });
   });
 
   it("imports journal rows even when the worksheet name contains statement/account words", async () => {
@@ -81,6 +120,24 @@ describe("Excel parser regressions", () => {
       creditAccount: "Revenue",
       debit: 1200.5,
       credit: 1200.5,
+    });
+  });
+
+  it("imports journal aliases with uppercase headers and formatted Arabic amounts", async () => {
+    const result = await importFromExcel(workbook([["Ledger", [
+      ...Array.from({ length: 18 }, (_, index) => [`Cover ${index + 1}`]),
+      ["ENTRY NUMBER", "POSTING DATE", "NARRATIVE", "DEBIT ACCOUNT NAME", "CREDIT ACCOUNT NAME", "DR", "CR"],
+      ["J-104", "06/12/2026", "تحويل بنكي", "الصندوق", "البنك", "١٬٢٠٠٫٧٥", "1,200.75"],
+    ]]]), "journal");
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "J-104",
+      date: "2026-12-06",
+      description: "تحويل بنكي",
+      debitAccount: "الصندوق",
+      creditAccount: "البنك",
+      debit: 1200.75,
+      credit: 1200.75,
     });
   });
 

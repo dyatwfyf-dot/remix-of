@@ -48,8 +48,23 @@ const REV = revenueSchema as { title: string; office: string; chapters: RevChapt
 /**
  * دالة مساعدة لتحويل أي قيمة إلى رقم صحيح أو عشري بأمان
  */
-export const parseNumericValue = (v: unknown): number =>
-  v === "" || v == null ? 0 : Number(v) || 0;
+export const parseNumericValue = (v: unknown): number => {
+  if (v === "" || v == null) return 0;
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  const raw = String(v).trim();
+  if (!raw) return 0;
+  const negative = /^\(.*\)$/.test(raw);
+  const normalized = raw
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٬,]/g, "")
+    .replace(/٫/g, ".")
+    .replace(/[\s\u00A0]/g, "")
+    .replace(/[^0-9.+-]/g, "");
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed)) return 0;
+  return negative ? -Math.abs(parsed) : parsed;
+};
 
 export function normName(s: string) {
   return (s || "").replace(/\s+/g, " ").trim();
@@ -458,6 +473,10 @@ export async function importFromExcel(
       if (d) return `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
     }
     const s = String(v).trim();
+    const iso = s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+    if (iso) {
+      return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+    }
     const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
     if (dmy) {
       return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
@@ -469,12 +488,36 @@ export async function importFromExcel(
       .replace(/\s+/g, " ")
       .trim();
   const canonicalColumn = (value: unknown) => {
-    const key = normHeader(value);
+    const key = normHeader(value).toLowerCase();
     const aliases: Record<string, string> = {
       [normHeader("اسم المتدرب")]: normHeader("الاسم"),
       [normHeader("اسم الطالب")]: normHeader("الاسم"),
       [normHeader("student name")]: normHeader("الاسم"),
       [normHeader("trainee name")]: normHeader("الاسم"),
+      [normHeader("name")]: normHeader("الاسم"),
+      [normHeader("batch number")]: normHeader("الدفعة"),
+      [normHeader("batch")]: normHeader("الدفعة"),
+      [normHeader("specialty")]: normHeader("التخصص"),
+      [normHeader("specialization")]: normHeader("التخصص"),
+      [normHeader("date")]: normHeader("التاريخ"),
+      [normHeader("transaction date")]: normHeader("التاريخ"),
+      [normHeader("receipt number")]: normHeader("رقم الحافظة"),
+      [normHeader("hafiza number")]: normHeader("رقم الحافظة"),
+      [normHeader("supply receipt number")]: normHeader("رقم الحافظة"),
+      [normHeader("receipt amount")]: normHeader("مبلغ الحافظة"),
+      [normHeader("hafiza amount")]: normHeader("مبلغ الحافظة"),
+      [normHeader("supply date")]: normHeader("تاريخ التوريد"),
+      [normHeader("deposit date")]: normHeader("تاريخ التوريد"),
+      [normHeader("notification date")]: normHeader("تاريخ التوريد"),
+      [normHeader("notification number")]: normHeader("رقم الاشعار"),
+      [normHeader("notice number")]: normHeader("رقم الاشعار"),
+      [normHeader("supply amount")]: normHeader("مبلغ التوريد"),
+      [normHeader("deposit amount")]: normHeader("مبلغ التوريد"),
+      [normHeader("notification amount")]: normHeader("مبلغ التوريد"),
+      [normHeader("check number")]: normHeader("رقم الشيك"),
+      [normHeader("check no")]: normHeader("رقم الشيك"),
+      [normHeader("check date")]: normHeader("تاريخ الشيك"),
+      [normHeader("balance")]: normHeader("الرصيد"),
       [normHeader("description")]: normHeader("البيان"),
       [normHeader("statement")]: normHeader("البيان"),
       [normHeader("debit")]: normHeader("مدين"),
@@ -491,7 +534,8 @@ export async function importFromExcel(
       [normHeader("expenditure")]: normHeader("المصروفات"),
       [normHeader("النفقات")]: normHeader("المصروفات"),
     };
-    return aliases[key] || key;
+    const alias = Object.entries(aliases).find(([candidate]) => candidate.toLowerCase() === key)?.[1];
+    return alias || key;
   };
 
   const cellStr = (v: unknown): string => {
@@ -586,7 +630,8 @@ export async function importFromExcel(
       if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
       if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
       if (n.includes("الحساب") || n.includes("حساب")) return "account";
-      const hasLegacy = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
+      const hasLegacy = (value: string) =>
+        cols.some((column) => canonicalColumn(column).includes(canonicalColumn(value)));
       if (
         hasLegacy("الحساب المدين") ||
         (hasLegacy("مدين") && hasLegacy("دائن")) ||
@@ -603,7 +648,8 @@ export async function importFromExcel(
       return "journal";
     }
     if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
-    const has = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
+    const has = (value: string) =>
+      cols.some((column) => canonicalColumn(column).includes(canonicalColumn(value)));
     if (
       has("الحساب المدين") ||
       has("الحساب الدائن") ||
@@ -640,10 +686,14 @@ export async function importFromExcel(
       "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
       "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
     ];
-    for (let i = 0; i < (legacyImport ? Math.min(aoa.length, 15) : aoa.length); i++) {
-      const row = (aoa[i] || []).map(legacyImport ? norm : canonicalColumn);
+    const headerScanLimit =
+      legacyImport && only !== "hafiza" && only !== "account"
+        ? Math.min(aoa.length, 15)
+        : aoa.length;
+    for (let i = 0; i < headerScanLimit; i++) {
+      const row = (aoa[i] || []).map(canonicalColumn);
       const hits = legacyImport
-        ? row.filter((cell) => markers.some((marker) => cell.includes(marker))).length
+        ? row.filter((cell) => markers.some((marker) => cell.includes(normHeader(marker)))).length
         : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
@@ -660,7 +710,7 @@ export async function importFromExcel(
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
     const headers = ((aoa[headerIdx] as unknown[]) || []).map(
-      only === "journal" ? journalHeaderText : legacyImport ? normHeader : canonicalColumn,
+      only === "journal" ? journalHeaderText : canonicalColumn,
     );
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
@@ -677,9 +727,11 @@ export async function importFromExcel(
 
   const get = (r: Record<string, unknown>, ...keys: string[]): unknown => {
     for (const k of keys) {
-      const key = only === "journal" ? journalHeaderText(k) : normHeader(k);
-      const v = r[key];
-      if (v !== undefined && v !== "") return v;
+      const candidates = only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
+      for (const key of candidates) {
+        const v = r[key];
+        if (v !== undefined && v !== "") return v;
+      }
     }
     return "";
   };
@@ -1235,6 +1287,8 @@ export async function importFromExcel(
             "من ح /",
             "من حساب",
             "debit account",
+            "debit account name",
+            "account debit",
             "from account",
           ),
         );
@@ -1256,6 +1310,8 @@ export async function importFromExcel(
             "الى حساب",
             "إلى حساب",
             "credit account",
+            "credit account name",
+            "account credit",
             "to account",
           ),
         );
