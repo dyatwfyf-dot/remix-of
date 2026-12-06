@@ -1065,7 +1065,6 @@ export async function importFromExcel(
     );
     const hasJournalColumns = (only !== "monthly") && hasJournalTableHeader(sheet);
     const isMonthlySheet =
-      only !== "journal" &&
       !isJournalNamedSheet &&
       !hasJournalColumns &&
       (
@@ -1075,7 +1074,9 @@ export async function importFromExcel(
         only === "monthly"
       );
 
-    if ((!only || only === "monthly") && isMonthlySheet) {
+    // عند استيراد اليومية، احتفظ بتوافق الكشوف الشهرية القديمة، لكن لا تسمح لها
+    // باعتراض ورقة تحتوي فعلياً على أعمدة قيد يومية معروفة.
+    if ((!only || only === "monthly" || only === "journal") && isMonthlySheet) {
       const mRows = parseMonthlySheet(wb.Sheets[name], name);
       if (mRows.length) {
         result.journal.push(...mRows);
