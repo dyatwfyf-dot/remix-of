@@ -946,7 +946,7 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseJournalTemplate = (aoa: unknown[][], sheet: XLSXTypes.WorkSheet): Journal[] | null => {
+  const parseJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
