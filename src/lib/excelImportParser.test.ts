@@ -77,6 +77,30 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("compacts inflated current-account dimensions without dropping real transactions", async () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["م", "التاريخ", "رقم الحافظة", "رقم الاشعار", "تاريخ التوريد", "رقم الشيك", "تاريخ الشيك", "البيان", "التخصص", "الاسم", "مبلغ الحافظة", "الإيرادات", "المصروفات", "الرصيد"],
+      [1, "2026-01-01", "", "", "", "", "", "الرصيد الافتتاحي للعام 2026", "", "", "", 1076264, "", 1076264],
+      [2, "2026-01-01", "", "", "", "", "", "مصروف شراء مستلزمات", "", "", 43000, "", 43000, 1033264],
+    ]);
+    ws["!ref"] = "A1:XFD20";
+    XLSX.utils.book_append_sheet(wb, ws, "الحساب");
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "account",
+    );
+
+    // The opening-balance row remains excluded by the existing import rule.
+    expect(result.accounts).toHaveLength(1);
+    expect(result.accounts[0]).toMatchObject({
+      date: "2026-01-01",
+      description: "مصروف شراء مستلزمات",
+      hafizaAmount: 43000,
+      expense: 43000,
+    });
+  });
+
   it("imports hafiza headers below a short cover section", async () => {
     const result = await importFromExcel(workbook([["حوافظ", [
       ...Array.from({ length: 5 }, (_, i) => [`عنوان ${i}`]),
