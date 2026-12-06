@@ -646,7 +646,9 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const headers = ((aoa[headerIdx] as unknown[]) || []).map(legacyImport ? normHeader : canonicalColumn);
+    const headers = ((aoa[headerIdx] as unknown[]) || []).map(
+      only === "journal" ? journalHeaderText : legacyImport ? normHeader : canonicalColumn,
+    );
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
@@ -662,7 +664,8 @@ export async function importFromExcel(
 
   const get = (r: Record<string, unknown>, ...keys: string[]): unknown => {
     for (const k of keys) {
-      const v = r[normHeader(k)];
+      const key = only === "journal" ? journalHeaderText(k) : normHeader(k);
+      const v = r[key];
       if (v !== undefined && v !== "") return v;
     }
     return "";
