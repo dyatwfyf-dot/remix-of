@@ -661,7 +661,7 @@ export async function importFromExcel(
 
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
-    if (isJournalTableHeaderRow(cols)) return "journal";
+    if ((!only || only === "journal") && isJournalTableHeaderRow(cols)) return "journal";
     const hasColumn = (value: string) =>
       cols.some((column) => canonicalColumn(column) === canonicalColumn(value));
     if (only === "account" &&
