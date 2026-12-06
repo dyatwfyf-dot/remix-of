@@ -84,6 +84,15 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("does not treat debit and credit account-name columns as amount columns", async () => {
+    const result = await importFromExcel(workbook([["Transactions", [
+      ["رقم", "Date", "Description", "Debit Account", "Credit Account"],
+      ["001", "2026-12-03", "Narrative only", "Cash", "Bank"],
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(0);
+  });
+
   it("parses Arabic-Indic digits and Arabic thousands separators in journal amounts", async () => {
     const result = await importFromExcel(workbook([["اليومية", [
       ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
