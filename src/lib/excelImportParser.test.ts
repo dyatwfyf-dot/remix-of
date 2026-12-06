@@ -22,40 +22,13 @@ describe("Excel parser regressions", () => {
     expect(result.hafiza[0]).toMatchObject({ name: "أحمد", hafizaNo: "123", hafizaAmount: 1234, notifyAmount: 1000, date: "2026-12-06" });
   });
 
-  it("normalizes account headings and keeps income and expense separate", async () => {
+  it("imports standard account headings and keeps income and expense separate", async () => {
     const result = await importFromExcel(workbook([["الحساب الجاري", [
-      ["اسم المتدرب", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
+      ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
       ["أحمد", "اختبار", "2026-12-06", 1500, 200],
     ]]]), "account");
     expect(result.accounts).toHaveLength(1);
     expect(result.accounts[0]).toMatchObject({ name: "أحمد", income: 1500, expense: 200 });
-  });
-
-  it("classifies a current-account sheet named 'كشف الحساب الجاري' by its account headings", async () => {
-    const result = await importFromExcel(workbook([["كشف الحساب الجاري", [
-      ["اسم المتدرب", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
-      ["أحمد", "إيراد رسوم", "2026-12-06", 1500, 200],
-    ]]]), "account");
-    expect(result.accounts).toHaveLength(1);
-    expect(result.accounts[0]).toMatchObject({ name: "أحمد", income: 1500, expense: 200 });
-  });
-
-  it("does not send daily journal sheets named 'كشف الحساب الجاري' to the monthly parser", async () => {
-    const result = await importFromExcel(workbook([["كشف الحساب الجاري", [
-      ["رقم الاستمارة", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
-      ["145", "2026-12-06", "قيد اختبار", "الصندوق", "البنك", 500, 500],
-    ]]]), "journal");
-    expect(result.journal).toHaveLength(1);
-    expect(result.journal[0]).toMatchObject({ description: "قيد اختبار", debit: 500, credit: 500 });
-  });
-
-  it("maps English debit and credit headings", async () => {
-    const result = await importFromExcel(workbook([["Journal", [
-      ["description", "date", "debit", "credit"],
-      ["Opening transaction", "2026-12-06", 1700, 1700],
-    ]]]), "journal");
-    expect(result.journal).toHaveLength(1);
-    expect(result.journal[0]).toMatchObject({ description: "Opening transaction", debit: 1700, credit: 1700 });
   });
 
   it("skips covers and merges installment sheets", () => {

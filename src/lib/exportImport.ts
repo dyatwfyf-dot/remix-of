@@ -499,58 +499,77 @@ export async function importFromExcel(
     return String(v).trim();
   };
 
+  const legacyLedgerImport = only === "account" || only === "journal";
+
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
+    if (legacyLedgerImport) {
+      if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) return "journal";
+      if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
+      if (
+        n.includes("كشف") ||
+        n.includes("حساب المدة") ||
+        n.includes("شهر يناير") ||
+        n.includes("شهر فبراير")
+      ) return "monthly";
+      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+      if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
+      if (n.includes("الحساب") || n.includes("حساب")) return "account";
+      const hasLegacy = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
+      if (
+        hasLegacy("الحساب المدين") ||
+        (hasLegacy("مدين") && hasLegacy("دائن")) ||
+        hasLegacy("بيان القيد") ||
+        hasLegacy("شرح القيد")
+      ) return "journal";
+      if (hasLegacy("الإيرادات") || hasLegacy("المصروفات") || hasLegacy("الرصيد")) return "account";
+      if (INSTALLMENT_MONTHS.some((month) => hasLegacy(month))) return "installments";
+      if (hasLegacy("مبلغ التوريد") || hasLegacy("رقم الحافظة")) return "hafiza";
+      return null;
+    }
     // أسماء القيود واليومية لها أولوية على كلمة "كشف" حتى لا تُقرأ ككشوف شهرية.
     if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) {
       return "journal";
     }
     if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
-    const has = (s: string) => cols.some((c) => normHeader(c).includes(normHeader(s)));
+    const has = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
     if (
       has("الحساب المدين") ||
       has("الحساب الدائن") ||
       has("بيان القيد") ||
       has("شرح القيد")
     ) return "journal";
-    // بعض ملفات الحساب الجاري تسمّي ورقتها «كشف الحساب الجاري»؛ افحص الاسم
-    // الصريح قبل أعمدة الحافظة حتى لا تُصنّف كحافظة أو كشف شهري.
     if (n.includes("الحساب الجاري") || n.includes("الحسابات الجارية")) return "account";
     if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
     if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
     if (has("مبلغ التوريد") || has("رقم الحافظة") || has("مبلغ الحافظة")) return "hafiza";
-    if (has("الإيرادات") || has("المصروفات")) {
-      return "account";
-    }
+    if (has("الإيرادات") || has("المصروفات")) return "account";
     if (
       n.includes("كشف") ||
       n.includes("حساب المدة") ||
       n.includes("شهر يناير") ||
       n.includes("شهر فبراير")
-    )
-      return "monthly";
+    ) return "monthly";
     if (n.includes("الحساب") || n.includes("حساب")) return "account";
-    if (
-      (has("مدين") && has("دائن")) ||
-      has("الحساب المدين")
-    ) return "journal";
+    if ((has("مدين") && has("دائن")) || has("الحساب المدين")) return "journal";
     if (has("الرصيد")) return "account";
-    if (INSTALLMENT_MONTHS.some((m) => has(m))) return "installments";
+    if (INSTALLMENT_MONTHS.some((month) => has(month))) return "installments";
     if (has("مبلغ التوريد") || has("رقم الحافظة")) return "hafiza";
     return null;
   };
-
   const findHeaderRow = (aoa: unknown[][]): number => {
     const markers = [
       "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
       "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
     ];
-    for (let i = 0; i < aoa.length; i++) {
-      const row = (aoa[i] || []).map(canonicalColumn);
-      const hits = row.filter((c) => markers.some((m) => c === normHeader(m))).length;
+    for (let i = 0; i < (legacyLedgerImport ? Math.min(aoa.length, 15) : aoa.length); i++) {
+      const row = (aoa[i] || []).map(legacyLedgerImport ? norm : canonicalColumn);
+      const hits = legacyLedgerImport
+        ? row.filter((cell) => markers.some((marker) => cell.includes(marker))).length
+        : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
-    return -1;
+    return legacyLedgerImport ? 0 : -1;
   };
 
   const sheetToRows = (sheet: XLSXTypes.WorkSheet): Record<string, unknown>[] => {
@@ -562,7 +581,7 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const headers = ((aoa[headerIdx] as unknown[]) || []).map(canonicalColumn);
+    const headers = ((aoa[headerIdx] as unknown[]) || []).map(legacyLedgerImport ? normHeader : canonicalColumn);
     const out: Record<string, unknown>[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
@@ -968,9 +987,7 @@ export async function importFromExcel(
         only === "monthly"
       );
 
-    // لا تمرر أوراق «كشف الحساب» إلى محلل الكشف الشهري أثناء استيراد القيود؛
-    // دع الترويسات تحدد إن كانت بيانات حساب أو قيداً عادياً.
-    if ((!only || only === "monthly") && isMonthlySheet) {
+    if ((!only || only === "monthly" || only === "journal") && isMonthlySheet) {
       const mRows = parseMonthlySheet(wb.Sheets[name], name);
       if (mRows.length) {
         result.journal.push(...mRows);

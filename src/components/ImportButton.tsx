@@ -25,6 +25,29 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (kind === "account" || kind === "journal") {
+      try {
+        const data = await importExcelInWorker(f, kind);
+        let count = 0;
+        if (kind === "account") count = data.accounts.length;
+        else if (kind === "revenue") count = Object.keys(data.revenue).length;
+        else if (kind === "monthly") count = data.journal.length;
+        else if (kind === "hafiza") count = data.hafiza.length;
+        else if (kind === "journal") count = data.journal.length;
+        else if (kind === "installments") count = data.installments.length;
+        if (!count) {
+          toast.error(`لم يتم العثور على بيانات ${LABELS[kind]} في الملف`);
+        } else {
+          importData(data);
+          toast.success(`تم استيراد ${count} ${LABELS[kind]}`);
+        }
+      } catch (err) {
+        console.error(err);
+        toast.error("فشل قراءة الملف");
+      }
+      if (ref.current) ref.current.value = "";
+      return;
+    }
     if (busy.current) return;
     busy.current = true;
     setImporting(true);
@@ -54,6 +77,15 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
       if (ref.current) ref.current.value = "";
     }
   };
+
+  if (kind === "account" || kind === "journal") {
+    return (
+      <label className="px-3 py-1.5 border-2 border-primary text-White rounded-lg text-sm font-semibold cursor-pointer hover:bg-primary/5 inline-flex items-center gap-1">
+        استيراد Excel
+        <input ref={ref} type="file" accept=".xlsx,.xls" onChange={onFile} className="hidden" />
+      </label>
+    );
+  }
 
   return (
     <span className="inline-flex">
