@@ -595,43 +595,56 @@ export async function importFromExcel(
   const isJournalDescriptionHeader = (value: unknown) =>
     matchesJournalLabel(value, [
       "البيان", "بيان", "شرح القيد", "بيان القيد", "شرح", "وصف القيد",
-      "الوصف", "التفاصيل", "ملاحظات", "بيان الحركة", "شرح العملية",
-      "description", "narration", "narrative", "memo", "details",
+      "الوصف", "وصف الحركة", "التفاصيل", "تفاصيل", "ملاحظة", "ملاحظات",
+      "الشرح", "اسم الحساب", "الحساب", "اسم الطرف", "الطرف",
+      "description", "narration", "narrative", "memo", "details", "account", "account name", "party",
     ]);
   const isJournalDateHeader = (value: unknown) =>
     matchesJournalLabel(value, [
-      "التاريخ", "تاريخ", "تاريخ القيد", "التاريخ الميلادي", "تاريخ العملية",
-      "تاريخ الحركة", "date", "posting date", "transaction date",
+      "التاريخ", "تاريخ", "تاريخ السند", "تاريخ القيد", "التاريخ الميلادي",
+      "تاريخ العملية", "تاريخ الحركة", "اليوم", "تاريخه",
+      "date", "doc date", "posting date", "transaction date",
     ]);
   const isJournalDebitAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
-    return ["مدين", "المبلغ المدين", "مبلغ مدين", "منه", "debit", "debit amount", "dr"]
+    return ["مدين", "المبلغ المدين", "مبلغ مدين", "مبالغ مدينة", "منه", "debit", "debit amount", "dr"]
       .some((alias) => header === journalHeaderText(alias)) ||
       header.startsWith("مدين ريال") || header.startsWith("مبلغ مدين ") ||
-      header.startsWith("المبلغ المدين ") || header.startsWith("debit amount ");
+      header.startsWith("المبلغ المدين ") || header.startsWith("مبالغ مدينة ") || header.startsWith("debit amount ");
   };
   const isJournalCreditAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
-    return ["دائن", "المبلغ الدائن", "مبلغ دائن", "له", "credit", "credit amount", "cr"]
+    return ["دائن", "المبلغ الدائن", "مبلغ دائن", "مبالغ دائنة", "له", "credit", "credit amount", "cr"]
       .some((alias) => header === journalHeaderText(alias)) ||
       header.startsWith("دائن ريال") || header.startsWith("مبلغ دائن ") ||
-      header.startsWith("المبلغ الدائن ") || header.startsWith("credit amount ");
+      header.startsWith("المبلغ الدائن ") || header.startsWith("مبالغ دائنة ") || header.startsWith("credit amount ");
   };
+  const isJournalUnifiedAmountHeader = (value: unknown) =>
+    matchesJournalLabel(value, ["المبلغ", "القيمة", "amount", "transaction amount", "value"]);
+  const isJournalAccountHeader = (value: unknown) =>
+    matchesJournalLabel(value, ["اسم الحساب", "الحساب", "اسم الطرف", "الطرف", "account", "account name", "party"]);
   const isJournalTableHeaderRow = (row: unknown[]) => {
     const headers = row || [];
     const hasAmount = headers.some(isJournalDebitAmountHeader) ||
-      headers.some(isJournalCreditAmountHeader) ||
-      headers.some((value) =>
-        ["المبلغ", "القيمة", "amount", "transaction amount", "value"].some(
-          (alias) => journalHeaderText(value) === journalHeaderText(alias),
-        ),
-      );
-    return headers.some(isJournalDescriptionHeader) &&
-      headers.some(isJournalDateHeader) &&
-      hasAmount;
+      headers.some(isJournalCreditAmountHeader) || headers.some(isJournalUnifiedAmountHeader);
+    const hasNarrativeOrAccount = headers.some(isJournalDescriptionHeader) || headers.some(isJournalAccountHeader);
+    return hasNarrativeOrAccount && hasAmount;
   };
-  const hasJournalTableHeader = (matrix: unknown[][]) =>
-    matrix.some((row) => isJournalTableHeaderRow(row));
+  const mergeJournalHeaderRows = (first: unknown[] = [], second: unknown[] = []) =>
+    Array.from({ length: Math.max(first.length, second.length) }, (_, index) => {
+      const upper = cellStr(first[index]);
+      const lower = cellStr(second[index]);
+      return upper && lower && upper !== lower ? `${upper} ${lower}` : lower || upper;
+    });
+  const findJournalHeaderRow = (matrix: unknown[][]): number => {
+    for (let index = 0; index < matrix.length; index++) {
+      if (isJournalTableHeaderRow(matrix[index] || [])) return index;
+      if (index + 1 < matrix.length &&
+        isJournalTableHeaderRow(mergeJournalHeaderRows(matrix[index] || [], matrix[index + 1] || []))) return index;
+    }
+    return -1;
+  };
+  const hasJournalTableHeader = (matrix: unknown[][]) => findJournalHeaderRow(matrix) >= 0;
 
   const hasImportCellValue = (value: unknown): boolean => {
     if (!value || typeof value !== "object") return false;
@@ -843,8 +856,13 @@ export async function importFromExcel(
   const findHeaderRow = (aoa: unknown[][]): number => {
     // جدول القيود قد يسبقه غلاف أو تعليمات طويلة؛ ابحث في كامل الورقة عن توقيع أعمدة واضح.
     if (only === "journal") {
-      for (let i = 0; i < aoa.length; i++) {
-        if (isJournalTableHeaderRow(aoa[i] || [])) return i;
+      const explicitHeader = findJournalHeaderRow(aoa);
+      if (explicitHeader >= 0) return explicitHeader;
+      for (let i = 0; i < Math.min(aoa.length, 10); i++) {
+        const row = aoa[i] || [];
+        const hasAmount = row.some((value) => value != null && value !== "" && parseJournalAmount(value) !== 0);
+        const hasText = row.some((value) => typeof value === "string" && value.trim() && parseJournalAmount(value) === 0);
+        if (hasAmount && hasText) return i;
       }
     }
 
@@ -870,17 +888,39 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const headers = ((aoa[headerIdx] as unknown[]) || []).map(
-      only === "journal" ? journalHeaderText : canonicalColumn,
-    );
+    const explicitJournalHeader = only === "journal" ? findJournalHeaderRow(aoa) : -1;
+    const inferred = only === "journal" && explicitJournalHeader < 0;
+    let headers: string[];
+    let firstDataRow: number;
+    if (inferred) {
+      const sample = aoa[headerIdx] || [];
+      const dateColumn = sample.findIndex((value) => typeof value === "string" &&
+        /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(value));
+      const amountColumn = sample.findIndex((value) => value !== "" && value != null && parseJournalAmount(value) !== 0);
+      const textColumns = sample.map((value, index) =>
+        typeof value === "string" && value.trim() && index !== dateColumn ? index : -1,
+      ).filter((index) => index >= 0);
+      headers = Array.from({ length: sample.length }, () => "");
+      if (dateColumn >= 0) headers[dateColumn] = journalHeaderText("التاريخ");
+      if (textColumns[0] != null) headers[textColumns[0]] = journalHeaderText("اسم الحساب");
+      if (textColumns[1] != null) headers[textColumns[1]] = journalHeaderText("البيان");
+      if (amountColumn >= 0) headers[amountColumn] = journalHeaderText("المبلغ");
+      firstDataRow = headerIdx;
+    } else {
+      const rawHeader = (aoa[headerIdx] as unknown[]) || [];
+      const nextRow = (aoa[headerIdx + 1] as unknown[]) || [];
+      const hasMergedHeader = only === "journal" &&
+        isJournalTableHeaderRow(mergeJournalHeaderRows(rawHeader, nextRow));
+      const merged = hasMergedHeader ? mergeJournalHeaderRows(rawHeader, nextRow) : rawHeader;
+      headers = merged.map(only === "journal" ? journalHeaderText : canonicalColumn);
+      firstDataRow = headerIdx + (hasMergedHeader ? 2 : 1);
+    }
     const out: Record<string, unknown>[] = [];
-    for (let i = headerIdx + 1; i < aoa.length; i++) {
+    for (let i = firstDataRow; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
       if (!row || row.every((c) => c === "" || c == null)) continue;
       const obj: Record<string, unknown> = {};
-      headers.forEach((h, j) => {
-        if (h) obj[h] = row[j];
-      });
+      headers.forEach((h, j) => { if (h) obj[h] = row[j]; });
       out.push(obj);
     }
     return out;
@@ -1464,28 +1504,29 @@ export async function importFromExcel(
       });
 // ── استيراد القيود اليومية مع المعالجة الذكية للحساب المنفرد والطرفين ──
     } else if (kind === "journal") {
+      let previousJournalDescription = "";
+      const headerDate = (() => {
+        for (const row of matrix.slice(0, 10)) {
+          for (const value of row || []) {
+            const match = String(value ?? "").match(/(?:التاريخ|تاريخ)\s*[:：-]?\s*((?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d{1,2}[-/.]\d{1,2}[-/.]20\d{2}))/i);
+            if (match) {
+              const parsed = toDate(match[1]);
+              if (parsed) return parsed;
+            }
+          }
+        }
+        return "";
+      })();
+      const today = (() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      })();
       rows.forEach((r) => {
-        const description = cellStr(
-          get(
-            r,
-            "البيان",
-            "بيان",
-            "شرح القيد",
-            "شرح",
-            "الوصف",
-            "وصف",
-            "التفاصيل",
-            "تفاصيل",
-            "بيان القيد",
-            "ملاحظات",
-            "description",
-            "details",
-            "narration",
-            "narrative",
-            "memo",
-          ),
+        let description = cellStr(
+          get(r, "البيان", "بيان", "شرح القيد", "شرح", "الوصف", "وصف", "وصف الحركة",
+            "التفاصيل", "تفاصيل", "بيان القيد", "ملاحظة", "ملاحظات", "الشرح",
+            "description", "details", "narration", "narrative", "memo"),
         );
-        if (!description) return;
         if (description.includes("الإجمالي") || description.includes("الاجمالي")) return;
 
         // قراءة الأعمدة باحتمالاتها المتعددة
@@ -1499,6 +1540,8 @@ export async function importFromExcel(
             "حساب",
             "الحساب/الطرف",
             "اسم الحساب / الطرف",
+            "اسم الطرف",
+            "الطرف",
             "account",
             "account name",
             "party",
@@ -1550,10 +1593,10 @@ export async function importFromExcel(
         );
 
         const debitValue = parseJournalAmount(
-          get(r, "مدين", "المبلغ المدين", "مبلغ مدين", "منه", "مدين ريال", "debit", "debit amount", "dr"),
+          get(r, "مدين", "المبلغ المدين", "مبلغ مدين", "مبالغ مدينة", "منه", "مدين ريال", "debit", "debit amount", "dr"),
         );
         const creditValue = parseJournalAmount(
-          get(r, "دائن", "المبلغ الدائن", "مبلغ دائن", "له", "دائن ريال", "credit", "credit amount", "cr"),
+          get(r, "دائن", "المبلغ الدائن", "مبلغ دائن", "مبالغ دائنة", "له", "دائن ريال", "credit", "credit amount", "cr"),
         );
         const unifiedAmount = parseJournalAmount(
           get(r, "المبلغ", "القيمة", "amount", "transaction amount", "value"),
@@ -1568,6 +1611,9 @@ export async function importFromExcel(
           if (isCredit) credit = unifiedAmount;
           else debit = unifiedAmount;
         }
+
+        if (!description) description = singleAcc || debitAcc || creditAcc || previousJournalDescription || "قيد مستورد";
+        if (description !== "قيد مستورد") previousJournalDescription = description;
 
         // عند وجود عمود حساب موحد، اربط الاسم بالجانب ذي المبلغ.
         // وإذا كان السطر يمثل طرفين بمبلغين ولا توجد أسماء منفصلة لهما،
@@ -1603,7 +1649,7 @@ export async function importFromExcel(
           "posting date",
           "transaction date",
         );
-        let parsedDate = toDate(rawDate);
+        let parsedDate = toDate(rawDate) || headerDate || today;
         if (!parsedDate && rawDate) {
           const num = Number(rawDate);
           if (!isNaN(num) && num > 30000 && num < 60000) {
