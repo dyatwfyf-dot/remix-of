@@ -84,6 +84,20 @@ describe("Excel parser regressions", () => {
     ]]]), "journal");
     expect(journalResult.journal).toHaveLength(1);
     expect(journalResult.journal[0]).toMatchObject({ formNo: "J-202", debit: 500, credit: 500 });
+
+    const journalInAccountNamedSheet = await importFromExcel(workbook([["الحساب الجاري", [
+      ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ["J-203", "2026-12-06", "قيد تحت اسم الحساب", "الصندوق", "البنك", 700, 700],
+    ]]]), "journal");
+    expect(journalInAccountNamedSheet.journal).toHaveLength(1);
+    expect(journalInAccountNamedSheet.journal[0]).toMatchObject({ formNo: "J-203", debit: 700, credit: 700 });
+
+    const accountInJournalNamedSheet = await importFromExcel(workbook([["قيود اليومية", [
+      ["الاسم", "البيان", "التاريخ", "الإيرادات", "المصروفات"],
+      ["سارة", "توريد", "2026-12-06", 900, 100],
+    ]]]), "account");
+    expect(accountInJournalNamedSheet.accounts).toHaveLength(1);
+    expect(accountInJournalNamedSheet.accounts[0]).toMatchObject({ name: "سارة", income: 900, expense: 100 });
   });
 
   it("imports account sheets named كشف الحساب الجاري with debit and credit aliases", async () => {
