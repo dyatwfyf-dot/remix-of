@@ -11,7 +11,7 @@ type WorkerResponse<T> = WorkerSuccess<T> | WorkerFailure;
 
 const WORKER_TIMEOUT_MS = 60_000;
 
-function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promise<T> {
+function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer, timeoutMessage = "استغرق تحليل ملف Excel وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف."): Promise<T> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
     try {
@@ -37,7 +37,7 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
       finish(() =>
         reject(
           new Error(
-            "استغرق تحليل ملف Excel وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
+            timeoutMessage,
           ),
         ),
       );
@@ -88,7 +88,7 @@ async function runWithLegacyFallback<T>(
     throw new Error("متصفح الجهاز لا يدعم عامل Excel اللازم لاستيراد هذا الملف بأمان.");
   }
   try {
-    return await runWorker<T>(request(buffer), buffer);
+    return await runWorker<T>(request(buffer), buffer, "استغرق تحليل ملف الأقساط وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.");
   } catch (error) {
     if (error instanceof WorkerUnavailableError && buffer.byteLength <= maxFallbackBytes) {
       console.warn("[Excel] Worker unavailable; using bounded small-file fallback", error);
