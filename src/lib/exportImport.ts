@@ -636,11 +636,30 @@ export async function importFromExcel(
   const hasImportCellValue = (value: unknown): boolean => {
     if (!value || typeof value !== "object") return false;
     const cell = value as { v?: unknown; f?: unknown };
-    // Keep numeric zero, false, and formula cells; ignore formatting-only blank cells.
-    return (
-      (cell.v !== undefined && cell.v !== null && cell.v !== "") ||
-      (cell.f !== undefined && cell.f !== null && cell.f !== "")
-    );
+    const hasFormula = cell.f !== undefined && cell.f !== null && cell.f !== "";
+    const hasCachedValue = cell.v !== undefined && cell.v !== null && cell.v !== "";
+
+    // Some Excel files fill formulas down to XFD. Their cached results are
+    // often zero even though those columns are outside the actual ledger.
+    // Ignore formula-generated zeroes only while calculating the compact
+    // worksheet boundary; the cells themselves are not deleted, so genuine
+    // zero values inside the retained table remain available to the parser.
+    if (hasFormula) {
+      // An uncached formula cannot provide an importable value either.
+      if (!hasCachedValue) return false;
+
+      const cachedValue = cell.v;
+      const isFormulaZero =
+        (typeof cachedValue === "number" && cachedValue === 0) ||
+        (typeof cachedValue === "string" &&
+          /^[-+]?0+(?:[.,]0+)?$/.test(cachedValue.trim()));
+      if (isFormulaZero) return false;
+
+      return true;
+    }
+
+    // Preserve literal numeric zero and false; ignore formatting-only cells.
+    return hasCachedValue;
   };
 
   const compactWorksheetRange = (sheet: XLSXTypes.WorkSheet): boolean => {
