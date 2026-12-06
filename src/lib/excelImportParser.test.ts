@@ -68,7 +68,9 @@ describe("Excel parser regressions", () => {
     // zero-valued cells must not force sheet_to_json to scan 16,384 columns.
     ws["XFD137"] = { f: "XFD130", v: 0, t: "n" };
     ws["XFD148"] = { f: "XFD141", v: 0, t: "n" };
-    ws["!ref"] = "A1:XFD148";
+    ws["XFD149"] = { f: "XFD142", t: "n" };
+    ws["G5"] = { v: 0, t: "n" };
+    ws["!ref"] = "A1:XFD149";
     XLSX.utils.book_append_sheet(wb, ws, "المجلس الطبي يومية");
 
     const result = await importFromExcel(
