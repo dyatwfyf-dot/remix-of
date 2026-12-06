@@ -946,7 +946,7 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseJournalTemplate = (aoa: unknown[][], sheet: XLSXTypes.WorkSheet): Journal[] | null => {
+  const parseJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
@@ -954,7 +954,6 @@ export async function importFromExcel(
       if (!header) return false;
       return aliases.some((alias) => {
         const normalizedAlias = normHeader(alias);
-        // "م" عنوان قصير، لذا يجب مطابقته بالكامل حتى لا يطابق كلمات أخرى.
         return normalizedAlias === normHeader("م")
           ? header === normalizedAlias
           : header === normalizedAlias || header.includes(normalizedAlias);
@@ -965,9 +964,14 @@ export async function importFromExcel(
     const settlementAliases = ["كشف التسوية", "التسوية", "تسوية"];
     const dateAliases = ["التاريخ", "تاريخ"];
     const descriptionAliases = ["البيان", "بيان", "شرح"];
+    const isTotalHeader = (value: unknown): boolean => {
+      const header = normHeader(value);
+      return header.includes(normHeader("المبلغ الكلي")) ||
+        header.includes(normHeader("المبلغ الاجمالي")) ||
+        header.includes(normHeader("المبلغ الإجمالي"));
+    };
 
     const findHeaderColumns = (row: unknown[]) => {
-      // قد يحتوي العمود A على تسلسل "م"، فتبدأ حقول القيد الفعلية من العمود B.
       for (const startCol of [1, 0]) {
         if (
           matchesHeader(row[startCol], firstAliases) &&
@@ -991,8 +995,7 @@ export async function importFromExcel(
     for (let i = 0; i < aoa.length; i++) {
       const row = (aoa[i] as unknown[]) || [];
       const columns = findHeaderColumns(row);
-      const totalHeader = normHeader(row[51]).includes(normHeader("المبلغ الكلي"));
-      if (columns || totalHeader) {
+      if (columns || row.some(isTotalHeader)) {
         headerIdx = i;
         headerColumns = columns || {
           formNoCol: 0,
@@ -1005,73 +1008,119 @@ export async function importFromExcel(
     }
 
     if (headerIdx < 0 || !headerColumns) return null;
+
     const headerRow = (aoa[headerIdx] as unknown[]) || [];
+    const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
+    const maxColumnExclusive = aoa.reduce(
+      (max, row) => Math.max(max, (row as unknown[] | undefined)?.length || 0),
+      0,
+    );
+    const totalColumns = headerRow
+      .map((value, index) => isTotalHeader(value) ? index : -1)
+      .filter((index) => index >= 0);
+
+    // اكتشف بداية جانب الدائن من عنوانه الفعلي، لا من رقم عمود ثابت.
+    let creditStart = -1;
+    for (let rowIndex = 0; rowIndex < headerIdx && creditStart < 0; rowIndex++) {
+      const row = (aoa[rowIndex] as unknown[]) || [];
+      const sideIndex = row.findIndex((value) => {
+        const header = normHeader(value);
+        return header.includes(normHeader("الجانب الدائن")) ||
+          header === normHeader("اليومية العامة دائن");
+      });
+      if (sideIndex >= 0) creditStart = sideIndex;
+    }
+
+    // بعض نسخ الملف لا تحتوي عنواناً صريحاً للجانب الدائن؛ استدل عليه من
+    // أول حساب ظاهر بعد عمود إجمالي المدين في صف أسماء الحسابات.
+    const firstDebitTotal = totalColumns.find((index) => index > headerColumns!.descriptionCol);
+    if (creditStart < 0 && firstDebitTotal != null) {
+      creditStart = detailedHeaderRow.findIndex(
+        (value, index) => index > firstDebitTotal && norm(value) !== "",
+      );
+    }
+
+    const debitStart = headerColumns.descriptionCol + 2;
+    const debitTotalCol = totalColumns.find(
+      (index) => index >= debitStart && (creditStart < 0 || index < creditStart),
+    ) ?? (creditStart > debitStart ? creditStart - 1 : -1);
+    if (creditStart < 0 || debitTotalCol < debitStart) return null;
+
+    const creditTotalCol = totalColumns.find((index) => index > creditStart);
+    // يمتد الفحص حتى آخر عمود يحتوي بيانات فعلية، مع تخطي أعمدة الإجماليات؛
+    // وبذلك تُقرأ الحسابات التي قد تُضاف بعد الأعمدة الحالية أيضاً.
+    const creditEnd = maxColumnExclusive;
+    const totalColumnSet = new Set(totalColumns);
+    const hasTemplateTotal = totalColumns.length > 0;
     const hasJournalTitle = headerIdx > 0 &&
       aoa.slice(0, headerIdx).some((rawRow) =>
         (rawRow as unknown[]).some((cell) =>
           normHeader(cell).includes(normHeader("اليومية العامة")),
         ),
       );
-    const hasTemplateTotal = normHeader(headerRow[51]).includes(normHeader("المبلغ الكلي"));
-    const templateRange = sheet["!ref"] ? XLSX.utils.decode_range(sheet["!ref"] as string) : null;
-    const isWideJournalTemplate = Boolean(templateRange && templateRange.e.c >= CREDIT_LAST - 1);
-    // لا تُعامل الجداول العادية ذات أول أربعة أعمدة مشابهة كقالب اليومية العريض.
+
+    // لا نعتمد على حد أدنى ثابت للأعمدة أو الصفوف؛ يكفي أن يثبت هيكل
+    // الجدول وجود جانبي المدين والدائن وعمود إجمالي المدين.
+    const isWideJournalTemplate =
+      debitTotalCol >= debitStart &&
+      creditStart > debitTotalCol &&
+      creditEnd > creditStart &&
+      maxColumnExclusive >= creditEnd;
     if (!isWideJournalTemplate || (!hasTemplateTotal && !hasJournalTitle)) return null;
+
+    const resolveTemplateAccountName = (column: number): string => {
+      const detailedName = norm(detailedHeaderRow[column]);
+      const headerName = norm(headerRow[column]);
+      const isGenericSectionName = (value: string) => {
+        const normalized = normHeader(value);
+        return !normalized || ["الاستخدامات", "الموارد"].includes(normalized);
+      };
+      const visibleName = !isGenericSectionName(detailedName)
+        ? detailedName
+        : !isGenericSectionName(headerName)
+          ? headerName
+          : "";
+      if (visibleName) return visibleName;
+      const letter = XLSX.utils.encode_col(column);
+      return TEMPLATE.cols.find((item) => item.col === letter)?.name || "";
+    };
 
     const out: Journal[] = [];
     for (let i = headerIdx + 1; i < aoa.length; i++) {
       const row = (aoa[i] as unknown[]) || [];
-      if (!row.length || row.every((c) => c === "" || c == null)) continue;
+      if (!row.length || row.every((cell) => cell === "" || cell == null)) continue;
 
       const desc = norm(row[headerColumns.descriptionCol]);
       const date = row[headerColumns.dateCol];
-      // صفوف أسماء الأشهر والفواصل لا تحتوي تاريخاً أو بياناً.
       if (!date && !desc) continue;
 
       let debitCol: string | null = null;
       let debitAmt = 0;
-      for (let c = DEBIT_FIRST - 1; c <= DEBIT_LAST - 1; c++) {
-        const v = parseJournalAmount(row[c]);
-        if (v) {
-          debitCol = XLSX.utils.encode_col(c);
-          debitAmt = v;
+      for (let column = debitStart; column < creditStart; column++) {
+        if (totalColumnSet.has(column)) continue;
+        const amount = parseJournalAmount(row[column]);
+        if (amount) {
+          debitCol = XLSX.utils.encode_col(column);
+          debitAmt = amount;
           break;
         }
       }
 
       let creditCol: string | null = null;
       let creditAmt = 0;
-      for (let c = CREDIT_FIRST - 1; c <= CREDIT_LAST - 1; c++) {
-        const v = parseJournalAmount(row[c]);
-        if (v) {
-          creditCol = XLSX.utils.encode_col(c);
-          creditAmt = v;
+      for (let column = creditStart; column < creditEnd; column++) {
+        if (totalColumnSet.has(column)) continue;
+        const amount = parseJournalAmount(row[column]);
+        if (amount) {
+          creditCol = XLSX.utils.encode_col(column);
+          creditAmt = amount;
           break;
         }
       }
 
       if (!debitAmt && !creditAmt && !desc) continue;
-
-      const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
-      const isGenericSectionName = (value: string) => {
-        const normalized = normHeader(value);
-        return !normalized || ["الاستخدامات", "الموارد"].includes(normalized);
-      };
-      const resolveTemplateAccountName = (col: string | null): string => {
-        if (!col) return "";
-        const colIndex = colLetterToIndex(col) - 1;
-        const detailedName = norm(detailedHeaderRow[colIndex]);
-        const headerName = norm(headerRow[colIndex]);
-        const visibleName = !isGenericSectionName(detailedName)
-          ? detailedName
-          : !isGenericSectionName(headerName)
-            ? headerName
-            : "";
-        if (visibleName) return visibleName;
-        return TEMPLATE.cols.find((item) => item.col === col)?.name || "";
-      };
-      const debitName = resolveTemplateAccountName(debitCol);
-      const creditName = resolveTemplateAccountName(creditCol);
+      const debitName = debitCol ? resolveTemplateAccountName(colLetterToIndex(debitCol) - 1) : "";
+      const creditName = creditCol ? resolveTemplateAccountName(colLetterToIndex(creditCol) - 1) : "";
 
       out.push({
         id: uid(),
@@ -1084,8 +1133,8 @@ export async function importFromExcel(
         creditAccount: creditName,
         debitCol: debitCol || undefined,
         creditCol: creditCol || undefined,
-        debit: debitAmt || parseJournalAmount(row[51]),
-        credit: creditAmt || parseJournalAmount(row[100]),
+        debit: debitAmt || parseJournalAmount(row[debitTotalCol]),
+        credit: creditAmt || (creditTotalCol == null ? 0 : parseJournalAmount(row[creditTotalCol])),
       });
     }
     return out;

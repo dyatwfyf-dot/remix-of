@@ -469,4 +469,73 @@ describe("Excel parser regressions", () => {
     expect(result.records[0]).toMatchObject({ "رقم السجل": "R-9021", "اسم المتدرب حسب الشهادة": "أحمد", "رسوم القيد والتسجيل": 10000 });
     expect(result.customColumns).toContain("ملاحظة مخصصة");
   });
+
+  it("imports wide journal templates with dynamically discovered debit and credit columns", async () => {
+    const rows: unknown[][] = Array.from({ length: 6 }, () => []);
+    rows[0][5] = "دفتر اليومية العامة - العام المالي 2026م";
+    rows[1][9] = "الجانب الدائن";
+    rows[2][0] = "رقم الاستمارة";
+    rows[2][1] = "كشف التسوية";
+    rows[2][2] = "التاريخ";
+    rows[2][3] = "البيان";
+    rows[2][7] = "المبلغ الكلي";
+    rows[2][11] = "المبلغ الاجمالي";
+    rows[3][5] = "حساب الصندوق";
+    rows[3][8] = "حساب عهدة مضاف";
+    rows[3][9] = "حساب البنك";
+    rows[3][13] = "حساب بنك مضاف";
+    rows[4][0] = "DYN-001";
+    rows[4][1] = "1";
+    rows[4][2] = "2026-12-06";
+    rows[4][3] = "قيد بأعمدة متغيرة";
+    rows[4][8] = 875;
+    rows[4][13] = 875;
+    rows[4][7] = 875;
+    rows[4][11] = 875;
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws["!ref"] = "A1:N6";
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "المجلس الطبي يومية");
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "journal",
+    );
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "DYN-001",
+      date: "2026-12-06",
+      description: "قيد بأعمدة متغيرة",
+      debitAccount: "حساب عهدة مضاف",
+      creditAccount: "حساب بنك مضاف",
+      debit: 875,
+      credit: 875,
+    });
+  });
+
+  it("imports journal entries beyond the previous row count without a fixed row limit", async () => {
+    const entries = Array.from({ length: 1500 }, (_, index) => [
+      `J-${index + 1}`,
+      "2026-12-06",
+      `قيد رقم ${index + 1}`,
+      "الصندوق",
+      "البنك",
+      index + 1,
+      index + 1,
+    ]);
+    const result = await importFromExcel(workbook([["قيود اليومية", [
+      ["رقم القيد", "التاريخ", "البيان", "الحساب المدين", "الحساب الدائن", "مدين", "دائن"],
+      ...entries,
+    ]]]), "journal");
+
+    expect(result.journal).toHaveLength(1500);
+    expect(result.journal[1499]).toMatchObject({
+      formNo: "J-1500",
+      description: "قيد رقم 1500",
+      debit: 1500,
+      credit: 1500,
+    });
+  });
+
 });
