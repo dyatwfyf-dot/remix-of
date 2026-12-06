@@ -27,7 +27,12 @@ export async function runExcelWithFallback<T>(
   } catch (error) {
     if (!(error instanceof WorkerUnavailableError)) throw error;
     if (file.size > maxFallbackBytes) {
-      throw new Error("تعذر تشغيل محلل Excel بالخلفية. حدّث المتصفح أو Android System WebView ثم أعد المحاولة.");
+      const detail = error instanceof Error ? error.message.trim() : "";
+      throw new Error(
+        detail
+          ? `تعذر تشغيل محلل Excel بالخلفية: ${detail}. حدّث المتصفح أو Android System WebView ثم أعد المحاولة.`
+          : "تعذر تشغيل محلل Excel بالخلفية. حدّث المتصفح أو Android System WebView ثم أعد المحاولة.",
+      );
     }
     // Re-read only bounded small files when transfer detached the original buffer.
     const readableBuffer = buffer.byteLength ? buffer : await file.arrayBuffer();
