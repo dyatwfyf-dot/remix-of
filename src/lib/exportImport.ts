@@ -768,6 +768,14 @@ export async function importFromExcel(
       blankrows: false,
     });
   };
+  const looksLikeJournalAmount = (value: unknown): boolean => {
+    if (typeof value === "number") return Number.isFinite(value) && value !== 0;
+    const raw = String(value ?? "").trim().replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+    if (!raw || /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(raw)) return false;
+    return /^[+-]?(?:\d[\d,٬]*(?:[.٫]\d+)?|\(\d[\d,٬]*(?:[.٫]\d+)?\))$/.test(raw.replace(/[\s\u00A0]/g, ""));
+  };
+
   const parseJournalAmount = (value: unknown): number => {
     if (typeof value === "number") return Number.isFinite(value) ? value : 0;
     if (value == null || value === "") return 0;
@@ -869,8 +877,8 @@ export async function importFromExcel(
       if (explicitHeader >= 0) return explicitHeader;
       for (let i = 0; i < Math.min(aoa.length, 10); i++) {
         const row = aoa[i] || [];
-        const hasAmount = row.some((value) => value != null && value !== "" && parseJournalAmount(value) !== 0);
-        const hasText = row.some((value) => typeof value === "string" && value.trim() && parseJournalAmount(value) === 0);
+        const hasAmount = row.some(looksLikeJournalAmount);
+        const hasText = row.some((value) => typeof value === "string" && value.trim() && !looksLikeJournalAmount(value));
         if (hasAmount && hasText) return i;
       }
     }
@@ -905,7 +913,7 @@ export async function importFromExcel(
       const sample = aoa[headerIdx] || [];
       const dateColumn = sample.findIndex((value) => typeof value === "string" &&
         /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(value));
-      const amountColumn = sample.findIndex((value) => value !== "" && value != null && parseJournalAmount(value) !== 0);
+      const amountColumn = sample.findIndex(looksLikeJournalAmount);
       const textColumns = sample.map((value, index) =>
         typeof value === "string" && value.trim() && index !== dateColumn ? index : -1,
       ).filter((index) => index >= 0);
