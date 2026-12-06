@@ -1176,7 +1176,7 @@ export async function importFromExcel(
     const isJournalNamedSheet = ["قيود", "القيود", "يومية", "اليومية", "journal", "entries", "entry"].some((token) =>
       name.toLowerCase().includes(token),
     );
-    const hasJournalColumns = (only !== "monthly") && hasJournalTableHeader(matrix);
+    const hasJournalColumns = (!only || only === "journal") && hasJournalTableHeader(matrix);
     const isMonthlySheet =
       (!only || only === "monthly") &&
       !isJournalNamedSheet &&
