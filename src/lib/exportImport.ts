@@ -500,12 +500,24 @@ export async function importFromExcel(
   };
 
   const journalHeaderText = (value: unknown) => normHeader(value).toLowerCase();
+  const matchesJournalLabel = (value: unknown, aliases: string[]) => {
+    const header = journalHeaderText(value);
+    return aliases.some((alias) => {
+      const normalized = journalHeaderText(alias);
+      return header === normalized || header.startsWith(`${normalized} `);
+    });
+  };
   const isJournalDescriptionHeader = (value: unknown) =>
-    ["البيان", "بيان", "شرح القيد", "بيان القيد", "شرح", "الوصف", "التفاصيل", "ملاحظات", "description", "narration", "memo", "details"]
-      .some((alias) => journalHeaderText(value) === journalHeaderText(alias));
+    matchesJournalLabel(value, [
+      "البيان", "بيان", "شرح القيد", "بيان القيد", "شرح", "وصف القيد",
+      "الوصف", "التفاصيل", "ملاحظات", "بيان الحركة", "شرح العملية",
+      "description", "narration", "memo", "details",
+    ]);
   const isJournalDateHeader = (value: unknown) =>
-    ["التاريخ", "تاريخ", "تاريخ القيد", "التاريخ الميلادي", "تاريخ العملية", "تاريخ الحركة", "date", "posting date", "transaction date"]
-      .some((alias) => journalHeaderText(value) === journalHeaderText(alias));
+    matchesJournalLabel(value, [
+      "التاريخ", "تاريخ", "تاريخ القيد", "التاريخ الميلادي", "تاريخ العملية",
+      "تاريخ الحركة", "date", "posting date", "transaction date",
+    ]);
   const isJournalDebitAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
     return ["مدين", "المبلغ المدين", "مبلغ مدين", "منه", "debit", "debit amount", "dr"]
@@ -557,6 +569,7 @@ export async function importFromExcel(
 
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
+    if (isJournalTableHeaderRow(cols)) return "journal";
     if (legacyImport) {
       // اقرأ بنية الأعمدة قبل الاعتماد على اسم الورقة؛ قد تسمى ورقة القيد "كشف الحساب".
       if (isJournalTableHeaderRow(cols) ||
