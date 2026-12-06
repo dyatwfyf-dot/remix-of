@@ -38,6 +38,55 @@ describe("Excel parser regressions", () => {
     });
   });
 
+  it("ignores formula-generated zeroes filled to XFD while preserving cached journal values", async () => {
+    const wb = XLSX.utils.book_new();
+    const rows: unknown[][] = Array.from({ length: 5 }, () => []);
+    rows[0][5] = "دفتر اليومية العامة - العام المالي 2026م";
+    rows[2][0] = "رقم الاستمارة";
+    rows[2][1] = "كشف التسوية";
+    rows[2][2] = "التاريخ";
+    rows[2][3] = "البيان";
+    rows[2][51] = "المبلغ الكلي";
+    rows[2][100] = "عمود ختامي";
+    rows[3][5] = "حساب النقدية";
+    rows[3][52] = "حساب البنك حسابات جارية";
+    rows[4][0] = "001";
+    rows[4][1] = "1";
+    rows[4][2] = "2026-01-01";
+    rows[4][3] = "قيد تجريبي";
+    rows[4][5] = 300;
+    rows[4][52] = 300;
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    // Cached formula results are available for real ledger values.
+    ws["C5"] = { f: "DATE(2026,1,1)", v: 46023, t: "n" };
+    ws["D5"] = { f: '"قيد تجريبي"', v: "قيد تجريبي", t: "str" };
+    ws["F5"] = { f: "300", v: 300, t: "n" };
+    ws["BA5"] = { f: "300", v: 300, t: "n" };
+
+    // Reproduce the source workbook's formula fill-down into XFD. These
+    // zero-valued cells must not force sheet_to_json to scan 16,384 columns.
+    ws["XFD137"] = { f: "XFD130", v: 0, t: "n" };
+    ws["XFD148"] = { f: "XFD141", v: 0, t: "n" };
+    ws["!ref"] = "A1:XFD148";
+    XLSX.utils.book_append_sheet(wb, ws, "المجلس الطبي يومية");
+
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "journal",
+    );
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "001",
+      settlement: "1",
+      date: "2026-01-01",
+      description: "قيد تجريبي",
+      debit: 300,
+      credit: 300,
+    });
+  });
+
   it("preserves the full wide journal template while compacting trailing formatted columns", async () => {
     const wb = XLSX.utils.book_new();
     const rows: unknown[][] = Array.from({ length: 5 }, () => []);
