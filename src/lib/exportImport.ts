@@ -692,8 +692,23 @@ export async function importFromExcel(
 
     if (maxRow < 0 || maxColumn < 0) return false;
 
+    // Preserve the original top-left origin. sheet_to_json returns offsets
+    // relative to !ref, and the journal template relies on its original columns.
+    let startRow = minRow;
+    let startColumn = minColumn;
+    const originalRange = sheet["!ref"];
+    if (originalRange) {
+      try {
+        const originalStart = XLSX.utils.decode_range(originalRange).s;
+        startRow = Math.min(startRow, originalStart.r);
+        startColumn = Math.min(startColumn, originalStart.c);
+      } catch {
+        // Fall back to the first populated cell when !ref is malformed.
+      }
+    }
+
     const compactRange = XLSX.utils.encode_range({
-      s: { r: minRow, c: minColumn },
+      s: { r: startRow, c: startColumn },
       e: { r: maxRow, c: maxColumn },
     });
     if (sheet["!ref"] !== compactRange) {
