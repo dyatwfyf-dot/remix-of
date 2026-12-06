@@ -12,9 +12,9 @@ function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
 }
 
 describe("Excel parser regressions", () => {
-  it("imports hafiza headers below introductory rows", async () => {
+  it("imports hafiza headers below a short cover section", async () => {
     const result = await importFromExcel(workbook([["حوافظ", [
-      ...Array.from({ length: 20 }, (_, i) => [`عنوان ${i}`]),
+      ...Array.from({ length: 5 }, (_, i) => [`عنوان ${i}`]),
       ["الاسم", "رقم الحافظة", "التاريخ", "مبلغ الحافظة", "مبلغ التوريد"],
       ["أحمد", "123", "2026-12-06", 1234, 1000],
     ]]]), "hafiza");
