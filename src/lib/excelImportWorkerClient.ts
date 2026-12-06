@@ -36,9 +36,7 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer, timeou
     const timeoutId = setTimeout(() => {
       finish(() =>
         reject(
-          new Error(
-            timeoutMessage,
-          ),
+          new WorkerUnavailableError(timeoutMessage),
         ),
       );
     }, WORKER_TIMEOUT_MS);
@@ -73,32 +71,23 @@ async function runWithLegacyFallback<T>(
   file: File,
   request: (buffer: ArrayBuffer) => ExcelWorkerRequest,
   fallback: (buffer: ArrayBuffer) => Promise<T>,
-  options: { maxFileBytes?: number; maxFallbackBytes?: number } = {},
+  options: { maxFileBytes?: number; maxFallbackBytes?: number; timeoutMessage?: string } = {},
 ): Promise<T> {
-  const maxFileBytes = options.maxFileBytes;
-  const maxFallbackBytes = options.maxFallbackBytes ?? 256 * 1024;
-  if (maxFileBytes !== undefined && file.size > maxFileBytes) {
-    throw new Error(
-      `حجم الملف يتجاوز الحد الآمن (${Math.round(maxFileBytes / (1024 * 1024))} ميجابايت). قسّم الملف ثم أعد الاستيراد.`,
-    );
-  }
-  const buffer = await file.arrayBuffer();
-  if (typeof Worker === "undefined") {
-    if (buffer.byteLength <= maxFallbackBytes) return fallback(buffer);
-    throw new Error("متصفح الجهاز لا يدعم عامل Excel اللازم لاستيراد هذا الملف بأمان.");
-  }
-  try {
-    return await runWorker<T>(request(buffer), buffer, "استغرق تحليل ملف الأقساط وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.");
-  } catch (error) {
-    if (error instanceof WorkerUnavailableError && buffer.byteLength <= maxFallbackBytes) {
-      console.warn("[Excel] Worker unavailable; using bounded small-file fallback", error);
-      return fallback(buffer);
-    }
-    if (error instanceof WorkerUnavailableError) {
-      throw new Error("تعذر تشغيل محلل Excel بالخلفية. حدّث Android System WebView ثم أعد المحاولة.");
-    }
-    throw error;
-  }
+  return runExcelWithFallback(
+    file,
+    typeof Worker === "undefined"
+      ? null
+      : (buffer) => runWorker<T>(
+          request(buffer),
+          buffer,
+          options.timeoutMessage || "استغرق تحليل ملف Excel وقتاً أطول من المتوقع.",
+        ),
+    fallback,
+    {
+      maxFileBytes: options.maxFileBytes,
+      maxFallbackBytes: options.maxFallbackBytes ?? 256 * 1024,
+    },
+  );
 }
 
 function runWithFallback<T>(
