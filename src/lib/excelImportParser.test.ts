@@ -425,6 +425,19 @@ describe("Excel parser regressions", () => {
     expect(result.journal[1]).toMatchObject({ account: "البنك", credit: 1500 });
   });
 
+  it("falls back to the first numeric journal data row when headers are absent", async () => {
+    const result = await importFromExcel(workbook([["2026", [
+      ["2026-12-06", "الصندوق", 725],
+    ]]]), "journal");
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      date: "2026-12-06",
+      account: "الصندوق",
+      debit: 725,
+      description: "الصندوق",
+    });
+  });
+
   it("skips covers and merges installment sheets", () => {
     const rows = parseInstallmentsExcel(workbook([
       ["غلاف", [["غلاف الملف"], ["تعليمات الاستيراد"]]],
