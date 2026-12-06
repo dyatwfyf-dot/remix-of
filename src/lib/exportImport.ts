@@ -1170,7 +1170,13 @@ export async function importFromExcel(
     if (isRevenue) namedKinds.push("revenue");
     if (isMonthly) namedKinds.push("monthly");
 
-    return namedKinds.length === 1 && namedKinds[0] !== only;
+    const requestedAndNamedAccountJournalOverlap =
+      (only === "journal" && namedKinds[0] === "account") ||
+      (only === "account" && namedKinds[0] === "journal");
+
+    return namedKinds.length === 1 &&
+      namedKinds[0] !== only &&
+      !requestedAndNamedAccountJournalOverlap;
   };
 
   for (const name of wb.SheetNames) {
