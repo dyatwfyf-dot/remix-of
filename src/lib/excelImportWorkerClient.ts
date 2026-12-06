@@ -116,7 +116,7 @@ function runWithFallback<T>(
 }
 
 export function importExcelInWorker(file: File, kind: ImportKind) {
-  const run = kind === "account" || kind === "journal" ? runWithLegacyFallback : runWithFallback;
+  const run = kind === "account" || kind === "journal" || kind === "hafiza" ? runWithLegacyFallback : runWithFallback;
   return run(
     file,
     (buffer) => ({ mode: "shared", buffer, name: file.name, kind }),
