@@ -1900,12 +1900,12 @@ export default function ReportsTab() {
         `إشعار: ${row.notifyNo}` :
         row.hafizaNo ?
         `حافظة: ${row.hafizaNo}` :
-        "—";
+        "";
       
       result.push({
         id: rowKey,
         sourceRowId: row.id,
-        date: row.date || "—",
+        date: row.date || "",
         docNo,
         description: row.description || "عهدة توفيق الداعي",
         name: row.name || "توفيق الداعي",
@@ -1917,12 +1917,12 @@ export default function ReportsTab() {
     
     result.push({
       id: "t-total",
-      date: "—",
-      docNo: "—",
+      date: "",
+      docNo: "",
       description: "الإجمالي الكلي",
-      name: "—",
-      settlementNo: "—",
-      notes: "—",
+      name: "",
+      settlementNo: "",
+      notes: "",
       amount: sumAmount,
       summaryLevel: "total",
     });
