@@ -1635,7 +1635,7 @@
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:12px!important;
+    font-size:14px!important;
     font-weight:900!important;
     line-height:1.25!important;
     font-variant-numeric:tabular-nums!important;
@@ -1660,7 +1660,7 @@
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:12px!important;
+    font-size:14px!important;
     font-weight:900!important;
     line-height:1.25!important;
     font-variant-numeric:tabular-nums!important;

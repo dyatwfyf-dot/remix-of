@@ -640,8 +640,8 @@ const tawfiqCustodySignaturesPrintCss = `
 /* Tawfiq custody signatures: three balanced columns, with each field kept on one line. */
 /* Tawfiq custody report: add vertical breathing room between wrapped Arabic lines. */
 #tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td {
-  padding-top:8px!important;
-  padding-bottom:8px!important;
+  padding-top:10px!important;
+  padding-bottom:10px!important;
   line-height:1.7!important;
   vertical-align:middle!important;
 }
@@ -649,8 +649,8 @@ const tawfiqCustodySignaturesPrintCss = `
   line-height:inherit!important;
 }
 #tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th {
-  padding-top:9px!important;
-  padding-bottom:9px!important;
+  padding-top:11px!important;
+  padding-bottom:11px!important;
   line-height:1.65!important;
   vertical-align:middle!important;
 }
@@ -708,6 +708,19 @@ const tawfiqCustodySignaturesPrintCss = `
   background-size:3px 2px!important;
   background-repeat:repeat-x!important;
   background-position:center bottom!important;
+}
+`;
+
+
+const tawfiqCustodyAmountPrintCss = `
+/* Keep the amount column compact but legible across preview, print and PDF. */
+#tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
+#tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
+  font-size:14px!important;
+  font-weight:900!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
 }
 `;
 
@@ -859,7 +872,9 @@ ${reportArabicFontFacesCss}
 #tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row:not(.reports-exam-fee-total-row):not(.reports-tuition-fee-total-row):not(.reports-registration-fee-total-row)>td{background:#fce8d5!important;background-color:#fce8d5!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th,#tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{position:static!important;background:#fff!important;color:#000000!important;font-family:${reportHeadingFontStack}!important;font-weight:900!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th{font-size:18px!important;font-weight:900!important}
+#tableContainer caption.report-first-page-heading>div.reports-custody-title-row{display:block!important;font-family:${reportHeadingFontStack}!important;font-size:18px!important;line-height:1.4!important;font-weight:900!important;text-align:center!important;color:#000000!important;white-space:pre-line!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{font-size:var(--print-header-font-size,16px)!important;font-weight:900!important;color:#000000!important}
+#tableContainer caption.report-first-page-heading>div.reports-custody-date-row{display:block!important;font-family:${reportHeadingFontStack}!important;font-size:var(--print-header-font-size,16px)!important;line-height:1.4!important;font-weight:900!important;text-align:center!important;color:#000000!important}
 #tableContainer table.reports-data-table th.rc-num,#tableContainer table.reports-data-table td.rc-num,#tableContainer table.reports-data-table td.reports-numeric-cell,#tableContainer table.reports-data-table td.reports-no-wrap-cell,#tableContainer table.reports-data-table td[data-col-key="idx"]{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
 #tableContainer table.reports-data-table th.rc-text,#tableContainer table.reports-data-table td.rc-text,#tableContainer table.reports-data-table td.reports-description-cell,#tableContainer table.reports-data-table td.reports-text-cell{white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}
 #tableContainer table.reports-data-table tr.signature-spacer-row>td{height:3mm!important;padding:0!important;border:0!important;background:#fff!important}
@@ -1277,9 +1292,12 @@ const buildReportsScreenPrintHtml = (
         ["font-style", screenStyle.fontStyle],
         ["text-align", screenStyle.textAlign],
         ["vertical-align", screenStyle.verticalAlign],
-        // Screen-only nowrap rules must not leak into the print clone.
-        ["line-height", screenStyle.lineHeight],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
+      // Tawfiq row/header rhythm is governed by the shared print CSS below.
+      // Do not freeze the screen-computed line-height inline on its print clone.
+      if (source !== "tawfiqCustody") {
+        printCell.style.setProperty("line-height", screenStyle.lineHeight, "important");
+      }
       const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
       const isTextCell = !isDateCell && (
         printCell.classList.contains("rc-text") ||
@@ -3277,17 +3295,7 @@ export default function ReportsTab() {
         reportDateLabel: settings.showHeader ? reportDateLabel : "",
         tableHtml,
         contentCss: reportDocumentCss,
-        finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
-        /* Highest-priority amount rule: applies to Android PDF, browser preview and print. */
-        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
-        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
-          font-size:12px!important;
-          font-weight:900!important;
-          line-height:1.25!important;
-          font-variant-numeric:tabular-nums!important;
-          font-feature-settings:"tnum" 1!important;
-        }
-      ` : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`,
+        finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`,
         defaultOrientation: printOrientation,
         defaultPageSize: printPageSize,
         defaultMarginMm: marginMm,
@@ -3700,7 +3708,7 @@ export default function ReportsTab() {
             columns={sourceConfig.columns}
             printColumns={sourceConfig.columns}
             numericKeys={numericKeys}
-            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`}
+            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`}
             renderPrintTableHtml={(reportDateLabel) => buildReportsScreenPrintHtml(source, reportDateLabel, reportRecordCount, undefined, traineeFeeCardTotals)}
             onPrintRequest={() => openReportsPrintSettings("print")}
             onPdfExportRequest={() => openReportsPrintSettings("pdf")}
