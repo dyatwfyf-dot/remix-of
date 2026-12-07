@@ -636,6 +636,62 @@ const classifyCustodyRecord = (description: unknown): "youssef" | "tawfiq" | "ot
   return "other";
 };
 
+const tawfiqCustodySignaturesPrintCss = `
+/* Tawfiq custody signatures: three balanced columns, with each field kept on one line. */
+#tableContainer .reports-tawfiq-custody-signatures .signature-block-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:3mm!important;
+  width:100%!important;
+  direction:rtl!important;
+  align-items:start!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-person {
+  width:100%!important;
+  min-width:0!important;
+  gap:2mm!important;
+  align-items:center!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-dept-field {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  font-family:${reportHeadingFontStack}!important;
+  font-size:8pt!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  text-overflow:clip!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-name-field {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  font-family:${reportDataFontStack}!important;
+  font-size:9pt!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  text-overflow:clip!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-dotted-line {
+  display:block!important;
+  width:84%!important;
+  min-width:68%!important;
+  height:2mm!important;
+  margin:0 auto!important;
+  background-image:radial-gradient(circle,#222 .45px,transparent .65px)!important;
+  background-size:3px 2px!important;
+  background-repeat:repeat-x!important;
+  background-position:center bottom!important;
+}
+`;
+
 const reportsTabPrintTypographyCss = `
 /* One print typography system for every ReportsTab report table. */
 #tableContainer .reports-print-heading,
@@ -1844,12 +1900,12 @@ export default function ReportsTab() {
         `إشعار: ${row.notifyNo}` :
         row.hafizaNo ?
         `حافظة: ${row.hafizaNo}` :
-        "—";
+        "";
       
       result.push({
         id: rowKey,
         sourceRowId: row.id,
-        date: row.date || "—",
+        date: row.date || "",
         docNo,
         description: row.description || "عهدة توفيق الداعي",
         name: row.name || "توفيق الداعي",
@@ -1861,12 +1917,12 @@ export default function ReportsTab() {
     
     result.push({
       id: "t-total",
-      date: "—",
-      docNo: "—",
+      date: "",
+      docNo: "",
       description: "الإجمالي الكلي",
-      name: "—",
-      settlementNo: "—",
-      notes: "—",
+      name: "",
+      settlementNo: "",
+      notes: "",
       amount: sumAmount,
       summaryLevel: "total",
     });
@@ -3212,7 +3268,7 @@ export default function ReportsTab() {
           font-variant-numeric:tabular-nums!important;
           font-feature-settings:"tnum" 1!important;
         }
-      ` : ""}`,
+      ` : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`,
         defaultOrientation: printOrientation,
         defaultPageSize: printPageSize,
         defaultMarginMm: marginMm,
@@ -3625,7 +3681,7 @@ export default function ReportsTab() {
             columns={sourceConfig.columns}
             printColumns={sourceConfig.columns}
             numericKeys={numericKeys}
-            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}`}
+            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`}
             renderPrintTableHtml={(reportDateLabel) => buildReportsScreenPrintHtml(source, reportDateLabel, reportRecordCount, undefined, traineeFeeCardTotals)}
             onPrintRequest={() => openReportsPrintSettings("print")}
             onPdfExportRequest={() => openReportsPrintSettings("pdf")}
@@ -4260,7 +4316,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
             </section>
           )}
           {isLoanOrCustody && (
-            <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
+            <div className={`reports-custody-signatures signature-block-row${source === "tawfiqCustody" ? " reports-tawfiq-custody-signatures" : ""}`} dir="rtl" aria-label="التوقيعات">
               <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
                 <div className="signature-person">
                   <input type="text" value={signaturesMeta.sig1Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="الإدارة المالية" title="الشؤون المالية" />
