@@ -4336,7 +4336,7 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
                             </span>
                           </td>
                           <td className="!px-1 !py-1.5 sm:!px-2 sm:!py-2">
-                            <div className="flex flex-wrap items-center justify-center gap-1">
+                            <div className="flex min-w-max flex-nowrap items-center justify-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => {
