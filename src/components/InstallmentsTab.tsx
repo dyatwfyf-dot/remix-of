@@ -4343,52 +4343,47 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
                                   setEditRowData(r);
                                   setEditRowModal({ year: 2026, row: r, index: originalIndex });
                                 }}
-                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-emerald-300 bg-emerald-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-emerald-800 shadow-sm transition-colors hover:bg-emerald-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                                 title="تعديل بيانات المتدرب"
                                 aria-label="تعديل بيانات المتدرب"
                               >
-                                <Edit className="h-3.5 w-3.5" />
-                                <span>تعديل</span>
+                                <Edit className="h-5 w-5 text-emerald-300" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => printStatement(r, 2026)}
-                                className="inline-flex min-h-10 min-w-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-md border border-blue-800 bg-blue-700 px-1.5 py-1 text-[10px] font-extrabold leading-tight text-white shadow-md transition-colors hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2 shadow-md transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                                 title="طباعة أو حفظ كشف حساب المتدرب PDF"
                                 aria-label="طباعة أو حفظ كشف حساب المتدرب PDF"
                               >
-                                <Printer className="h-3.5 w-3.5" />
-                                <span>كشف حساب</span>
+                                <Printer className="h-5 w-5 text-sky-300" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openFeeDemand(r)}
-                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-amber-400 bg-amber-100 px-1.5 py-1 text-[10px] font-bold leading-tight text-amber-900 shadow-sm transition-colors hover:bg-amber-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                                 title="إعداد مطالبة مالية للمتدرب"
                                 aria-label="إعداد مطالبة مالية للمتدرب"
                               >
-                                <ClipboardList className="h-3.5 w-3.5" />
-                                <span>مطالبة</span>
+                                <ClipboardList className="h-5 w-5 text-amber-300" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => printExamFeesStatement(r)}
-                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-violet-300 bg-violet-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-violet-800 shadow-sm transition-colors hover:bg-violet-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
                                 title="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
                                 aria-label="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
                               >
-                                <FileSpreadsheet className="h-3.5 w-3.5" />
-                                <span>كشف رسوم</span>
+                                <FileSpreadsheet className="h-5 w-5 text-fuchsia-300" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => deleteRow2026(originalIndex, r.name)}
-                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-rose-300 bg-rose-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-rose-800 shadow-sm transition-colors hover:bg-rose-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                                 title="حذف صف المتدرب"
                                 aria-label="حذف صف المتدرب"
                               >
-                                <Trash className="h-3.5 w-3.5" />
-                                <span>حذف</span>
+                                <Trash className="h-5 w-5 text-rose-300" />
                               </button>
                             </div>
                           </td>
