@@ -441,11 +441,15 @@ export async function exportToExcel(
 
 export type ImportKind = "hafiza" | "account" | "journal" | "installments" | "revenue" | "monthly";
 
+export type JournalImportMode = "legacy" | "adaptive";
+
 export async function importFromExcel(
   source: File | ArrayBuffer,
   only?: ImportKind,
   _fileName?: string,
+  options: { journalMode?: JournalImportMode } = {},
 ) {
+  const useLegacyJournalImport = only === "journal" && options.journalMode === "legacy";
   const XLSX = await import("xlsx");
   const buf = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
   if (!buf.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");
@@ -798,6 +802,21 @@ export async function importFromExcel(
 
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
+    if (useLegacyJournalImport) {
+      if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) return "journal";
+      if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
+      if (n.includes("كشف") || n.includes("حساب المدة") || n.includes("شهر يناير") || n.includes("شهر فبراير")) return "monthly";
+      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+      if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
+      if (n.includes("الحساب") || n.includes("حساب")) return "account";
+      const hasLegacy = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
+      if (hasLegacy("الحساب المدين") || (hasLegacy("مدين") && hasLegacy("دائن")) ||
+        hasLegacy("بيان القيد") || hasLegacy("شرح القيد")) return "journal";
+      if (hasLegacy("الإيرادات") || hasLegacy("المصروفات") || hasLegacy("الرصيد")) return "account";
+      if (INSTALLMENT_MONTHS.some((month) => hasLegacy(month))) return "installments";
+      if (hasLegacy("مبلغ التوريد") || hasLegacy("رقم الحافظة")) return "hafiza";
+      return null;
+    }
     if ((!only || only === "journal") && isJournalTableHeaderRow(cols)) return "journal";
     const hasColumn = (value: string) =>
       cols.some((column) => canonicalColumn(column) === canonicalColumn(value));
@@ -872,7 +891,7 @@ export async function importFromExcel(
   };
   const findHeaderRow = (aoa: unknown[][]): number => {
     // جدول القيود قد يسبقه غلاف أو تعليمات طويلة؛ ابحث في كامل الورقة عن توقيع أعمدة واضح.
-    if (only === "journal") {
+    if (only === "journal" && !useLegacyJournalImport) {
       const explicitHeader = findJournalHeaderRow(aoa);
       if (explicitHeader >= 0) return explicitHeader;
       for (let i = 0; i < Math.min(aoa.length, 10); i++) {
@@ -898,15 +917,15 @@ export async function importFromExcel(
         : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
-    return only === "journal" ? -1 : legacyImport ? 0 : -1;
+    return only === "journal" && !useLegacyJournalImport ? -1 : legacyImport ? 0 : -1;
   };
 
   const sheetToRows = (aoa: unknown[][]): Record<string, unknown>[] => {
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const explicitJournalHeader = only === "journal" ? findJournalHeaderRow(aoa) : -1;
-    const inferred = only === "journal" && explicitJournalHeader < 0;
+    const explicitJournalHeader = only === "journal" && !useLegacyJournalImport ? findJournalHeaderRow(aoa) : -1;
+    const inferred = only === "journal" && !useLegacyJournalImport && explicitJournalHeader < 0;
     let headers: string[];
     let firstDataRow: number;
     if (inferred) {
@@ -926,10 +945,13 @@ export async function importFromExcel(
     } else {
       const rawHeader = (aoa[headerIdx] as unknown[]) || [];
       const nextRow = (aoa[headerIdx + 1] as unknown[]) || [];
-      const hasMergedHeader = only === "journal" &&
+      const hasMergedHeader = only === "journal" && !useLegacyJournalImport &&
         isJournalTableHeaderRow(mergeJournalHeaderRows(rawHeader, nextRow));
       const merged = hasMergedHeader ? mergeJournalHeaderRows(rawHeader, nextRow) : rawHeader;
-      headers = merged.map(only === "journal" ? journalHeaderText : canonicalColumn);
+      const normalizeHeader = only === "journal" && !useLegacyJournalImport
+        ? journalHeaderText
+        : legacyImport ? normHeader : canonicalColumn;
+      headers = merged.map(normalizeHeader);
       firstDataRow = headerIdx + (hasMergedHeader ? 2 : 1);
     }
     const out: Record<string, unknown>[] = [];
@@ -945,7 +967,9 @@ export async function importFromExcel(
 
   const get = (r: Record<string, unknown>, ...keys: string[]): unknown => {
     for (const k of keys) {
-      const candidates = only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
+      const candidates = useLegacyJournalImport
+        ? [normHeader(k)]
+        : only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
       for (const key of candidates) {
         const v = r[key];
         if (v !== undefined && v !== "") return v;
@@ -1003,7 +1027,7 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
+  const parseDynamicJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
@@ -1195,6 +1219,156 @@ export async function importFromExcel(
       });
     }
     return out;
+  };
+
+
+  // توافق مع محلّل القالب الذي كان مستخدماً في تبويب القيود قبل 30 نوفمبر 2026.
+  // يُستخدم فقط عندما لا يعيد المحلّل الديناميكي قيوداً، ولا يغيّر مسار الملفات الحديثة.
+  const parseLegacyJournalTemplate = (aoa: unknown[][]): Journal[] | null => {
+    if (aoa.length < 5) return null;
+
+    const matchesHeader = (value: unknown, aliases: string[]): boolean => {
+      const header = normHeader(value);
+      if (!header) return false;
+      return aliases.some((alias) => {
+        const normalizedAlias = normHeader(alias);
+        return normalizedAlias === normHeader("م")
+          ? header === normalizedAlias
+          : header === normalizedAlias || header.includes(normalizedAlias);
+      });
+    };
+
+    const firstAliases = ["رقم الاستمارة", "الاستمارة", "استمارة", "رقم المستند", "م"];
+    const settlementAliases = ["كشف التسوية", "التسوية", "تسوية"];
+    const dateAliases = ["التاريخ", "تاريخ"];
+    const descriptionAliases = ["البيان", "بيان", "شرح"];
+    const findHeaderColumns = (row: unknown[]) => {
+      for (const startCol of [1, 0]) {
+        if (
+          matchesHeader(row[startCol], firstAliases) &&
+          matchesHeader(row[startCol + 1], settlementAliases) &&
+          matchesHeader(row[startCol + 2], dateAliases) &&
+          matchesHeader(row[startCol + 3], descriptionAliases)
+        ) {
+          return {
+            formNoCol: startCol,
+            settlementCol: startCol + 1,
+            dateCol: startCol + 2,
+            descriptionCol: startCol + 3,
+          };
+        }
+      }
+      return null;
+    };
+
+    let headerIdx = -1;
+    let headerColumns: ReturnType<typeof findHeaderColumns> = null;
+    for (let rowIndex = 0; rowIndex < aoa.length; rowIndex++) {
+      const row = (aoa[rowIndex] as unknown[]) || [];
+      const hasLegacyTotal = normHeader(row[51]).includes(normHeader("المبلغ الكلي"));
+      const columns = findHeaderColumns(row);
+      if (columns || hasLegacyTotal) {
+        headerIdx = rowIndex;
+        headerColumns = columns || {
+          formNoCol: 0,
+          settlementCol: 1,
+          dateCol: 2,
+          descriptionCol: 3,
+        };
+        break;
+      }
+    }
+    if (headerIdx < 0 || !headerColumns) return null;
+
+    const headerRow = (aoa[headerIdx] as unknown[]) || [];
+    const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
+    const resolveAccountName = (column: number): string => {
+      const detailedName = norm(detailedHeaderRow[column]);
+      const headerName = norm(headerRow[column]);
+      const isGenericSectionName = (value: string) => {
+        const normalized = normHeader(value);
+        return !normalized || ["الاستخدامات", "الموارد"].includes(normalized);
+      };
+      const visibleName = !isGenericSectionName(detailedName)
+        ? detailedName
+        : !isGenericSectionName(headerName)
+          ? headerName
+          : "";
+      if (visibleName) return visibleName;
+      const letter = XLSX.utils.encode_col(column);
+      return TEMPLATE.cols.find((item) => item.col === letter)?.name || "";
+    };
+
+    const imported: Journal[] = [];
+    for (let rowIndex = headerIdx + 1; rowIndex < aoa.length; rowIndex++) {
+      const row = (aoa[rowIndex] as unknown[]) || [];
+      if (!row.length || row.every((cell) => cell === "" || cell == null)) continue;
+
+      const description = norm(row[headerColumns.descriptionCol]);
+      const date = row[headerColumns.dateCol];
+      if (!date && !description) continue;
+
+      let debitCol: string | null = null;
+      let debitAmount = 0;
+      for (let column = DEBIT_FIRST - 1; column <= DEBIT_LAST - 1; column++) {
+        const amount = parseNumericValue(row[column]);
+        if (amount) {
+          debitCol = XLSX.utils.encode_col(column);
+          debitAmount = amount;
+          break;
+        }
+      }
+
+      let creditCol: string | null = null;
+      let creditAmount = 0;
+      for (let column = CREDIT_FIRST - 1; column <= CREDIT_LAST - 1; column++) {
+        const amount = parseNumericValue(row[column]);
+        if (amount) {
+          creditCol = XLSX.utils.encode_col(column);
+          creditAmount = amount;
+          break;
+        }
+      }
+      if (!debitAmount && !creditAmount && !description) continue;
+
+      const debitAccount = debitCol
+        ? resolveAccountName(colLetterToIndex(debitCol) - 1)
+        : "";
+      const creditAccount = creditCol
+        ? resolveAccountName(colLetterToIndex(creditCol) - 1)
+        : "";
+
+      imported.push({
+        id: uid(),
+        date: toDate(date as string | number | undefined),
+        formNo: cellStr(row[headerColumns.formNoCol]),
+        settlement: cellStr(row[headerColumns.settlementCol]),
+        description,
+        account: debitAccount || creditAccount,
+        debitAccount,
+        creditAccount,
+        debitCol: debitCol || undefined,
+        creditCol: creditCol || undefined,
+        debit: debitAmount || parseNumericValue(row[51]),
+        credit: creditAmount || parseNumericValue(row[100]),
+      });
+    }
+
+    return imported;
+  };
+
+  const parseJournalTemplate = (
+    aoa: unknown[][],
+    sheet: XLSXTypes.WorkSheet,
+  ): Journal[] | null => {
+    const dynamicRows = parseDynamicJournalTemplate(aoa, sheet);
+    if (dynamicRows?.length) return dynamicRows;
+    if (only !== undefined && only !== "journal") return dynamicRows;
+
+    // استعد السلوك السابق لقوالب القيود اليومية فقط عند غياب نتيجة من المحلّل الحديث.
+    const legacyRows = parseLegacyJournalTemplate(aoa);
+    if (legacyRows?.length) return legacyRows;
+    return dynamicRows ?? legacyRows;
   };
 
   const monthIndexFromName = (name: string): number => {
@@ -1404,7 +1578,7 @@ export async function importFromExcel(
     );
     const hasJournalColumns = (!only || only === "journal") && hasJournalTableHeader(matrix);
     const isMonthlySheet =
-      (!only || only === "monthly") &&
+      (!only || only === "monthly" || useLegacyJournalImport) &&
       !isJournalNamedSheet &&
       !hasJournalColumns &&
       (
@@ -1629,6 +1803,8 @@ export async function importFromExcel(
           else debit = unifiedAmount;
         }
 
+        if (useLegacyJournalImport && !description && !singleAcc && !debitAcc && !creditAcc &&
+          !debitValue && !creditValue && !unifiedAmount) return;
         if (!description) description = singleAcc || debitAcc || creditAcc || previousJournalDescription || "قيد مستورد";
         if (description !== "قيد مستورد") previousJournalDescription = description;
 
