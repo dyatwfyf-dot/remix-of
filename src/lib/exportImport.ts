@@ -1339,8 +1339,9 @@ export async function importFromExcel(
   ): Journal[] | null => {
     const dynamicRows = parseDynamicJournalTemplate(aoa, sheet);
     if (dynamicRows?.length) return dynamicRows;
+    if (only !== undefined && only !== "journal") return dynamicRows;
 
-    // استعد السلوك السابق لقوالب اليومية المعروفة عند غياب نتيجة من المحلّل الحديث.
+    // استعد السلوك السابق لقوالب القيود اليومية فقط عند غياب نتيجة من المحلّل الحديث.
     const legacyRows = parseLegacyJournalTemplate(aoa);
     if (legacyRows?.length) return legacyRows;
     return dynamicRows ?? legacyRows;
