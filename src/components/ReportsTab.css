@@ -1635,7 +1635,7 @@
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:12px!important;
+    font-size:14px!important;
     font-weight:900!important;
     line-height:1.25!important;
     font-variant-numeric:tabular-nums!important;
@@ -1660,9 +1660,107 @@
 @media print {
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
   .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:12px!important;
+    font-size:14px!important;
     font-weight:900!important;
     line-height:1.25!important;
     font-variant-numeric:tabular-nums!important;
   }
+}
+
+
+/* Tawfiq custody signatures: distinct typography and an evenly weighted signature line. */
+.reports-table-panel>.reports-tawfiq-custody-signatures .signature-block-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px 12px;
+  align-items:start;
+}
+.reports-table-panel>.reports-tawfiq-custody-signatures .signature-person {
+  min-width:0;
+  width:100%;
+  gap:7px;
+}
+.reports-table-panel>.reports-tawfiq-custody-signatures .signature-person input.signature-dept-field {
+  font-family:"Cairo",Tahoma,Arial,sans-serif;
+  font-size:11px;
+  font-weight:900;
+  white-space:nowrap;
+  letter-spacing:-.2px;
+}
+.reports-table-panel>.reports-tawfiq-custody-signatures .signature-person input.signature-name-field {
+  font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.reports-table-panel>.reports-tawfiq-custody-signatures .signature-dotted-line {
+  width:84%;
+  min-width:68%;
+  height:9px;
+}
+@media(max-width:640px) {
+  .reports-table-panel>.reports-tawfiq-custody-signatures .signature-block-grid {
+    gap:7px 4px;
+  }
+  .reports-table-panel>.reports-tawfiq-custody-signatures .signature-person input.signature-dept-field {
+    font-size:8px;
+    letter-spacing:-.25px;
+  }
+  .reports-table-panel>.reports-tawfiq-custody-signatures .signature-person input.signature-name-field {
+    font-size:9px;
+  }
+}
+@media print {
+  .mizan-reports-tab .reports-tawfiq-custody-signatures .signature-dept-field,
+  .mizan-reports-tab .reports-tawfiq-custody-signatures .signature-name-field {
+    white-space:nowrap!important;
+    word-break:keep-all!important;
+    overflow-wrap:normal!important;
+    text-overflow:clip!important;
+  }
+}
+
+
+/* Tawfiq custody report: clearer vertical rhythm in detail rows and column headings. */
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td {
+  padding-top:10px!important;
+  padding-bottom:10px!important;
+  line-height:1.7!important;
+  vertical-align:middle!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td:not([data-col-key="amount"]) * {
+  line-height:inherit!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th {
+  padding-top:11px!important;
+  padding-bottom:11px!important;
+  line-height:1.65!important;
+  vertical-align:middle!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th .reports-header-label {
+  line-height:inherit!important;
+}
+
+/* Tawfiq custody: prominent, balanced grand-total row for formal financial reports. */
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td {
+  padding:12px 10px!important;
+  min-height:15mm!important;
+  height:auto!important;
+  border:2px solid #17212b!important;
+  font-size:19px!important;
+  line-height:1.5!important;
+  font-weight:1000!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td[data-col-key="amount"],
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td[data-col-key="amount"],
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td .reports-grand-total-amount,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td .reports-grand-total-amount {
+  font-size:22px!important;
+  line-height:1.4!important;
+  font-weight:1000!important;
+  letter-spacing:.2px!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
 }

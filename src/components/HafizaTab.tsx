@@ -5,7 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
 import { toast } from "sonner";
-import ImportButton from "./ImportButton";
+import HafizaImportButton from "./HafizaImportButton";
 import { useTableControls, sortIndicator } from "@/hooks/useTableControls";
 import {
   X,
@@ -223,7 +223,7 @@ export default function HafizaTab() {
           </button>
 
           <div className="hafiza-import-btn">
-            <ImportButton kind="hafiza" />
+            <HafizaImportButton />
           </div>
 
           <button

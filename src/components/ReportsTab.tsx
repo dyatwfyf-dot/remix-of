@@ -91,7 +91,7 @@ function ReportOptionPicker({
   const selectedLabel = multiple ?
     isAllSelected ? allLabel || "كل " + label : "تم اختيار " + selectedValues.length + " من " + options.length :
     options.find((option) => option.value === selectedValues[0])?.label || placeholder || "اختر " + label;
-  
+
   useEffect(() => {
     if (!open) return;
     const previousBodyOverflow = document.body.style.overflow;
@@ -108,7 +108,7 @@ function ReportOptionPicker({
       triggerRef.current?.focus();
     };
   }, [open]);
-  
+
   const choose = (optionValue: string) => {
     if (!multiple) {
       onChange(optionValue);
@@ -122,9 +122,9 @@ function ReportOptionPicker({
       [...selectedValues, optionValue];
     onChange(next.length === options.length ? [] : next);
   };
-  
+
   const closePicker = () => setOpen(false);
-  
+
   return (
     <div className={"report-option-picker " + (multiple ? "is-multiple" : "is-single")}>
       <span className="report-option-picker-label">{label}</span>
@@ -450,16 +450,16 @@ const formatCurrency = (val ? : number | string | null): string => {
 const parseCustodyCurrencyValue = (value ? : number | string | null): number => {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (value === undefined || value === null) return 0;
-  
+
   const normalized = String(value)
     .trim()
     .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[٬,\s\u00a0]/g, "")
     .replace(/٫/g, ".");
-  
+
   if (!normalized) return 0;
-  
+
   const isDotGroupedThousands = /^[-+]?\d{1,3}(?:\.\d{3})+$/.test(normalized);
   const numericText = isDotGroupedThousands ? normalized.replace(/\./g, "") : normalized;
   const parsed = Number(numericText);
@@ -530,12 +530,12 @@ const readSavedTraineeReportSelection = (): TraineeReportSelection => {
     traineeSortDirection: "asc",
     traineeHasUserSorted: false,
   };
-  
+
   try {
     const saved = window.localStorage.getItem(TRAINEE_REPORT_SELECTION_STORAGE_KEY);
     const parsed: unknown = saved ? JSON.parse(saved) : null;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return defaults;
-    
+
     const value = parsed as Record < string,
       unknown > ;
     return {
@@ -635,6 +635,120 @@ const classifyCustodyRecord = (description: unknown): "youssef" | "tawfiq" | "ot
   if (/(عهدة\s*د\s*\/?\s*يوسف|العهدة|عهدة)/.test(text)) return "youssef";
   return "other";
 };
+
+const tawfiqCustodySignaturesPrintCss = `
+/* Tawfiq custody signatures: three balanced columns, with each field kept on one line. */
+/* Tawfiq custody report: add vertical breathing room between wrapped Arabic lines. */
+#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td {
+  padding-top:10px!important;
+  padding-bottom:10px!important;
+  line-height:1.7!important;
+  vertical-align:middle!important;
+}
+#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td:not([data-col-key="amount"]) * {
+  line-height:inherit!important;
+}
+#tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th {
+  padding-top:11px!important;
+  padding-bottom:11px!important;
+  line-height:1.65!important;
+  vertical-align:middle!important;
+}
+#tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th .reports-header-label {
+  line-height:inherit!important;
+}
+/* Formal government-style emphasis for the Tawfiq custody grand total. */
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td,
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td {
+  padding:12px 10px!important;
+  min-height:15mm!important;
+  height:auto!important;
+  border:2px solid #17212b!important;
+  font-size:19px!important;
+  line-height:1.5!important;
+  font-weight:1000!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td[data-col-key="amount"],
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td[data-col-key="amount"],
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td .reports-grand-total-amount,
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td .reports-grand-total-amount {
+  font-size:22px!important;
+  line-height:1.4!important;
+  font-weight:1000!important;
+  letter-spacing:.2px!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-block-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:3mm!important;
+  width:100%!important;
+  direction:rtl!important;
+  align-items:start!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-person {
+  width:100%!important;
+  min-width:0!important;
+  gap:2mm!important;
+  align-items:center!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-dept-field {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  font-family:${reportHeadingFontStack}!important;
+  font-size:8pt!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  text-overflow:clip!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-name-field {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  font-family:${reportDataFontStack}!important;
+  font-size:9pt!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+  overflow-wrap:normal!important;
+  text-overflow:clip!important;
+}
+#tableContainer .reports-tawfiq-custody-signatures .signature-dotted-line {
+  display:block!important;
+  width:84%!important;
+  min-width:68%!important;
+  height:2mm!important;
+  margin:0 auto!important;
+  background-image:radial-gradient(circle,#222 .45px,transparent .65px)!important;
+  background-size:3px 2px!important;
+  background-repeat:repeat-x!important;
+  background-position:center bottom!important;
+}
+`;
+
+
+const tawfiqCustodyAmountPrintCss = `
+/* Keep the amount column compact but legible across preview, print and PDF. */
+#tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
+#tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
+  font-size:14px!important;
+  font-weight:900!important;
+  line-height:1.25!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
+`;
 
 const reportsTabPrintTypographyCss = `
 /* One print typography system for every ReportsTab report table. */
@@ -784,7 +898,9 @@ ${reportArabicFontFacesCss}
 #tableContainer table.reports-data-table tbody tr.reports-trainee-annual-total-row:not(.reports-exam-fee-total-row):not(.reports-tuition-fee-total-row):not(.reports-registration-fee-total-row)>td{background:#fce8d5!important;background-color:#fce8d5!important;color:#172033!important;font-weight:900!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th,#tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{position:static!important;background:#fff!important;color:#000000!important;font-family:${reportHeadingFontStack}!important;font-weight:900!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-title-row>th{font-size:18px!important;font-weight:900!important}
+#tableContainer caption.report-first-page-heading>div.reports-custody-title-row{display:block!important;font-family:${reportHeadingFontStack}!important;font-size:18px!important;line-height:1.4!important;font-weight:900!important;text-align:center!important;color:#000000!important;white-space:pre-line!important}
 #tableContainer table.reports-data-table thead tr.reports-custody-date-row>th{font-size:var(--print-header-font-size,16px)!important;font-weight:900!important;color:#000000!important}
+#tableContainer caption.report-first-page-heading>div.reports-custody-date-row{display:block!important;font-family:${reportHeadingFontStack}!important;font-size:var(--print-header-font-size,16px)!important;line-height:1.4!important;font-weight:900!important;text-align:center!important;color:#000000!important}
 #tableContainer table.reports-data-table th.rc-num,#tableContainer table.reports-data-table td.rc-num,#tableContainer table.reports-data-table td.reports-numeric-cell,#tableContainer table.reports-data-table td.reports-no-wrap-cell,#tableContainer table.reports-data-table td[data-col-key="idx"]{white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important}
 #tableContainer table.reports-data-table th.rc-text,#tableContainer table.reports-data-table td.rc-text,#tableContainer table.reports-data-table td.reports-description-cell,#tableContainer table.reports-data-table td.reports-text-cell{white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}
 #tableContainer table.reports-data-table tr.signature-spacer-row>td{height:3mm!important;padding:0!important;border:0!important;background:#fff!important}
@@ -904,25 +1020,25 @@ const custodyPortraitPrintCss = `
   }
   #tableContainer table.reports-custody-print-table {
     width:100%!important;
-    min-width:0!important; 
-    max-width:100%!important; 
+    min-width:0!important;
+    max-width:100%!important;
     table-layout:auto!important;
-    border-collapse:collapse!important; 
+    border-collapse:collapse!important;
   }
   #tableContainer table.reports-custody-print-table th,
-  #tableContainer table.reports-custody-print-table td { 
-    box-sizing:border-box!important; 
-    min-width:0!important; 
-    max-width:100%!important; 
-    padding:var(--print-cell-padding, 3px 4px)!important; 
-    text-align:center!important; 
-    vertical-align:middle!important; 
-    white-space:normal!important; 
+  #tableContainer table.reports-custody-print-table td {
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding:var(--print-cell-padding, 3px 4px)!important;
+    text-align:center!important;
+    vertical-align:middle!important;
+    white-space:normal!important;
     word-break:normal!important;
-    overflow-wrap:anywhere!important; 
-    overflow:visible!important; 
-    font-size:var(--print-cell-font-size, 16px)!important; 
-    line-height:var(--print-cell-line-height, 1.45)!important; 
+    overflow-wrap:anywhere!important;
+    overflow:visible!important;
+    font-size:var(--print-cell-font-size, 16px)!important;
+    line-height:var(--print-cell-line-height, 1.45)!important;
   }
 
   #tableContainer table.reports-custody-print-table thead tr.reports-column-header-row > th {
@@ -1162,7 +1278,7 @@ const buildReportsScreenPrintHtml = (
   const originalColumnCount: number = actionHeader ?
     Array.from(actionHeader.cells).reduce < number > ((sum, cell) => sum + cell.colSpan, 0) :
     0;
-  
+
   Array.from(table.querySelectorAll < HTMLTableRowElement > ("tr")).forEach((row) => {
     const actionCell = Array.from(row.cells).find((cell) => cell.dataset.colKey === "actions");
     if (actionCell) { actionCell.remove(); return; }
@@ -1172,7 +1288,7 @@ const buildReportsScreenPrintHtml = (
       if (spanningCell) spanningCell.colSpan = Math.max(1, spanningCell.colSpan - 1);
     }
   });
-  
+
   // انسخ التنسيق المرئي من الشاشة قبل تطبيق إعدادات إخفاء الصفوف والأعمدة؛
   // بذلك تبقى مطابقة الصفوف صحيحة حتى عند إخفاء الإجماليات.
   const sourceRows = Array.from(sourceTable.rows);
@@ -1202,9 +1318,12 @@ const buildReportsScreenPrintHtml = (
         ["font-style", screenStyle.fontStyle],
         ["text-align", screenStyle.textAlign],
         ["vertical-align", screenStyle.verticalAlign],
-        // Screen-only nowrap rules must not leak into the print clone.
-        ["line-height", screenStyle.lineHeight],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
+      // Tawfiq row/header rhythm is governed by the shared print CSS below.
+      // Do not freeze the screen-computed line-height inline on its print clone.
+      if (source !== "tawfiqCustody") {
+        printCell.style.setProperty("line-height", screenStyle.lineHeight, "important");
+      }
       const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
       const isTextCell = !isDateCell && (
         printCell.classList.contains("rc-text") ||
@@ -1282,7 +1401,7 @@ const buildReportsScreenPrintHtml = (
       printCell.style.setProperty("print-color-adjust", "exact", "important");
     });
   });
-  
+
   if (settings) {
     if (!settings.showHeader) {
       table.querySelectorAll("thead .reports-custody-title-row, thead .reports-custody-date-row").forEach((row) => row.remove());
@@ -1319,7 +1438,7 @@ const buildReportsScreenPrintHtml = (
       });
     }
   }
-  
+
   // Keep the grand-total text white in colored browser previews and printouts
   // for both the Youssef loan and Tawfiq custody reports. The cloned cells above
   // receive inline computed colors, so override both cells and nested text nodes here.
@@ -1335,7 +1454,7 @@ const buildReportsScreenPrintHtml = (
       });
     });
   }
-  
+
   // Preserve the exact screen colors for the two categorized fee totals in print/PDF.
   if (settings?.colored !== false) {
     ["reports-exam-fee-total-row", "reports-tuition-fee-total-row", "reports-registration-fee-total-row"].forEach((rowClass) => {
@@ -1359,7 +1478,7 @@ const buildReportsScreenPrintHtml = (
       });
     });
   }
-  
+
   table.querySelectorAll("button, svg, script, style").forEach((element) => element.remove());
   table.querySelectorAll("input, textarea, select").forEach((control) => {
     const isCustomCustodyCell = control.hasAttribute("data-custom-custody-cell");
@@ -1369,12 +1488,12 @@ const buildReportsScreenPrintHtml = (
     } else if (control instanceof HTMLInputElement) {
       value = isCustomCustodyCell ?
         control.getAttribute("data-print-value") ?? "" :
-        control.value || (isCustodyReport ? "" : control.placeholder || "");
+        control.value || (source === "tawfiqCustody" && control.closest("td") ? "—" : isCustodyReport ? "" : control.placeholder || "");
       if (isCustodyReport && control.closest("td")?.getAttribute("data-col-key") === "amount" && value !== "") {
         value = formatCustodyCurrency(value);
       }
     } else if (control instanceof HTMLTextAreaElement) {
-      value = control.value || (isCustodyReport ? "" : control.placeholder || "");
+      value = control.value || (source === "tawfiqCustody" && control.closest("td") ? "—" : isCustodyReport ? "" : control.placeholder || "");
     }
     const printableValue = document.createElement("span");
     printableValue.className = "reports-print-control-value";
@@ -1395,7 +1514,7 @@ const buildReportsScreenPrintHtml = (
     printableValue.textContent = value;
     control.replaceWith(printableValue);
   });
-  
+
   if (isCustodyReport) {
     table.classList.add("reports-custody-print-table");
     const custodyDataRowCount = Array.from(table.tBodies[0]?.rows || []).filter((row) =>
@@ -1415,7 +1534,7 @@ const buildReportsScreenPrintHtml = (
   const printShell = document.createElement("div");
   printShell.className = "reports-print-table-shell" + shortCustodyShellClass;
   printShell.appendChild(table);
-  
+
   if (source === "trainee" && traineeFeeCards?.length) {
     const cards = document.createElement("section");
     cards.className = "reports-trainee-fee-cards reports-trainee-fee-cards-print";
@@ -1426,7 +1545,7 @@ const buildReportsScreenPrintHtml = (
     ).join("");
     printShell.appendChild(cards);
   }
-  
+
   if (isCustodyReport) {
     const sourceSignatures = sourceTable.closest(".reports-table-panel")?.querySelector(".reports-custody-signatures");
     if (sourceSignatures) {
@@ -1442,7 +1561,7 @@ const buildReportsScreenPrintHtml = (
       printShell.appendChild(signatures);
     }
   }
-  
+
   return printShell.outerHTML;
 };
 
@@ -1457,7 +1576,7 @@ export default function ReportsTab() {
   const traineeFinancialRecords = useStore((state) => state.traineeFinancialRecords);
   const accounts = useStore((state) => state.accounts);
   const revenue = useStore((state) => state.revenue);
-  
+
   const [source, setSource] = useState < ReportSource > (() => {
     try {
       const saved = localStorage.getItem(REPORT_SOURCE_STORAGE_KEY);
@@ -1484,7 +1603,7 @@ export default function ReportsTab() {
         [];
     } catch { return []; }
   });
-  
+
   const [customCustodyCellData, setCustomCustodyCellData] = useState < Record < string, string >> (() => {
     try {
       const saved = localStorage.getItem(CUSTOM_CUSTODY_CELL_DATA_STORAGE_KEY);
@@ -1497,7 +1616,7 @@ export default function ReportsTab() {
       return {};
     }
   });
-  
+
   useEffect(() => {
     try {
       localStorage.setItem("reports-custom-custody-columns-v1", JSON.stringify(customCustodyColumns));
@@ -1505,7 +1624,7 @@ export default function ReportsTab() {
       console.error("تعذر حفظ أعمدة كشف العهدة والسلف:", error);
     }
   }, [customCustodyColumns]);
-  
+
   useEffect(() => {
     try {
       localStorage.setItem(CUSTOM_CUSTODY_CELL_DATA_STORAGE_KEY, JSON.stringify(customCustodyCellData));
@@ -1513,7 +1632,7 @@ export default function ReportsTab() {
       console.error("تعذر حفظ بيانات خلايا الأعمدة المخصصة:", error);
     }
   }, [customCustodyCellData]);
-  
+
   const addCustomCustodyColumn = () => {
     const label = customCustodyColumnLabel.trim();
     if (!label) { toast.error("أدخل عنوان العمود أولاً"); return; }
@@ -1531,7 +1650,7 @@ export default function ReportsTab() {
     setCustomCustodyColumnLabel("");
     toast.success("تمت إضافة العمود إلى كشف العهدة والسلف");
   };
-  
+
   const removeCustomCustodyColumn = (key: string) => {
     setCustomCustodyColumns((current) => current.filter((column) => column.key !== key));
     setCustomCustodyCellData((current) =>
@@ -1540,7 +1659,7 @@ export default function ReportsTab() {
       )
     );
   };
-  
+
   useEffect(() => {
     try {
       localStorage.setItem(REPORT_SOURCE_STORAGE_KEY, source);
@@ -1550,7 +1669,7 @@ export default function ReportsTab() {
   }, [source]);
   const [year, setYear] = useState < number > (fiscalYear);
   const [month, setMonth] = useState < number > (new Date().getMonth());
-  
+
   const [savedTraineeReportSelection] = useState < TraineeReportSelection > (() => readSavedTraineeReportSelection());
   const [selectedTrainee, setSelectedTrainee] = useState < string > (() => savedTraineeReportSelection.selectedTrainee);
   const [selectedFees, setSelectedFees] = useState < string[] > (() => savedTraineeReportSelection.selectedFees);
@@ -1575,13 +1694,13 @@ export default function ReportsTab() {
   });
   const [traineeGrouping, setTraineeGrouping] = useState < TraineeGrouping > (() => savedTraineeReportSelection.traineeGrouping);
   const [traineeDisplayMode, setTraineeDisplayMode] = useState < TraineeDisplayMode > (() => savedTraineeReportSelection.traineeDisplayMode);
-  
+
   const [sortColumn, setSortColumn] = useState < string > ("date");
   const [sortDirection, setSortDirection] = useState < "asc" | "desc" > ("asc");
   const [traineeSortColumn, setTraineeSortColumn] = useState < string > (() => savedTraineeReportSelection.traineeSortColumn);
   const [traineeSortDirection, setTraineeSortDirection] = useState < "asc" | "desc" > (() => savedTraineeReportSelection.traineeSortDirection);
   const [traineeHasUserSorted, setTraineeHasUserSorted] = useState(() => savedTraineeReportSelection.traineeHasUserSorted);
-  
+
   useEffect(() => {
     try {
       window.localStorage.setItem(
@@ -1619,7 +1738,7 @@ export default function ReportsTab() {
       return new Set();
     }
   });
-  
+
   const [youssefOpeningBalance, setYoussefOpeningBalance] = useState < number > (() => {
     try {
       const saved = localStorage.getItem("youssef-loan-opening-balance");
@@ -1628,7 +1747,7 @@ export default function ReportsTab() {
       return 0;
     }
   });
-  
+
   const [tawfiqOpeningBalance, setTawfiqOpeningBalance] = useState < number > (() => {
     try {
       const saved = localStorage.getItem("tawfiq-custody-opening-balance");
@@ -1637,7 +1756,7 @@ export default function ReportsTab() {
       return 0;
     }
   });
-  
+
   const [loanManualData, setLoanManualData] = useState <
     Record < string, { settlementNo ? : string;notes ? : string;amount ? : number } >
     >
@@ -1649,7 +1768,7 @@ export default function ReportsTab() {
         return {};
       }
     });
-  
+
   const [deletedUnpaidFeeNames, setDeletedUnpaidFeeNames] = useState < Set < string >> (() => {
     try {
       const saved = localStorage.getItem(TRAINEE_FEE_UNPAID_NAMES_DELETED_KEY);
@@ -1659,7 +1778,7 @@ export default function ReportsTab() {
       return new Set();
     }
   });
-  
+
   useEffect(() => {
     try {
       localStorage.setItem(TRAINEE_FEE_UNPAID_NAMES_DELETED_KEY, JSON.stringify([...deletedUnpaidFeeNames]));
@@ -1667,7 +1786,7 @@ export default function ReportsTab() {
       console.error("تعذر حفظ أسماء المتدربين المحذوفة من قائمة غير المسددين:", error);
     }
   }, [deletedUnpaidFeeNames]);
-  
+
   useEffect(() => {
     try {
       localStorage.setItem(TRAINEE_FEE_STATUS_DELETED_ROWS_KEY, JSON.stringify([...deletedFeeStatusRows]));
@@ -1675,13 +1794,13 @@ export default function ReportsTab() {
       console.error("تعذر حفظ الصفوف المحذوفة من تقرير السداد محلياً:", error);
     }
   }, [deletedFeeStatusRows]);
-  
+
   useEffect(() => {
     try {
       localStorage.setItem("reports-fee-demand-signatures-v1", JSON.stringify(feeDemandSignatures));
     } catch {}
   }, [feeDemandSignatures]);
-  
+
   const [signaturesMeta, setSignaturesMeta] = useState < SignaturesMeta > (() => {
     try {
       const saved = localStorage.getItem("reports-custody-signatures-meta-v1");
@@ -1696,7 +1815,7 @@ export default function ReportsTab() {
       sig3Name: "أ.د/ كمال الحوثي  ",
     };
   });
-  
+
   useEffect(() => {
     try {
       localStorage.setItem("reports-custody-signatures-meta-v1", JSON.stringify(signaturesMeta));
@@ -1704,21 +1823,21 @@ export default function ReportsTab() {
       console.error("تعذر حفظ التوقيعات محلياً:", error);
     }
   }, [signaturesMeta]);
-  
+
   const handleYoussefOpeningChange = (val: number) => {
     setYoussefOpeningBalance(val);
     try {
       localStorage.setItem("youssef-loan-opening-balance", String(val));
     } catch {}
   };
-  
+
   const handleTawfiqOpeningChange = (val: number) => {
     setTawfiqOpeningBalance(val);
     try {
       localStorage.setItem("tawfiq-custody-opening-balance", String(val));
     } catch {}
   };
-  
+
   const handleManualFieldChange = (
     rowKey: string,
     field: "settlementNo" | "notes" | "amount",
@@ -1739,21 +1858,21 @@ export default function ReportsTab() {
       return updated;
     });
   };
-  
+
   const yearOptions = useMemo(
     () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)]),
     [hafiza, accounts]
   );
-  
+
   const selectedMonthSet = useMemo(() => new Set(periodMonths(period, month)), [period, month]);
-  
+
   const inPeriod = (dateVal: unknown) => {
     const d = normalizeDate(dateVal);
     if (!d) return false;
     if (period === "all") return d.getFullYear() >= 2026;
     return d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
   };
-  
+
   const youssefRows = useMemo < ReportRow[] > (() => {
     if (source !== "youssefLoan") return [];
     const matched = accounts
@@ -1765,17 +1884,17 @@ export default function ReportsTab() {
         return classifyCustodyRecord(row.description) === "youssef";
       })
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    
+
     const result: ReportRow[] = [];
     let sumAmount = 0;
-    
+
     matched.forEach((row, index) => {
       const rowKey = `youssef-${index}-${row.date}`;
       const defaultAmt = amountValue(row.income || row.hafizaAmount || row.expense);
       const manual = loanManualData[rowKey];
       const amt = manual?.amount ?? defaultAmt;
       sumAmount += amt;
-      
+
       const docNo = row.checkNo ?
         `شيك: ${row.checkNo}` :
         row.notifyNo ?
@@ -1783,7 +1902,7 @@ export default function ReportsTab() {
         row.hafizaNo ?
         `حافظة: ${row.hafizaNo}` :
         "—";
-      
+
       result.push({
         id: rowKey,
         sourceRowId: row.id,
@@ -1796,7 +1915,7 @@ export default function ReportsTab() {
         amount: amt,
       });
     });
-    
+
     result.push({
       id: "y-total",
       date: "—",
@@ -1808,14 +1927,14 @@ export default function ReportsTab() {
       amount: sumAmount,
       summaryLevel: "total",
     });
-    
+
     result.push({ id: "sig-1", description: signaturesMeta.sig1Dept, name: signaturesMeta.sig1Name, summaryLevel: "signature" });
     result.push({ id: "sig-2", description: signaturesMeta.sig2Dept, name: signaturesMeta.sig2Name, summaryLevel: "signature" });
     result.push({ id: "sig-3", description: signaturesMeta.sig3Dept, name: signaturesMeta.sig3Name, summaryLevel: "signature" });
-    
+
     return result;
   }, [source, accounts, youssefOpeningBalance, period, year, selectedMonthSet, loanManualData, signaturesMeta]);
-  
+
   const tawfiqRows = useMemo < ReportRow[] > (() => {
     if (source !== "tawfiqCustody") return [];
     const matched = accounts
@@ -1827,29 +1946,29 @@ export default function ReportsTab() {
         return classifyCustodyRecord(row.description) === "tawfiq";
       })
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    
+
     const result: ReportRow[] = [];
     let sumAmount = 0;
-    
+
     matched.forEach((row, index) => {
       const rowKey = `tawfiq-${index}-${row.date}`;
       const defaultAmt = amountValue(row.income || row.hafizaAmount || row.expense);
       const manual = loanManualData[rowKey];
       const amt = manual?.amount ?? defaultAmt;
       sumAmount += amt;
-      
+
       const docNo = row.checkNo ?
         `شيك: ${row.checkNo}` :
         row.notifyNo ?
         `إشعار: ${row.notifyNo}` :
         row.hafizaNo ?
         `حافظة: ${row.hafizaNo}` :
-        "—";
-      
+        "";
+
       result.push({
         id: rowKey,
         sourceRowId: row.id,
-        date: row.date || "—",
+        date: row.date || "",
         docNo,
         description: row.description || "عهدة توفيق الداعي",
         name: row.name || "توفيق الداعي",
@@ -1858,26 +1977,26 @@ export default function ReportsTab() {
         amount: amt,
       });
     });
-    
+
     result.push({
       id: "t-total",
-      date: "—",
-      docNo: "—",
+      date: "",
+      docNo: "",
       description: "الإجمالي الكلي",
-      name: "—",
-      settlementNo: "—",
-      notes: "—",
+      name: "",
+      settlementNo: "",
+      notes: "",
       amount: sumAmount,
       summaryLevel: "total",
     });
-    
+
     result.push({ id: "sig-1", description: signaturesMeta.sig1Dept, name: signaturesMeta.sig1Name, summaryLevel: "signature" });
     result.push({ id: "sig-2", description: signaturesMeta.sig2Dept, name: signaturesMeta.sig2Name, summaryLevel: "signature" });
     result.push({ id: "sig-3", description: signaturesMeta.sig3Dept, name: signaturesMeta.sig3Name, summaryLevel: "signature" });
-    
+
     return result;
   }, [source, accounts, tawfiqOpeningBalance, period, year, selectedMonthSet, loanManualData, signaturesMeta]);
-  
+
   const hafizaRows = useMemo < ReportRow[] > (
     () =>
     source !== "hafiza" && source !== "combined" ?
@@ -1894,7 +2013,7 @@ export default function ReportsTab() {
     })),
     [source, hafiza, year, selectedMonthSet, period]
   );
-  
+
   const accountRows = useMemo < ReportRow[] > (
     () =>
     source !== "account" && source !== "expenses" && source !== "combined" ?
@@ -1912,7 +2031,7 @@ export default function ReportsTab() {
     })),
     [source, accounts, year, selectedMonthSet, period]
   );
-  
+
   const expenseRows = useMemo < ReportRow[] > (
     () =>
     source !== "expenses" && source !== "combined" ?
@@ -1927,7 +2046,7 @@ export default function ReportsTab() {
     })),
     [source, accountRows]
   );
-  
+
   const revenueRows = useMemo < ReportRow[] > (
     () =>
     source !== "revenue" && source !== "combined" ?
@@ -1949,7 +2068,7 @@ export default function ReportsTab() {
     .map(({ _year, _month, ...row }) => row),
     [source, revenue, year, selectedMonthSet, period]
   );
-  
+
   // قائمة الأسماء مصدرها تبويب بيانات المتدربين، مع استخدام الحوافظ لجلب سجلات الدفع المطابقة فقط.
   const traineeRoster = useMemo(() => {
     if (source !== "trainee" && source !== "feeTotals" && source !== "traineeFeeStatus") return [];
@@ -1970,7 +2089,7 @@ export default function ReportsTab() {
     });
     return financialRoster.length ? financialRoster : trainees || [];
   }, [source, traineeFinancialRecords, trainees]);
-  
+
   const traineeRosterByName = useMemo(() => {
     const roster = new Map < string,
       { name: string;batch: string;specialty: string } > ();
@@ -1981,7 +2100,7 @@ export default function ReportsTab() {
     });
     return roster;
   }, [traineeRoster]);
-  
+
   const matchedTraineeHafiza = useMemo(
     () => hafiza.flatMap((row) => {
       const name = String(row.name || "").trim();
@@ -2000,7 +2119,7 @@ export default function ReportsTab() {
     }),
     [hafiza, traineeRoster, traineeRosterByName]
   );
-  
+
   const traineeFeeCardTotals = useMemo(() => {
     const totals = new Map < string,
       number > (TRAINEE_FEE_SUMMARY_CARDS.map(({ category }) => [category, 0]));
@@ -2015,7 +2134,7 @@ export default function ReportsTab() {
       const category = canonicalTraineePaymentFeeCategory(row.description);
       if (category && totals.has(category)) totals.set(category, (totals.get(category) || 0) + amountValue(row.notifyAmount));
     });
-    
+
     // اجمع الأقساط المسجلة لكل دفعة للمتدرب، مع منع تكرار الشهر داخل الدفعة نفسها إذا ظهر في الحوافظ.
     if (selectedTrainee !== "all") {
       const traineeInstallments = findTraineeInstallments2025(
@@ -2043,20 +2162,20 @@ export default function ReportsTab() {
         });
       });
     }
-    
+
     return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({ ...card, amount: totals.get(card.category) || 0 }));
   }, [source, matchedTraineeHafiza, selectedTrainee, selectedBatches, installments2025, traineeRosterByName]);
-  
+
   const traineeOptions = useMemo(
     () => Array.from(traineeRosterByName.keys()).sort((a, b) => a.localeCompare(b, "ar")),
     [traineeRosterByName]
   );
-  
+
   const feeCategoryOptions = useMemo(
     () => [...TRAINEE_PAYMENT_FEE_CATEGORIES],
     []
   );
-  
+
   // عند اختيار متدرب بعينه، اعرض أرقام الدفعات المسجل فيها فقط.
   // وعند اختيار "كل المتدربين" تبقى جميع الدفعات متاحة.
   const batchOptions = useMemo(() => {
@@ -2071,7 +2190,7 @@ export default function ReportsTab() {
     return Array.from(new Set([...rosterBatches, ...installmentBatches].filter(Boolean)))
       .sort((a, b) => a.localeCompare(b, "ar", { numeric: true }));
   }, [traineeRoster, installments2025, selectedTrainee]);
-  
+
   const traineeRows = useMemo < ReportRow[] > (() => {
     if (source !== "trainee") return [];
     const payments = matchedTraineeHafiza.flatMap(({ row, trainee: rosterTrainee }) => {
@@ -2113,7 +2232,7 @@ export default function ReportsTab() {
         hafizaAmount: amountValue(row.hafizaAmount),
       }, ];
     });
-    
+
     // عند اختيار متدرب بعينه، اعرض مدفوعات جميع دفعاته من الحوافظ والأقساط.
     if (selectedTrainee !== "all") {
       const traineeInstallments = findTraineeInstallments2025(
@@ -2132,7 +2251,7 @@ export default function ReportsTab() {
           traineeGrouping,
         ) :
         [];
-      
+
       // منع تكرار القسط يعتمد على الدفعة والشهر، لا على الشهر وحده.
       const existingTuitionMonths = new Set(
         payments.flatMap((row) => {
@@ -2148,13 +2267,13 @@ export default function ReportsTab() {
           return !date || !existingTuitionMonths.has(`${String(row.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`);
         }),
       ];
-      
+
       const detailRows: ReportRow[] = selectedPayments
         .slice()
         .sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)))
         .map((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
            }));
-      
+
       const annualTotals = new Map < string,
         { year: number;batch: string;category: string;amount: number } > ();
       selectedPayments.forEach((row) => {
@@ -2166,7 +2285,7 @@ export default function ReportsTab() {
         if (current) current.amount += amountValue(row.amount);
         else annualTotals.set(key, { year: Number(row.year), batch, category: totalCategory, amount: amountValue(row.amount) });
       });
-      
+
       const paymentSource = selectedPayments.some((row) => row.source === "تبويب الأقساط للعام 2025") ?
         "حوافظ التوريد وجدول أقساط العام 2025" :
         "حوافظ التوريد";
@@ -2188,7 +2307,7 @@ export default function ReportsTab() {
         }));
       return [...detailRows, ...totalRows];
     }
-    
+
     const buildUnpaidFeeSections = (categories: readonly string[]): ReportRow[] =>
       categories.flatMap<ReportRow>((category) => {
         const paidNames = new Set(
@@ -2209,7 +2328,7 @@ export default function ReportsTab() {
           unpaidTrainee3: unpaidNames[index * 3 + 2] || "",
           category,
           summaryLevel: "fee-unpaid-name"
-    
+
         }));
         return [
           {
@@ -2217,7 +2336,7 @@ export default function ReportsTab() {
             trainee: `المتدربون الذين لم يسددوا: ${category}`,
             category,
             summaryLevel: "fee-unpaid-heading"
-    
+
           },
           ...(unpaidNames.length ? unpaidNameRows : [{
             id: `unpaid-fee-empty-${category}`,
@@ -2225,11 +2344,11 @@ export default function ReportsTab() {
             unpaidTrainee2: "",
             category,
             summaryLevel: "fee-unpaid-name"
-      
+
           }]),
         ];
       });
-    
+
     // عند اختيار رسم واحد أو أكثر، تُعرض قوائم غير المسددين لهذه الرسوم.
     if (selectedFees.length > 0) {
       const paidRows = payments.map<ReportRow>((row) => ({ ...row, displayType: "تفصيلي", summaryLevel: "detail"
@@ -2237,7 +2356,7 @@ export default function ReportsTab() {
       if (selectedTrainee !== "all") return paidRows;
       return [...paidRows, ...buildUnpaidFeeSections(selectedFees)];
     }
-    
+
     // إظهار كل متدرب من القائمة الأساسية لم يظهر اسمه مطلقاً في حوافظ التوريد كغير مسدد.
     const traineesWithAnyHafizaData = new Set(
       matchedTraineeHafiza.map(({ trainee }) => trainee.name)
@@ -2262,10 +2381,10 @@ export default function ReportsTab() {
         summaryLevel: "unpaid",
       })) :
       [];
-    
+
     const categories = Array.from(new Set(payments.map((row) => String(row.category)))).sort((a, b) => a.localeCompare(b, "ar"));
     const result: ReportRow[] = [...unpaidTraineeRows];
-    
+
     categories.forEach((category) => {
       const categoryPayments = payments.filter((row) => row.category === category).sort((a, b) => String(a.notifyDate).localeCompare(String(b.notifyDate)));
       if (traineeDisplayMode === "detail" || traineeDisplayMode === "both") {
@@ -2317,7 +2436,7 @@ export default function ReportsTab() {
         summaryLevel: "fee",
       });
     });
-    
+
     // إجماليات مستقلة لرسوم الامتحانات والرسوم الدراسية لكل متدرب
     // ضمن فترة التجميع المختارة، وتظهر حتى في وضع التفاصيل فقط.
     const traineeFeeTotals = new Map < string,
@@ -2358,7 +2477,7 @@ export default function ReportsTab() {
       });
     });
     result.push(...Array.from(traineeFeeTotals.values()));
-    
+
     if (traineeDisplayMode === "summary" || traineeDisplayMode === "both") {
       const nameYearMap = new Map < string,
         { trainee: string;year: number;amount: number } > ();
@@ -2391,13 +2510,13 @@ export default function ReportsTab() {
         }));
       result.push(...nameYearRows);
     }
-    
+
     // عند اختيار كل الرسوم، تظهر قوائم غير المسددين لكل فئة على حدة،
     // وتشمل جميع الدفعات ما لم يحدد المستخدم دفعات بعينها.
     if (selectedTrainee === "all") {
       result.push(...buildUnpaidFeeSections(TRAINEE_PAYMENT_FEE_CATEGORIES));
     }
-    
+
     // قائمة ختامية لكل نوع رسم، والأسماء من قاعدة بيانات المتدربين
     // مع إثبات السداد من سجلات حوافظ التوريد المطابقة.
     const feeRosterCategories = selectedFees.length === 0 ? TRAINEE_PAYMENT_FEE_CATEGORIES : selectedFees;
@@ -2415,10 +2534,10 @@ export default function ReportsTab() {
         summaryLevel: "trainee-fee-roster",
       });
     });
-    
+
     return result;
   }, [source, matchedTraineeHafiza, selectedTrainee, selectedFees, selectedBatches, traineeGrouping, traineeDisplayMode, traineeRosterByName, deletedUnpaidFeeNames, installments2025]);
-  
+
   const feeTotalsRows = useMemo < ReportRow[] > (() => {
     if (source !== "feeTotals") return [];
     const totals = new Map < string,
@@ -2438,7 +2557,7 @@ export default function ReportsTab() {
     const grandTotal = rows.reduce((sum, row) => sum + amountValue(row.amount), 0);
     return grandTotal > 0 ? [...rows, { category: "الإجمالي الكلي لجميع الرسوم", source: "حوافظ التوريد", amount: grandTotal, total: "نعم" }] : rows;
   }, [source, hafiza, selectedTrainee]);
-  
+
   const traineeFeeStatusRows = useMemo < ReportRow[] > (() => {
     if (source !== "traineeFeeStatus") return [];
     type HafizaTraineeSummary = {
@@ -2456,7 +2575,7 @@ export default function ReportsTab() {
       registrationPayments: Array < { date: string;hafizaNo: string;notifyNo: string;amount: number } > ;
       examPayments: Array < { date: string;hafizaNo: string;notifyNo: string;amount: number } > ;
     };
-    
+
     // بطاقة بيانات المتدرب هي المصدر الأساسي لأسماء التقرير وبياناته الأكاديمية.
     const hafizaTrainees = new Map < string,
       HafizaTraineeSummary > ();
@@ -2496,7 +2615,7 @@ export default function ReportsTab() {
         traineeNameSignatures.set(signature, matchingKeys);
       }
     });
-    
+
     // وجود سجل واحد على الأقل في حوافظ التوريد يُحدد ما إذا كان للمتدرب أي بيانات هناك.
     // المتدرب الذي لا يملك أي سجل مطابق بالاسم يُصنف دائماً ضمن غير المسدد للرسومين.
     const traineesWithHafizaRecords = new Set < string > ();
@@ -2520,12 +2639,12 @@ export default function ReportsTab() {
       // إذا لم يُسجل مبلغ التوريد البنكي، يُحتسب مبلغ الحافظة كسداد مؤكد مع تمييزه بأنه لم يورد للبنك.
       const amount = notifyAmount > 0 ? notifyAmount : hasHafizaReceipt ? hafizaAmount : 0;
       if (!key || !date || date.getFullYear() < 2022 || amount <= 0) return;
-      
+
       // تُستبعد الأقساط الدراسية وأي رسوم أخرى؛ المطلوب القيد والتسجيل والامتحانات فقط.
       const isRegistration = isNewTraineeRegistrationDescription(record.description);
       const isExam = isExamFeeDescription(record.description);
       if (!isRegistration && !isExam) return;
-      
+
       const awaitingNoticeNumber = hasHafizaReceipt && !String(record.notifyNo || "").trim();
       const payment = paymentsByTrainee.get(key) || {
         registrationPaid: 0,
@@ -2557,18 +2676,18 @@ export default function ReportsTab() {
       }
       paymentsByTrainee.set(key, payment);
     });
-    
+
     const statusDefinitions = [
       { key: "registration-only", label: "سدد رسوم القيد والتسجيل ولم يسدد رسوم الامتحانات", tone: "#FEF3C7" },
       { key: "exam-only", label: "سدد رسوم الامتحانات ولم يسدد رسوم القيد والتسجيل", tone: "#E0E7FF" },
       { key: "neither", label: "لم يسدد رسوم القيد والتسجيل ولا رسوم الامتحانات", tone: "#FEE2E2" },
       { key: "both", label: "سدد رسوم القيد والتسجيل ورسوم الامتحانات معاً", tone: "#DCFCE7" },
     ];
-    
+
     const paidStatus = (paid: number) => paid > 0 ? "مسدد" : "غير مسدد";
     const formatStatusDate = (date: Date | null) =>
       date ? date.toLocaleDateString("ar-YE") : "—";
-    
+
     const detailRows: ReportRow[] = Array.from(hafizaTrainees.entries()).map(([key, traineeData]) => {
       const payment = paymentsByTrainee.get(key) || {
         registrationPaid: 0,
@@ -2666,7 +2785,7 @@ export default function ReportsTab() {
         String(a.feeType).localeCompare(String(b.feeType), "ar") ||
         String(a.notifyDate).localeCompare(String(b.notifyDate));
     });
-    
+
     const summaryRows: ReportRow[] = statusDefinitions.map((status) => ({
       id: `trainee-fee-status-summary-${status.key}`,
       summaryLevel: "status-summary",
@@ -2760,7 +2879,7 @@ export default function ReportsTab() {
           { key: "income", label: "الإيرادات" },
         ],
       };
-      
+
     }
     if (source === "account") {
       return {
@@ -2808,7 +2927,7 @@ export default function ReportsTab() {
       ],
     };
   }, [source, customCustodyColumns]);
-  
+
   const reportRows = useMemo < ReportRow[] > (() => {
     if (source === "youssefLoan") return youssefRows;
     if (source === "tawfiqCustody") return tawfiqRows;
@@ -2872,7 +2991,7 @@ export default function ReportsTab() {
         ...(sortedTraineeRows.length ? [feeStatusTotalRow] : []),
       ];
     }
-    
+
     const isCustodySource = source === "youssefLoan" || source === "tawfiqCustody";
     const compareRowsByActiveColumn = (a: ReportRow, b: ReportRow) => {
       const aVal = a[activeSortCol];
@@ -2889,7 +3008,7 @@ export default function ReportsTab() {
       const strB = String(bVal);
       return activeSortDir === "asc" ? strA.localeCompare(strB, "ar") : strB.localeCompare(strA, "ar");
     };
-    
+
     const orderedRows = isCustodySource || (source === "trainee" && !traineeHasUserSorted) ?
       filtered :
       source === "trainee" ?
@@ -2905,7 +3024,7 @@ export default function ReportsTab() {
           row.summaryLevel === "detail" ? sortedDetailRows[detailIndex++] : row
         );
       })() : [...filtered].sort(compareRowsByActiveColumn);
-    
+
     // احتساب إجمالي المبلغ من السجلات الظاهرة فقط، مع منع جمع صفوف الملخص
     // مع تفاصيلها مرة أخرى في كشف المتدربين.
     const detailRows = orderedRows.filter((row) => row.summaryLevel === "detail");
@@ -2927,7 +3046,7 @@ export default function ReportsTab() {
       (sum, row) => sum + amountValue(row.amount),
       0
     );
-    
+
     const normalizedRows = orderedRows.map((row) => {
       if (row.summaryLevel === "total" || row.total === "نعم") {
         return {
@@ -2937,7 +3056,7 @@ export default function ReportsTab() {
           expense: row.expense === undefined ? row.expense : filtered.reduce((sum, item) => sum + amountValue(item.expense), 0),
         };
       }
-      
+
       // عند وجود التفاصيل، حدّث المجاميع الفرعية التابعة لها أيضاً بعد الحذف.
       if (source === "trainee" && detailRows.length > 0) {
         let matchingDetails: ReportRow[] | null = null;
@@ -2975,7 +3094,7 @@ export default function ReportsTab() {
       }
       return row;
     });
-    
+
     // أضف إجمالياً مالياً عاماً للتقارير التي تحتوي على مبالغ ولا تملك صف إجمالي أصلياً.
     // يُحتسب من الصفوف الظاهرة بعد التصفية والحذف، ويستبعد الرصيد الافتتاحي والصفوف الملخصة.
     const financialDetailRows = filtered.filter((row) =>
@@ -2994,7 +3113,7 @@ export default function ReportsTab() {
     const sumField = (field: "amount" | "income" | "expense") =>
       financialDetailRows.reduce((sum, row) => sum + amountValue(row[field]), 0);
     let generatedTotal: ReportRow | null = null;
-    
+
     if (["hafiza", "account", "expenses", "revenue", "combined"].includes(source) && financialDetailRows.length > 0) {
       generatedTotal = {
         id: `financial-grand-total-${source}`,
@@ -3016,16 +3135,16 @@ export default function ReportsTab() {
         total: "نعم",
       };
     }
-    
+
     return generatedTotal ? [...normalizedRows, generatedTotal] : normalizedRows;
   }, [reportRows, sortColumn, sortDirection, source, selectedTrainee, traineeSortColumn, traineeSortDirection, deletedRows, deletedFeeStatusRows, selectedTraineeFeeStatus]);
-  
+
   const reportIssuedAt = new Date();
   const reportYearStart = new Date(reportIssuedAt.getFullYear(), 0, 1);
   const formatReportDate = (date: Date) =>
     date.toLocaleDateString("ar-EG-u-nu-latn", { day: "2-digit", month: "2-digit", year: "numeric" });
   const custodyDateRange = `من تاريخ ${formatReportDate(reportYearStart)} وحتى تاريخ ${formatReportDate(reportIssuedAt)}`;
-  
+
   const title =
     source === "trainee" ?
     `كشف مدفوعات ${selectedTrainee === "all" ? "جميع المتدربين" : selectedTrainee} — ${selectedFees.length === 0 ? "كل الرسوم" : selectedFees.join("، ")}${selectedBatches.length ? ` — الدفعات ${selectedBatches.join("، ")}` : " — كل الدفعات"} — ${traineeDisplayMode === "detail" ? "تفصيلي" : traineeDisplayMode === "summary" ? "إجمالي" : "تفصيلي وإجمالي"} — تجميع ${traineeGrouping === "month" ? "شهري" : "سنوي"}` :
@@ -3036,7 +3155,7 @@ export default function ReportsTab() {
     source === "youssefLoan" || source === "tawfiqCustody" ?
     `مسير إخلاء - عهدة - ${source === "youssefLoan" ? "د/ يوسف" : "توفيق الداعي"}\n${custodyDateRange}` :
     `${sourceConfig.title} — ${periodLabel(period, month, year)}`;
-  
+
   const numericKeys =
     source === "youssefLoan" || source === "tawfiqCustody" ? ["amount"] :
     source === "hafiza" ? ["amount", "income"] :
@@ -3045,7 +3164,7 @@ export default function ReportsTab() {
     source === "revenue" ? ["amount"] :
     source === "traineeFeeStatus" ? ["paidAmount", "unpaidAmount"] :
     source === "trainee" || source === "feeTotals" ? ["amount"] : ["income", "expense", "amount"];
-  
+
   const noWrapKeys = sourceConfig.columns
     .filter((col) =>
       numericKeys.includes(col.key) ||
@@ -3063,7 +3182,7 @@ export default function ReportsTab() {
       row.summaryLevel !== "signature" &&
       row.total !== "نعم"
     );
-  
+
   const displayRows = useMemo(() => processedRows, [processedRows]);
   const reportRecordCount = displayRows.filter((row) =>
     row.summaryLevel !== "status-summary" &&
@@ -3071,12 +3190,12 @@ export default function ReportsTab() {
     row.summaryLevel !== "signature" &&
     row.total !== "نعم"
   ).length;
-  
+
   const activeSortColumn = source === "trainee" ? traineeSortColumn : sortColumn;
   const activeSortDirection = source === "trainee" ? traineeSortDirection : sortDirection;
   const colCount = sourceConfig.columns.length + 2;
   const amountColumnIndex = sourceConfig.columns.findIndex((col) => col.key === "amount");
-  
+
   const deleteRow = (row: ReportRow) => {
     const rowKey = getReportRowKey(row, source);
     if (source === "traineeFeeStatus") {
@@ -3098,7 +3217,7 @@ export default function ReportsTab() {
     setPrintSettingsIntent(intent);
     setPrintSettingsOpen(true);
   };
-  
+
   const printReportWithSettings = async (settings: InstallmentsPrintSettings) => {
     // Reserve the preview tab while the confirmation button still has
     // a user gesture. Preparing a large report can take long enough for
@@ -3109,7 +3228,7 @@ export default function ReportsTab() {
       toast.error("تعذر فتح نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة");
       return;
     }
-    
+
     try {
       const isCustodyReport = source === "youssefLoan" || source === "tawfiqCustody";
       const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
@@ -3117,7 +3236,7 @@ export default function ReportsTab() {
       const marginMm = settings.margin === "narrow" ? 2 : settings.margin === "wide" ? 10 : settings.margin === "normal" ? 6 : (isCustodyReport ? 5 : 6);
       const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings, traineeFeeCardTotals);
       const finalCss = `
-   #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important; 
+   #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important;
    max-width: auto!important; overflow:visible!important; }
    #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; }
    /* Keep each record together without forbidding browsers from fragmenting an unusually tall cell. */
@@ -3197,17 +3316,7 @@ export default function ReportsTab() {
         source === "trainee" ?
         "trainee-payments" :
         "financial-report";
-      const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
-        /* Highest-priority amount rule: applies to Android PDF, browser preview and print. */
-        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
-        #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
-          font-size:12px!important;
-          font-weight:900!important;
-          line-height:1.25!important;
-          font-variant-numeric:tabular-nums!important;
-          font-feature-settings:"tnum" 1!important;
-        }
-      ` : ""}`;
+      const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`;
       let opened = true;
       if (printSettingsIntent === "pdf") {
         await downloadReportPdf({
@@ -3223,7 +3332,7 @@ export default function ReportsTab() {
       } else {
         opened = openBrowserPrintPreview({
           title,
-          reportDateLabel,
+          reportDateLabel: settings.showHeader ? reportDateLabel : "",
           tableHtml,
           contentCss: reportDocumentCss,
           finalCss: reportPdfCss,
@@ -3249,7 +3358,7 @@ export default function ReportsTab() {
       toast.error("تعذر تجهيز التقرير للتصدير. أعد المحاولة، وإذا استمرت المشكلة راجع وحدة التحكم");
     }
   };
-  
+
   const openUnpaidTraineeFeeDemand = (traineeName: string, category: string) => {
     setFeeDemandIncludeRegistration(category === "رسوم قيد وتسجيل");
     setFeeDemandIncludeExam(category === "رسوم امتحان الكتابي الأول");
@@ -3264,7 +3373,7 @@ export default function ReportsTab() {
       claimFeeCategory: category,
     });
   };
-  
+
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
     const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -3325,7 +3434,7 @@ export default function ReportsTab() {
     </div>
    </footer>
   </article>`;
-    
+
     const finalCss = `
    @page { size:A4 portrait; margin:10mm; }
    #tableContainer .fee-demand-letter {
@@ -3562,7 +3671,7 @@ export default function ReportsTab() {
     }
    }
   `;
-    
+
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
@@ -3580,24 +3689,24 @@ export default function ReportsTab() {
     const reportsRoot = document.querySelector < HTMLElement > (".mizan-reports-tab");
     const navigationBar = document.querySelector < HTMLElement > (".app-main-nav");
     if (!reportsRoot || !navigationBar) return;
-    
+
     const updateStickyOffset = () => {
       const navigationHeight = Math.ceil(navigationBar.getBoundingClientRect().height);
       reportsRoot.style.setProperty("--reports-sticky-nav-offset", String(navigationHeight) + "px");
     };
-    
+
     updateStickyOffset();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateStickyOffset) : null;
     observer?.observe(navigationBar);
     window.addEventListener("resize", updateStickyOffset);
-    
+
     return () => {
       observer?.disconnect();
       window.removeEventListener("resize", updateStickyOffset);
       reportsRoot.style.removeProperty("--reports-sticky-nav-offset");
     };
   }, []);
-  
+
   return (
     <div className="mizan-reports-tab min-h-screen p-2 sm:p-4" dir="rtl">
       <style>{`/* Screen table sizing: content-driven columns, wrapped text and natural row heights. */
@@ -3638,7 +3747,7 @@ export default function ReportsTab() {
             columns={sourceConfig.columns}
             printColumns={sourceConfig.columns}
             numericKeys={numericKeys}
-            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}`}
+            pdfFinalCss={`${reportsTabPrintCss}\n${isLoanOrCustody ? custodyPortraitPrintCss : ""}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`}
             renderPrintTableHtml={(reportDateLabel) => buildReportsScreenPrintHtml(source, reportDateLabel, reportRecordCount, undefined, traineeFeeCardTotals)}
             onPrintRequest={() => openReportsPrintSettings("print")}
             onPdfExportRequest={() => openReportsPrintSettings("pdf")}
@@ -3820,7 +3929,7 @@ export default function ReportsTab() {
         )}
 
         {/* جدول عرض التقرير */}
-        
+
         <div className="reports-table-panel p-3 sm:p-4">
           <div className="reports-table-scroll">
             <table id="reports-table" className={`reports-data-table text-center text-xs ${source === "trainee" ? "reports-trainee-payment-table" : ""} ${source === "traineeFeeStatus" ? "reports-fee-status-table" : ""} ${source === "youssefLoan" || source === "tawfiqCustody" ? `reports-custody-print-table ${source === "youssefLoan" ? "reports-youssef-loan-table" : "reports-tawfiq-custody-table"}` : ""}`} style={{ tableLayout: "auto" }}>
@@ -4135,7 +4244,8 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                   type="text"
                                   value={customCellValue}
                                   data-custom-custody-cell="true"
-                                  data-print-value={customCellValue}
+                                  data-print-value={source === "tawfiqCustody" && !String(customCellValue).trim() ? "—" : customCellValue}
+                                  placeholder={source === "tawfiqCustody" ? "—" : undefined}
                                   onChange={(event) =>
                                     setCustomCustodyCellData((previous) => ({
                                       ...previous,
@@ -4163,7 +4273,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                       e.target.value
                                     )
                                   }
-                                  placeholder={col.key === "settlementNo" ? "رقم الكشف..." : "ملاحظة..."}
+                                  placeholder={source === "tawfiqCustody" ? "—" : col.key === "settlementNo" ? "رقم الكشف..." : "ملاحظة..."}
                                   className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-xs font-bold text-slate-900 outline-none focus:border-sky-600"
                                 />
                               </td>
@@ -4185,7 +4295,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                     const rawAmount = e.target.value.replace(/[^0-9-]/g, "");
                                     handleManualFieldChange(row.id as string, "amount", rawAmount);
                                   }}
-                                  placeholder="0"
+                                  placeholder={source === "tawfiqCustody" ? "—" : "0"}
                                   className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-lg font-black text-slate-900 outline-none focus:border-sky-600 font-mono"
                                 />
                               </td>
@@ -4217,7 +4327,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                       : undefined
                               }
                             >
-                              {val === undefined || val === null || String(val) === "" ? "" : col.key === "description" ? (
+                              {val === undefined || val === null || String(val) === "" ? (source === "tawfiqCustody" ? "—" : "") : col.key === "description" ? (
                                 <div className="reports-cell-content whitespace-normal break-words leading-snug" title={String(val)}>{String(val)}</div>
                               ) : col.key === "amount" && source === "trainee" && row.amountDisplay ? (
                                 <span className="reports-cell-content font-bold text-amber-800" title={String(row.amountDisplay)}>{String(row.amountDisplay)}</span>
@@ -4273,7 +4383,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
             </section>
           )}
           {isLoanOrCustody && (
-            <div className="reports-custody-signatures signature-block-row" dir="rtl" aria-label="التوقيعات">
+            <div className={`reports-custody-signatures signature-block-row${source === "tawfiqCustody" ? " reports-tawfiq-custody-signatures" : ""}`} dir="rtl" aria-label="التوقيعات">
               <div className="signature-block-grid mx-auto grid w-full max-w-5xl grid-cols-3">
                 <div className="signature-person">
                   <input type="text" value={signaturesMeta.sig1Dept} onChange={(e) => setSignaturesMeta((prev: SignaturesMeta) => ({ ...prev, sig1Dept: e.target.value }))} data-print-class="signature-dept-field" className="signature-dept-field" placeholder="الإدارة المالية" title="الشؤون المالية" />

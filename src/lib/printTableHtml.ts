@@ -744,7 +744,9 @@ export function buildTableHtml(opts: {
   };
 
   const formatCellContent = (value: any, isNumeric: boolean) => {
-    if (value === undefined || value === null || value === "") return "—";
+    if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+      return "—";
+    }
     return isNumeric ? escapeHtml(fmt(Number(value) || 0)) : escapeHtml(value);
   };
 

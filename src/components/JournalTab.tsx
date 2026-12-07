@@ -528,7 +528,11 @@ export default function JournalTab() {
     >
       {/* شريط الإجراءات الرئيسية أعلى تبويب القيود اليومية */}
       <div className="mizan-journal-actions-toolbar" role="group" aria-label="الإجراءات الرئيسية للقيود اليومية">
-        <div className="journal-import-action">
+        <div
+          className="journal-import-action"
+          title="يدعم الترويسات العربية والإنجليزية، والترويسات المدمجة، والجداول التي لا تحتوي على عمود تاريخ"
+          aria-label="استيراد ملفات Excel للقيود اليومية"
+        >
           <ImportButton kind="journal" />
         </div>
         {tabActions}
