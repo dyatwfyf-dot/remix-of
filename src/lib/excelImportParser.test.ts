@@ -12,6 +12,18 @@ function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
 }
 
 describe("Excel parser regressions", () => {
+  it("uses the legacy journal-tab header flow without merging the first data row into the header", async () => {
+    const result = await importFromExcel(workbook([["قيود اليومية", [
+      ["التاريخ", "البيان", "اسم الحساب", "مدين", "دائن"],
+      ["2026-12-06", "قيد أول", "الصندوق", 1250, 0],
+      ["2026-12-06", "", "", "", ""],
+      ["2026-12-07", "قيد ثان", "البنك", 0, 1250],
+    ]]]), "journal", "journal.xlsx", { journalMode: "legacy" });
+    expect(result.journal).toHaveLength(2);
+    expect(result.journal[0]).toMatchObject({ date: "2026-12-06", description: "قيد أول", debitAccount: "الصندوق", debit: 1250, credit: 0 });
+    expect(result.journal[1]).toMatchObject({ date: "2026-12-07", description: "قيد ثان", creditAccount: "البنك", debit: 0, credit: 1250 });
+  });
+
   it("compacts an inflated XFD worksheet dimension before reading hafiza rows", async () => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([

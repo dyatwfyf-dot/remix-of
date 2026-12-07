@@ -26,6 +26,19 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
+    if (kind === "journal") {
+      try {
+        const data = await importExcelInWorker(file, kind);
+        const count = data.journal.length;
+        if (!count) toast.error("لم يتم العثور على بيانات قيد في الملف");
+        else { importData(data); toast.success(`تم استيراد ${count} قيد`); }
+      } catch (error) {
+        console.error("[Excel] Journal import failed", error);
+        toast.error("فشل قراءة الملف");
+      }
+      if (ref.current) ref.current.value = "";
+      return;
+    }
     if (busy.current) {
       input.value = "";
       return;

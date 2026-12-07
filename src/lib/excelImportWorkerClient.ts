@@ -108,10 +108,13 @@ export function importExcelInWorker(file: File, kind: ImportKind) {
   const run = kind === "account" || kind === "journal" || kind === "hafiza" ? runWithLegacyFallback : runWithFallback;
   return run(
     file,
-    (buffer) => ({ mode: "shared", buffer, name: file.name, kind }),
+    (buffer) => ({ mode: "shared", buffer, name: file.name, kind,
+      ...(kind === "journal" ? { journalImportMode: "legacy" as const } : {}) }),
     async (buffer) => {
       const { importFromExcel } = await import("./exportImport");
-      return importFromExcel(buffer, kind, file.name);
+      return importFromExcel(buffer, kind, file.name, {
+        journalMode: kind === "journal" ? "legacy" : "adaptive",
+      });
     },
   );
 }

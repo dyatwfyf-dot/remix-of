@@ -4,7 +4,7 @@ import { parseUsageExcel } from "@/lib/parseUsageExcel";
 import { parseTraineeFinancialExcel } from "@/lib/parseTraineeFinancialExcel";
 
 export type ExcelWorkerRequest =
-  | { mode: "shared"; buffer: ArrayBuffer; name: string; kind: ImportKind }
+  | { mode: "shared"; buffer: ArrayBuffer; name: string; kind: ImportKind; journalImportMode?: "legacy" | "adaptive" }
   | { mode: "installments"; buffer: ArrayBuffer; year: 2025 | 2026 }
   | { mode: "usage"; buffer: ArrayBuffer; importMonthId: number }
   | { mode: "trainee-financials"; buffer: ArrayBuffer };
@@ -36,7 +36,9 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
     // ملاحظة: لا نستخدم `new File(...)` هنا — منشئ File غير موثوق داخل
     // Web Worker على بعض متصفحات أندرويد/شاومي ويفشل بصمت بدون أن
     // يصل الخطأ إلى catch. نمرر الـ ArrayBuffer مباشرة بدلاً من ذلك.
-    const data = await importFromExcel(buffer, request.kind, request.name);
+    const data = await importFromExcel(buffer, request.kind, request.name, {
+      journalMode: request.journalImportMode,
+    });
     self.postMessage({ ok: true, data });
   } catch (error) {
     self.postMessage({

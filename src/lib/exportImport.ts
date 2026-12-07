@@ -441,11 +441,15 @@ export async function exportToExcel(
 
 export type ImportKind = "hafiza" | "account" | "journal" | "installments" | "revenue" | "monthly";
 
+export type JournalImportMode = "legacy" | "adaptive";
+
 export async function importFromExcel(
   source: File | ArrayBuffer,
   only?: ImportKind,
   _fileName?: string,
+  options: { journalMode?: JournalImportMode } = {},
 ) {
+  const useLegacyJournalImport = only === "journal" && options.journalMode === "legacy";
   const XLSX = await import("xlsx");
   const buf = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
   if (!buf.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");
@@ -798,6 +802,21 @@ export async function importFromExcel(
 
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
+    if (useLegacyJournalImport) {
+      if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) return "journal";
+      if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
+      if (n.includes("كشف") || n.includes("حساب المدة") || n.includes("شهر يناير") || n.includes("شهر فبراير")) return "monthly";
+      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+      if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
+      if (n.includes("الحساب") || n.includes("حساب")) return "account";
+      const hasLegacy = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
+      if (hasLegacy("الحساب المدين") || (hasLegacy("مدين") && hasLegacy("دائن")) ||
+        hasLegacy("بيان القيد") || hasLegacy("شرح القيد")) return "journal";
+      if (hasLegacy("الإيرادات") || hasLegacy("المصروفات") || hasLegacy("الرصيد")) return "account";
+      if (INSTALLMENT_MONTHS.some((month) => hasLegacy(month))) return "installments";
+      if (hasLegacy("مبلغ التوريد") || hasLegacy("رقم الحافظة")) return "hafiza";
+      return null;
+    }
     if ((!only || only === "journal") && isJournalTableHeaderRow(cols)) return "journal";
     const hasColumn = (value: string) =>
       cols.some((column) => canonicalColumn(column) === canonicalColumn(value));
@@ -872,7 +891,7 @@ export async function importFromExcel(
   };
   const findHeaderRow = (aoa: unknown[][]): number => {
     // جدول القيود قد يسبقه غلاف أو تعليمات طويلة؛ ابحث في كامل الورقة عن توقيع أعمدة واضح.
-    if (only === "journal") {
+    if (only === "journal" && !useLegacyJournalImport) {
       const explicitHeader = findJournalHeaderRow(aoa);
       if (explicitHeader >= 0) return explicitHeader;
       for (let i = 0; i < Math.min(aoa.length, 10); i++) {
@@ -898,15 +917,15 @@ export async function importFromExcel(
         : row.filter((cell) => markers.some((marker) => cell === normHeader(marker))).length;
       if (hits >= 2) return i;
     }
-    return only === "journal" ? -1 : legacyImport ? 0 : -1;
+    return only === "journal" && !useLegacyJournalImport ? -1 : legacyImport ? 0 : -1;
   };
 
   const sheetToRows = (aoa: unknown[][]): Record<string, unknown>[] => {
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const explicitJournalHeader = only === "journal" ? findJournalHeaderRow(aoa) : -1;
-    const inferred = only === "journal" && explicitJournalHeader < 0;
+    const explicitJournalHeader = only === "journal" && !useLegacyJournalImport ? findJournalHeaderRow(aoa) : -1;
+    const inferred = only === "journal" && !useLegacyJournalImport && explicitJournalHeader < 0;
     let headers: string[];
     let firstDataRow: number;
     if (inferred) {
@@ -926,10 +945,13 @@ export async function importFromExcel(
     } else {
       const rawHeader = (aoa[headerIdx] as unknown[]) || [];
       const nextRow = (aoa[headerIdx + 1] as unknown[]) || [];
-      const hasMergedHeader = only === "journal" &&
+      const hasMergedHeader = only === "journal" && !useLegacyJournalImport &&
         isJournalTableHeaderRow(mergeJournalHeaderRows(rawHeader, nextRow));
       const merged = hasMergedHeader ? mergeJournalHeaderRows(rawHeader, nextRow) : rawHeader;
-      headers = merged.map(only === "journal" ? journalHeaderText : canonicalColumn);
+      const normalizeHeader = only === "journal" && !useLegacyJournalImport
+        ? journalHeaderText
+        : legacyImport ? normHeader : canonicalColumn;
+      headers = merged.map(normalizeHeader);
       firstDataRow = headerIdx + (hasMergedHeader ? 2 : 1);
     }
     const out: Record<string, unknown>[] = [];
@@ -945,7 +967,9 @@ export async function importFromExcel(
 
   const get = (r: Record<string, unknown>, ...keys: string[]): unknown => {
     for (const k of keys) {
-      const candidates = only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
+      const candidates = useLegacyJournalImport
+        ? [normHeader(k)]
+        : only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
       for (const key of candidates) {
         const v = r[key];
         if (v !== undefined && v !== "") return v;
@@ -1554,7 +1578,7 @@ export async function importFromExcel(
     );
     const hasJournalColumns = (!only || only === "journal") && hasJournalTableHeader(matrix);
     const isMonthlySheet =
-      (!only || only === "monthly") &&
+      (!only || only === "monthly" || useLegacyJournalImport) &&
       !isJournalNamedSheet &&
       !hasJournalColumns &&
       (
@@ -1779,6 +1803,8 @@ export async function importFromExcel(
           else debit = unifiedAmount;
         }
 
+        if (useLegacyJournalImport && !description && !singleAcc && !debitAcc && !creditAcc &&
+          !debitValue && !creditValue && !unifiedAmount) return;
         if (!description) description = singleAcc || debitAcc || creditAcc || previousJournalDescription || "قيد مستورد";
         if (description !== "قيد مستورد") previousJournalDescription = description;
 
