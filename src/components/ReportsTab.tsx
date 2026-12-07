@@ -645,7 +645,7 @@ const tawfiqCustodySignaturesPrintCss = `
   line-height:1.7!important;
   vertical-align:middle!important;
 }
-#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td * {
+#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td:not([data-col-key="amount"]) * {
   line-height:inherit!important;
 }
 #tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th {
