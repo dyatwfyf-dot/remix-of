@@ -1003,7 +1003,7 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
+  const parseDynamicJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
@@ -1195,6 +1195,155 @@ export async function importFromExcel(
       });
     }
     return out;
+  };
+
+
+  // توافق مع محلّل القالب الذي كان مستخدماً في تبويب القيود قبل 30 نوفمبر 2026.
+  // يُستخدم فقط عندما لا يعيد المحلّل الديناميكي قيوداً، ولا يغيّر مسار الملفات الحديثة.
+  const parseLegacyJournalTemplate = (aoa: unknown[][]): Journal[] | null => {
+    if (aoa.length < 5) return null;
+
+    const matchesHeader = (value: unknown, aliases: string[]): boolean => {
+      const header = normHeader(value);
+      if (!header) return false;
+      return aliases.some((alias) => {
+        const normalizedAlias = normHeader(alias);
+        return normalizedAlias === normHeader("م")
+          ? header === normalizedAlias
+          : header === normalizedAlias || header.includes(normalizedAlias);
+      });
+    };
+
+    const firstAliases = ["رقم الاستمارة", "الاستمارة", "استمارة", "رقم المستند", "م"];
+    const settlementAliases = ["كشف التسوية", "التسوية", "تسوية"];
+    const dateAliases = ["التاريخ", "تاريخ"];
+    const descriptionAliases = ["البيان", "بيان", "شرح"];
+    const findHeaderColumns = (row: unknown[]) => {
+      for (const startCol of [1, 0]) {
+        if (
+          matchesHeader(row[startCol], firstAliases) &&
+          matchesHeader(row[startCol + 1], settlementAliases) &&
+          matchesHeader(row[startCol + 2], dateAliases) &&
+          matchesHeader(row[startCol + 3], descriptionAliases)
+        ) {
+          return {
+            formNoCol: startCol,
+            settlementCol: startCol + 1,
+            dateCol: startCol + 2,
+            descriptionCol: startCol + 3,
+          };
+        }
+      }
+      return null;
+    };
+
+    let headerIdx = -1;
+    let headerColumns: ReturnType<typeof findHeaderColumns> = null;
+    for (let rowIndex = 0; rowIndex < aoa.length; rowIndex++) {
+      const row = (aoa[rowIndex] as unknown[]) || [];
+      const hasLegacyTotal = normHeader(row[51]).includes(normHeader("المبلغ الكلي"));
+      const columns = findHeaderColumns(row);
+      if (columns || hasLegacyTotal) {
+        headerIdx = rowIndex;
+        headerColumns = columns || {
+          formNoCol: 0,
+          settlementCol: 1,
+          dateCol: 2,
+          descriptionCol: 3,
+        };
+        break;
+      }
+    }
+    if (headerIdx < 0 || !headerColumns) return null;
+
+    const headerRow = (aoa[headerIdx] as unknown[]) || [];
+    const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
+    const resolveAccountName = (column: number): string => {
+      const detailedName = norm(detailedHeaderRow[column]);
+      const headerName = norm(headerRow[column]);
+      const isGenericSectionName = (value: string) => {
+        const normalized = normHeader(value);
+        return !normalized || ["الاستخدامات", "الموارد"].includes(normalized);
+      };
+      const visibleName = !isGenericSectionName(detailedName)
+        ? detailedName
+        : !isGenericSectionName(headerName)
+          ? headerName
+          : "";
+      if (visibleName) return visibleName;
+      const letter = XLSX.utils.encode_col(column);
+      return TEMPLATE.cols.find((item) => item.col === letter)?.name || "";
+    };
+
+    const imported: Journal[] = [];
+    for (let rowIndex = headerIdx + 1; rowIndex < aoa.length; rowIndex++) {
+      const row = (aoa[rowIndex] as unknown[]) || [];
+      if (!row.length || row.every((cell) => cell === "" || cell == null)) continue;
+
+      const description = norm(row[headerColumns.descriptionCol]);
+      const date = row[headerColumns.dateCol];
+      if (!date && !description) continue;
+
+      let debitCol: string | null = null;
+      let debitAmount = 0;
+      for (let column = DEBIT_FIRST - 1; column <= DEBIT_LAST - 1; column++) {
+        const amount = parseNumericValue(row[column]);
+        if (amount) {
+          debitCol = XLSX.utils.encode_col(column);
+          debitAmount = amount;
+          break;
+        }
+      }
+
+      let creditCol: string | null = null;
+      let creditAmount = 0;
+      for (let column = CREDIT_FIRST - 1; column <= CREDIT_LAST - 1; column++) {
+        const amount = parseNumericValue(row[column]);
+        if (amount) {
+          creditCol = XLSX.utils.encode_col(column);
+          creditAmount = amount;
+          break;
+        }
+      }
+      if (!debitAmount && !creditAmount && !description) continue;
+
+      const debitAccount = debitCol
+        ? resolveAccountName(colLetterToIndex(debitCol) - 1)
+        : "";
+      const creditAccount = creditCol
+        ? resolveAccountName(colLetterToIndex(creditCol) - 1)
+        : "";
+
+      imported.push({
+        id: uid(),
+        date: toDate(date as string | number | undefined),
+        formNo: cellStr(row[headerColumns.formNoCol]),
+        settlement: cellStr(row[headerColumns.settlementCol]),
+        description,
+        account: debitAccount || creditAccount,
+        debitAccount,
+        creditAccount,
+        debitCol: debitCol || undefined,
+        creditCol: creditCol || undefined,
+        debit: debitAmount || parseNumericValue(row[51]),
+        credit: creditAmount || parseNumericValue(row[100]),
+      });
+    }
+
+    return imported;
+  };
+
+  const parseJournalTemplate = (
+    aoa: unknown[][],
+    sheet: XLSXTypes.WorkSheet,
+  ): Journal[] | null => {
+    const dynamicRows = parseDynamicJournalTemplate(aoa, sheet);
+    if (dynamicRows?.length) return dynamicRows;
+
+    // استعد السلوك السابق لقوالب اليومية المعروفة عند غياب نتيجة من المحلّل الحديث.
+    const legacyRows = parseLegacyJournalTemplate(aoa);
+    if (legacyRows?.length) return legacyRows;
+    return dynamicRows ?? legacyRows;
   };
 
   const monthIndexFromName = (name: string): number => {
