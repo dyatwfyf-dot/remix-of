@@ -1097,9 +1097,6 @@ export async function importFromExcel(
           normHeader(cell).includes(normHeader("اليومية العامة")),
         ),
       );
-    const hasTemplateTotal = normHeader(headerRow[51]).includes(normHeader("المبلغ الكلي"));
-    if (!hasTemplateTotal && !hasJournalTitle && !findHeaderColumns(headerRow)) return null;
-
     const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
     const maxColumnExclusive = aoa.reduce(
       (max, row) => Math.max(max, (row as unknown[] | undefined)?.length || 0),
@@ -1142,12 +1139,6 @@ export async function importFromExcel(
     const creditEnd = maxColumnExclusive;
     const totalColumnSet = new Set(totalColumns);
     const hasTemplateTotal = totalColumns.length > 0;
-    const hasJournalTitle = headerIdx > 0 &&
-      aoa.slice(0, headerIdx).some((rawRow) =>
-        (rawRow as unknown[]).some((cell) =>
-          normHeader(cell).includes(normHeader("اليومية العامة")),
-        ),
-      );
 
     // لا نعتمد على حد أدنى ثابت للأعمدة أو الصفوف؛ يكفي أن يثبت هيكل
     // الجدول وجود جانبي المدين والدائن وعمود إجمالي المدين.
