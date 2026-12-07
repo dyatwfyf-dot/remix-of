@@ -1462,12 +1462,12 @@ const buildReportsScreenPrintHtml = (
     } else if (control instanceof HTMLInputElement) {
       value = isCustomCustodyCell ?
         control.getAttribute("data-print-value") ?? "" :
-        control.value || (isCustodyReport ? "" : control.placeholder || "");
+        control.value || (source === "tawfiqCustody" && control.closest("td") ? "—" : isCustodyReport ? "" : control.placeholder || "");
       if (isCustodyReport && control.closest("td")?.getAttribute("data-col-key") === "amount" && value !== "") {
         value = formatCustodyCurrency(value);
       }
     } else if (control instanceof HTMLTextAreaElement) {
-      value = control.value || (isCustodyReport ? "" : control.placeholder || "");
+      value = control.value || (source === "tawfiqCustody" && control.closest("td") ? "—" : isCustodyReport ? "" : control.placeholder || "");
     }
     const printableValue = document.createElement("span");
     printableValue.className = "reports-print-control-value";
@@ -4205,7 +4205,8 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                   type="text"
                                   value={customCellValue}
                                   data-custom-custody-cell="true"
-                                  data-print-value={customCellValue}
+                                  data-print-value={source === "tawfiqCustody" && !String(customCellValue).trim() ? "—" : customCellValue}
+                                  placeholder={source === "tawfiqCustody" ? "—" : undefined}
                                   onChange={(event) =>
                                     setCustomCustodyCellData((previous) => ({
                                       ...previous,
@@ -4233,7 +4234,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                       e.target.value
                                     )
                                   }
-                                  placeholder={col.key === "settlementNo" ? "رقم الكشف..." : "ملاحظة..."}
+                                  placeholder={source === "tawfiqCustody" ? "—" : col.key === "settlementNo" ? "رقم الكشف..." : "ملاحظة..."}
                                   className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-xs font-bold text-slate-900 outline-none focus:border-sky-600"
                                 />
                               </td>
@@ -4255,7 +4256,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                     const rawAmount = e.target.value.replace(/[^0-9-]/g, "");
                                     handleManualFieldChange(row.id as string, "amount", rawAmount);
                                   }}
-                                  placeholder="0"
+                                  placeholder={source === "tawfiqCustody" ? "—" : "0"}
                                   className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-center text-lg font-black text-slate-900 outline-none focus:border-sky-600 font-mono"
                                 />
                               </td>
@@ -4287,7 +4288,7 @@ else if (isTotal) rowStyle = "bg-[#0437bb] font-bold text-white total-row";
                                       : undefined
                               }
                             >
-                              {val === undefined || val === null || String(val) === "" ? "" : col.key === "description" ? (
+                              {val === undefined || val === null || String(val) === "" ? (source === "tawfiqCustody" ? "—" : "") : col.key === "description" ? (
                                 <div className="reports-cell-content whitespace-normal break-words leading-snug" title={String(val)}>{String(val)}</div>
                               ) : col.key === "amount" && source === "trainee" && row.amountDisplay ? (
                                 <span className="reports-cell-content font-bold text-amber-800" title={String(row.amountDisplay)}>{String(row.amountDisplay)}</span>
