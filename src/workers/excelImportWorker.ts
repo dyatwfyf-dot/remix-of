@@ -1,10 +1,18 @@
 import { importFromExcel, type ImportKind } from "@/lib/exportImport";
+import { importLegacyHafizaExcel } from "@/lib/legacyHafizaImport";
 import { parseInstallmentsExcel } from "@/lib/parseInstallmentsExcel";
 import { parseUsageExcel } from "@/lib/parseUsageExcel";
 import { parseTraineeFinancialExcel } from "@/lib/parseTraineeFinancialExcel";
 
 export type ExcelWorkerRequest =
-  | { mode: "shared"; buffer: ArrayBuffer; name: string; kind: ImportKind; journalImportMode?: "legacy" | "adaptive" }
+  | {
+      mode: "shared";
+      buffer: ArrayBuffer;
+      name: string;
+      kind: ImportKind;
+      journalImportMode?: "legacy" | "adaptive";
+      hafizaImportMode?: "legacy";
+    }
   | { mode: "installments"; buffer: ArrayBuffer; year: 2025 | 2026 }
   | { mode: "usage"; buffer: ArrayBuffer; importMonthId: number }
   | { mode: "trainee-financials"; buffer: ArrayBuffer };
@@ -33,12 +41,12 @@ self.onmessage = async (event: MessageEvent<ExcelWorkerRequest>) => {
       return;
     }
 
-    // ملاحظة: لا نستخدم `new File(...)` هنا — منشئ File غير موثوق داخل
-    // Web Worker على بعض متصفحات أندرويد/شاومي ويفشل بصمت بدون أن
-    // يصل الخطأ إلى catch. نمرر الـ ArrayBuffer مباشرة بدلاً من ذلك.
-    const data = await importFromExcel(buffer, request.kind, request.name, {
-      journalMode: request.journalImportMode,
-    });
+    // لا ننشئ File داخل العامل؛ نمرر ArrayBuffer مباشرة لدعم متصفحات أندرويد.
+    const data = request.hafizaImportMode === "legacy"
+      ? await importLegacyHafizaExcel(buffer, request.name)
+      : await importFromExcel(buffer, request.kind, request.name, {
+          journalMode: request.journalImportMode,
+        });
     self.postMessage({ ok: true, data });
   } catch (error) {
     self.postMessage({
