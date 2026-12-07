@@ -57,6 +57,18 @@ import {
   loadReportLetterhead,
 } from "@/lib/excelExport";
 
+/** Reserve Chrome's popup synchronously from the initiating click so large
+ * installment exports are not blocked after their HTML has been generated. */
+const reserveInstallmentsPreviewWindow = (blockedMessage: string) => {
+  if (Capacitor.isNativePlatform()) return { ok: true, window: null as Window | null };
+  const previewWindow = window.open("about:blank", "_blank");
+  if (!previewWindow || previewWindow.closed) {
+    toast.error(blockedMessage);
+    return { ok: false, window: null as Window | null };
+  }
+  return { ok: true, window: previewWindow };
+};
+
 const MONTHS_2025 = [
   "يونيو 2024",
   "يوليو 2024",
@@ -1096,17 +1108,12 @@ export default function InstallmentsTab() {
     options: { download ? :
     boolean } = {},
   ): Promise < void > => {
-    // Reserve the browser tab directly inside the user's click handler.
-    // Building large installment tables can take long enough for Chrome/Android
-    // to expire transient user activation and block a later window.open().
-    const previewWindow = !options.download && !Capacitor.isNativePlatform()
-      ? window.open("about:blank", "_blank")
-      : null;
-
-    if (!options.download && !Capacitor.isNativePlatform() && !previewWindow) {
-      toast.error("تعذّر فتح نافذة المعاينة؛ اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة");
-      return;
-    }
+    // Reserve synchronously before assembling a potentially large report.
+    const reservation = reserveInstallmentsPreviewWindow(
+      "تعذّر فتح نافذة المعاينة؛ اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة",
+    );
+    if (!reservation.ok) return;
+    const previewWindow = reservation.window;
 
     try {
       const monthsList = year ===
@@ -1866,6 +1873,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
               .orientation,
             marginMm: settings.margin === "narrow" ? 1 : settings.margin === "wide" ? 12 : 6,
             fileName: `${safePdfFileName(`اقساط-${year}-تفصيلي-${reportDate}`)}.pdf`,
+            preopenedWindow: previewWindow,
           });
         toast.success(
           `تم فتح واجهة تصدير PDF لتقرير الأقساط لعام ${year}`
@@ -1961,6 +1969,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       if (ok) {
         toast.success("تم فتح معاينة التقرير — يمكنك الطباعة أو الحفظ بصيغة PDF");
       } else {
+        if (previewWindow && !previewWindow.closed) previewWindow.close();
         toast.error("تعذّر فتح نافذة معاينة الطباعة، يرجى السماح بالنوافذ المنبثقة");
       }
     } catch (error) {
@@ -2542,7 +2551,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     }, 0);
 
     // 4. إجمالي المطلوب والمتبقي
-    const dueTotal = year === 2026 ? prevDue + 0 : fees;
+    // Match the 2026 table balance: previous balance + current-year fees.
+    const dueTotal = year === 2026 ? prevDue + fees : fees;
     const normalizedBatch = String(row?.batch ?? "")
       .trim()
       .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -2945,6 +2955,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       toast.info("لا توجد رسوم مستحقة غير مسددة لهذا المتدرب");
       return;
     }
+    const reservation = reserveInstallmentsPreviewWindow("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
+    if (!reservation.ok) return;
     const outstandingFeeText = outstandingFees.map((fee) => fee.label + " (" + fee.amount.toLocaleString("en-US") + " ريال)").join(" و");
     const title = "مطالبة مالية بسداد الرسوم - " + traineeName;
     const tableHtml = `<article class="fee-demand-letter" dir="rtl">
@@ -3204,12 +3216,18 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     const opened = openBrowserPrintPreview({
       title, reportDateLabel, tableHtml, contentCss: reportDocumentCss, finalCss,
       defaultOrientation: "portrait", defaultPageSize: "A4", defaultMarginMm: 10, defaultBottomMarginMm: 0,
+      preopenedWindow: reservation.window,
     });
-    if (!opened) toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
+    if (!opened) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
+      toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
+    }
   };
   const handleExportPdf = async (row: any, year: number) => {
-    const { title, body, css } = generateAccountStatement(row, year);
+    const reservation = reserveInstallmentsPreviewWindow("تعذّر فتح نافذة تصدير كشف الحساب؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+    if (!reservation.ok) return;
     try {
+      const { title, body, css } = generateAccountStatement(row, year);
       await downloadTraineeStatementPdf({
         title,
         body,
@@ -3219,26 +3237,32 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         orientation: "portrait",
         marginMm: 0,
         fitToContent: true,
+        preopenedWindow: reservation.window,
       });
       toast.success("تم فتح واجهة الطباعة؛ اختر «حفظ كملف PDF» لإتمام التصدير");
     } catch (error) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
       console.error("Account statement PDF error:", error);
       toast.error("تعذّر فتح واجهة تصدير كشف الحساب");
     }
   };
 
   const printStatement = (row: any, year: number) => {
-    const { title, body, css } = generateAccountStatement(row, year);
-    const opened = openBrowserPrintPreview({
-      title,
-      reportDateLabel,
-      tableHtml: body,
-      contentCss: css,
-      defaultOrientation: "portrait",
-      defaultPageSize: "A4",
-      defaultMarginMm: 0,
-      fitToContent: true,
-      finalCss: `
+    const reservation = reserveInstallmentsPreviewWindow("تم منع فتح نافذة المعاينة، يرجى السماح بالنوافذ المنبثقة في كروم");
+    if (!reservation.ok) return;
+    try {
+      const { title, body, css } = generateAccountStatement(row, year);
+      const opened = openBrowserPrintPreview({
+        title,
+        reportDateLabel,
+        tableHtml: body,
+        contentCss: css,
+        defaultOrientation: "portrait",
+        defaultPageSize: "A4",
+        defaultMarginMm: 0,
+        fitToContent: true,
+        preopenedWindow: reservation.window,
+        finalCss: `
         html body #tableContainer table.trainee-account-statement { width:100% !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
         html body #tableContainer table.trainee-account-statement th,
         html body #tableContainer table.trainee-account-statement td { border:1.5px solid #0f766e !important; padding:8px 12px !important; font-family:${reportArabicFontStack} !important; font-size:20px !important; line-height:1.4 !important; text-align:center !important; vertical-align:middle !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
@@ -3251,10 +3275,16 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         html body #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td { background:${year === 2026 ? "#a7f3d0" : "#d1fae5"} !important; color:#000 !important; font-weight:900 !important; }
         html body #tableContainer table.trainee-account-statement tbody tr.row-final > td { background:${year === 2026 ? "#0f766e" : "#f1f5f9"} !important; color:${year === 2026 ? "#fff" : "#000"} !important; font-size:20px !important; font-weight:900 !important; }
         html body #tableContainer table.trainee-account-statement tbody tr.installments-statement-row > td * { background:transparent !important; color:inherit !important; }
-      `,
-    });
-    if (!opened) {
-      toast.error("تم منع فتح نافذة المعاينة، يرجى السماح بالنوافذ المنبثقة في كروم");
+        `,
+      });
+      if (!opened) {
+        if (reservation.window && !reservation.window.closed) reservation.window.close();
+        toast.error("تعذّر فتح نافذة معاينة كشف الحساب");
+      }
+    } catch (error) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
+      console.error("Account statement preview error:", error);
+      toast.error("تعذّر إنشاء معاينة كشف الحساب");
     }
   };
 
@@ -3293,7 +3323,10 @@ td.t-fees { background: ${colorTokens.fees} !important; }
   const printExamFeesStatement = (row: any) => {
     const traineeName = String(row?.name || "").trim();
     if (!traineeName) return toast.error("اسم المتدرب غير محدد");
+    const reservation = reserveInstallmentsPreviewWindow("تم منع فتح نافذة المعاينة، يرجى السماح بالنوافذ المنبثقة في كروم");
+    if (!reservation.ok) return;
 
+    try {
     const payments = (hafiza || []).flatMap((item: any) => {
       const name = String(item?.name || "").trim();
       const date = item?.notifyDate ? new Date(String(item.notifyDate)) : null;
@@ -3313,6 +3346,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     }).sort((a: any, b: any) => a.date.getTime() - b.date.getTime());
 
     if (!payments.length) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
       toast.error("لا توجد حوافظ توريد لرسوم الامتحانات أو القيد والتسجيل لهذا المتدرب منذ عام 2022");
       return;
     }
@@ -3403,8 +3437,17 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       title, reportDateLabel, tableHtml: body, contentCss: statementCss,
       defaultOrientation: "landscape", defaultPageSize: "A4",
       defaultMarginMm: 5, fitToContent: false,
+      preopenedWindow: reservation.window,
     });
-    if (!opened) toast.error("تم منع فتح نافذة المعاينة، يرجى السماح بالنوافذ المنبثقة في كروم");
+    if (!opened) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
+      toast.error("تعذّر فتح معاينة كشف الرسوم");
+    }
+    } catch (error) {
+      if (reservation.window && !reservation.window.closed) reservation.window.close();
+      console.error("Exam and registration fees statement error:", error);
+      toast.error("تعذّر إنشاء كشف رسوم الامتحانات والتسجيل");
+    }
   };
 
 
