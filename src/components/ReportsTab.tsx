@@ -657,6 +657,32 @@ const tawfiqCustodySignaturesPrintCss = `
 #tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th .reports-header-label {
   line-height:inherit!important;
 }
+/* Formal government-style emphasis for the Tawfiq custody grand total. */
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td,
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td {
+  padding:12px 10px!important;
+  min-height:15mm!important;
+  height:auto!important;
+  border:2px solid #17212b!important;
+  font-size:19px!important;
+  line-height:1.5!important;
+  font-weight:1000!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td[data-col-key="amount"],
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td[data-col-key="amount"],
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.total-row > td .reports-grand-total-amount,
+#tableContainer table.reports-custody-print-table.reports-tawfiq-custody-table tbody tr.report-grand-total-row > td .reports-grand-total-amount {
+  font-size:22px!important;
+  line-height:1.4!important;
+  font-weight:1000!important;
+  letter-spacing:.2px!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
 #tableContainer .reports-tawfiq-custody-signatures .signature-block-grid {
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:3mm!important;

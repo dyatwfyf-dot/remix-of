@@ -1739,3 +1739,28 @@
 .mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th .reports-header-label {
   line-height:inherit!important;
 }
+
+/* Tawfiq custody: prominent, balanced grand-total row for formal financial reports. */
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td {
+  padding:12px 10px!important;
+  min-height:15mm!important;
+  height:auto!important;
+  border:2px solid #17212b!important;
+  font-size:19px!important;
+  line-height:1.5!important;
+  font-weight:1000!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td[data-col-key="amount"],
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td[data-col-key="amount"],
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.total-row>td .reports-grand-total-amount,
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr.report-grand-total-row>td .reports-grand-total-amount {
+  font-size:22px!important;
+  line-height:1.4!important;
+  font-weight:1000!important;
+  letter-spacing:.2px!important;
+  font-variant-numeric:tabular-nums!important;
+  font-feature-settings:"tnum" 1!important;
+}
