@@ -1662,7 +1662,9 @@ export async function importFromExcel(
         const description = cellStr(get(r, "البيان"));
         const name = cellStr(get(r, "الاسم"));
         if (!description && !name) return;
-        if (description.includes("رصيد افتتاحي")) return;
+        // Keep opening-balance rows in the current-account ledger so AccountTab
+        // can establish the year's starting balance. They are not operating revenue.
+        const isOpeningBalance = /رصيد\\s*افتتاحي/.test(description);
         const hafizaAmount = parseNumericValue(get(r, "مبلغ الحافظة"));
         const income = parseNumericValue(get(r, "الإيرادات", "الايرادات"));
         const expense = parseNumericValue(get(r, "المصروفات"));
@@ -1678,7 +1680,7 @@ export async function importFromExcel(
         }
         const accDate = toDate(get(r, "التاريخ"));
         let revenueKey: string | undefined;
-        if (income > 0 && Number(accDate.slice(0, 4)) >= 2026) {
+        if (!isOpeningBalance && income > 0 && Number(accDate.slice(0, 4)) >= 2026) {
           revenueKey = description.includes("امتحان") ? "3-2-3-8" : "3-2-3-7";
         }
         result.accounts.push({
