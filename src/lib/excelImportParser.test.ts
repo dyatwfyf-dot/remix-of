@@ -140,7 +140,7 @@ describe("Excel parser regressions", () => {
     });
   });
 
-  it("restores the pre-December legacy journal template parser when dynamic detection cannot classify the template", async () => {
+  it("uses the November 21 legacy journal template parser as the primary path when legacy mode is selected", async () => {
     const wb = XLSX.utils.book_new();
     const rows: unknown[][] = Array.from({ length: 5 }, () => []);
     // قالب اليومية المستخدم قبل 30 نوفمبر: عناوين الحقول الأساسية في A:D
@@ -162,6 +162,8 @@ describe("Excel parser regressions", () => {
     const result = await importFromExcel(
       XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
       "journal",
+      "journal.xlsx",
+      { journalMode: "legacy" },
     );
 
     expect(result.journal).toHaveLength(1);
