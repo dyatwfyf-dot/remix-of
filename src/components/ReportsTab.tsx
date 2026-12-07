@@ -638,6 +638,25 @@ const classifyCustodyRecord = (description: unknown): "youssef" | "tawfiq" | "ot
 
 const tawfiqCustodySignaturesPrintCss = `
 /* Tawfiq custody signatures: three balanced columns, with each field kept on one line. */
+/* Tawfiq custody report: add vertical breathing room between wrapped Arabic lines. */
+#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td {
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+  line-height:1.7!important;
+  vertical-align:middle!important;
+}
+#tableContainer table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row) > td * {
+  line-height:inherit!important;
+}
+#tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th {
+  padding-top:9px!important;
+  padding-bottom:9px!important;
+  line-height:1.65!important;
+  vertical-align:middle!important;
+}
+#tableContainer table.reports-tawfiq-custody-table thead tr.reports-column-header-row > th .reports-header-label {
+  line-height:inherit!important;
+}
 #tableContainer .reports-tawfiq-custody-signatures .signature-block-grid {
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:3mm!important;
