@@ -1091,6 +1091,15 @@ export async function importFromExcel(
     if (headerIdx < 0 || !headerColumns) return null;
 
     const headerRow = (aoa[headerIdx] as unknown[]) || [];
+    const hasJournalTitle = headerIdx > 0 &&
+      aoa.slice(0, headerIdx).some((rawRow) =>
+        (rawRow as unknown[]).some((cell) =>
+          normHeader(cell).includes(normHeader("اليومية العامة")),
+        ),
+      );
+    const hasTemplateTotal = normHeader(headerRow[51]).includes(normHeader("المبلغ الكلي"));
+    if (!hasTemplateTotal && !hasJournalTitle && !findHeaderColumns(headerRow)) return null;
+
     const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
     const maxColumnExclusive = aoa.reduce(
       (max, row) => Math.max(max, (row as unknown[] | undefined)?.length || 0),
@@ -1361,11 +1370,16 @@ export async function importFromExcel(
     aoa: unknown[][],
     sheet: XLSXTypes.WorkSheet,
   ): Journal[] | null => {
+    // تبويب القيود اليومية يستخدم محلّل القالب التاريخي مباشرة عند اختيار
+    // journalMode=legacy؛ لا نسمح للمحلّل الديناميكي باعتراض الملف قبله.
+    if (useLegacyJournalImport) {
+      return parseLegacyJournalTemplate(aoa);
+    }
+
     const dynamicRows = parseDynamicJournalTemplate(aoa, sheet);
     if (dynamicRows?.length) return dynamicRows;
     if (only !== undefined && only !== "journal") return dynamicRows;
 
-    // استعد السلوك السابق لقوالب القيود اليومية فقط عند غياب نتيجة من المحلّل الحديث.
     const legacyRows = parseLegacyJournalTemplate(aoa);
     if (legacyRows?.length) return legacyRows;
     return dynamicRows ?? legacyRows;
