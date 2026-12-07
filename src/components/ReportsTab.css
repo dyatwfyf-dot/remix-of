@@ -1718,3 +1718,24 @@
     text-overflow:clip!important;
   }
 }
+
+
+/* Tawfiq custody report: clearer vertical rhythm in detail rows and column headings. */
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td {
+  padding-top:10px!important;
+  padding-bottom:10px!important;
+  line-height:1.7!important;
+  vertical-align:middle!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td * {
+  line-height:inherit!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th {
+  padding-top:11px!important;
+  padding-bottom:11px!important;
+  line-height:1.65!important;
+  vertical-align:middle!important;
+}
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th .reports-header-label {
+  line-height:inherit!important;
+}
