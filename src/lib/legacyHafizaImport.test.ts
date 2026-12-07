@@ -5,7 +5,7 @@ import { useStore, type Hafiza } from "./store";
 
 function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
   const wb = XLSX.utils.book_new();
-  for (const [name, rows]) {
+  for (const [name, rows] of sheets) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
   }
   return XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer;

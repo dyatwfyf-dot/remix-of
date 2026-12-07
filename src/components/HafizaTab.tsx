@@ -223,7 +223,7 @@ export default function HafizaTab() {
           </button>
 
           <div className="hafiza-import-btn">
-            <ImportButton kind="hafiza" />
+            <HafizaImportButton />
           </div>
 
           <button
