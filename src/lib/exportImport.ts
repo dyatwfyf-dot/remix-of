@@ -449,7 +449,12 @@ export async function importFromExcel(
   const XLSX = await import("xlsx");
   const buf = source instanceof ArrayBuffer ? source : await source.arrayBuffer();
   if (!buf.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");
-  const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+  const wb = XLSX.read(new Uint8Array(buf), {
+    type: "array",
+    cellStyles: false,
+    cellHTML: false,
+    dense: true,
+  });
 
   const result: {
     hafiza: Hafiza[];
@@ -625,14 +630,8 @@ export async function importFromExcel(
       headers.some(isJournalDateHeader) &&
       hasAmount;
   };
-  const hasJournalTableHeader = (sheet: XLSXTypes.WorkSheet) => {
-    const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      defval: "",
-      blankrows: false,
-    });
-    return matrix.some((row) => isJournalTableHeaderRow(row));
-  };
+  const hasJournalTableHeader = (matrix: unknown[][]) =>
+    matrix.some((row) => isJournalTableHeaderRow(row));
   const parseJournalAmount = (value: unknown): number => {
     if (typeof value === "number") return Number.isFinite(value) ? value : 0;
     if (value == null || value === "") return 0;
@@ -753,12 +752,7 @@ export async function importFromExcel(
     return only === "journal" ? -1 : legacyImport ? 0 : -1;
   };
 
-  const sheetToRows = (sheet: XLSXTypes.WorkSheet): Record<string, unknown>[] => {
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      defval: "",
-      blankrows: false,
-    });
+  const sheetToRows = (aoa: unknown[][]): Record<string, unknown>[] => {
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
@@ -790,14 +784,9 @@ export async function importFromExcel(
   };
 
   const parseRevenueSheet = (
-    sheet: XLSXTypes.WorkSheet,
+    aoa: unknown[][],
     sheetName: string,
   ): Record<string, number> | null => {
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      defval: "",
-      blankrows: false,
-    });
     if (aoa.length < 6) return null;
     const mMatch = sheetName.match(/(\d{1,2})/);
     if (!mMatch) return null;
@@ -843,12 +832,10 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseJournalTemplate = (sheet: XLSXTypes.WorkSheet): Journal[] | null => {
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      defval: "",
-      blankrows: false,
-    });
+  const parseJournalTemplate = (
+    aoa: unknown[][],
+    sheet: XLSXTypes.WorkSheet,
+  ): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
@@ -1004,12 +991,7 @@ export async function importFromExcel(
     return 0;
   };
 
-  const parseMonthlySheet = (sheet: XLSXTypes.WorkSheet, sheetName: string): Journal[] => {
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-      header: 1,
-      defval: "",
-      blankrows: false,
-    });
+  const parseMonthlySheet = (aoa: unknown[][], sheetName: string): Journal[] => {
     if (aoa.length < 3) return [];
 
     let month = monthIndexFromName(sheetName);
@@ -1162,13 +1144,37 @@ export async function importFromExcel(
     return out;
   };
 
+  const isClearlyOtherSheet = (name: string): boolean => {
+    if (!only) return false;
+    const normalized = normHeader(name).toLowerCase();
+    const hasAny = (tokens: string[]) => tokens.some((token) => normalized.includes(token));
+    if (only === "account") {
+      return hasAny(["حافظ", "حوافظ", "hafiza", "journal", "يومية", "قيود", "قسط", "installment", "إيراد", "revenue", "موارد"]);
+    }
+    if (only === "hafiza") {
+      return hasAny(["الحساب", "حساب جاري", "account", "journal", "يومية", "قيود", "قسط", "installment", "إيراد", "revenue", "موارد"]);
+    }
+    if (only === "journal") {
+      return hasAny(["حافظ", "حوافظ", "hafiza", "قسط", "installment", "إيراد", "revenue", "موارد"]);
+    }
+    return false;
+  };
+
   for (const name of wb.SheetNames) {
+    if (isClearlyOtherSheet(name)) continue;
     const sheet = wb.Sheets[name];
     if (!sheet) continue;
+    const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+      header: 1,
+      defval: "",
+      blankrows: false,
+    });
+    if (!aoa.length) continue;
     const isJournalNamedSheet = ["قيود", "القيود", "يومية", "اليومية", "journal", "entries", "entry"].some((token) =>
       name.toLowerCase().includes(token),
     );
-    const hasJournalColumns = (only !== "monthly") && hasJournalTableHeader(sheet);
+    const hasJournalColumns =
+      only !== "monthly" && only !== "hafiza" && only !== "account" && hasJournalTableHeader(aoa);
     const isMonthlySheet =
       (!only || only === "monthly") &&
       !isJournalNamedSheet &&
@@ -1183,7 +1189,7 @@ export async function importFromExcel(
     // عند استيراد اليومية، احتفظ بتوافق الكشوف الشهرية القديمة، لكن لا تسمح لها
     // باعتراض ورقة تحتوي فعلياً على أعمدة قيد يومية معروفة.
     if ((!only || only === "monthly" || only === "journal") && isMonthlySheet) {
-      const mRows = parseMonthlySheet(wb.Sheets[name], name);
+      const mRows = parseMonthlySheet(aoa, name);
       if (mRows.length) {
         result.journal.push(...mRows);
         continue;
@@ -1194,7 +1200,7 @@ export async function importFromExcel(
       (!only || only === "revenue") &&
       (name.includes("ايراد") || name.includes("إيراد") || name.includes("موارد"))
     ) {
-      const rev = parseRevenueSheet(wb.Sheets[name], name);
+      const rev = parseRevenueSheet(aoa, name);
       if (rev) {
         Object.assign(result.revenue, rev);
         continue;
@@ -1202,14 +1208,14 @@ export async function importFromExcel(
     }
 
     const tplRows = !only || only === "journal" || only === "monthly"
-      ? parseJournalTemplate(wb.Sheets[name])
+      ? parseJournalTemplate(aoa, sheet)
       : null;
     if (tplRows && tplRows.length) {
       if (!only || only === "journal" || only === "monthly") result.journal.push(...tplRows);
       continue;
     }
 
-    const rows = sheetToRows(wb.Sheets[name]);
+    const rows = sheetToRows(aoa);
     if (!rows.length) continue;
     const cols = Object.keys(rows[0]);
     const kind = detectKind(name, cols);
@@ -1218,7 +1224,7 @@ export async function importFromExcel(
     if (only && kind !== only && !(only === "monthly" && kind === "journal")) continue;
 
     if (kind === "monthly") {
-      const mRows = parseMonthlySheet(wb.Sheets[name], name);
+      const mRows = parseMonthlySheet(aoa, name);
       if (mRows.length) {
         result.journal.push(...mRows);
       }

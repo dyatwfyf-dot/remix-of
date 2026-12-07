@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
-import { reportDocumentCss } from "@/lib/reportPdf";
+import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack, reportDataFontStack } from "@/lib/reportArabicFonts";
 import revenueSchema from "@/data/revenueTemplate.json";
 
@@ -3197,12 +3197,7 @@ export default function ReportsTab() {
         source === "trainee" ?
         "trainee-payments" :
         "financial-report";
-      const opened = openBrowserPrintPreview({
-        title,
-        reportDateLabel: settings.showHeader ? reportDateLabel : "",
-        tableHtml,
-        contentCss: reportDocumentCss,
-        finalCss: `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
+      const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? `
         /* Highest-priority amount rule: applies to Android PDF, browser preview and print. */
         #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"],
         #tableContainer table.reports-tawfiq-custody-table tbody > tr > td[data-col-key="amount"] .reports-custody-amount-value {
@@ -3212,14 +3207,32 @@ export default function ReportsTab() {
           font-variant-numeric:tabular-nums!important;
           font-feature-settings:"tnum" 1!important;
         }
-      ` : ""}`,
-        defaultOrientation: printOrientation,
-        defaultPageSize: printPageSize,
-        defaultMarginMm: marginMm,
-        preparePdfExport: printSettingsIntent === "pdf",
-        downloadFileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
-        preopenedWindow,
-      });
+      ` : ""}`;
+      let opened = true;
+      if (printSettingsIntent === "pdf") {
+        await downloadReportPdf({
+          title,
+          body: tableHtml,
+          css: reportPdfCss,
+          fileName: `${pdfFileBaseName}-${pdfFileDate}.pdf`,
+          orientation: printOrientation,
+          pageSize: printPageSize,
+          marginMm,
+          preopenedWindow,
+        });
+      } else {
+        opened = openBrowserPrintPreview({
+          title,
+          reportDateLabel,
+          tableHtml,
+          contentCss: reportDocumentCss,
+          finalCss: reportPdfCss,
+          defaultOrientation: printOrientation,
+          defaultPageSize: printPageSize,
+          defaultMarginMm: marginMm,
+          preopenedWindow,
+        });
+      }
       if (!opened) {
         try { preopenedWindow?.close(); } catch {}
         toast.error("تعذر فتح معاينة التقرير. تحقق من خدمة الطباعة أو إعدادات النوافذ المنبثقة");

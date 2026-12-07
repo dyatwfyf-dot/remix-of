@@ -612,6 +612,8 @@ export async function downloadReportPdf(options: {
   title: string; body: string; css?: string; fileName: string;
   pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
   fitToContent?: boolean;
+  /** نافذة محجوزة أثناء نقرة المستخدم لتجنب حظر التقارير الكبيرة كنافذة منبثقة. */
+  preopenedWindow?: Window | null;
 }) {
   // No await before opening: retain the original user gesture even for long reports.
   const parsed = new DOMParser().parseFromString(options.body, "text/html");
@@ -633,6 +635,7 @@ export async function downloadReportPdf(options: {
     fitToContent: options.fitToContent ?? false,
     preparePdfExport: true,
     downloadFileName: options.fileName,
+    preopenedWindow: options.preopenedWindow,
   });
   if (!opened) throw new Error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
 }
