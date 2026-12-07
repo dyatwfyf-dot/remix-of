@@ -1727,7 +1727,7 @@
   line-height:1.7!important;
   vertical-align:middle!important;
 }
-.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td * {
+.mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table tbody tr:not(.total-row):not(.report-grand-total-row)>td:not([data-col-key="amount"]) * {
   line-height:inherit!important;
 }
 .mizan-reports-tab .reports-table-scroll table.reports-tawfiq-custody-table thead tr.reports-column-header-row>th {
