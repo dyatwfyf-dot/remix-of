@@ -202,6 +202,8 @@ describe("Excel parser regressions", () => {
       description: "الرصيد الافتتاحي للعام 2026",
       income: 1076264,
     });
+    // Opening balance is retained as a ledger row but never classified as revenue.
+    expect(result.accounts[0].revenueKey).toBeUndefined();
     expect(result.accounts[1]).toMatchObject({
       date: "2026-01-01",
       description: "مصروف شراء مستلزمات",
@@ -236,6 +238,26 @@ describe("Excel parser regressions", () => {
       notifyDate: "2026-12-06",
       notifyNo: "N-9",
       notifyAmount: 1000.25,
+    });
+  });
+
+  it("restores legacy current-account import with a cover, ambiguous sheet name, and opening balance", async () => {
+    const result = await importFromExcel(workbook([["كشف الحساب الجاري", [
+      ...Array.from({ length: 8 }, (_, index) => [`تعليمات الاستيراد ${index + 1}`]),
+      ["م", "التاريخ", "البيان", "الاسم", "الإيرادات", "المصروفات", "الرصيد"],
+      [1, "2026-01-01", "الرصيد الافتتاحي للعام 2026", "", 250000, 0, 250000],
+      [2, "2026-01-02", "توريد رسوم", "أحمد", 1500, 0, 251500],
+    ]]]), "account");
+    expect(result.accounts).toHaveLength(2);
+    expect(result.accounts[0]).toMatchObject({
+      description: "الرصيد الافتتاحي للعام 2026",
+      income: 250000,
+    });
+    expect(result.accounts[0].revenueKey).toBeUndefined();
+    expect(result.accounts[1]).toMatchObject({
+      description: "توريد رسوم",
+      name: "أحمد",
+      income: 1500,
     });
   });
 
