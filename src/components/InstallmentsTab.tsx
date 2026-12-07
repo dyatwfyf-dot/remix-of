@@ -4335,45 +4335,62 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
                               {status.text}
                             </span>
                           </td>
-                          <td className="text-center whitespace-nowrap flex justify-center gap-1 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            <button
-                              onClick={() => {
-                                setEditRowData(r);
-                                setEditRowModal({ year: 2026, row: r, index: originalIndex });
-                              }}
-                              className="p-1 bg-sky-50 text-amber-600 rounded border border-amber-200 hover:bg-amber-500 hover:text-white transition-colors"
-                              title="تعديل الصف"
-                            >
-                              <Edit className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => printStatement(r, 2026)}
-                              className="p-1 bg-blue-50 text-blue-600 rounded border border-blue-200 hover:bg-blue-500 hover:text-white transition-colors"
-                              title="طباعة الكشف"
-                            >
-                              <Printer className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => openFeeDemand(r)}
-                              className="p-1 bg-sky-50 text-sky-700 rounded border border-sky-200 hover:bg-sky-600 hover:text-white transition-colors"
-                              title="إعداد مطالبة مالية للمتدرب"
-                            >
-                              <ClipboardList className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => printExamFeesStatement(r)}
-                              className="p-1 bg-violet-50 text-violet-700 rounded border border-violet-200 hover:bg-violet-600 hover:text-white transition-colors"
-                              title="معاينة كشف سداد رسوم الامتحانات والقيد والتسجيل"
-                            >
-                              <FileSpreadsheet className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => deleteRow2026(originalIndex, r.name)}
-                              className="p-1 bg-red-50 text-red-600 rounded border border-red-200 hover:bg-red-500 hover:text-white transition-colors"
-                              title="حذف الصف"
-                            >
-                              <Trash className={ICON_MOBILE} />
-                            </button>
+                          <td className="!px-1 !py-1.5 sm:!px-2 sm:!py-2">
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditRowData(r);
+                                  setEditRowModal({ year: 2026, row: r, index: originalIndex });
+                                }}
+                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-emerald-300 bg-emerald-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-emerald-800 shadow-sm transition-colors hover:bg-emerald-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                title="تعديل بيانات المتدرب"
+                                aria-label="تعديل بيانات المتدرب"
+                              >
+                                <Edit className="h-3.5 w-3.5" />
+                                <span>تعديل</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => printStatement(r, 2026)}
+                                className="inline-flex min-h-10 min-w-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-md border border-blue-800 bg-blue-700 px-1.5 py-1 text-[10px] font-extrabold leading-tight text-white shadow-md transition-colors hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                title="طباعة أو حفظ كشف حساب المتدرب PDF"
+                                aria-label="طباعة أو حفظ كشف حساب المتدرب PDF"
+                              >
+                                <Printer className="h-3.5 w-3.5" />
+                                <span>كشف حساب</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openFeeDemand(r)}
+                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-amber-400 bg-amber-100 px-1.5 py-1 text-[10px] font-bold leading-tight text-amber-900 shadow-sm transition-colors hover:bg-amber-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                                title="إعداد مطالبة مالية للمتدرب"
+                                aria-label="إعداد مطالبة مالية للمتدرب"
+                              >
+                                <ClipboardList className="h-3.5 w-3.5" />
+                                <span>مطالبة</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => printExamFeesStatement(r)}
+                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-violet-300 bg-violet-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-violet-800 shadow-sm transition-colors hover:bg-violet-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                                title="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
+                                aria-label="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
+                              >
+                                <FileSpreadsheet className="h-3.5 w-3.5" />
+                                <span>كشف رسوم</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteRow2026(originalIndex, r.name)}
+                                className="inline-flex min-h-10 min-w-[3.35rem] flex-col items-center justify-center gap-0.5 rounded-md border border-rose-300 bg-rose-50 px-1.5 py-1 text-[10px] font-bold leading-tight text-rose-800 shadow-sm transition-colors hover:bg-rose-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                title="حذف صف المتدرب"
+                                aria-label="حذف صف المتدرب"
+                              >
+                                <Trash className="h-3.5 w-3.5" />
+                                <span>حذف</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );
