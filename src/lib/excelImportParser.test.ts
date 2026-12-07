@@ -12,6 +12,18 @@ function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
 }
 
 describe("Excel parser regressions", () => {
+  it("uses the legacy journal-tab header flow without merging the first data row into the header", async () => {
+    const result = await importFromExcel(workbook([["قيود اليومية", [
+      ["التاريخ", "البيان", "اسم الحساب", "مدين", "دائن"],
+      ["2026-12-06", "قيد أول", "الصندوق", 1250, 0],
+      ["2026-12-06", "", "", "", ""],
+      ["2026-12-07", "قيد ثان", "البنك", 0, 1250],
+    ]]]), "journal", "journal.xlsx", { journalMode: "legacy" });
+    expect(result.journal).toHaveLength(2);
+    expect(result.journal[0]).toMatchObject({ date: "2026-12-06", description: "قيد أول", debitAccount: "الصندوق", debit: 1250, credit: 0 });
+    expect(result.journal[1]).toMatchObject({ date: "2026-12-07", description: "قيد ثان", creditAccount: "البنك", debit: 0, credit: 1250 });
+  });
+
   it("compacts an inflated XFD worksheet dimension before reading hafiza rows", async () => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet([
@@ -125,6 +137,45 @@ describe("Excel parser regressions", () => {
       description: "قيد تجريبي",
       debit: 300,
       credit: 300,
+    });
+  });
+
+  it("restores the pre-December legacy journal template parser when dynamic detection cannot classify the template", async () => {
+    const wb = XLSX.utils.book_new();
+    const rows: unknown[][] = Array.from({ length: 5 }, () => []);
+    // قالب اليومية المستخدم قبل 30 نوفمبر: عناوين الحقول الأساسية في A:D
+    // وأسماء الحسابات والمبالغ في أعمدة القالب الثابتة، دون عنوان إجمالي موسع.
+    rows[2][0] = "رقم الاستمارة";
+    rows[2][1] = "كشف التسوية";
+    rows[2][2] = "التاريخ";
+    rows[2][3] = "البيان";
+    rows[3][5] = "حساب النقدية";
+    rows[3][52] = "حساب البنك حسابات جارية";
+    rows[4][0] = "002";
+    rows[4][1] = "2";
+    rows[4][2] = "2026-02-03";
+    rows[4][3] = "قيد بالطريقة السابقة";
+    rows[4][5] = 250;
+    rows[4][52] = 250;
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Sheet1");
+
+    const result = await importFromExcel(
+      XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer,
+      "journal",
+    );
+
+    expect(result.journal).toHaveLength(1);
+    expect(result.journal[0]).toMatchObject({
+      formNo: "002",
+      settlement: "2",
+      date: "2026-02-03",
+      description: "قيد بالطريقة السابقة",
+      debitAccount: "حساب النقدية",
+      creditAccount: "حساب البنك حسابات جارية",
+      debitCol: "F",
+      creditCol: "BA",
+      debit: 250,
+      credit: 250,
     });
   });
 
