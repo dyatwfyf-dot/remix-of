@@ -1594,7 +1594,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '#paperContainer #tableContainer table th .pdf-cell-text, #paperContainer #tableContainer table td .pdf-cell-text { font-family: inherit !important; font-size: inherit !important; font-weight: inherit !important; font-style: inherit !important; line-height: inherit !important; }',
+          '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
+          '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
+          '#paperContainer #tableContainer .reports-print-heading, #paperContainer #tableContainer .reports-print-heading * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer #tableContainer .reports-trainee-fee-cards span, #paperContainer #tableContainer .reports-trainee-fee-cards strong { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
+          '#paperContainer #tableContainer .reports-trainee-fee-cards span { font-size: calc(var(--print-cell-font-size, 16px) * 0.8125) !important; }',
+          '#paperContainer #tableContainer .reports-trainee-fee-cards strong { font-size: calc(var(--print-cell-font-size, 16px) * 1.0625) !important; }',
           '@media print {',
           '  html, body { margin: 0 !important; padding: 0 !important; }',
           '  .sheet-viewport { margin: 0 !important; padding: 0 !important; }',
@@ -2064,6 +2069,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (document.fonts) {
           [
             '400 12px "Cairo"', '700 12px "Cairo"', '900 12px "Cairo"',
+            '400 12px "Mohammad Bold Art 1"',
             '400 12px "IBM Plex Sans Arabic"', '500 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"',
             '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"'
           ].forEach(function(font) {

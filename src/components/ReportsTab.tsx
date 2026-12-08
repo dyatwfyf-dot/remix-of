@@ -1313,17 +1313,11 @@ const buildReportsScreenPrintHtml = (
         ["background-color", screenStyle.backgroundColor],
         ["color", screenStyle.color],
         ["border-color", screenStyle.borderColor],
-        ["font-family", screenStyle.fontFamily],
-        ["font-weight", screenStyle.fontWeight],
-        ["font-style", screenStyle.fontStyle],
         ["text-align", screenStyle.textAlign],
         ["vertical-align", screenStyle.verticalAlign],
       ].forEach(([property, value]) => printCell.style.setProperty(property, value, "important"));
-      // Tawfiq row/header rhythm is governed by the shared print CSS below.
-      // Do not freeze the screen-computed line-height inline on its print clone.
-      if (source !== "tawfiqCustody") {
-        printCell.style.setProperty("line-height", screenStyle.lineHeight, "important");
-      }
+      // The preview toolbar owns typography; preserve colors/alignment but do
+      // not freeze font family, weight, style, or line-height on cloned cells.
       const isDateCell = Boolean(printCell.dataset.colKey && dateColumnKeys.has(printCell.dataset.colKey));
       const isTextCell = !isDateCell && (
         printCell.classList.contains("rc-text") ||
@@ -1373,7 +1367,6 @@ const buildReportsScreenPrintHtml = (
         printCell.style.setProperty("overflow-wrap", "anywhere", "important");
         printCell.style.setProperty("min-width", "0", "important");
         printCell.style.setProperty("max-width", "100%", "important");
-        printCell.style.setProperty("line-height", "1.25", "important");
         printCell.querySelectorAll < HTMLElement > ("div, span").forEach((element) => {
           element.style.setProperty("display", "block", "important");
           element.style.setProperty("width", "100%", "important");
