@@ -181,6 +181,55 @@ export default function RevenueTab() {
       targetElement.style.setProperty("-webkit-print-color-adjust", "exact", "important");
       targetElement.style.setProperty("print-color-adjust", "exact", "important");
     });
+    // Apply a print-only palette after copying screen styles so the print clone
+    // remains deliberate and consistent without changing the on-screen table.
+    const setPrintColors = (element: HTMLElement, background: string, color: string) => {
+      element.style.setProperty("background-color", background, "important");
+      element.style.setProperty("background-image", "none", "important");
+      element.style.setProperty("color", color, "important");
+      element.style.setProperty("-webkit-print-color-adjust", "exact", "important");
+      element.style.setProperty("print-color-adjust", "exact", "important");
+    };
+    const printTable = printContent.querySelector(".revenue-main-table");
+    printTable?.querySelectorAll<HTMLElement>("thead tr").forEach((row, rowIndex) => {
+      row.querySelectorAll<HTMLElement>("th").forEach((cell, cellIndex) => {
+        const label = cell.textContent?.trim() ?? "";
+        const palette = label.includes("الشهر الجاري") || (rowIndex === 1 && cellIndex < 2)
+          ? ["#155e75", "#ffffff"]
+          : label.includes("الأشهر السابقة") || (rowIndex === 1 && cellIndex >= 2 && cellIndex < 4)
+            ? ["#475569", "#ffffff"]
+            : label.includes("التراكمي") || (rowIndex === 1 && cellIndex >= 4)
+              ? ["#166534", "#ffffff"]
+              : ["#17324d", "#ffffff"];
+        setPrintColors(cell, palette[0], palette[1]);
+        cell.style.setProperty("font-weight", "800", "important");
+        cell.style.setProperty("border-color", "#334155", "important");
+      });
+    });
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-summary-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#e7f0f8", "#17324d")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#dbeafe", "#17324d")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-section-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#e8f3f6", "#243b53")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-item-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#f2f6fa", "#334155")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-detail-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#ffffff", "#334155")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-summary-heading-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#dce8f3", "#17324d")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-total-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#edf3f8", "#243b53")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff")),
+    );
     // Remove the decorative currency icon only after index-aligned styles have been copied.
     printContent.querySelectorAll(".revenue-currency-icon").forEach((icon) => icon.remove());
     const printHeading = printContent.querySelector<HTMLElement>(".revenue-report-heading");
@@ -496,7 +545,7 @@ export default function RevenueTab() {
             </thead>
             <tbody className="font-medium">
               {/* السطر الإجمالي العلوي السريع */}
-              <tr className="bg-sky-700/[0.04] font-bold text-sky-950 border-b-2 border-black"> <td className="border border-black text-center font-cairo whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+              <tr className="revenue-grand-summary-row bg-sky-700/[0.04] font-bold text-sky-950 border-b-2 border-black"> <td className="border border-black text-center font-cairo whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
  إجمالي الموارد العامة للوحدة
                 </td>
 <td colSpan={4} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-normal"></td>
@@ -518,7 +567,7 @@ export default function RevenueTab() {
                 ch.sections.length === 0 ? null : (
                   <Fragment key={`ch-${ch.no}`}>
                     {/* مستوى الأبواب الرئيسية */}
-                    <tr className="bg-slate-100/80 font-bold text-slate-900 border-b border-black">
+                    <tr className="revenue-chapter-row bg-slate-100/80 font-bold text-slate-900 border-b border-black">
                       <td className={`revenue-chapter-name border border-black text-center text-sky-950 font-cairo font-black whitespace-nowrap ${ch.no === 1 ? "bg-slate-100" : "bg-gradient-to-l from-amber-100 via-yellow-50 to-sky-100"} !px-2 !py-2 sm:!px-3 sm:!py-2.5 !text-base sm:!text-lg`}>
                         {ch.longTitle || ch.title}
                       </td>
@@ -543,7 +592,7 @@ export default function RevenueTab() {
                     {ch.sections.map((sec) => (
                       <Fragment key={`sec-${ch.no}-${sec.no}`}>
                         {/* مستوى الفصول الفرعية */}
-                        <tr className="bg-slate-50 font-semibold text-slate-800 border-b border-black">
+                        <tr className="revenue-section-row bg-slate-50 font-semibold text-slate-800 border-b border-black">
                           <td className="border border-black text-center text-slate-800 font-bold whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                             {sec.title}
                           </td>
@@ -569,7 +618,7 @@ export default function RevenueTab() {
                         {sec.items.map((it) => (
                           <Fragment key={`it-${ch.no}-${sec.no}-${it.no}`}>
                             {/* مستوى البنود */}
-                            <tr className="bg-white text-slate-700 border-b border-black">
+                            <tr className="revenue-item-row bg-white text-slate-700 border-b border-black">
                               <td className="border border-black text-center text-indigo-800 font-bold whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                 {it.title}
                               </td>
@@ -599,7 +648,7 @@ export default function RevenueTab() {
                                 /* مستوى الأنواع القابلة للتعديل والمدخلات */
                                 <tr
                                   key={k}
-                                  className="bg-white hover:bg-sky-50/40 transition-colors text-slate-600 border-b border-black"
+                                  className="revenue-detail-row bg-white hover:bg-sky-50/40 transition-colors text-slate-600 border-b border-black"
                                 >
                                   <td className="border border-black text-center text-slate-500 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                     {t.title}
@@ -646,7 +695,7 @@ export default function RevenueTab() {
               )}
 
               {/* مجاميع الأبواب النهائية الثابتة (Subtotals) */}
-              <tr className="bg-slate-100 font-bold text-slate-800 border-t-2 border-black border-b border-black">
+              <tr className="revenue-summary-heading-row bg-slate-100 font-bold text-slate-800 border-t-2 border-black border-b border-black">
                 <td
                   colSpan={5}
                   className="text-center font-cairo bg-slate-200/50 text-slate-900 border-l border-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
@@ -661,7 +710,7 @@ export default function RevenueTab() {
                 return (
                   <tr
                     key={`subt-${ch.no}`}
-                    className="bg-slate-50/80 font-bold text-slate-700 border-b border-black"
+                    className="revenue-chapter-total-row bg-slate-50/80 font-bold text-slate-700 border-b border-black"
                   >
                     <td
                       colSpan={5}
@@ -686,7 +735,7 @@ export default function RevenueTab() {
               })}
 
               {/* السطر الختامي: المجموع العام للموارد */}
-              <tr className="bg-gradient-to-r from-sky-50 to-sky-50 font-black text-sky-950 border-t-4 border-black">
+              <tr className="revenue-grand-total-row bg-gradient-to-r from-sky-50 to-sky-50 font-black text-sky-950 border-t-4 border-black">
                 <td
                   colSpan={5}
                   className="border border-black text-center font-cairo tracking-wide text-sky-900 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
