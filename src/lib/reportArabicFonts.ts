@@ -43,6 +43,14 @@ export const reportArabicFontFacesCss = `
   }
 
   @font-face {
+    font-family: "Al Qabas Bold";
+    src: url("/fonts/alqabas-bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  @font-face {
     font-family: "IBM Plex Sans Arabic";
     src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
     font-style: normal;

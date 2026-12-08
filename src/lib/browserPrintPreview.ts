@@ -1494,6 +1494,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           <option value="ibm">IBM Plex Arabic</option>
           <option value="mohammad">Mohammad Bold Art 1</option>
           <option value="mohanad">Mohanad Bold (Arabic)</option>
+          <option value="alqabas">AlQabas Bold</option>
           <option value="noto">Noto Sans Arabic</option>
           <option value="tahoma">Tahoma</option>
           <option value="arial">Arial</option>
@@ -1507,6 +1508,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           <option value="cairo">Cairo</option>
           <option value="mohammad">Mohammad Bold Art 1</option>
           <option value="mohanad">Mohanad Bold (Arabic)</option>
+          <option value="alqabas">AlQabas Bold</option>
           <option value="noto">Noto Sans Arabic</option>
           <option value="tahoma">Tahoma</option>
           <option value="arial">Arial</option>
@@ -1966,6 +1968,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           ibm: '"IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
           mohammad: '"Mohammad Bold Art 1", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
           mohanad: '"Mohanad Bold Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+          alqabas: '"Al Qabas Bold", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
           noto: '"Noto Sans Arabic", Tahoma, Arial, sans-serif',
           tahoma: 'Tahoma, Arial, sans-serif',
           arial: 'Arial, Tahoma, sans-serif'
@@ -2074,6 +2077,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             '400 12px "Cairo"', '700 12px "Cairo"', '900 12px "Cairo"',
             '400 12px "Mohammad Bold Art 1"',
             '400 12px "Mohanad Bold Arabic"', '700 12px "Mohanad Bold Arabic"', '900 12px "Mohanad Bold Arabic"',
+            '700 12px "Al Qabas Bold"',
             '400 12px "IBM Plex Sans Arabic"', '500 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"',
             '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"'
           ].forEach(function(font) {
