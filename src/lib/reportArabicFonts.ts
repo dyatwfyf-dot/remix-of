@@ -27,6 +27,14 @@ export const reportArabicFontFacesCss = `
   }
 
   @font-face {
+    font-family: "Mohammad Bold Art 1";
+    src: url("/fonts/mohammad-bold-art-1.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  @font-face {
     font-family: "IBM Plex Sans Arabic";
     src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
     font-style: normal;

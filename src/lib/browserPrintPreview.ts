@@ -1492,6 +1492,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         <select id="selHeaderFont" title="نوع الخط المستخدم في رؤوس الأعمدة">
           <option value="cairo" selected>Cairo</option>
           <option value="ibm">IBM Plex Arabic</option>
+          <option value="mohammad">Mohammad Bold Art 1</option>
           <option value="noto">Noto Sans Arabic</option>
           <option value="tahoma">Tahoma</option>
           <option value="arial">Arial</option>
@@ -1503,6 +1504,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         <select id="selDataFont" title="نوع الخط المستخدم في صفوف البيانات">
           <option value="ibm" selected>IBM Plex Arabic</option>
           <option value="cairo">Cairo</option>
+          <option value="mohammad">Mohammad Bold Art 1</option>
           <option value="noto">Noto Sans Arabic</option>
           <option value="tahoma">Tahoma</option>
           <option value="arial">Arial</option>
@@ -1955,6 +1957,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const fontStacks = {
           cairo: '"Cairo", Tahoma, Arial, sans-serif',
           ibm: '"IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+          mohammad: '"Mohammad Bold Art 1", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
           noto: '"Noto Sans Arabic", Tahoma, Arial, sans-serif',
           tahoma: 'Tahoma, Arial, sans-serif',
           arial: 'Arial, Tahoma, sans-serif'
