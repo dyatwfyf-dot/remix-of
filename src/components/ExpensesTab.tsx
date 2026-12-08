@@ -1186,8 +1186,8 @@ export default function ExpensesTab() {
                 "background-size", "color", "border-top-color", "border-right-color",
                 "border-bottom-color", "border-left-color", "border-top-style", "border-right-style",
                 "border-bottom-style", "border-left-style", "border-top-width", "border-right-width",
-                "border-bottom-width", "border-left-width", "border-radius", "font-family",
-                "font-size", "font-weight", "font-style", "font-variant", "line-height",
+                "border-bottom-width", "border-left-width", "border-radius",
+                "font-variant",
                 "text-align", "text-decoration", "text-transform", "text-shadow", "vertical-align",
                 "padding-top", "padding-right", "padding-bottom", "padding-left", "white-space",
                 "word-break", "overflow-wrap", "letter-spacing", "opacity", "box-shadow",
@@ -1199,6 +1199,8 @@ export default function ExpensesTab() {
                 const targetElement = printElements[index];
                 if (!targetElement) return;
                 const computed = window.getComputedStyle(sourceElement);
+                // Keep typography controlled by the shared preview toolbar;
+                // inline computed font values would override its live settings.
                 visualProperties.forEach((property) => {
                   const value = computed.getPropertyValue(property);
                   if (value) targetElement.style.setProperty(property, value, "important");

@@ -246,9 +246,10 @@ export default function RevenueTab() {
           targetCell.style.setProperty("background-color", rowStyle.backgroundColor, "important");
         }
         const isHeaderCell = sourceCell.tagName === "TH";
-        targetCell.style.setProperty("font-family", isHeaderCell ? reportHeadingFontStack : reportArabicFontStack, "important");
+        targetCell.style.setProperty("font-family", isHeaderCell ? `var(--print-header-font-family, ${reportHeadingFontStack})` : `var(--print-data-font-family, ${reportArabicFontStack})`, "important");
         targetCell.style.setProperty("font-size", isHeaderCell ? "var(--print-header-font-size,16px)" : "var(--print-cell-font-size,16px)", "important");
-        targetCell.style.setProperty("font-weight", isHeaderCell ? "900" : "800", "important");
+        targetCell.style.setProperty("font-weight", isHeaderCell ? "var(--print-header-font-weight,900)" : "var(--print-data-font-weight,800)", "important");
+        targetCell.style.setProperty("font-style", "var(--print-table-font-style,normal)", "important");
         targetCell.style.setProperty("line-height", "var(--print-cell-line-height,1.45)", "important");
         if (!targetCell.classList.contains("numeric-cell")) {
           targetCell.style.setProperty("white-space", "normal", "important");
