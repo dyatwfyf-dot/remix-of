@@ -35,6 +35,14 @@ export const reportArabicFontFacesCss = `
   }
 
   @font-face {
+    font-family: "Mohanad Bold Arabic";
+    src: url("/fonts/mohanad-bold-arabic.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+  }
+
+  @font-face {
     font-family: "IBM Plex Sans Arabic";
     src: url("/fonts/IBMPlexSansArabic-Regular.woff2") format("woff2");
     font-style: normal;
