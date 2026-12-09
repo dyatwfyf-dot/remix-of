@@ -2080,14 +2080,32 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         // Local Arabic fonts are required before opening the print dialog.
         var pending = [];
         if (document.fonts) {
-          [
+          var fontStacks = {
+            cairo: '"Cairo", Tahoma, Arial, sans-serif',
+            ibm: '"IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+            mohammad: '"Mohammad Bold Art 1", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+            mohanad: '"Mohanad Bold Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+            alqabas: '"Al Qabas Bold", "Noto Sans Arabic", Tahoma, Arial, sans-serif',
+            noto: '"Noto Sans Arabic", Tahoma, Arial, sans-serif'
+          };
+          var selectedFonts = [
+            fontStacks[selHeaderFont.value] || fontStacks.cairo,
+            fontStacks[selDataFont.value] || fontStacks.ibm
+          ];
+          var fontRequests = [
             '400 12px "Cairo"', '700 12px "Cairo"', '900 12px "Cairo"',
             '400 12px "Mohammad Bold Art 1"',
             '400 12px "Mohanad Bold Arabic"', '700 12px "Mohanad Bold Arabic"', '900 12px "Mohanad Bold Arabic"',
             '700 12px "Al Qabas Bold"',
             '400 12px "IBM Plex Sans Arabic"', '500 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"',
-            '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"'
-          ].forEach(function(font) {
+            '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"',
+            '400 12px "Noto Naskh Arabic"'
+          ];
+          selectedFonts.forEach(function(stack) {
+            var primaryFont = stack.split(',')[0].trim();
+            fontRequests.push('400 12px ' + primaryFont, '800 12px ' + primaryFont, '900 12px ' + primaryFont);
+          });
+          Array.from(new Set(fontRequests)).forEach(function(font) {
             pending.push(document.fonts.load(font, 'المجلس الطبي').catch(function(error) {
               console.warn('[PDF] A local font could not be loaded; using the next available font:', font, error);
               return [];
