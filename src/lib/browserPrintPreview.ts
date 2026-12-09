@@ -56,6 +56,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
     const key = cell.dataset.colKey || "";
+    if (cell.closest("table.revenue-main-table")) return true;
     return cell.matches(
       ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell"
     ) || /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(key);
@@ -87,10 +88,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("white-space", "normal", "important");
     }
   });
-  // Normalize every cell, including CSS-class-driven nowrap rules. Numeric,
-  // date and reference fields remain single-line; all prose can wrap at spaces.
+  // Normalize every cell, including CSS-class-driven nowrap rules. Revenue
+  // report labels are intentionally single-line; other prose follows the shared
+  // word-wrap policy while numeric/date/reference values remain atomic.
   parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
-    const preserveNoWrap = cell.tagName === "TD" && isNumericOrIdentifierCell(cell);
+    const preserveNoWrap = Boolean(cell.closest("table.revenue-main-table")) ||
+      (cell.tagName === "TD" && isNumericOrIdentifierCell(cell));
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
       element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
@@ -1934,8 +1937,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.transform = 'none';
 
         const table = paperContainer.querySelector('table');
-        const headerRow = table && table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
-        const columnCount = headerRow ? headerRow.cells.length : 1;
+        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
+        const columnCount = Math.max(1, ...headerRows.map(function(row) {
+          return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
+        }));
         const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
