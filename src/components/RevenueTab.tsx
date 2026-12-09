@@ -309,6 +309,10 @@ export default function RevenueTab() {
         }
       });
     });
+    printContent.querySelectorAll<HTMLElement>("*").forEach((element) =>
+      element.style.setProperty("color", "#000000", "important"),
+    );
+    printContent.style.setProperty("color", "#000000", "important");
     const title = "كشف الإيرادات - " + MONTH_NAMES[month - 1] + " - " + year;
     const css = reportArabicFontFacesCss +
       '@page { size: A4 landscape; margin: 5mm; }' +

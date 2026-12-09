@@ -1610,6 +1610,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .reports-trainee-fee-cards span, #paperContainer #tableContainer .reports-trainee-fee-cards strong { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
           '#paperContainer #tableContainer .reports-trainee-fee-cards span { font-size: calc(var(--print-cell-font-size, 16px) * 0.8125) !important; }',
           '#paperContainer #tableContainer .reports-trainee-fee-cards strong { font-size: calc(var(--print-cell-font-size, 16px) * 1.0625) !important; }',
+          '#paperContainer #tableContainer :is(table.trainee-data-print-table, table.fa-preview-table, table.minutes-table, table.revenue-main-table, table.reports-data-table, table.reports-fee-status-table, table.expenses-fit-table) *, #paperContainer #tableContainer :is(.revenue-report-heading, .reports-print-heading, .reports-trainee-fee-cards, .fa-report-heading, .fa-official-minutes, .minutes-header, .expenses-print-title, #expenses-report) * { color: #000000 !important; }',
           '@media print {',
           '  html, body { margin: 0 !important; padding: 0 !important; }',
           '  .sheet-viewport { margin: 0 !important; padding: 0 !important; }',

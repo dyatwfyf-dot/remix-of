@@ -1203,7 +1203,8 @@ export default function ExpensesTab() {
                 // inline computed font values would override its live settings.
                 visualProperties.forEach((property) => {
                   const value = computed.getPropertyValue(property);
-                  if (value) targetElement.style.setProperty(property, value, "important");
+                  if (property === "color") targetElement.style.setProperty(property, "#000000", "important");
+                  else if (value) targetElement.style.setProperty(property, value, "important");
                 });
                 targetElement.style.setProperty("-webkit-print-color-adjust", "exact", "important");
                 targetElement.style.setProperty("print-color-adjust", "exact", "important");
@@ -1230,7 +1231,7 @@ export default function ExpensesTab() {
                       targetCell.style.setProperty("background-image", rowStyle.backgroundImage, "important");
                     }
                   }
-                  targetCell.style.setProperty("color", cellStyle.color || rowStyle.color, "important");
+                  targetCell.style.setProperty("color", "#000000", "important");
                   targetCell.style.setProperty("-webkit-print-color-adjust", "exact", "important");
                   targetCell.style.setProperty("print-color-adjust", "exact", "important");
                 });
@@ -1327,6 +1328,7 @@ export default function ExpensesTab() {
                 #expenses-report table tbody td:not(.text-white) * { font-family:inherit !important; font-size:inherit !important; font-weight:800 !important; color:inherit !important; }
                 #expenses-report table th.text-white,#expenses-report table td.text-white,#expenses-report table th.text-white * ,#expenses-report table td.text-white * { color:#fff !important; }
                 #expenses-report table input { font-family:${reportArabicFontStack} !important; font-weight:800 !important; }
+                #expenses-report *, .expenses-print-title * { color:#000000 !important; }
                 #expenses-report .expenses-fit-table { width:100% !important; min-width:0 !important; table-layout:fixed !important; }
                 #expenses-report .expenses-fit-table th,#expenses-report .expenses-fit-table td { padding:4px 2px !important; font-size:14px !important; }
                 #expenses-report .expenses-main-table col.expense-name { width:31%; }
