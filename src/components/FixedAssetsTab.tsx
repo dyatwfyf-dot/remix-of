@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeftRight, Barcode as BarcodeIcon, Building2, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, FileSpreadsheet, FileText, History, MapPin, Package, Pencil, Plus, Printer, Search, UserRound, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Barcode as BarcodeIcon, Building2, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, FileSpreadsheet, FileText, History, Layers, MapPin, Package, Pencil, Plus, Printer, Search, UserRound, Wrench, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
@@ -122,6 +122,8 @@ export default function FixedAssetsTab() {
   const [movementType, setMovementType] = useState<"handover" | "transfer">("handover");
   const [movementForm, setMovementForm] = useState({ date: today(), custodian: "", department: "", section: "", location: "", referenceNumber: "", notes: "" });
   const [labelAsset, setLabelAsset] = useState<FixedAsset | null>(null);
+  const [inventorySummaryOpen, setInventorySummaryOpen] = useState(false);
+  const [inventorySummaryMode, setInventorySummaryMode] = useState<"grouped" | "location">("grouped");
   const [form, setForm] = useState<NewFixedAsset>(emptyForm);
 
   const filteredAssets = useMemo(() => {
@@ -143,6 +145,33 @@ export default function FixedAssetsTab() {
   const activeCount = assets.reduce((sum, asset) => sum + (asset.status === "active" ? assetQuantity(asset) : 0), 0);
   const needsAttention = assets.reduce((sum, asset) =>
     sum + (["maintenance", "damaged", "out-of-service", "missing"].includes(asset.status) ? assetQuantity(asset) : 0), 0);
+  const inventorySummaryAssets = useMemo(() => assets.filter((asset) => asset.status !== "disposed" && asset.status !== "missing"), [assets]);
+  const inventorySummaryRows = useMemo(() => {
+    const groups = new Map<string, { name: string; category: string; unit: string; department: string; section: string; location: string; quantity: number; cards: number }>();
+    for (const asset of inventorySummaryAssets) {
+      const name = asset.name.trim() || "اسم غير محدد";
+      const category = categoryLabel(asset.category);
+      const unit = asset.unitType?.trim() || "قطعة";
+      const department = asset.department?.trim() || "إدارة غير محددة";
+      const section = asset.section?.trim() || "قسم غير محدد";
+      const location = asset.location?.trim() || "موقع غير محدد";
+      const keyParts = inventorySummaryMode === "grouped"
+        ? [name.toLocaleLowerCase(), category, unit.toLocaleLowerCase()]
+        : [name.toLocaleLowerCase(), category, unit.toLocaleLowerCase(), department, section, location];
+      const key = JSON.stringify(keyParts);
+      const row = groups.get(key) || { name, category, unit, department, section, location, quantity: 0, cards: 0 };
+      row.quantity += assetQuantity(asset);
+      row.cards += 1;
+      groups.set(key, row);
+    }
+    return [...groups.values()].sort((a, b) => {
+      const byLocation = inventorySummaryMode === "location"
+        ? `${a.department} ${a.section} ${a.location}`.localeCompare(`${b.department} ${b.section} ${b.location}`, "ar")
+        : 0;
+      return byLocation || a.name.localeCompare(b.name, "ar") || a.unit.localeCompare(b.unit, "ar");
+    });
+  }, [inventorySummaryAssets, inventorySummaryMode]);
+  const inventorySummaryQuantity = inventorySummaryAssets.reduce((sum, asset) => sum + assetQuantity(asset), 0);
 
   const openNewForm = () => {
     setEditingAsset(null);
@@ -517,7 +546,7 @@ export default function FixedAssetsTab() {
             <p className="text-xs font-semibold text-slate-500">حصر ممتلكات المجلس ومتابعة مواقعها وعهدتها وحالتها</p>
           </div>
         </div>
-        <div className="fa-action-grid"><button type="button" className="fa-secondary-button" onClick={openPrintPreview}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
+        <div className="fa-action-grid"><button type="button" className="fa-secondary-button" onClick={openPrintPreview}><Printer className="h-4 w-4" /> طباعة</button><button type="button" className="fa-summary-button" onClick={() => setInventorySummaryOpen(true)}><Layers className="h-4 w-4" /> ملخص الموجودات</button><button type="button" className="fa-excel-button" onClick={exportToExcel}><FileSpreadsheet className="h-4 w-4" /> تصدير Excel</button><button type="button" className="fa-primary-button" onClick={openNewForm}><Plus className="h-4 w-4" /> إثبات أصل جديد</button></div>
       </section>
 
       <section className="fa-summary-grid">
@@ -586,6 +615,43 @@ export default function FixedAssetsTab() {
           </div>
         )}
       </section>
+
+      {inventorySummaryOpen && (
+        <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInventorySummaryOpen(false); }}>
+          <section className="fa-modal fa-inventory-summary-modal" role="dialog" aria-modal="true" aria-labelledby="fa-inventory-summary-title">
+            <header className="fa-modal-header">
+              <div><h3 id="fa-inventory-summary-title">ملخص إجمالي الأصول الموجودة</h3><p>يعرض الكميات المسجلة، مع استبعاد الأصول المستبعدة أو المفقودة</p></div>
+              <button type="button" className="fa-icon-button fa-close-button" onClick={() => setInventorySummaryOpen(false)} aria-label="إغلاق"><X className="h-5 w-5" /></button>
+            </header>
+            <div className="fa-inventory-summary-body">
+              <div className="fa-inventory-stats">
+                <article><span>إجمالي الكميات الموجودة</span><strong>{formatMoney(inventorySummaryQuantity)}</strong></article>
+                <article><span>بطاقات الأصول الموجودة</span><strong>{formatMoney(inventorySummaryAssets.length)}</strong></article>
+                <article><span>{inventorySummaryMode === "grouped" ? "الأصناف بعد التجميع" : "تفاصيل الصنف والموقع"}</span><strong>{formatMoney(inventorySummaryRows.length)}</strong></article>
+              </div>
+              <div className="fa-summary-mode-switch" role="tablist" aria-label="طريقة عرض ملخص الأصول">
+                <button type="button" role="tab" aria-selected={inventorySummaryMode === "grouped"} className={inventorySummaryMode === "grouped" ? "is-active" : ""} onClick={() => setInventorySummaryMode("grouped")}><Layers className="h-4 w-4" /> تجميع الأصناف المتشابهة</button>
+                <button type="button" role="tab" aria-selected={inventorySummaryMode === "location"} className={inventorySummaryMode === "location" ? "is-active" : ""} onClick={() => setInventorySummaryMode("location")}><MapPin className="h-4 w-4" /> تفصيل حسب الموقع</button>
+              </div>
+              {inventorySummaryRows.length === 0 ? (
+                <div className="fa-empty-state"><Package className="h-9 w-9" /><strong>لا توجد أصول موجودة لعرضها</strong><span>أضف بطاقات الأصول أو حدّث حالتها لتظهر في هذا الملخص.</span></div>
+              ) : (
+                <div className="fa-inventory-table-wrap">
+                  <table className="fa-inventory-table">
+                    <thead><tr>{inventorySummaryMode === "location" && <><th>الإدارة / القسم</th><th>الموقع</th></>}<th>الصنف</th><th>التصنيف</th><th>الكمية</th><th>الوحدة</th><th>عدد البطاقات</th></tr></thead>
+                    <tbody>{inventorySummaryRows.map((row) => <tr key={JSON.stringify([row.name, row.category, row.unit, row.department, row.section, row.location])}>
+                      {inventorySummaryMode === "location" && <><td>{[row.department, row.section].join(" / ")}</td><td>{row.location}</td></>}
+                      <td className="font-black">{row.name}</td><td>{row.category}</td><td className="font-black tabular-nums" dir="ltr">{formatMoney(row.quantity)}</td><td>{row.unit}</td><td className="tabular-nums" dir="ltr">{formatMoney(row.cards)}</td>
+                    </tr>)}</tbody>
+                    <tfoot><tr><th colSpan={inventorySummaryMode === "location" ? 4 : 2}>الإجمالي</th><th dir="ltr">{formatMoney(inventorySummaryQuantity)}</th><th>وحدات</th><th dir="ltr">{formatMoney(inventorySummaryAssets.length)}</th></tr></tfoot>
+                  </table>
+                </div>
+              )}
+            </div>
+            <footer className="fa-modal-footer"><button type="button" className="fa-primary-button" onClick={() => setInventorySummaryOpen(false)}>إغلاق</button></footer>
+          </section>
+        </div>
+      )}
 
       {formOpen && (
         <div className="fa-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}>
