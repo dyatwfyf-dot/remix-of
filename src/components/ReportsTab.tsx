@@ -1022,7 +1022,7 @@ const custodyPortraitPrintCss = `
     width:100%!important;
     min-width:0!important;
     max-width:100%!important;
-    table-layout:fixed!important;
+    table-layout:auto!important;
     border-collapse:collapse!important;
   }
   #tableContainer table.reports-custody-print-table th,
@@ -1035,7 +1035,7 @@ const custodyPortraitPrintCss = `
     vertical-align:middle!important;
     white-space:normal!important;
     word-break:normal!important;
-    overflow-wrap:break-word!important;
+    overflow-wrap:anywhere!important;
     overflow:visible!important;
     font-size:var(--print-cell-font-size, 16px)!important;
     line-height:var(--print-cell-line-height, 1.45)!important;
@@ -1057,7 +1057,7 @@ const custodyPortraitPrintCss = `
     min-width:0!important;
     white-space:normal!important;
     word-break:normal!important;
-    overflow-wrap:break-word!important;
+    overflow-wrap:anywhere!important;
     height:auto!important;
     min-height:8mm!important;
   }
@@ -1086,7 +1086,7 @@ white-space:normal!important;
     flex:none!important;
     height:auto!important;
     min-height:190mm!important;
- table-layout:fixed!important;
+ table-layout:auto!important;
   color:#000!important;
   }
   #tableContainer table.reports-custody-print-table.reports-custody-short-report thead tr.reports-custody-title-row > th {
@@ -1379,12 +1379,12 @@ const buildReportsScreenPrintHtml = (
         // Allow text to wrap naturally instead of shrinking or clipping it.
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
-        printCell.style.setProperty("overflow-wrap", "break-word", "important");
+        printCell.style.setProperty("overflow-wrap", "anywhere", "important");
         printCell.style.setProperty("overflow", "visible", "important");
       } else if (isTextCell) {
         printCell.style.setProperty("white-space", "normal", "important");
         printCell.style.setProperty("word-break", "normal", "important");
-        printCell.style.setProperty("overflow-wrap", "break-word", "important");
+        printCell.style.setProperty("overflow-wrap", "anywhere", "important");
       } else if (isDateCell || isNumericCell) {
         printCell.style.setProperty("white-space", "nowrap", "important");
         printCell.style.setProperty("word-break", "keep-all", "important");
@@ -3226,20 +3226,12 @@ export default function ReportsTab() {
       const isCustodyReport = source === "youssefLoan" || source === "tawfiqCustody";
       const printOrientation = settings.orientation || (source === "traineeFeeStatus" ? "landscape" : "portrait");
       const printPageSize = settings.pageSize || "A4";
-      const fitReportTable = isCustodyReport || source === "trainee";
-      const reportFontSizePx = settings.fontMode === "manual"
-        ? Math.max(5, Math.min(14, settings.fontSize))
-        : 14;
       const marginMm = settings.margin === "narrow" ? 2 : settings.margin === "wide" ? 10 : settings.margin === "normal" ? 6 : (isCustodyReport ? 5 : 6);
       const tableHtml = buildReportsScreenPrintHtml(source, settings.showHeader ? reportDateLabel : "", reportRecordCount, settings, traineeFeeCardTotals);
       const finalCss = `
    #tableContainer .reports-print-table-shell { width:100%!important; min-width:0!important;
-   max-width:100%!important; overflow:visible!important; }
-   #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; max-width:100%!important; }
-   ${fitReportTable ? `#tableContainer table.reports-custody-print-table, #tableContainer table.reports-trainee-payment-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; }
-   #tableContainer table.reports-custody-print-table th, #tableContainer table.reports-custody-print-table td, #tableContainer table.reports-trainee-payment-table th, #tableContainer table.reports-trainee-payment-table td { box-sizing:border-box!important; min-width:0!important; max-width:100%!important; }
-   #tableContainer table.reports-custody-print-table th, #tableContainer table.reports-trainee-payment-table thead th, #tableContainer table.reports-custody-print-table td:not(.numeric-cell):not(.date-cell), #tableContainer table.reports-trainee-payment-table tbody td:not(.numeric-cell):not(.date-cell) { white-space:normal!important; word-break:normal!important; overflow-wrap:break-word!important; hyphens:none!important; }
-   #tableContainer table.reports-custody-print-table td.numeric-cell, #tableContainer table.reports-custody-print-table td.date-cell, #tableContainer table.reports-trainee-payment-table td.numeric-cell, #tableContainer table.reports-trainee-payment-table td.date-cell { white-space:nowrap!important; overflow-wrap:normal!important; word-break:keep-all!important; }` : ""}
+   max-width: auto!important; overflow:visible!important; }
+   #tableContainer table.reports-data-table { width:100%!important; min-width:0!important; }
    /* Keep each record together without forbidding browsers from fragmenting an unusually tall cell. */
    #tableContainer table.reports-data-table tbody > tr { page-break-inside:avoid!important; break-inside:avoid-page!important; }
    #tableContainer table.reports-data-table th,
@@ -3317,7 +3309,7 @@ export default function ReportsTab() {
         source === "trainee" ?
         "trainee-payments" :
         "financial-report";
-      const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}\n${fitReportTable ? `:root { --print-cell-font-size:${reportFontSizePx}px; --print-header-font-size:${reportFontSizePx}px; --print-cell-line-height:1.4; }` : ""}`;
+      const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`;
       let opened = true;
       if (printSettingsIntent === "pdf") {
         await downloadReportPdf({
@@ -3338,7 +3330,6 @@ export default function ReportsTab() {
           contentCss: reportDocumentCss,
           finalCss: reportPdfCss,
           defaultOrientation: printOrientation,
-          defaultFontSize: fitReportTable ? 14 : "auto",
           defaultPageSize: printPageSize,
           defaultMarginMm: marginMm,
           preopenedWindow,
