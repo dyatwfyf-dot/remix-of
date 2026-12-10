@@ -147,7 +147,7 @@ const EXAM_RESULT_COLUMNS = [
   { exam: "العملي", actualDate: "تاريخ الامتحان العملي الفعلي", result: "نتيجة الامتحان العملي", retake: "موعد إعادة الامتحان العملي", expectedDate: "موعد السريري الشفوي المتوقع", status: "موعد السريري الشفوي" },
 ] as const;
 const EXAM_RESULT_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.result);
-const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.actualDate);
+const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.flatMap((column) => [column.actualDate, column.retake]);
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
 const RESIT_RESULT_VALUES = new Set(["راسب", "غايب", "رافض", "تأجيل", "تاجيل"]);
@@ -169,6 +169,9 @@ const formatExamDate = (value: string) => {
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 };
+
+const getRetakeDate = (row: TraineeFinancialRecord, column: (typeof EXAM_RESULT_COLUMNS)[number]) =>
+  String(row[column.retake] ?? "") || calculateRetakeDate(row[column.actualDate]);
 
 const parseExamYear = (value: unknown): number | null => {
   const match = String(value ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -647,7 +650,7 @@ export default function TraineeFinancialDataTab() {
         if (result === "ناجح") return;
         if (requiresExamRetake(result)) {
           if (!resultColumn) return;
-          const retakeDate = calculateRetakeDate(row[resultColumn.actualDate]);
+          const retakeDate = getRetakeDate(row, resultColumn);
           const retakeYear = parseExamYear(formatExamDate(retakeDate));
           if (retakeDate && retakeYear !== null) rows.push({
             trainee: normalize(row[HEADERS[2]]),
@@ -675,7 +678,7 @@ export default function TraineeFinancialDataTab() {
       });
       const practical = EXAM_RESULT_COLUMNS.find((column) => column.exam === "العملي");
       if (practical && requiresExamRetake(row[practical.result])) {
-        const retakeDate = calculateRetakeDate(row[practical.actualDate]);
+        const retakeDate = getRetakeDate(row, practical);
         const retakeYear = parseExamYear(formatExamDate(retakeDate));
         if (retakeDate && retakeYear !== null) rows.push({
           trainee: normalize(row[HEADERS[2]]),
@@ -698,15 +701,7 @@ export default function TraineeFinancialDataTab() {
 
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
     const retakeColumn = EXAM_RESULT_COLUMNS.find((column) => column.retake === header);
-    if (retakeColumn) {
-      if (!requiresExamRetake(row[retakeColumn.result])) return "";
-      const retakeDate = calculateRetakeDate(row[retakeColumn.actualDate]);
-      if (!retakeDate) return "أدخل تاريخ الامتحان الفعلي";
-      const due = new Date(`${retakeDate}T00:00:00`);
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      return `${now >= due ? "حان موعد الإعادة" : "بعد سنة"}: ${formatExamDate(retakeDate)} — يستحق رسم الامتحان مجددًا`;
-    }
+    if (retakeColumn) return getRetakeDate(row, retakeColumn);
     if (header === "رسوم القيد والتسجيل" && isRegistrationFeeExemptBatch(row[HEADERS[3]])) return 0;
     if (header === "إجمالي المستحق الكلي (ريال)") {
       return (isRegistrationFeeExemptBatch(row[HEADERS[3]]) ? 0 : parseAmount(row["رسوم القيد والتسجيل"])) +
@@ -1637,7 +1632,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black [overflow-wrap:anywhere] ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "whitespace-normal break-words [overflow-wrap:break-word]" : "[overflow-wrap:anywhere]"} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
@@ -1653,7 +1648,41 @@ export default function TraineeFinancialDataTab() {
                         <option value="رافض">رافض</option>
                         <option value="تأجيل">تأجيل</option>
                       </select>
-                    ) : header === HEADERS[2] ? (
+                    ) : EXAM_RESULT_COLUMNS.some((column) => column.actualDate === header) ? (
+                      <input
+                        type="date"
+                        aria-label={`تاريخ الامتحان الفعلي لـ ${normalize(row[HEADERS[2]])}`}
+                        value={String(row[header] ?? "")}
+                        onChange={(event) => updateExamField(index, header, event.target.value)}
+                        className="block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1 py-1 text-xs font-bold text-slate-800"
+                      />
+                    ) : EXAM_RESULT_COLUMNS.some((column) => column.retake === header) ? (() => {
+                      const exam = EXAM_RESULT_COLUMNS.find((column) => column.retake === header)!;
+                      const needsRetake = requiresExamRetake(row[exam.result]);
+                      const savedDate = String(row[header] ?? "");
+                      const suggestedDate = calculateRetakeDate(row[exam.actualDate]);
+                      const inputDate = savedDate || suggestedDate;
+                      return (
+                        <div className="mx-auto flex min-w-0 max-w-full flex-col items-center gap-1 whitespace-normal break-words">
+                          <input
+                            type="date"
+                            aria-label={`موعد إعادة ${exam.exam} للمتدرب ${normalize(row[HEADERS[2]])}`}
+                            title={needsRetake ? "أدخل أو عدّل تاريخ الإعادة؛ يُقترح بعد سنة من تاريخ الامتحان" : "اختر حالة تستلزم الإعادة لتفعيل هذا الحقل"}
+                            value={inputDate}
+                            disabled={!needsRetake}
+                            onChange={(event) => updateExamField(index, header, event.target.value)}
+                            className={`block w-full min-w-0 max-w-full rounded-md border px-1 py-1 text-xs font-bold ${needsRetake ? "border-amber-400 bg-amber-50 text-slate-900" : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"}`}
+                          />
+                          <span className={`max-w-full text-center text-[10px] font-extrabold leading-4 ${needsRetake ? "text-rose-700" : "text-slate-500"}`}>
+                            {needsRetake
+                              ? inputDate
+                                ? "تستحق رسوم الامتحان مجددًا"
+                                : "أدخل تاريخ الامتحان الفعلي أو موعد الإعادة"
+                              : "تُفعّل عند اختيار راسب أو غايب أو رافض أو تأجيل"}
+                          </span>
+                        </div>
+                      );
+                    })() : header === HEADERS[2] ? (
                       <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
                         <span>{formatValue(getDisplayValue(row, header), header)}</span>
                         {(() => {
