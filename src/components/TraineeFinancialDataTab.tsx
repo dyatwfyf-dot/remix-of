@@ -312,7 +312,17 @@ export default function TraineeFinancialDataTab() {
     });
     return Array.from(options.entries()).sort((a, b) => a[1].localeCompare(b[1], "ar", { numeric: true }));
   }, [records]);
+  const batchFilterOptions = useMemo(() => {
+    const options = new Map<string, string>();
+    (records || []).forEach((row) => {
+      const label = normalize(row[HEADERS[3]]) || "غير محدد";
+      const key = normalizeBatchKey(label) || "__missing__";
+      if (!options.has(key)) options.set(key, label);
+    });
+    return Array.from(options.entries()).sort((a, b) => a[1].localeCompare(b[1], "ar", { numeric: true }));
+  }, [records]);
   const [query, setQuery] = useState("");
+  const [selectedBatch, setSelectedBatch] = useState("all");
   const deferredQuery = useDeferredValue(query);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [draft, setDraft] = useState<TraineeFinancialRecord>({});
@@ -641,6 +651,8 @@ export default function TraineeFinancialDataTab() {
       year: number;
     }> = [];
     (records || []).forEach((row) => {
+      const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
+      if (selectedBatch !== "all" && batchKey !== selectedBatch) return;
       if (isExcludedFromExamSchedule(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"])) return;
       const schedule = feeScheduleByRecord.get(row);
       if (!schedule) return;
@@ -692,7 +704,7 @@ export default function TraineeFinancialDataTab() {
       }
     });
     return rows.sort((a, b) => a.year - b.year || a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar"));
-  }, [records, feeScheduleByRecord]);
+  }, [records, feeScheduleByRecord, selectedBatch]);
 
   const availableExamYears = useMemo(
     () => Array.from(new Set(examScheduleRows.map((row) => row.year))).sort((a, b) => a - b),
@@ -834,11 +846,13 @@ export default function TraineeFinancialDataTab() {
     const q = normalize(deferredQuery).toLocaleLowerCase("ar");
     const filtered = (records || [])
       .map((row, index) => ({ row, index }))
-      .filter(
-        ({ row }) =>
-          !q ||
-          tableColumns.some((header) => normalize(getDisplayValue(row, header)).toLocaleLowerCase("ar").includes(q)),
-      );
+      .filter(({ row }) => {
+        const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
+        const matchesBatch = selectedBatch === "all" || batchKey === selectedBatch;
+        const matchesQuery = !q || tableColumns.some((header) =>
+          normalize(getDisplayValue(row, header)).toLocaleLowerCase("ar").includes(q));
+        return matchesBatch && matchesQuery;
+      });
     if (sort) {
       filtered.sort((a, b) => {
         const av = getDisplayValue(a.row, sort.key);
@@ -853,7 +867,7 @@ export default function TraineeFinancialDataTab() {
       });
     }
     return filtered;
-  }, [records, deferredQuery, sort, tableColumns, batchStudyStartDates, feeScheduleByRecord, feePaymentSummaryByRow]);
+  }, [records, deferredQuery, selectedBatch, sort, tableColumns, batchStudyStartDates, feeScheduleByRecord, feePaymentSummaryByRow]);
 
   const startEdit = (index: number) => {
     setEditingIndex(index);
@@ -1371,14 +1385,19 @@ export default function TraineeFinancialDataTab() {
             />
           </div>
         </div>
-        <div className="relative mt-3 max-w-lg">
-          <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-500" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="بحث في جميع بيانات المتدربين..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pe-9 ps-3 text-sm outline-none focus:border-sky-600"
-          />
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-500" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="بحث في جميع بيانات المتدربين..."
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pe-9 ps-3 text-sm outline-none focus:border-sky-600"
+            />
+          </div>
+          <span className="pb-2 text-xs font-bold text-slate-600">
+            المعروض {visibleRows.length} من {records.length} — التصفية من رأس عمود رقم الدفعة
+          </span>
         </div>
       </section>
 
@@ -1548,6 +1567,20 @@ export default function TraineeFinancialDataTab() {
                     {displayColumnHeader(header)}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
                   </button>
+                  {header === HEADERS[3] && (
+                    <select
+                      aria-label="تصفية جدول بيانات المتدربين حسب رقم الدفعة"
+                      title="اختر دفعة لعرض متدربيها فقط في الجدول والطباعة وملف PDF"
+                      value={selectedBatch}
+                      onChange={(event) => setSelectedBatch(event.target.value)}
+                      className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs font-bold text-slate-900"
+                    >
+                      <option value="all">كل الدفعات</option>
+                      {batchFilterOptions.map(([key, label]) => (
+                        <option key={key} value={key}>{label}</option>
+                      ))}
+                    </select>
+                  )}
                   <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
                 </th>
               ))}
