@@ -1960,6 +1960,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
           }
         `,
         defaultOrientation: settings.orientation,
+        defaultFontSize: 14,
         defaultPageSize: settings.pageSize,
         defaultMarginMm: settings.margin === "narrow" ? 1 : settings.margin === "wide" ? 12 : 6,
         fitToContent: false,

@@ -22,6 +22,7 @@ interface OpenBrowserPrintPreviewOptions {
   /** CSS appended after shared styles so report-specific rules take precedence. */
   finalCss?: string;
   defaultOrientation?: "portrait" | "landscape";
+  defaultFontSize?: number | "auto";
   paperSize?: "A4" | "A3" | "Letter";
   defaultPageSize?: "A4" | "A3" | "Letter";
   margin?: "minimal" | "normal";
@@ -44,6 +45,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     contentCss = "",
     finalCss = "",
     defaultOrientation = "landscape",
+    defaultFontSize = "auto",
   } = options;
   // Reserve before parsing/generating a potentially large document.
   const nativePrinting = Capacitor.isNativePlatform();
@@ -1469,14 +1471,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       <div class="toolbar-control">
         <label>حجم الخط:</label>
         <select id="selFontSize" title="حجم خط خلايا الجدول في المعاينة والطباعة">
-          <option value="auto" selected>تلقائي</option>
+          <option value="auto" ${defaultFontSize === "auto" ? "selected" : ""}>تلقائي</option>
           <option value="8">8 px</option>
           <option value="9">9 px</option>
           <option value="10">10 px</option>
           <option value="11">11 px</option>
           <option value="12">12 px</option>
           <option value="13">13 px</option>
-          <option value="14">14 px</option>
+          <option value="14" ${defaultFontSize === 14 ? "selected" : ""}>14 px</option>
         </select>
       </div>
 
@@ -1945,6 +1947,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
         );
+        const isFitLayoutReportTable = !!table?.matches(
+          'table.reports-custody-print-table, table.reports-trainee-payment-table, table.installments-report-table'
+        );
         const automaticFontSize = isReportsTabTable
           ? (columnCount > 16 ? 10 : columnCount > 13 ? 11 : columnCount > 10 ? 12 : columnCount > 7 ? 13 : 14)
           : (columnCount > 16 ? 9 : columnCount > 13 ? 10 : columnCount > 10 ? 11 : columnCount > 7 ? 12 : 14);
@@ -2013,7 +2018,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
-          contentTable.style.setProperty('table-layout', 'auto', 'important');
+          contentTable.style.setProperty('table-layout', isFitLayoutReportTable ? 'fixed' : 'auto', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         }
 
