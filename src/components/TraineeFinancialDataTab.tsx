@@ -140,6 +140,33 @@ const EXAM_SCHEDULE_COLUMNS = [
   { exam: "الكتابي النهائي", date: "موعد الكتابي النهائي المتوقع", status: "موعد الكتابي النهائي" },
   { exam: "السريري الشفوي", date: "موعد السريري الشفوي المتوقع", status: "موعد السريري الشفوي" },
 ] as const;
+const EXAM_RESULT_COLUMNS = [
+  { exam: "الكتابي الأول", actualDate: "تاريخ الكتابي الأول الفعلي", result: "نتيجة الكتابي الأول", retake: "موعد إعادة الكتابي الأول", expectedDate: "موعد الكتابي الأول المتوقع", status: "موعد الكتابي الأول" },
+  { exam: "الكتابي النهائي", actualDate: "تاريخ الكتابي النهائي الفعلي", result: "نتيجة الكتابي النهائي", retake: "موعد إعادة الكتابي النهائي", expectedDate: "موعد الكتابي النهائي المتوقع", status: "موعد الكتابي النهائي" },
+  { exam: "الشفوي", actualDate: "تاريخ الامتحان الشفوي الفعلي", result: "نتيجة الامتحان الشفوي", retake: "موعد إعادة الامتحان الشفوي", expectedDate: "موعد السريري الشفوي المتوقع", status: "موعد السريري الشفوي" },
+  { exam: "العملي", actualDate: "تاريخ الامتحان العملي الفعلي", result: "نتيجة الامتحان العملي", retake: "موعد إعادة الامتحان العملي", expectedDate: "موعد السريري الشفوي المتوقع", status: "موعد السريري الشفوي" },
+] as const;
+const EXAM_RESULT_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.result);
+const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.actualDate);
+const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
+const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
+
+const calculateRetakeDate = (value: unknown): string => {
+  const match = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  const year = Number(match[1]) + 1;
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const maxDay = new Date(year, month + 1, 0).getDate();
+  const date = new Date(year, month, Math.min(day, maxDay));
+  if (date.getFullYear() !== year || date.getMonth() !== month) return "";
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
+const formatExamDate = (value: string) => {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
+};
 
 const parseExamYear = (value: unknown): number | null => {
   const match = String(value ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -174,6 +201,9 @@ const FEE_TABLE_GROUPS = [
     columns: [
       { header: "موعد الكتابي الأول المتوقع", label: "موعد الامتحان" },
       { header: "موعد الكتابي الأول", label: "الحالة" },
+      { header: "نتيجة الكتابي الأول", label: "النتيجة" },
+      { header: "تاريخ الكتابي الأول الفعلي", label: "تاريخ الامتحان الفعلي" },
+      { header: "موعد إعادة الكتابي الأول", label: "موعد الإعادة / الرسم" },
       { header: "رسم الكتابي الأول", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان الكتابي الأول", label: "المسدد" },
     ],
@@ -184,6 +214,9 @@ const FEE_TABLE_GROUPS = [
     columns: [
       { header: "موعد الكتابي النهائي المتوقع", label: "موعد الامتحان" },
       { header: "موعد الكتابي النهائي", label: "الحالة" },
+      { header: "نتيجة الكتابي النهائي", label: "النتيجة" },
+      { header: "تاريخ الكتابي النهائي الفعلي", label: "تاريخ الامتحان الفعلي" },
+      { header: "موعد إعادة الكتابي النهائي", label: "موعد الإعادة / الرسم" },
       { header: "رسم الكتابي النهائي", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان الكتابي النهائي", label: "المسدد" },
     ],
@@ -194,8 +227,20 @@ const FEE_TABLE_GROUPS = [
     columns: [
       { header: "موعد السريري الشفوي المتوقع", label: "موعد الامتحان" },
       { header: "موعد السريري الشفوي", label: "الحالة" },
+      { header: "نتيجة الامتحان الشفوي", label: "النتيجة" },
+      { header: "تاريخ الامتحان الشفوي الفعلي", label: "تاريخ الامتحان الفعلي" },
+      { header: "موعد إعادة الامتحان الشفوي", label: "موعد الإعادة / الرسم" },
       { header: "رسم السريري الشفوي", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان السريري الشفوي", label: "المسدد" },
+    ],
+  },
+  {
+    title: "الامتحان العملي",
+    className: "fee-group-practical",
+    columns: [
+      { header: "نتيجة الامتحان العملي", label: "النتيجة" },
+      { header: "تاريخ الامتحان العملي الفعلي", label: "تاريخ الامتحان الفعلي" },
+      { header: "موعد إعادة الامتحان العملي", label: "موعد الإعادة / الرسم" },
     ],
   },
 ] as const;
@@ -595,6 +640,24 @@ export default function TraineeFinancialDataTab() {
       const schedule = feeScheduleByRecord.get(row);
       if (!schedule) return;
       EXAM_SCHEDULE_COLUMNS.forEach((column) => {
+        const resultColumn = EXAM_RESULT_COLUMNS.find((item) => item.status === column.status);
+        const result = resultColumn ? normalize(row[resultColumn.result]) : "";
+        if (result === "ناجح") return;
+        if (result === "راسب") {
+          if (!resultColumn) return;
+          const retakeDate = calculateRetakeDate(row[resultColumn.actualDate]);
+          const retakeYear = parseExamYear(formatExamDate(retakeDate));
+          if (retakeDate && retakeYear !== null) rows.push({
+            trainee: normalize(row[HEADERS[2]]),
+            batch: normalize(row[HEADERS[3]]),
+            specialty: normalize(row[HEADERS[5]]),
+            exam: `${resultColumn.exam} — إعادة`,
+            date: formatExamDate(retakeDate),
+            status: examYearLabel(retakeYear),
+            year: retakeYear,
+          });
+          return;
+        }
         const date = String(schedule[column.date] || "");
         const year = parseExamYear(date);
         if (year === null || normalizeAcademicStatus(row[column.status]) === "تم") return;
@@ -608,6 +671,20 @@ export default function TraineeFinancialDataTab() {
           year,
         });
       });
+      const practical = EXAM_RESULT_COLUMNS.find((column) => column.exam === "العملي");
+      if (practical && normalize(row[practical.result]) === "راسب") {
+        const retakeDate = calculateRetakeDate(row[practical.actualDate]);
+        const retakeYear = parseExamYear(formatExamDate(retakeDate));
+        if (retakeDate && retakeYear !== null) rows.push({
+          trainee: normalize(row[HEADERS[2]]),
+          batch: normalize(row[HEADERS[3]]),
+          specialty: normalize(row[HEADERS[5]]),
+          exam: "العملي — إعادة",
+          date: formatExamDate(retakeDate),
+          status: examYearLabel(retakeYear),
+          year: retakeYear,
+        });
+      }
     });
     return rows.sort((a, b) => a.year - b.year || a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar"));
   }, [records, feeScheduleByRecord]);
@@ -618,6 +695,16 @@ export default function TraineeFinancialDataTab() {
   );
 
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
+    const retakeColumn = EXAM_RESULT_COLUMNS.find((column) => column.retake === header);
+    if (retakeColumn) {
+      if (normalize(row[retakeColumn.result]) !== "راسب") return "";
+      const retakeDate = calculateRetakeDate(row[retakeColumn.actualDate]);
+      if (!retakeDate) return "أدخل تاريخ الامتحان الفعلي";
+      const due = new Date(`${retakeDate}T00:00:00`);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return `${now >= due ? "حان موعد الإعادة" : "بعد سنة"}: ${formatExamDate(retakeDate)} — يستحق رسم الامتحان مجددًا`;
+    }
     if (header === "رسوم القيد والتسجيل" && isRegistrationFeeExemptBatch(row[HEADERS[3]])) return 0;
     if (header === "إجمالي المستحق الكلي (ريال)") {
       return (isRegistrationFeeExemptBatch(row[HEADERS[3]]) ? 0 : parseAmount(row["رسوم القيد والتسجيل"])) +
@@ -803,6 +890,11 @@ export default function TraineeFinancialDataTab() {
     if (editingIndex === index) setEditingIndex(null);
     else if (editingIndex !== null && editingIndex > index) setEditingIndex(editingIndex - 1);
     toast.success("تم حذف الصف");
+  };
+  const updateExamField = (index: number, header: string, value: string) => {
+    const next = [...records];
+    next[index] = { ...(next[index] || {}), [header]: value };
+    setRecords(next);
   };
 
   const exportExcel = async () => {
@@ -1385,26 +1477,38 @@ export default function TraineeFinancialDataTab() {
                 className="flex min-w-0 flex-col gap-1 text-xs font-bold text-slate-700"
               >
                 {header}
-                <input
-                  value={String(draft[header] ?? "")}
-                  type={header === STUDY_YEARS_HEADER ? "number" : "text"}
-                  min={header === STUDY_YEARS_HEADER ? 1 : undefined}
-                  step={header === STUDY_YEARS_HEADER ? 1 : undefined}
-                  onChange={(event) =>
-                    setDraft((current) =>
-                      recalculateTraineeFinancialRecord({
-                        ...current,
-                        [header]:
-                          (CURRENCY_COLUMNS.has(header) || header === STUDY_YEARS_HEADER) &&
-                          event.target.value !== "" &&
-                          Number.isFinite(Number(event.target.value.replace(/[,٬\s]/g, "")))
-                            ? Number(event.target.value.replace(/[,٬\s]/g, ""))
-                            : event.target.value,
-                      }),
-                    )
-                  }
-                  className="min-w-0 rounded-md border border-slate-300 px-2 py-2 text-sm font-semibold text-black outline-none focus:border-sky-600"
-                />
+                {EXAM_RESULT_HEADER_SET.has(header) ? (
+                  <select
+                    value={String(draft[header] ?? "")}
+                    onChange={(event) => setDraft((current) => ({ ...current, [header]: event.target.value }))}
+                    className="min-w-0 rounded-md border border-slate-300 bg-white px-2 py-2 text-sm font-semibold text-black outline-none focus:border-sky-600"
+                  >
+                    <option value="">غير محدد</option>
+                    <option value="ناجح">ناجح</option>
+                    <option value="راسب">راسب</option>
+                  </select>
+                ) : (
+                  <input
+                    value={String(draft[header] ?? "")}
+                    type={EXAM_DATE_HEADER_SET.has(header) ? "date" : header === STUDY_YEARS_HEADER ? "number" : "text"}
+                    min={header === STUDY_YEARS_HEADER ? 1 : undefined}
+                    step={header === STUDY_YEARS_HEADER ? 1 : undefined}
+                    onChange={(event) =>
+                      setDraft((current) => EXAM_DATE_HEADER_SET.has(header)
+                        ? { ...current, [header]: event.target.value }
+                        : recalculateTraineeFinancialRecord({
+                          ...current,
+                          [header]:
+                            (CURRENCY_COLUMNS.has(header) || header === STUDY_YEARS_HEADER) &&
+                            event.target.value !== "" &&
+                            Number.isFinite(Number(event.target.value.replace(/[,٬\s]/g, "")))
+                              ? Number(event.target.value.replace(/[,٬\s]/g, ""))
+                              : event.target.value,
+                        }))
+                    }
+                    className="min-w-0 rounded-md border border-slate-300 px-2 py-2 text-sm font-semibold text-black outline-none focus:border-sky-600"
+                  />
+                )}
               </label>
             ))}
           </div>
@@ -1530,7 +1634,18 @@ export default function TraineeFinancialDataTab() {
                     key={header}
                     className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black [overflow-wrap:anywhere] ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
-                    {header === HEADERS[2] ? (
+                    {EXAM_RESULT_HEADER_SET.has(header) ? (
+                      <select
+                        aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
+                        value={String(row[header] ?? "")}
+                        onChange={(event) => updateExamField(index, header, event.target.value)}
+                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : row[header] === "راسب" ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
+                      >
+                        <option value="">غير محدد</option>
+                        <option value="ناجح">ناجح</option>
+                        <option value="راسب">راسب</option>
+                      </select>
+                    ) : header === HEADERS[2] ? (
                       <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
                         <span>{formatValue(getDisplayValue(row, header), header)}</span>
                         {(() => {
