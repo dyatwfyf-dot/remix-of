@@ -157,6 +157,7 @@ export default function RevenueTab() {
     const source = document.getElementById("revenue-report-content");
     if (!source) return;
     const printContent = source.cloneNode(true) as HTMLElement;
+    const sourceAmountValues = Array.from(source.querySelectorAll<HTMLInputElement>(".revenue-main-table input"), (input) => input.value);
     // Hide the decorative currency icon in the print copy only; keep it on screen.
     const sourceRows = Array.from(source.querySelectorAll("tr"));
     const printRows = Array.from(printContent.querySelectorAll("tr"));
@@ -303,8 +304,21 @@ export default function RevenueTab() {
         targetCell.style.setProperty("white-space", "nowrap", "important");
         targetCell.style.setProperty("overflow-wrap", "normal", "important");
         targetCell.style.setProperty("word-break", "keep-all", "important");
+        targetCell.style.setProperty("text-align", "center", "important");
         targetCell.style.setProperty("vertical-align", "middle", "important");
       });
+    });
+    Array.from(printContent.querySelectorAll<HTMLInputElement>(".revenue-main-table input")).forEach((input, index) => {
+      const amount = Number(sourceAmountValues[index] ?? input.value);
+      const display = document.createElement("span");
+      display.className = "numeric-cell revenue-print-value";
+      display.textContent = Number.isFinite(amount) && amount !== 0
+        ? amount.toLocaleString("en-US", { maximumFractionDigits: 0 })
+        : "-";
+      display.style.setProperty("display", "block", "important");
+      display.style.setProperty("width", "100%", "important");
+      display.style.setProperty("text-align", "center", "important");
+      input.replaceWith(display);
     });
     printContent.querySelectorAll<HTMLElement>("*").forEach((element) =>
       element.style.setProperty("color", "#000000", "important"),
@@ -331,8 +345,8 @@ export default function RevenueTab() {
       '#revenue-print table col.revenue-code-col { width:7% !important; }' +
       '#revenue-print table col.revenue-value-col { width:8% !important; }' +
       '#revenue-print table th { font-family:' + reportHeadingFontStack + ' !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; }' +
-      '#revenue-print table td,#revenue-print table input { font-family:' + reportArabicFontStack + ' !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }' +
-      '#revenue-print table td:first-child { text-align:right !important; padding-right:6px !important; line-height:1.5 !important; }' +
+      '#revenue-print table td { font-family:' + reportArabicFontStack + ' !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }' +
+      '#revenue-print table td:first-child { text-align:center !important; padding-right:6px !important; line-height:1.5 !important; }' +
       '#revenue-print th:nth-child(2),#revenue-print th:nth-child(3),#revenue-print th:nth-child(4),#revenue-print th:nth-child(5),#revenue-print td.numeric-cell { direction:ltr !important; font-variant-numeric:tabular-nums !important; }' +
       '#revenue-print td:first-child { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-weight:800 !important; }' +
       '#revenue-print th,#revenue-print td { border:1px solid #000 !important; text-align:center !important; vertical-align:middle !important; padding:4px 3px !important; line-height:var(--print-cell-line-height,1.45) !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
@@ -341,7 +355,6 @@ export default function RevenueTab() {
       '#revenue-print th *,#revenue-print td * { font-family:inherit !important; font-size:inherit !important; font-weight:inherit !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
       '#revenue-print td.numeric-cell { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
       '#revenue-print .numeric-cell { direction:ltr; font-variant-numeric:tabular-nums; }' +
-      '#revenue-print input { width:100% !important; min-width:0 !important; border:0 !important; background:transparent !important; color:inherit !important; font:inherit !important; text-align:center !important; }' +
       '#revenue-print .shadow,#revenue-print .shadow-sm,#revenue-print .shadow-xl { box-shadow:none !important; }' +
       '@media print { #revenue-print table { page-break-inside:auto; } #revenue-print thead { display:table-header-group; } #revenue-print tr { page-break-inside:avoid; } }';
     const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>' + css + '</style></head><body><div id="revenue-print">' + printContent.innerHTML + '</div></body></html>';
@@ -385,7 +398,7 @@ export default function RevenueTab() {
         .mizan-revenue-tab .revenue-main-table col.revenue-resource-col { width:24%; }
         .mizan-revenue-tab .revenue-main-table col.revenue-code-col { width:7%; }
         .mizan-revenue-tab .revenue-main-table col.revenue-value-col { width:8%; }
-        .mizan-revenue-tab .revenue-main-table td:first-child { text-align:right !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; line-height:1.45 !important; padding:7px 9px !important; }
+        .mizan-revenue-tab .revenue-main-table td:first-child { text-align:center !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; line-height:1.45 !important; padding:7px 9px !important; }
         .mizan-revenue-tab .revenue-main-table .revenue-chapter-name { white-space:nowrap !important; line-height:1.45 !important; }
         .mizan-revenue-tab .revenue-main-table th { font-family:var(--revenue-report-font)!important; font-weight:700!important; line-height:1.45!important; }
         .mizan-revenue-tab .revenue-report-heading { font-family:var(--revenue-report-font)!important; }
