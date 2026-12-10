@@ -2,6 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "r
 import "./TraineeFinancialDataTab.css";
 import {
   AlertTriangle,
+  CalendarDays,
   Download,
   FileSpreadsheet,
   Pencil,
@@ -124,6 +125,26 @@ const displayColumnHeader = (header: string) => ({
   "موعد السريري الشفوي": "حالة السريري الشفوي",
 }[header] || header);
 
+const EXAM_SCHEDULE_COLUMNS = [
+  { exam: "الكتابي الأول", date: "موعد الكتابي الأول المتوقع", status: "موعد الكتابي الأول" },
+  { exam: "الكتابي النهائي", date: "موعد الكتابي النهائي المتوقع", status: "موعد الكتابي النهائي" },
+  { exam: "السريري الشفوي", date: "موعد السريري الشفوي المتوقع", status: "موعد السريري الشفوي" },
+] as const;
+
+const parseExamYear = (value: unknown): number | null => {
+  const match = String(value ?? "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return null;
+  const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+  return date.getFullYear() === Number(match[3]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[1])
+    ? date.getFullYear()
+    : null;
+};
+
+const examYearLabel = (year: number, currentYear = new Date().getFullYear()) =>
+  year < currentYear ? `موعد سابق (${year})` :
+    year === currentYear ? "العام الحالي" :
+      year === currentYear + 1 ? "العام القادم" : `عام ${year}`;
+
 const TABLE_META_HEADERS = [...VISIBLE_BASE_HEADERS.slice(0, 6).filter((header) => header !== STUDY_YEARS_HEADER), "بداية الدراسة"] as const;
 
 const FEE_TABLE_GROUPS = [
@@ -237,6 +258,8 @@ export default function TraineeFinancialDataTab() {
   const [draft, setDraft] = useState<TraineeFinancialRecord>({});
   const [sort, setSort] = useState<{ key: string; desc: boolean } | null>(null);
   const [cardTrainee, setCardTrainee] = useState<TraineeFinancialRecord | null>(null);
+  const [showExamScheduleReport, setShowExamScheduleReport] = useState(false);
+  const [examScheduleYear, setExamScheduleYear] = useState(new Date().getFullYear());
 
   const addColumn = () => {
     const name = normalize(window.prompt("اكتب اسم العمود الجديد:") || "");
@@ -547,6 +570,42 @@ export default function TraineeFinancialDataTab() {
     return schedules;
   }, [records, batchStudyStartDates]);
 
+  const examScheduleRows = useMemo(() => {
+    const rows: Array<{
+      trainee: string;
+      batch: string;
+      specialty: string;
+      exam: string;
+      date: string;
+      status: string;
+      year: number;
+    }> = [];
+    (records || []).forEach((row) => {
+      const schedule = feeScheduleByRecord.get(row);
+      if (!schedule) return;
+      EXAM_SCHEDULE_COLUMNS.forEach((column) => {
+        const date = String(schedule[column.date] || "");
+        const year = parseExamYear(date);
+        if (year === null || normalizeAcademicStatus(row[column.status]) === "تم") return;
+        rows.push({
+          trainee: normalize(row[HEADERS[2]]),
+          batch: normalize(row[HEADERS[3]]),
+          specialty: normalize(row[HEADERS[5]]),
+          exam: column.exam,
+          date,
+          status: examYearLabel(year),
+          year,
+        });
+      });
+    });
+    return rows.sort((a, b) => a.year - b.year || a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar"));
+  }, [records, feeScheduleByRecord]);
+
+  const availableExamYears = useMemo(
+    () => Array.from(new Set(examScheduleRows.map((row) => row.year))).sort((a, b) => a - b),
+    [examScheduleRows],
+  );
+
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
     if (header === "رسوم القيد والتسجيل" && isRegistrationFeeExemptBatch(row[HEADERS[3]])) return 0;
     if (header === "إجمالي المستحق الكلي (ريال)") {
@@ -556,6 +615,13 @@ export default function TraineeFinancialDataTab() {
     if (TRAINEE_FEE_SCHEDULE_HEADERS.includes(header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number])) {
       const schedule = feeScheduleByRecord.get(row);
       return schedule?.[header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number]] ?? "";
+    }
+    const examColumn = EXAM_SCHEDULE_COLUMNS.find((column) => column.status === header);
+    if (examColumn) {
+      if (normalizeAcademicStatus(row[header]) === "تم") return "تم";
+      const expectedDate = feeScheduleByRecord.get(row)?.[examColumn.date];
+      const year = parseExamYear(expectedDate);
+      return year === null ? (expectedDate || "لم يحدد موعد الامتحان") : examYearLabel(year);
     }
     if (PAYMENT_SUMMARY_HEADERS.includes(header as (typeof PAYMENT_SUMMARY_HEADERS)[number])) {
       const summary = getFeePaymentSummary(row);
@@ -1033,6 +1099,85 @@ export default function TraineeFinancialDataTab() {
     if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
+  const printExamScheduleReport = () => {
+    const rows = examScheduleRows.filter((row) => row.year === examScheduleYear);
+    if (!rows.length) {
+      toast.info(`لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}`);
+      return;
+    }
+    const bodyRows = rows.map((row, index) => `<tr>
+      <td class="serial">${index + 1}</td>
+      <td class="name">${escapeHtml(row.trainee)}</td>
+      <td>${escapeHtml(row.batch || "—")}</td>
+      <td>${escapeHtml(row.specialty || "—")}</td>
+      <td class="exam-type">${escapeHtml(row.exam)}</td>
+      <td class="date">${escapeHtml(row.date)}</td>
+      <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
+    </tr>`).join("");
+    const body = `${reportLetterheadHtml()}<main class="exam-report">
+      <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
+      <h1>كشف مواعيد الامتحانات</h1>
+      <p class="report-subtitle">الامتحانات المتوقع انعقادها خلال ${escapeHtml(examYearLabel(examScheduleYear))} — ${examScheduleYear}م</p>
+      <div class="report-summary"><span>السنة الامتحانية</span><strong>${examScheduleYear}</strong><span>عدد المواعيد</span><strong>${rows.length}</strong><span>عدد المتدربين</span><strong>${new Set(rows.map((row) => row.trainee)).size}</strong></div>
+      <table class="exam-schedule-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>نوع الامتحان</th><th>الموعد المتوقع</th><th>الفترة</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <footer class="report-footer"><span>تنبيه: المواعيد تقديرية بحسب بداية الدراسة المسجلة ولا تغني عن التقويم الرسمي.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
+      <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
+    </main>`;
+    const contentCss = `
+      * { box-sizing:border-box; }
+      .report-letterhead-block { margin-bottom:4mm!important; }
+      .exam-report { direction:rtl; color:#172b3b; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:11px; letter-spacing:.3px; }
+      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:21px; font-weight:900; }
+      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:13px; font-weight:800; }
+      .report-summary { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr; align-items:center; margin-bottom:4mm; padding:3mm; border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
+      .report-summary span { color:#53677a; font-size:10px; font-weight:800; }
+      .report-summary strong { color:#17324d; font-size:15px; font-weight:900; }
+      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #b8c7d5; padding:2.2mm 1.2mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
+      .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#17324d; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
+      .exam-schedule-table td.name { text-align:right; font-weight:900; }
+      .exam-schedule-table td.serial { width:7mm; color:#68798a; }
+      .exam-schedule-table td.exam-type { color:#1c526e; font-weight:900; }
+      .exam-schedule-table td.date { direction:ltr; font-variant-numeric:tabular-nums; font-weight:900; }
+      .year-label { display:inline-block; padding:1mm 2mm; border:1px solid #d3bd91; border-radius:2mm; background:#fff7e8; color:#725321; font-weight:900; }
+      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:9px; font-weight:700; }
+      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:12mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
+      .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
+      .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
+      @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
+    `;
+    const opened = openBrowserPrintPreview({
+      title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
+      tableHtml: body,
+      contentCss,
+      finalCss: `
+        #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
+        #tableContainer .report-kicker { color:#8b6a34!important; }
+        #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
+        #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
+        #tableContainer .report-summary span { color:#53677a!important; }
+        #tableContainer .report-summary strong { color:#17324d!important; }
+        #tableContainer table.exam-schedule-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
+        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #b8c7d5!important; padding:2.2mm 1.2mm!important; white-space:normal!important; overflow-wrap:break-word!important; }
+        #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#17324d!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
+        #tableContainer table.exam-schedule-table tbody td.name { text-align:right!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table tbody td.date { direction:ltr!important; font-variant-numeric:tabular-nums!important; }
+        #tableContainer .year-label { border:1px solid #d3bd91!important; background:#fff7e8!important; color:#725321!important; }
+        #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
+      `,
+      defaultOrientation: "landscape",
+      defaultPageSize: "A4",
+      defaultMarginMm: 8,
+    });
+    if (opened) setShowExamScheduleReport(false);
+    else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
+  };
+
   const importBusy = useRef(false);
   const importExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -1090,7 +1235,7 @@ export default function TraineeFinancialDataTab() {
               </p>
             </div>
           </div>
-          <div className="grid w-full grid-cols-3 gap-2 sm:grid-cols-3 xl:w-auto xl:grid-cols-3">
+          <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 xl:w-auto xl:grid-cols-4">
             <button type="button" onClick={addRow} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#173575,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
               <Plus className="h-5 w-5" /> إضافة صف
             </button>
@@ -1110,6 +1255,12 @@ export default function TraineeFinancialDataTab() {
             </button>
             <button type="button" onClick={printTraineeDataTable} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#9a3412,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
               <Printer className="h-5 w-5" /> طباعة الجدول
+            </button>
+            <button type="button" onClick={() => {
+              setExamScheduleYear(availableExamYears.includes(new Date().getFullYear()) ? new Date().getFullYear() : (availableExamYears[0] ?? new Date().getFullYear()));
+              setShowExamScheduleReport(true);
+            }} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_4px_0_#312e81,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+              <CalendarDays className="h-5 w-5" /> كشف مواعيد الامتحانات
             </button>
             <input
               ref={fileInputRef}
@@ -1462,6 +1613,33 @@ export default function TraineeFinancialDataTab() {
           <p className="p-8 text-center font-bold text-slate-500">لا توجد صفوف مطابقة للبحث.</p>
         )}
       </div>
+      {showExamScheduleReport && (
+        <div className="fixed inset-0 z-[125] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="كشف مواعيد الامتحانات">
+          <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl">
+            <header className="flex items-center justify-between bg-gradient-to-l from-[#17324d] to-[#315c78] px-4 py-3 text-white">
+              <div className="flex items-center gap-2"><CalendarDays className="h-5 w-5" /><div><h2 className="font-black">كشف مواعيد الامتحانات</h2><p className="text-xs font-bold text-white/80">اختر السنة لفرز المواعيد وطباعتها أو حفظها PDF</p></div></div>
+              <button type="button" onClick={() => setShowExamScheduleReport(false)} aria-label="إغلاق" className="rounded-lg bg-white/15 p-2"><X className="h-5 w-5" /></button>
+            </header>
+            <div className="space-y-4 p-4">
+              <label className="block text-sm font-black text-slate-700">السنة الامتحانية
+                <select value={examScheduleYear} onChange={(event) => setExamScheduleYear(Number(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900 outline-none focus:border-indigo-600">
+                  {availableExamYears.map((year) => <option key={year} value={year}>{year}م — {examYearLabel(year)}</option>)}
+                  {!availableExamYears.length && <option value={examScheduleYear}>{examScheduleYear}م — لا توجد مواعيد مسجلة</option>}
+                </select>
+              </label>
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-sm font-bold text-indigo-950">
+                {examScheduleRows.filter((row) => row.year === examScheduleYear).length
+                  ? `سيشمل الكشف ${examScheduleRows.filter((row) => row.year === examScheduleYear).length} موعدًا امتحانيًا لـ ${new Set(examScheduleRows.filter((row) => row.year === examScheduleYear).map((row) => row.trainee)).size} متدربًا.`
+                  : `لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}.`}
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setShowExamScheduleReport(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-extrabold text-slate-700">إلغاء</button>
+                <button type="button" disabled={!examScheduleRows.some((row) => row.year === examScheduleYear)} onClick={printExamScheduleReport} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"><Printer className="h-4 w-4" /> معاينة / حفظ PDF</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
       {cardTrainee !== null && (
         <div
           className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-2 sm:p-5"
