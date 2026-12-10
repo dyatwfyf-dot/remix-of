@@ -2551,8 +2551,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     }, 0);
 
     // 4. إجمالي المطلوب والمتبقي
-    // Match the 2026 table balance: previous balance + current-year fees.
-    const dueTotal = year === 2026 ? prevDue + fees : fees;
+    // استعادة المعادلة السابقة لكشف الحساب: في 2026 يظهر الرصيد المدور فقط، وفي 2025 تظهر الرسوم.
+    const dueTotal = year === 2026 ? prevDue : fees;
     const normalizedBatch = String(row?.batch ?? "")
       .trim()
       .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -3288,6 +3288,18 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         html body #tableContainer .info-box { background:#f1f5f9 !important; border:1px solid #c5d0da !important; border-top:3px solid #b18c4e !important; }
         html body #tableContainer .info-lbl { color:#53677a !important; }
         html body #tableContainer .info-val { color:#15324b !important; }
+        html body #tableContainer .info-box:nth-child(1) { background:#dbeafe !important; border-color:#2563eb !important; border-top-color:#1d4ed8 !important; }
+        html body #tableContainer .info-box:nth-child(1) .info-lbl { color:#1e3a8a !important; }
+        html body #tableContainer .info-box:nth-child(1) .info-val { color:#102a56 !important; }
+        html body #tableContainer .info-box:nth-child(2) { background:#fef3c7 !important; border-color:#d97706 !important; border-top-color:#d97706 !important; }
+        html body #tableContainer .info-box:nth-child(2) .info-lbl { color:#78350f !important; }
+        html body #tableContainer .info-box:nth-child(2) .info-val { color:#451a03 !important; }
+        html body #tableContainer .info-box:nth-child(3) { background:#ede9fe !important; border-color:#7c3aed !important; border-top-color:#7c3aed !important; }
+        html body #tableContainer .info-box:nth-child(3) .info-lbl { color:#5b21b6 !important; }
+        html body #tableContainer .info-box:nth-child(3) .info-val { color:#3b0764 !important; }
+        html body #tableContainer .info-box:nth-child(4) { background:#d1fae5 !important; border-color:#059669 !important; border-top-color:#059669 !important; }
+        html body #tableContainer .info-box:nth-child(4) .info-lbl { color:#065f46 !important; }
+        html body #tableContainer .info-box:nth-child(4) .info-val { color:#064e3b !important; }
         html body #tableContainer table.trainee-account-statement tbody tr.installments-statement-row > td * { background:transparent !important; color:inherit !important; }
         `,
       });
