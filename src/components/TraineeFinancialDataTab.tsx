@@ -150,6 +150,8 @@ const EXAM_RESULT_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.result);
 const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.actualDate);
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
+const RESIT_RESULT_VALUES = new Set(["راسب", "غايب", "رافض", "تأجيل", "تاجيل"]);
+const requiresExamRetake = (value: unknown) => RESIT_RESULT_VALUES.has(normalize(value));
 
 const calculateRetakeDate = (value: unknown): string => {
   const match = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -643,7 +645,7 @@ export default function TraineeFinancialDataTab() {
         const resultColumn = EXAM_RESULT_COLUMNS.find((item) => item.status === column.status);
         const result = resultColumn ? normalize(row[resultColumn.result]) : "";
         if (result === "ناجح") return;
-        if (result === "راسب") {
+        if (requiresExamRetake(result)) {
           if (!resultColumn) return;
           const retakeDate = calculateRetakeDate(row[resultColumn.actualDate]);
           const retakeYear = parseExamYear(formatExamDate(retakeDate));
@@ -672,7 +674,7 @@ export default function TraineeFinancialDataTab() {
         });
       });
       const practical = EXAM_RESULT_COLUMNS.find((column) => column.exam === "العملي");
-      if (practical && normalize(row[practical.result]) === "راسب") {
+      if (practical && requiresExamRetake(row[practical.result])) {
         const retakeDate = calculateRetakeDate(row[practical.actualDate]);
         const retakeYear = parseExamYear(formatExamDate(retakeDate));
         if (retakeDate && retakeYear !== null) rows.push({
@@ -697,7 +699,7 @@ export default function TraineeFinancialDataTab() {
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
     const retakeColumn = EXAM_RESULT_COLUMNS.find((column) => column.retake === header);
     if (retakeColumn) {
-      if (normalize(row[retakeColumn.result]) !== "راسب") return "";
+      if (!requiresExamRetake(row[retakeColumn.result])) return "";
       const retakeDate = calculateRetakeDate(row[retakeColumn.actualDate]);
       if (!retakeDate) return "أدخل تاريخ الامتحان الفعلي";
       const due = new Date(`${retakeDate}T00:00:00`);
@@ -1486,6 +1488,9 @@ export default function TraineeFinancialDataTab() {
                     <option value="">غير محدد</option>
                     <option value="ناجح">ناجح</option>
                     <option value="راسب">راسب</option>
+                    <option value="غايب">غايب</option>
+                    <option value="رافض">رافض</option>
+                    <option value="تأجيل">تأجيل</option>
                   </select>
                 ) : (
                   <input
@@ -1639,11 +1644,14 @@ export default function TraineeFinancialDataTab() {
                         aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
                         value={String(row[header] ?? "")}
                         onChange={(event) => updateExamField(index, header, event.target.value)}
-                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : row[header] === "راسب" ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
+                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : requiresExamRetake(row[header]) ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
                       >
                         <option value="">غير محدد</option>
                         <option value="ناجح">ناجح</option>
                         <option value="راسب">راسب</option>
+                        <option value="غايب">غايب</option>
+                        <option value="رافض">رافض</option>
+                        <option value="تأجيل">تأجيل</option>
                       </select>
                     ) : header === HEADERS[2] ? (
                       <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
