@@ -606,9 +606,16 @@ export default function TraineeFinancialDataTab() {
       .trainee-signature { margin:6mm 0 5mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:5mm 3mm;
     color:#000; text-align:left; font-size:15px; font-weight:900; }
       .approval-block { margin-top:auto; padding-top:2mm; }
-      .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:1px solid #555; padding:3mm 2mm 3.5mm; background:#fff; color:#000; text-align:right; font-size:15px; line-height:1.7; }
-      .financial-approval-note b { display:block; margin-bottom:1.5mm; font-weight:900; }
-      .financial-approval-note span { display:block; font-weight:700; }
+      .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:1px solid #555; 
+      padding:3mm 2mm 3.5mm; background:#fff; color:#000;
+      text-align:center; 
+      font-size:15px; 
+      line-height:1.5; }
+      .financial-approval-note
+      { display:block; 
+      margin-bottom:1.5mm; font-weight:900; }
+      .financial-approval-note { display:block; 
+      font-weight:900; }
       .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:4mm; padding-top:4mm; border-top:1px solid #777; }
       .financial-approval > div { 
       display:flex;
@@ -616,10 +623,14 @@ export default function TraineeFinancialDataTab() {
       flex-direction:column; justify-content:space-between; 
   text-align:center;
   gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
-      .financial-approval b { color:#000; font-size:14px; font-weight:900; }
+      .financial-approval b { color:#000; 
+      font-size:14px; 
+      font-weight:900; }
  .financial-approval-note { 
         font-family:"Cairo";
-   border-bottom: 2px solid #000;
+  font-size:20px; 
+  text-decoration-line: underline;
+  text-align:center; 
       color:#000; 
       font-weight:1000; }
       @media print {
