@@ -553,9 +553,8 @@ export default function TraineeFinancialDataTab() {
       </section>
 <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ${datePlaceholder}، وهي عبارة عن رسم:</p>
       <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
-      <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p> <p class="amount-line">
-  <span class="deduction-amount">
-      (............... ريال يمني)  "         "   
+      <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
+  <span class="deduction-amount"> (............... ريال يمني);&nbsp;&nbsp;&nbsp;&nbsp;
       من مستحقاتي/مرتبي لشهر: ( ....................)
       دفعة واحدة لصالح حساب المجلس.
     </span>
@@ -563,8 +562,10 @@ export default function TraineeFinancialDataTab() {
       <div class="trainee-signature">توقيع المتدرب: ........................</div>
       <section class="approval-block">
         <div class="financial-approval-note">
-          <b>اعتماد وتوثيق الإدارة المالية (قسم الحسابات):</b>
-          <span>تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</span>
+    <b>اعتماد وتوثيق الإدارة المالية (قسم الحسابات)</b>
+  </div>
+  <div class="nn">
+<span>تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</span>
         </div>
         <section class="financial-approval">
           <div><b>امين الصندوق :</b><span>........................................</span></div>
@@ -575,13 +576,17 @@ export default function TraineeFinancialDataTab() {
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:5mm!important; }
-      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:6mm 7mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:6mm 7mm; color:#000; 
+      font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
+      }
       .authorization-sheet::before { position:absolute; content:""; inset:2mm; border:0.6px solid #777; pointer-events:none; }
       .authorization-sheet > * { position:relative; }
       .authorization { direction:rtl; display:flex; min-height:0; flex:1; flex-direction:column; color:#000; font-size:15px; line-height:1.7; }
       .authorization h1 { margin:1mm 0 4mm; padding:0 0 3mm; border-bottom:3px double #000; color:#000; text-align:center; font-size:22px; font-weight:900; letter-spacing:.1px; }
       .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #777; color:#000; font-weight:900; }
-      .date-value { direction:rtl; unicode-bidi:isolate; display:inline-flex; align-items:center; justify-content:space-between; gap:1mm; min-width:54mm; border-bottom:1px dotted #111; white-space:nowrap; }
+      .date-value { direction:rtl; unicode-bidi:isolate; display:inline-flex; align-items:center; justify-content:space-between; gap:1mm; min-width:54mm;
+      border-bottom:1px dotted #111;
+      white-space:nowrap; }
       .date-value > span { display:inline-block; direction:rtl; unicode-bidi:isolate; }
       .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 6mm; margin:1mm 0 3mm; padding:3.5mm; border:1.5px solid #111; border-top:2.5px solid #000; background:#fcfcfc; color:#000; font-weight:700; }
       .identity b,.date-line b { color:#000; font-weight:900; }
@@ -612,7 +617,11 @@ export default function TraineeFinancialDataTab() {
   text-align:center;
   gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
       .financial-approval b { color:#000; font-size:14px; font-weight:900; }
-      .financial-approval span { color:#000; font-weight:700; }
+ .financial-approval-note { 
+        font-family:"Cairo";
+   border-bottom: 2px solid #000;
+      color:#000; 
+      font-weight:1000; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
