@@ -529,6 +529,7 @@ export default function TraineeFinancialDataTab() {
 
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
     const value = (key: string) => normalize(trainee[key]);
+    const course = value("المساق") || value("مساق") || value("المساق الطبي");
     const examChoices = [
       "[  ] امتحان كتابي أول Part 1 (30,000 ريال)",
       "[  ] امتحان كتابي نهائي (30,000 ريال)",
@@ -537,25 +538,24 @@ export default function TraineeFinancialDataTab() {
     ]
       .map(
         (label) =>
-          `<div class="exam-choice">${escapeHtml(label)}</div>`,
+          `<div class="exam-choice"><span class="exam-check">[  ]</span><span>${escapeHtml(label.slice(5))}</span></div>`,
       )
       .join("");
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
       <h1>قرار وتفويض صريح بالخصم من المرتب</h1>
-      <div class="date-line">التاريخ: ..... / ..... / 20....م</div>
+      <div class="date-line"><span>التاريخ:</span><bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi></div>
       <section class="identity">
-        <div>أنا الدكتور/ة: ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
+        <div class="identity-name">أنا الدكتور/ة: ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
         <div>التخصص الطبي: ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
-        <div>المساق:....................</div>
+        <div>المساق: ${escapeHtml(course || "....................")}</div>
         <div>الدفعة التدريبية: ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
-        <div>المستوى:${escapeHtml(value(HEADERS[4]) || ".................")}</div>
+        <div>المستوى: ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
       </section>
-      <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ..... / ..... / 20....م، وهي عبارة عن رسم:</p>
-      <section class="exam-section">${examChoices}</section>
+      <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ <bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi>، وهي عبارة عن رسم:</p>
+      <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
       <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
       <p class="amount-line">[ ................... ريال يمني ] من مستحقاتي/مرتبي لشهر: ( .......... 20....م ) دفعة واحدة لصالح حساب المجلس.</p>
       <div class="trainee-signature">توقيع المتدرب المقر بما فيه: ........................</div>
-      <div class="signature-divider">----------------------------------------------------------------------------</div>
       <section class="financial-approval">
         <div><b>امين الصندوق :</b><span>........................................</span></div>
         <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
@@ -567,14 +567,17 @@ export default function TraineeFinancialDataTab() {
       .authorization-sheet { direction:rtl; display:flex; min-height:268mm; flex-direction:column; border:2.5px double #111; padding:4mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
       .authorization { direction:rtl; display:flex; min-height:238mm; flex:1; flex-direction:column; color:#000; font-size:12px; line-height:1.65; }
       .authorization h1 { margin:1mm 0 2mm; padding-bottom:2mm; border-bottom:2px solid #111; color:#000; text-align:center; font-size:20px; font-weight:900; }
-      .date-line { margin:0 0 2mm; text-align:left; font-weight:800; }
-      .identity { display:flex; flex-direction:column; gap:1mm; margin:1mm 0 3mm; padding:2mm; border:1.5px solid #111; font-weight:700; }
+      .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 2mm; font-weight:800; }
+      .latin-date { direction:ltr; unicode-bidi:isolate; display:inline-block; text-align:left; white-space:nowrap; }
+      .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 5mm; margin:1mm 0 3mm; padding:3mm; border:1.5px solid #111; font-weight:700; }
+      .identity-name { grid-column:1 / -1; padding-bottom:1.5mm; border-bottom:1px solid #aaa; font-weight:900; }
       .declaration,.authorization-text { margin:1mm 0; border-right:2px solid #111; padding:2mm 3mm; background:#fafafa; text-align:justify; font-weight:700; }
-      .exam-section { display:flex; flex-direction:column; gap:1mm; margin:1mm 0 2mm; border:1px solid #111; padding:2mm 3mm; }
-      .exam-choice { font-weight:800; }
+      .exam-section { margin:1mm 0 2mm; border:1px solid #111; padding:2mm; }
+      .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 3mm; }
+      .exam-choice { display:flex; align-items:center; gap:2mm; min-height:10mm; border:1px solid #aaa; padding:1.5mm 2mm; font-weight:800; }
+      .exam-check { flex:0 0 auto; direction:ltr; font-size:17px; font-weight:900; letter-spacing:1px; white-space:nowrap; }
       .amount-line { margin:1mm 0 2mm; padding:1.5mm; border:1px solid #111; font-weight:800; }
       .trainee-signature { margin:2mm 0 4mm; text-align:center; font-weight:900; }
-      .signature-divider { overflow:hidden; color:#000; font-size:12px; font-weight:900; white-space:nowrap; text-align:center; }
       .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:8mm; margin-top:auto; padding-top:6mm; }
       .financial-approval > div { display:flex; min-height:22mm; flex-direction:column; justify-content:space-between; gap:5mm; border:1px solid #111; padding:2mm; }
       .financial-approval b { color:#000; font-weight:900; }
