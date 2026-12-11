@@ -540,7 +540,7 @@ export default function TraineeFinancialDataTab() {
           `<div class="exam-choice">${escapeHtml(label)}</div>`,
       )
       .join("");
-    const body = `${reportLetterheadHtml()}<main class="authorization" dir="rtl">
+    const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
       <h1>قرار وتفويض صريح بالخصم من المرتب</h1>
       <div class="date-line">التاريخ: ..... / ..... / 20....م</div>
       <section class="identity">
@@ -560,16 +560,17 @@ export default function TraineeFinancialDataTab() {
         <div><b>امين الصندوق :</b><span>........................................</span></div>
         <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
       </section>
-    </main>`;
+    </main></div>`;
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:4mm!important; }
-      .authorization { direction:rtl; display:flex; min-height:238mm; flex-direction:column; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:12px; line-height:1.65; }
-      .authorization h1 { margin:1mm 0 2mm; color:#000; text-align:center; font-size:20px; font-weight:900; }
+      .authorization-sheet { direction:rtl; display:flex; min-height:268mm; flex-direction:column; border:2.5px double #111; padding:4mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .authorization { direction:rtl; display:flex; min-height:238mm; flex:1; flex-direction:column; color:#000; font-size:12px; line-height:1.65; }
+      .authorization h1 { margin:1mm 0 2mm; padding-bottom:2mm; border-bottom:2px solid #111; color:#000; text-align:center; font-size:20px; font-weight:900; }
       .date-line { margin:0 0 2mm; text-align:left; font-weight:800; }
       .identity { display:flex; flex-direction:column; gap:1mm; margin:1mm 0 3mm; padding:2mm; border:1.5px solid #111; font-weight:700; }
-      .declaration,.authorization-text { margin:1mm 0; text-align:justify; font-weight:700; }
-      .exam-section { display:flex; flex-direction:column; gap:1mm; margin:1mm 0 2mm; padding:1mm 2mm; }
+      .declaration,.authorization-text { margin:1mm 0; border-right:2px solid #111; padding:2mm 3mm; background:#fafafa; text-align:justify; font-weight:700; }
+      .exam-section { display:flex; flex-direction:column; gap:1mm; margin:1mm 0 2mm; border:1px solid #111; padding:2mm 3mm; }
       .exam-choice { font-weight:800; }
       .amount-line { margin:1mm 0 2mm; padding:1.5mm; border:1px solid #111; font-weight:800; }
       .trainee-signature { margin:2mm 0 4mm; text-align:center; font-weight:900; }
@@ -580,8 +581,8 @@ export default function TraineeFinancialDataTab() {
       .financial-approval span { font-weight:700; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
-        .authorization, .authorization * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-        .authorization, .identity, .exam-section, .trainee-signature, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
+        .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+        .authorization-sheet, .authorization, .identity, .exam-section, .trainee-signature, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
       }
     `;
     const opened = openBrowserPrintPreview({
