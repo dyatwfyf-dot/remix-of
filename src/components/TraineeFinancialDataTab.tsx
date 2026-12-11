@@ -545,52 +545,52 @@ export default function TraineeFinancialDataTab() {
     const body = `${reportLetterheadHtml()}<main class="authorization" dir="rtl">
       <div class="form-kicker">إدارة شؤون المتدربين والامتحانات</div>
       <h1>إقرار وتفويض بالخصم من المرتب</h1>
-      <p class="intro">يُستخدم عند تعذّر سداد رسوم الامتحان نقداً؛ ويُستكمل المبلغ والشهر والتاريخ يدوياً.</p>
       <div class="form-meta"><span><b>رقم الإقرار:</b> <i></i></span><span><b>التاريخ:</b> ..... / ..... / ${year}م</span></div>
       <section class="identity">
-        <div><b>اسم المتدرب/ة:</b> ${escapeHtml(value(HEADERS[2]) || "................................................")}</div>
-        <div><b>التخصص الطبي:</b> ${escapeHtml(value(HEADERS[5]) || "........................")}</div>
-        <div><b>المساق:</b> [  ] زمالة &nbsp;&nbsp; [  ] ماجستير</div>
+        <div><b>اسم المتدرب/ة:</b> ${escapeHtml(value(HEADERS[2]) || ".........................")}</div>
+        <div><b>التخصص:</b> ${escapeHtml(value(HEADERS[5]) || "................")}</div>
+        <div><b>المساق:</b> [  ] زمالة &nbsp; [  ] ماجستير</div>
         <div><b>الدفعة:</b> ${escapeHtml(value(HEADERS[3]) || "...............")}</div>
         <div><b>المستوى:</b> ${escapeHtml(value(HEADERS[4]) || "...............")}</div>
         <div><b>الرقم التدريبي:</b> ${escapeHtml(value(REGISTRY_HEADER) || "...............")}</div>
       </section>
-      <p class="declaration">أقرّ باطلاعي على رسوم الامتحان المستحقة، وأفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم المبلغ المحدد أدناه من مستحقاتي/مرتبي دفعة واحدة، لصالح حساب المجلس.</p>
-      <section class="exam-section"><h2>نوع الامتحان (يُحدّد بعلامة)</h2><div class="exam-grid">${examChoices}</div>
-        <div class="exam-date"><b>تاريخ انعقاد الامتحان:</b> ..... / ..... / ${year}م</div>
+      <p class="declaration">أفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً غير مشروط بخصم رسم الامتحان أدناه من مرتبي دفعة واحدة لصالح حساب المجلس، وأقرّ باستحقاقه.</p>
+      <div class="trainee-signature"><b>توقيع المتدرب إقراراً بما سبق</b><span>التوقيع: ................................. &nbsp; التاريخ: ..... / ..... / ${year}م</span></div>
+      <section class="exam-section"><h2>نوع الامتحان</h2><div class="exam-grid">${examChoices}</div>
+        <div class="exam-date"><b>موعد الامتحان:</b> ..... / ..... / ${year}م</div>
       </section>
       <div class="amount-box"><b>مبلغ الخصم:</b><span class="amount-line"></span><b>ريال يمني</b></div>
       <div class="salary-line"><b>شهر الخصم:</b> ........................ ${year}م</div>
-      <div class="sign-row"><div><b>إقرار وتوقيع المتدرب</b><span>الاسم والتوقيع: ................................</span><span>التاريخ: ..... / ..... / ${year}م</span></div>
-        <div><b>اعتماد الإدارة المالية — قسم المرتبات والحسابات</b><span>تم التحقق من القيد بكشف المرتبات وحجز مبلغ الخصم لنهاية الشهر.</span><span>اسم المسؤول: ........................ التوقيع والختم: ........................</span></div></div>
-      <footer>أصل النموذج للإدارة المالية — يحتفظ المتدرب بصورة منه.</footer>
+      <section class="financial-approval"><h2>اعتماد أمين الصندوق والشؤون المالية</h2>
+        <div class="sign-off"><div><b>أمين الصندوق</b><span>الاسم والتوقيع: ........................</span></div><div><b>الشؤون المالية</b><span>الاسم والتوقيع والختم: ........................</span></div></div>
+      </section>
     </main>`;
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:4mm!important; }
-      .authorization { direction:rtl; color:#182b3c; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:12px; line-height:1.8; }
-      .form-kicker { text-align:center; color:#80602d; font-size:10px; font-weight:900; }
-      .authorization h1 { margin:1mm 0; text-align:center; color:#17324d; font-size:20px; font-weight:900; }
-      .intro { margin:0 0 4mm; text-align:center; color:#596b7a; font-size:10px; font-weight:700; }
-      .form-meta { display:flex; justify-content:space-between; gap:8mm; padding:2mm 3mm; border:1px solid #b9c5d0; background:#f6f8fa; font-weight:800; }
-      .form-meta i { display:inline-block; width:35mm; border-bottom:1px dotted #556575; }
-      .identity { display:grid; grid-template-columns:1fr 1fr; gap:2mm 5mm; margin:4mm 0; padding:3mm; border:1px solid #bcc8d3; border-right:3px solid #a88648; }
-      .identity b,.declaration b,.exam-section h2,.amount-box b,.salary-line b { color:#17324d; font-weight:900; }
-      .declaration { margin:3mm 0; padding:3mm; border:1px solid #d4dce3; background:#fbfcfd; text-align:justify; font-weight:700; }
-      .exam-section { margin:3mm 0; padding:3mm; border:1px solid #bcc8d3; }
-      .exam-section h2 { margin:0 0 2mm; font-size:12px; }
+      .authorization { direction:rtl; display:flex; min-height:250mm; flex-direction:column; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:12px; line-height:1.7; }
+      .form-kicker { text-align:center; color:#000; font-size:10px; font-weight:900; }
+      .authorization h1 { margin:1mm 0 3mm; text-align:center; color:#000; font-size:20px; font-weight:900; }
+      .form-meta { display:flex; justify-content:space-between; gap:8mm; padding:2mm 3mm; border:1.5px solid #111; font-weight:800; }
+      .form-meta i { display:inline-block; width:35mm; border-bottom:1px dotted #111; }
+      .identity { display:grid; grid-template-columns:1fr 1fr; gap:1.5mm 5mm; margin:3mm 0; padding:2.5mm; border:1.5px solid #111; }
+      .identity b,.declaration b,.exam-section h2,.amount-box b,.salary-line b,.trainee-signature b,.financial-approval h2,.sign-off b { color:#000; font-weight:900; }
+      .declaration { margin:1mm 0 2mm; padding:2mm; border:1px solid #111; text-align:justify; font-weight:700; }
+      .trainee-signature { display:flex; justify-content:space-between; gap:4mm; margin:0 0 2mm; padding:1.5mm 2mm; border-bottom:1px solid #111; }
+      .exam-section { margin:1mm 0 2mm; padding:2mm; border:1.5px solid #111; }
+      .exam-section h2,.financial-approval h2 { margin:0 0 1mm; color:#000; font-size:12px; font-weight:900; }
       .exam-grid { display:grid; grid-template-columns:1fr 1fr; gap:1mm 5mm; }
       .exam-choice { display:flex; align-items:center; gap:2mm; font-weight:800; }
-      .check-box { width:4mm; height:4mm; flex:0 0 4mm; border:1px solid #334155; }
-      .exam-date { margin-top:2mm; border-top:1px dashed #c4ccd4; padding-top:1mm; font-weight:800; }
-      .amount-box { display:flex; align-items:center; gap:3mm; margin:3mm 0; padding:3mm; border:1.5px solid #8fa1b1; background:#f8fafb; }
-      .amount-line { flex:1; height:7mm; border-bottom:1px dotted #526273; }
-      .salary-line { margin:2mm 0 4mm; padding:2mm 3mm; border-bottom:1px solid #bcc8d3; }
-      .sign-row { display:grid; grid-template-columns:1fr 1.35fr; gap:4mm; margin-top:4mm; }
-      .sign-row > div { display:flex; min-height:29mm; flex-direction:column; gap:2mm; padding:2.5mm; border:1px solid #9eacb9; }
-      .sign-row b { color:#17324d; font-weight:900; }
-      .sign-row span { font-size:10px; font-weight:700; }
-      .authorization footer { margin-top:3mm; padding-top:2mm; border-top:1px solid #cbd5df; text-align:center; color:#596b7a; font-size:9px; font-weight:700; }
+      .check-box { width:4mm; height:4mm; flex:0 0 4mm; border:1.2px solid #000; }
+      .exam-date { margin-top:1mm; border-top:1px solid #111; padding-top:1mm; font-weight:800; }
+      .amount-box { display:flex; align-items:center; gap:3mm; margin:1mm 0; padding:2mm; border:1.5px solid #111; }
+      .amount-line { flex:1; height:6mm; border-bottom:1px dotted #111; }
+      .salary-line { margin:1mm 0 2mm; padding:1.5mm 2mm; border-bottom:1px solid #111; }
+      .financial-approval { margin-top:auto; padding-top:5mm; }
+      .financial-approval h2 { padding-bottom:1.5mm; border-bottom:1.5px solid #000; }
+      .sign-off { display:grid; grid-template-columns:1fr 1fr; gap:8mm; margin-top:4mm; text-align:center; }
+      .sign-off > div { display:flex; min-height:20mm; flex-direction:column; justify-content:space-between; gap:8mm; padding:2mm; border:1px solid #111; }
+      .sign-off span { font-size:10px; font-weight:700; }
       @media print { @page { size:A4 portrait; margin:9mm; } .authorization, .authorization * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
     `;
     const opened = openBrowserPrintPreview({
