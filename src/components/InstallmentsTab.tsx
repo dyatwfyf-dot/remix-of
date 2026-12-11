@@ -2839,12 +2839,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         color: inherit !important;
       }
       .foot {
-        margin-top: 10px;
-        padding-top: 10px;
+        margin-top: 60px;
+        padding-top: 60px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 20px;
+        font-size: 15px;
         font-weight: 800;
         color: #000000;
         border-top: 1px solid #b8c7d5;
