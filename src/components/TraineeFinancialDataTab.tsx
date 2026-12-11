@@ -1328,6 +1328,147 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
 
+
+      /*
+       * Match the live trainee table appearance in browser preview, print and PDF.
+       * This is deliberately scoped to this table so other reports keep their styles.
+       */
+      #paperContainer #tableContainer table.trainee-data-print-table {
+        -webkit-print-color-adjust:exact !important;
+        print-color-adjust:exact !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th {
+        background:linear-gradient(180deg,#246b8d 0%,#104968 100%) !important;
+        color:#fff !important;
+        text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
+        border-color:#0b3b59 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th:nth-child(2) {
+        background:linear-gradient(180deg,#fde68a 0%,#f59e0b 38%,#92400e 100%) !important;
+        border-color:#78350f !important;
+        color:#fff !important;
+        text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th {
+        background:linear-gradient(180deg,#f8e9bd 0%,#e9cc80 100%) !important;
+        color:#152b3c !important;
+        border-color:#a88a45 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-registration {
+        background:linear-gradient(180deg,#168b83 0%,#075c59 100%) !important;
+        border-color:#064e4b !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-first-written {
+        background:linear-gradient(180deg,#2d77a8 0%,#164c75 100%) !important;
+        border-color:#103e62 !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-final-written {
+        background:linear-gradient(180deg,#7256a4 0%,#493476 100%) !important;
+        border-color:#3d2b67 !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-clinical {
+        background:linear-gradient(180deg,#b06a38 0%,#7b3f20 100%) !important;
+        border-color:#683317 !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-summary {
+        background:linear-gradient(180deg,#4b6175 0%,#293d50 100%) !important;
+        border-color:#1e3142 !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-custom {
+        background:linear-gradient(180deg,#667b4d 0%,#3f512f 100%) !important;
+        border-color:#354426 !important;
+        color:#fff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-registration-sub {
+        background:linear-gradient(180deg,#d5f1ed,#a9ddd5) !important;
+        color:#064e4b !important;
+        border-color:#168b83 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-first-written-sub {
+        background:linear-gradient(180deg,#dceefa,#b8d9ed) !important;
+        color:#103e62 !important;
+        border-color:#2d77a8 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-final-written-sub {
+        background:linear-gradient(180deg,#eee8f8,#d8c9ee) !important;
+        color:#3d2b67 !important;
+        border-color:#7256a4 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-clinical-sub {
+        background:linear-gradient(180deg,#f8e7d9,#edc9ae) !important;
+        color:#683317 !important;
+        border-color:#b06a38 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-summary-sub {
+        background:linear-gradient(180deg,#e1e8ef,#c5d2df) !important;
+        color:#1e3142 !important;
+        border-color:#71869a !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-custom-sub {
+        background:linear-gradient(180deg,#e8eedf,#cbd9b8) !important;
+        color:#354426 !important;
+        border-color:#667b4d !important;
+      }
+
+      /* Keep the name column's warm highlight, as in the on-screen table. */
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(2) {
+        background:linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
+        color:#111 !important;
+        font-weight:800 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.row-even > td {
+        background:#f0f9ff !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.row-even > td:nth-child(2) {
+        background:linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-registration-cell {
+        background:#effaf8 !important;
+        border-color:#a9d8d2 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-first-written-cell {
+        background:#f0f7fc !important;
+        border-color:#b8d9ed !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-final-written-cell {
+        background:#f6f2fb !important;
+        border-color:#d8c9ee !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-clinical-cell {
+        background:#fcf5ef !important;
+        border-color:#edc9ae !important;
+      }
+
+      /* Academic-status colors take precedence over zebra and fee-column fills,
+         matching the screen table's full-row status highlighting. */
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fecaca !important; color:#111 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef08a !important; color:#111 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td { background:#bbf7d0 !important; color:#111 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td { background:#fed7aa !important; color:#111 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; color:#111 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#d1fae5 !important; color:#111 !important; }
+
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+        border-right:4px double #17212b !important;
+        border-inline-start:0 !important;
+        box-shadow:inset -2px 0 0 #17212b !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-category-group.fee-group-start {
+        border-right:5px double rgba(255,255,255,.95) !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tfoot td {
+        background:linear-gradient(180deg,#bfdbfe 0%,#60a5fa 48%,#1d4ed8 100%) !important;
+        color:#fff !important;
+        border-color:#1e40af !important;
+        font-weight:900 !important;
+        text-shadow:0 1px 1px rgba(0,0,0,.22) !important;
+      }
+
       @media print { @page { size:A3 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
