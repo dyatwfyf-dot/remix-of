@@ -149,6 +149,18 @@ const EXAM_RESULT_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.result);
 const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.flatMap((column) => [column.actualDate, column.retake]);
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
+const TRAINEE_ACTIONS_COLUMN_WIDTH = 260;
+const getTraineeColumnWidth = (header: string): number => {
+  if (header === HEADERS[0]) return 64;
+  if (header === HEADERS[2]) return 230;
+  if (header === HEADERS[3]) return 140;
+  if (header === HEADERS[4] || header === HEADERS[5]) return 140;
+  if (header === "بداية الدراسة" || EXAM_DATE_HEADER_SET.has(header)) return 160;
+  if (CURRENCY_COLUMNS.has(header)) return 140;
+  if (EXAM_RESULT_HEADER_SET.has(header) || header.includes("حالة")) return 140;
+  if (header.includes("موعد") || header.includes("تاريخ")) return 160;
+  return 150;
+};
 const RESIT_RESULT_VALUES = new Set(["راسب", "غايب", "رافض", "تأجيل", "تاجيل"]);
 const requiresExamRetake = (value: unknown) => RESIT_RESULT_VALUES.has(normalize(value));
 
@@ -532,14 +544,14 @@ export default function TraineeFinancialDataTab() {
     <span>/</span>
     <span>       م</span></bdi>`;
     const examChoices = [
-      "(      ) امتحان كتابي أول Part 1      (30,000 ريال)",
-      "(       ) امتحان كتابي نهائي    (30,000 ريال)",
-      "(       ) امتحان سريري وشفوي OSCE     (30,000 ريال)",
- "(       ) إعادة امتحان مادة    (15,000 ريال)",
+      { label: "امتحان كتابي أول Part 1", fee: "30,000" },
+      { label: "امتحان كتابي نهائي", fee: "30,000" },
+      { label: "امتحان سريري وشفوي OSCE", fee: "30,000" },
+      { label: "إعادة امتحان مادة", fee: "15,000" },
     ]
       .map(
-        (label) =>
-          `<div class="exam-choice"><span class="exam-check">(     )</span><span>${escapeHtml(label.slice(5))}</span></div>`,
+        ({ label, fee }) =>
+          `<div class="exam-choice"><span class="exam-check" aria-hidden="true">( )</span><span class="exam-choice-copy"><bdi dir="auto">${escapeHtml(label)}</bdi><span class="exam-choice-fee">(<bdi dir="ltr">${escapeHtml(fee)}</bdi> ريال)</span></span></div>`,
       )
       .join("");
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
@@ -549,23 +561,19 @@ export default function TraineeFinancialDataTab() {
         <div><b>التخصـص الطبـي:</b> ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
         <div><b>المسـاق:</b> ${escapeHtml(course || "....................")}</div>
         <div><b>الدفعـة التدريبية:</b> ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
-   <div><b> الدراسي المستـوى:</b> ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
+        <div><b>المستـوى الدراسي:</b> ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
       </section>
-<p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ${datePlaceholder}، وهي عبارة عن رسم:</p>
+      <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ${datePlaceholder}، وهي عبارة عن رسم:</p>
       <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
-      <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p> <p class="amount-line">
-  <span class="deduction-amount">
-      (............... ريال يمني)  "         "   
-      من مستحقاتي/مرتبي لشهر: ( ....................)
-      دفعة واحدة لصالح حساب المجلس.
-    </span>
-    </p>
-      <div class="trainee-signature">توقيع المتدرب: ........................</div>
+      <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
+      <section class="amount-line">
+        <div class="deduction-amount"><b>المبلغ المطلوب خصمه:</b> (..................... ريال يمني)</div>
+        <p class="salary-deduction">من مستحقاتي/مرتبي لشهر: (........................) دفعة واحدة لصالح حساب المجلس.</p>
+      </section>
+      <div class="trainee-signature">توقيع المتدرب: .......................................</div>
       <section class="approval-block">
-        <div class="financial-approval-note">
-          <b>اعتماد وتوثيق الإدارة المالية (قسم الحسابات):</b>
-          <span>تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</span>
-        </div>
+        <h2 class="financial-approval-note">اعتماد وتوثيق الإدارة المالية (قسم الحسابات)</h2>
+        <p class="financial-approval-statement">تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</p>
         <section class="financial-approval">
           <div><b>امين الصندوق :</b><span>........................................</span></div>
           <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
@@ -575,13 +583,17 @@ export default function TraineeFinancialDataTab() {
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:5mm!important; }
-      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:6mm 7mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:6mm 7mm; color:#000; 
+      font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
+      }
       .authorization-sheet::before { position:absolute; content:""; inset:2mm; border:0.6px solid #777; pointer-events:none; }
       .authorization-sheet > * { position:relative; }
       .authorization { direction:rtl; display:flex; min-height:0; flex:1; flex-direction:column; color:#000; font-size:15px; line-height:1.7; }
       .authorization h1 { margin:1mm 0 4mm; padding:0 0 3mm; border-bottom:3px double #000; color:#000; text-align:center; font-size:22px; font-weight:900; letter-spacing:.1px; }
       .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #777; color:#000; font-weight:900; }
-      .date-value { direction:rtl; unicode-bidi:isolate; display:inline-flex; align-items:center; justify-content:space-between; gap:1mm; min-width:54mm; border-bottom:1px dotted #111; white-space:nowrap; }
+      .date-value { direction:rtl; unicode-bidi:isolate; display:inline-flex; align-items:center; justify-content:space-between; gap:1mm; min-width:54mm;
+      border-bottom:1px dotted #111;
+      white-space:nowrap; }
       .date-value > span { display:inline-block; direction:rtl; unicode-bidi:isolate; }
       .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 6mm; margin:1mm 0 3mm; padding:3.5mm; border:1.5px solid #111; border-top:2.5px solid #000; background:#fcfcfc; color:#000; font-weight:700; }
       .identity b,.date-line b { color:#000; font-weight:900; }
@@ -593,26 +605,21 @@ export default function TraineeFinancialDataTab() {
       font-weight:800; }
       .exam-section { margin:1.5mm 0 2mm; border:1.5px solid #111; padding:2.5mm; background:#fff; }
       .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 3mm; }
-      .exam-choice { display:flex; align-items:center; gap:2mm; min-height:11mm; border:1px solid #555; padding:2mm 2.5mm; background:#fff; color:#000; font-weight:800; }
-      .exam-check { flex:0 0 auto; direction:ltr; min-width:11mm; font-size:20px; font-weight:900; letter-spacing:1.2px; text-align:center; white-space:nowrap; }
-      .amount-line { display:flex; flex-direction:column; align-items:flex-start; gap:3mm; margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
-      .deduction-amount { display:inline-block; max-width:100%; border:1px solid #111; padding:1.5mm 3mm; background:#fff; }
-      .salary-deduction { display:block; padding-top:1mm; }
-      .trainee-signature { margin:6mm 0 5mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:5mm 3mm;
-    color:#000; text-align:left; font-size:15px; font-weight:900; }
+      .exam-choice { display:grid; grid-template-columns:12mm minmax(0,1fr); align-items:center; gap:2mm; min-height:11mm; border:1px solid #555; padding:2mm 2.5mm; background:#fff; color:#000; font-weight:800; }
+      .exam-check { direction:ltr; font-size:18px; font-weight:900; text-align:center; white-space:nowrap; }
+      .exam-choice-copy { display:flex; min-width:0; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5mm 3mm; }
+      .exam-choice-copy > bdi { min-width:0; overflow-wrap:anywhere; }
+      .exam-choice-fee { flex:0 0 auto; white-space:nowrap; font-weight:900; }
+      .amount-line { display:flex; flex-direction:column; align-items:stretch; gap:2.5mm; margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
+      .deduction-amount { display:block; max-width:100%; border:1px solid #111; padding:1.5mm 3mm; background:#fff; text-align:center; }
+      .salary-deduction { display:block; margin:0; padding:0; text-align:center; }
+      .trainee-signature { margin:4mm 0; padding:5mm 3mm; border-top:1px solid #777; border-bottom:1px solid #777; color:#000; text-align:left; font-size:17px; font-weight:900; font-family:"Cairo",sans-serif; }
       .approval-block { margin-top:auto; padding-top:2mm; }
-      .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:1px solid #555; padding:3mm 2mm 3.5mm; background:#fff; color:#000; text-align:right; font-size:15px; line-height:1.7; }
-      .financial-approval-note b { display:block; margin-bottom:1.5mm; font-weight:900; }
-      .financial-approval-note span { display:block; font-weight:700; }
+      .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:2px solid #000; padding:3mm 2mm; background:#fff; color:#000; text-align:center; font-family:"Cairo",sans-serif; font-size:18px; font-weight:900; line-height:1.5; text-decoration-line:underline; }
+      .financial-approval-statement { margin:0; padding:2.5mm 2mm; border-bottom:1px solid #777; color:#000; text-align:center; font-weight:800; }
       .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:4mm; padding-top:4mm; border-top:1px solid #777; }
-      .financial-approval > div { 
-      display:flex;
-      min-height:22mm;
-      flex-direction:column; justify-content:space-between; 
-  text-align:center;
-  gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
+      .financial-approval > div { display:flex; min-height:22mm; flex-direction:column; justify-content:space-between; text-align:center; gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
       .financial-approval b { color:#000; font-size:14px; font-weight:900; }
-      .financial-approval span { color:#000; font-weight:700; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
@@ -1099,7 +1106,12 @@ export default function TraineeFinancialDataTab() {
       const total = visibleRows.reduce((sum, item) => sum + parseAmount(getDisplayValue(item.row, header)), 0);
       return `<td class="amount">${total.toLocaleString("en-US")}</td>`;
     }).join("");
-    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
+    const printColumnWidths = tableColumns.map(getTraineeColumnWidth);
+    const printColumnWidthTotal = printColumnWidths.reduce((sum, width) => sum + width, 0) || 1;
+    const printColumnGroup = printColumnWidths
+      .map((width) => `<col style="width:${(width / printColumnWidthTotal) * 100}%">`)
+      .join("");
+    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><colgroup>${printColumnGroup}</colgroup><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       h1 { text-align:center; font-size:19px; margin:3mm 0 2.5mm; font-weight:900; }
       .rule-line { text-align:center; font-size:9px; font-weight:800; margin:2mm 0; }
@@ -1147,6 +1159,18 @@ export default function TraineeFinancialDataTab() {
       .report-date { margin-top:4mm; text-align:left; font-size:9px; }
 
       /* أولوية أعلى من القواعد العامة اللاحقة في browserPrintPreview؛ خاصة بهذا الجدول فقط. */
+      #paperContainer #tableContainer table.trainee-data-print-table {
+        width:100% !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        table-layout:fixed !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table th,
+      #paperContainer #tableContainer table.trainee-data-print-table td {
+        min-width:0 !important;
+        max-width:none !important;
+        overflow-wrap:anywhere !important;
+      }
       #paperContainer #tableContainer table.trainee-data-print-table th,
       #paperContainer #tableContainer table.trainee-data-print-table td {
         border:1px solid #000 !important;
@@ -1727,10 +1751,16 @@ export default function TraineeFinancialDataTab() {
         style={{ maxHeight: "calc(100dvh - 205px)" }}
       >
         <table
-          className="trainee-data-table w-max min-w-full table-auto border-collapse text-center text-sm text-black"
+          className="trainee-data-table w-max min-w-full table-fixed border-collapse text-center text-sm text-black"
           dir="rtl"
-          style={{ width: "max-content", minWidth: "100%", tableLayout: "auto" }}
+          style={{ width: "max-content", minWidth: "100%", tableLayout: "fixed" }}
         >
+          <colgroup>
+            {tableColumns.map((header) => (
+              <col key={header} style={{ width: getTraineeColumnWidth(header) }} />
+            ))}
+            <col style={{ width: TRAINEE_ACTIONS_COLUMN_WIDTH }} />
+          </colgroup>
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {visibleMetaHeaders.map((header) => (

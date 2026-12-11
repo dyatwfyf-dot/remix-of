@@ -466,3 +466,37 @@
     top: 42px !important;
   }
 }
+
+/* مقاسات الأعمدة تأتي من colgroup حتى لا تتسع أو تضيق بحسب محتوى كل صف. */
+.mizan-trainee-financial-tab .trainee-data-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.mizan-trainee-financial-tab .trainee-data-table {
+  table-layout: fixed !important;
+  width: max-content !important;
+  min-width: 100% !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table th,
+.mizan-trainee-financial-tab .trainee-data-table td {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: hidden;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell-long,
+.mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody td input,
+.mizan-trainee-financial-tab .trainee-data-table tbody td select {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody td:last-child {
+  overflow: visible;
+}

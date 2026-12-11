@@ -1958,6 +1958,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
         }));
         const isReportsTabTable = table?.id === 'reports-table';
+        const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
         );
@@ -2035,7 +2036,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
-          contentTable.style.setProperty('table-layout', 'auto', 'important');
+          contentTable.style.setProperty('table-layout', isTraineeDataTable ? 'fixed' : 'auto', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         }
 
