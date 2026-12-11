@@ -1301,6 +1301,13 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; color:#fff !important; border-color:#3d2b67 !important; }
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; border-color:#683317 !important; }
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:4px double #17212b !important; border-inline-start:0 !important; box-shadow:inset -2px 0 0 #17212b !important; }
+      /* توحيد لون حدود التقرير بالكامل، مع إبقاء ألوان الخلفيات الخاصة بالمجموعات. */
+      #paperContainer #tableContainer table.trainee-data-print-table th,
+      #paperContainer #tableContainer table.trainee-data-print-table td,
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+        border-color:#000 !important;
+        box-shadow:inset -2px 0 0 #000 !important;
+      }
       /* ألوان الحالة الأكاديمية تتغلب على ألوان خلفيات أعمدة الرسوم حتى يتلون الصف كله. */
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fecaca !important; }
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef08a !important; }
