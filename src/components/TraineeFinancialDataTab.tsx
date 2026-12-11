@@ -1694,7 +1694,7 @@ export default function TraineeFinancialDataTab() {
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {visibleMetaHeaders.map((header) => (
-                <th key={header} rowSpan={2} className="min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white">
+                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
@@ -1721,27 +1721,27 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {visibleFeeGroups.map((group) => (
-                <th key={group.title} colSpan={group.columns.length} className={`fee-category-group ${group.className} fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white`}>
+                <th key={group.title} colSpan={group.columns.length} className={`table-header-cell fee-category-group ${group.className} fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white`}>
                   {group.title}
                 </th>
               ))}
               {visibleSummaryHeaders.length > 0 && (
-                <th colSpan={visibleSummaryHeaders.length} className="fee-category-group fee-group-summary fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
+                <th colSpan={visibleSummaryHeaders.length} className="table-header-cell fee-category-group fee-group-summary fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
                   ملخص السداد والإجماليات
                 </th>
               )}
               {visibleCustomColumns.length > 0 && (
-                <th colSpan={visibleCustomColumns.length} className="fee-category-group fee-group-custom fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
+                <th colSpan={visibleCustomColumns.length} className="table-header-cell fee-category-group fee-group-custom fee-group-start border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
                   حقول إضافية
                 </th>
               )}
-              <th rowSpan={2} className="min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white">
+              <th rowSpan={2} className="table-header-cell min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white">
                 إجراءات
               </th>
             </tr>
             <tr className="trainee-data-subheader-row">
               {visibleFeeGroups.flatMap((group) => group.columns.map((column, index) => ({ ...column, groupClassName: group.className, groupStart: index === 0 }))).map((column) => (
-                <th key={column.header} className={`fee-subcolumn ${column.groupClassName}-sub ${column.groupStart ? "fee-group-start" : ""} min-w-[92px] max-w-[170px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900`}>
+                <th key={column.header} className={`table-header-cell fee-subcolumn ${column.groupClassName}-sub ${column.groupStart ? "fee-group-start" : ""} min-w-[92px] max-w-[170px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900 ${column.label.length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === column.header ? { key: column.header, desc: !current.desc } : { key: column.header, desc: false })}
@@ -1754,7 +1754,7 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {visibleSummaryHeaders.map((header, index) => (
-                <th key={header} className={`fee-subcolumn fee-group-summary-sub ${index === 0 ? "fee-group-start" : ""} min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900`}>
+                <th key={header} className={`table-header-cell fee-subcolumn fee-group-summary-sub ${index === 0 ? "fee-group-start" : ""} min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900 ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
@@ -1767,7 +1767,7 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {visibleCustomColumns.map((header, index) => (
-                <th key={header} className={`fee-subcolumn fee-group-custom-sub ${index === 0 ? "fee-group-start" : ""} min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900`}>
+                <th key={header} className={`table-header-cell fee-subcolumn fee-group-custom-sub ${index === 0 ? "fee-group-start" : ""} min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900 ${header.length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
@@ -1801,7 +1801,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "whitespace-normal break-words [overflow-wrap:break-word]" : "[overflow-wrap:anywhere]"} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:anywhere]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "break-words [overflow-wrap:break-word]" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
@@ -1852,7 +1852,7 @@ export default function TraineeFinancialDataTab() {
                         </div>
                       );
                     })() : header === HEADERS[2] ? (
-                      <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5">
+                      <span className="trainee-name-content inline-flex max-w-full flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap">
                         <span>{formatValue(getDisplayValue(row, header), header)}</span>
                         {(() => {
                           const audit = nameAuditByName.get(normalize(row[HEADERS[2]]));
