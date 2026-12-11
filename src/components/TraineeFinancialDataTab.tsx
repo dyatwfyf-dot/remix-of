@@ -542,8 +542,8 @@ export default function TraineeFinancialDataTab() {
       )
       .join("");
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
-      <h1>قرار وتفويض صريح بالخصم من المرتب</h1>
-      <div class="date-line"><b>التاريخ:</b><bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi></div>
+      <h1>إقرار وتفويض صريح بالخصم من المرتب</h1>
+      <div class="date-line"><b>التاريخ:</b><bdi class="latin-date" dir="ltr">..... / ..... / .......م</bdi></div>
       <section class="identity">
         <div class="identity-name"><b>أنا الدكتور/ة:</b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
         <div><b>التخصص الطبي:</b> ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
@@ -554,8 +554,10 @@ export default function TraineeFinancialDataTab() {
       <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ <bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi>، وهي عبارة عن رسم:</p>
       <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
       <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
-      <p class="amount-line">[ ................... ريال يمني ] من مستحقاتي/مرتبي لشهر: ( .......... 20....م ) دفعة واحدة لصالح حساب المجلس.</p>
-      <div class="trainee-signature">توقيع المتدرب المقر بما فيه: ........................</div>
+      <p class="amount-line">[ ............................ ريال يمني ] 
+                             من مستحقاتي/مرتبي لشهر: ( .............. ......م )دفعة
+            واحدة لصالح حساب المجلس.</p>
+      <div class="trainee-signature">توقيع المتدرب: ........................</div>
       <section class="financial-approval">
         <div><b>امين الصندوق :</b><span>........................................</span></div>
         <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
@@ -581,7 +583,7 @@ export default function TraineeFinancialDataTab() {
       .exam-choice { display:flex; align-items:center; gap:2mm; min-height:11mm; border:1px solid #555; padding:2mm 2.5mm; background:#fff; color:#000; font-weight:800; }
       .exam-check { flex:0 0 auto; direction:ltr; min-width:11mm; font-size:20px; font-weight:900; letter-spacing:1.2px; text-align:center; white-space:nowrap; }
       .amount-line { margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
-      .trainee-signature { margin:3mm 0 2mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:2.5mm; background:#fafafa; color:#000; text-align:center; font-size:13px; font-weight:900; }
+      .trainee-signature { margin:10mm 0 10mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:10.5mm; background:#fafafa; color:#000; text-align:center; font-size:13px; font-weight:900; }
       .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:auto; padding-top:5mm; border-top:2px solid #111; }
       .financial-approval > div { display:flex; min-height:24mm; flex-direction:column; justify-content:space-between; gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
       .financial-approval b { color:#000; font-size:12px; font-weight:900; }
