@@ -1428,7 +1428,7 @@ export default function TraineeFinancialDataTab() {
               </p>
             </div>
           </div>
-          <div className="flex w-full flex-nowrap items-stretch gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+          <div className="trainee-actions-grid grid w-full grid-cols-3 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={addRow}
@@ -1865,7 +1865,7 @@ export default function TraineeFinancialDataTab() {
                   </td>
                   );
                 })}
-                <td className="min-w-[420px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
+                <td className="min-w-[240px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
                   <button
                     type="button"
                     title="تحرير الصف"
