@@ -128,6 +128,8 @@ const normalizeDescription = (value: unknown) =>
     .replace(/[إأآ]/g, "ا")
     .replace(/\s+/g, " ");
 const normalizeBatchKey = (value: unknown) => normalizeAcademicStatus(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "").replace(/\s+/g, "");
+const traineeFinancialKey = (name: unknown, batch: unknown) =>
+  `${normalizeTraineeName(name)}\u0000${normalizeBatchKey(batch) || "__missing__"}`;
 const displayColumnHeader = (header: string) => ({
   "موعد الكتابي الأول": "حالة الكتابي الأول",
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
@@ -513,7 +515,9 @@ export default function TraineeFinancialDataTab() {
 
   const accountCardRows = useMemo(() => {
     if (!cardTrainee) return [];
-    const key = normalizeTraineeName(cardTrainee[HEADERS[2]]);
+    const key = traineeFinancialKey(cardTrainee[HEADERS[2]], cardTrainee[HEADERS[3]]);
+    const nameKey = normalizeTraineeName(cardTrainee[HEADERS[2]]);
+    const sameNameCount = (records || []).filter((record) => normalizeTraineeName(record[HEADERS[2]]) === nameKey).length;
     return (hafiza || [])
       .filter((item) => {
         const amount = parseAmount(item.notifyAmount);
@@ -522,7 +526,8 @@ export default function TraineeFinancialDataTab() {
           isRegistrationFeeDescription(description) ||
           /(امتحان|اختبار)/.test(normalizeDescription(description));
         return (
-          normalizeTraineeName(item.name) === key &&
+          (traineeFinancialKey(item.name, item.batch) === key ||
+            (!normalizeBatchKey(item.batch) && sameNameCount === 1 && normalizeTraineeName(item.name) === nameKey)) &&
           Boolean(normalize(item.hafizaNo)) &&
           Boolean(normalize(item.notifyNo)) &&
           amount > 0 &&
@@ -532,7 +537,7 @@ export default function TraineeFinancialDataTab() {
       .sort((a, b) =>
         String(a.notifyDate || a.date || "").localeCompare(String(b.notifyDate || b.date || "")),
       );
-  }, [cardTrainee, hafiza]);
+  }, [cardTrainee, hafiza, records]);
 
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
     const value = (key: string) => normalize(trainee[key]);
@@ -860,19 +865,28 @@ export default function TraineeFinancialDataTab() {
 
   const feePaymentSummaryByTrainee = useMemo(() => {
     const summaries = new Map<string, { registrationPaid: number; firstWrittenPaid: number; finalWrittenPaid: number; clinicalPaid: number; examsPaid: number }>();
+    const keysByName = new Map<string, string[]>();
 
-    // Create one accumulator per normalized trainee name.
+    // Create one accumulator per normalized trainee name and batch.
     (records || []).forEach((record) => {
-      const key = normalizeTraineeName(record[HEADERS[2]]);
-      if (key && !summaries.has(key)) {
+      const nameKey = normalizeTraineeName(record[HEADERS[2]]);
+      if (!nameKey) return;
+      const key = traineeFinancialKey(nameKey, record[HEADERS[3]]);
+      if (!summaries.has(key)) {
         summaries.set(key, { registrationPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0, examsPaid: 0 });
+        keysByName.set(nameKey, [...(keysByName.get(nameKey) || []), key]);
       }
     });
 
     // Index eligible receipts in one pass instead of filtering all receipts for every trainee.
     (hafiza || []).forEach((item) => {
-      const key = normalizeTraineeName(item.name);
-      const summary = summaries.get(key);
+      const nameKey = normalizeTraineeName(item.name);
+      if (!nameKey) return;
+      const key = traineeFinancialKey(nameKey, item.batch);
+      const nameKeys = keysByName.get(nameKey) || [];
+      const uniqueNameKey = nameKeys.length === 1 ? nameKeys[0] : undefined;
+      const summary = summaries.get(key) ||
+        (!normalizeBatchKey(item.batch) && uniqueNameKey ? summaries.get(uniqueNameKey) : undefined);
       if (!summary) return;
 
       const amount = parseAmount(item.notifyAmount);
@@ -918,7 +932,7 @@ export default function TraineeFinancialDataTab() {
     const status = (due: number, amountPaid: number) =>
       due <= 0 ? "غير مستحق" : amountPaid <= 0 ? "غير مسدد" : amountPaid < due ? "مسدد جزئياً" : "مسدد";
     (records || []).forEach((row) => {
-      const paid = feePaymentSummaryByTrainee.get(normalizeTraineeName(row[HEADERS[2]])) || {
+      const paid = feePaymentSummaryByTrainee.get(traineeFinancialKey(row[HEADERS[2]], row[HEADERS[3]])) || {
         registrationPaid: 0,
         firstWrittenPaid: 0,
         finalWrittenPaid: 0,
