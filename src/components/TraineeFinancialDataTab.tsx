@@ -543,13 +543,13 @@ export default function TraineeFinancialDataTab() {
       .join("");
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
       <h1>قرار وتفويض صريح بالخصم من المرتب</h1>
-      <div class="date-line"><span>التاريخ:</span><bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi></div>
+      <div class="date-line"><b>التاريخ:</b><bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi></div>
       <section class="identity">
-        <div class="identity-name">أنا الدكتور/ة: ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
-        <div>التخصص الطبي: ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
-        <div>المساق: ${escapeHtml(course || "....................")}</div>
-        <div>الدفعة التدريبية: ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
-        <div>المستوى: ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
+        <div class="identity-name"><b>أنا الدكتور/ة:</b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
+        <div><b>التخصص الطبي:</b> ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
+        <div><b>المساق:</b> ${escapeHtml(course || "....................")}</div>
+        <div><b>الدفعة التدريبية:</b> ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
+        <div><b>المستوى:</b> ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
       </section>
       <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ <bdi class="latin-date" dir="ltr">..... / ..... / 20....م</bdi>، وهي عبارة عن رسم:</p>
       <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
@@ -563,25 +563,29 @@ export default function TraineeFinancialDataTab() {
     </main></div>`;
     const contentCss = `
       * { box-sizing:border-box; }
-      .report-letterhead-block { margin-bottom:4mm!important; }
-      .authorization-sheet { direction:rtl; display:flex; min-height:268mm; flex-direction:column; border:2.5px double #111; padding:4mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .report-letterhead-block { margin-bottom:5mm!important; }
+      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:268mm; flex-direction:column; border:3px double #000; padding:5mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .authorization-sheet::before { position:absolute; content:""; inset:2mm; border:0.6px solid #777; pointer-events:none; }
+      .authorization-sheet > * { position:relative; }
       .authorization { direction:rtl; display:flex; min-height:238mm; flex:1; flex-direction:column; color:#000; font-size:12px; line-height:1.65; }
-      .authorization h1 { margin:1mm 0 2mm; padding-bottom:2mm; border-bottom:2px solid #111; color:#000; text-align:center; font-size:20px; font-weight:900; }
-      .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 2mm; font-weight:800; }
-      .latin-date { direction:ltr; unicode-bidi:isolate; display:inline-block; text-align:left; white-space:nowrap; }
-      .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 5mm; margin:1mm 0 3mm; padding:3mm; border:1.5px solid #111; font-weight:700; }
-      .identity-name { grid-column:1 / -1; padding-bottom:1.5mm; border-bottom:1px solid #aaa; font-weight:900; }
-      .declaration,.authorization-text { margin:1mm 0; border-right:2px solid #111; padding:2mm 3mm; background:#fafafa; text-align:justify; font-weight:700; }
-      .exam-section { margin:1mm 0 2mm; border:1px solid #111; padding:2mm; }
-      .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 3mm; }
-      .exam-choice { display:flex; align-items:center; gap:2mm; min-height:10mm; border:1px solid #aaa; padding:1.5mm 2mm; font-weight:800; }
-      .exam-check { flex:0 0 auto; direction:ltr; font-size:17px; font-weight:900; letter-spacing:1px; white-space:nowrap; }
-      .amount-line { margin:1mm 0 2mm; padding:1.5mm; border:1px solid #111; font-weight:800; }
-      .trainee-signature { margin:2mm 0 4mm; text-align:center; font-weight:900; }
-      .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:8mm; margin-top:auto; padding-top:6mm; }
-      .financial-approval > div { display:flex; min-height:22mm; flex-direction:column; justify-content:space-between; gap:5mm; border:1px solid #111; padding:2mm; }
-      .financial-approval b { color:#000; font-weight:900; }
-      .financial-approval span { font-weight:700; }
+      .authorization h1 { margin:1mm 0 3mm; padding:0 0 3mm; border-bottom:3px double #000; color:#000; text-align:center; font-size:21px; font-weight:900; letter-spacing:.1px; }
+      .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #777; color:#000; font-weight:900; }
+      .latin-date { direction:ltr; unicode-bidi:isolate; display:inline-block; min-width:54mm; border-bottom:1px dotted #111; text-align:left; white-space:nowrap; }
+      .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm 5mm; margin:1mm 0 3mm; padding:3mm; border:1.5px solid #111; border-top:2.5px solid #000; background:#fcfcfc; color:#000; font-weight:700; }
+      .identity b,.date-line b { color:#000; font-weight:900; }
+      .identity > div:not(.identity-name) { padding-bottom:1mm; border-bottom:1px dotted #aaa; }
+      .identity-name { grid-column:1 / -1; padding-bottom:2mm; border-bottom:1px solid #777; font-weight:900; }
+      .declaration,.authorization-text { margin:1.5mm 0; border:1px solid #aaa; border-right:2.5px solid #000; padding:2.5mm 3mm; background:#fafafa; color:#000; text-align:justify; font-weight:800; }
+      .exam-section { margin:1.5mm 0 2mm; border:1.5px solid #111; padding:2.5mm; background:#fff; }
+      .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 3mm; }
+      .exam-choice { display:flex; align-items:center; gap:2mm; min-height:11mm; border:1px solid #555; padding:2mm 2.5mm; background:#fff; color:#000; font-weight:800; }
+      .exam-check { flex:0 0 auto; direction:ltr; min-width:11mm; font-size:20px; font-weight:900; letter-spacing:1.2px; text-align:center; white-space:nowrap; }
+      .amount-line { margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
+      .trainee-signature { margin:3mm 0 2mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:2.5mm; background:#fafafa; color:#000; text-align:center; font-size:13px; font-weight:900; }
+      .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:auto; padding-top:5mm; border-top:2px solid #111; }
+      .financial-approval > div { display:flex; min-height:24mm; flex-direction:column; justify-content:space-between; gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
+      .financial-approval b { color:#000; font-size:12px; font-weight:900; }
+      .financial-approval span { color:#000; font-weight:700; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
