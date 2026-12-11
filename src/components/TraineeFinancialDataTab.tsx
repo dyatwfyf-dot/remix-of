@@ -1302,9 +1302,8 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; border-color:#683317 !important; }
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:4px double #17212b !important; border-inline-start:0 !important; box-shadow:inset -2px 0 0 #17212b !important; }
       /* توحيد لون حدود التقرير بالكامل، مع إبقاء ألوان الخلفيات الخاصة بالمجموعات. */
-      #paperContainer #tableContainer table.trainee-data-print-table th,
-      #paperContainer #tableContainer table.trainee-data-print-table td,
-      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+      #paperContainer #tableContainer table.trainee-data-print-table th:not(.fee-group-start),
+      #paperContainer #tableContainer table.trainee-data-print-table td:not(.fee-group-start) {
         border-color:#000 !important;
         box-shadow:inset -2px 0 0 #000 !important;
       }
