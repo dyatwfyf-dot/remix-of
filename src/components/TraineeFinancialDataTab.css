@@ -366,7 +366,10 @@
   left: auto !important;
   inset-inline-end: 0 !important;
   z-index: 36 !important;
-  background: linear-gradient(180deg,#0f766e 0%,#0d9488 100%) !important;
+  min-width: 150px !important;
+  max-width: 230px !important;
+  background: linear-gradient(180deg,#fde68a 0%,#f59e0b 38%,#92400e 100%) !important;
+  border-color: #78350f !important;
   color: #fff !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td:nth-child(2) {
@@ -374,7 +377,10 @@
   right: 0 !important;
   left: auto !important;
   inset-inline-end: 0 !important;
-  z-index: 25 !important;
-  background: #e0f2fe !important;
-  box-shadow: -4px 0 8px rgba(15,23,42,.12) !important;
+  z-index: 12 !important;
+  min-width: 150px !important;
+  max-width: 230px !important;
+  background: linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
+  box-shadow: -4px 0 7px rgba(15,23,42,.10) !important;
+  font-weight: 800 !important;
 }
