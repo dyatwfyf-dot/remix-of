@@ -532,34 +532,40 @@ export default function TraineeFinancialDataTab() {
     <span>/</span>
     <span>       م</span></bdi>`;
     const examChoices = [
-      "(      ) امتحان كتابي أول Part 1      (30,000 ريال)",
-      "(       ) امتحان كتابي نهائي    (30,000 ريال)",
-      "(       ) امتحان سريري وشفوي OSCE     (30,000 ريال)",
- "(       ) إعادة امتحان مادة    (15,000 ريال)",
+ "(     ) امتحان كتابي أول Part 1&nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(    ) امتحان كتابي نهائي    &nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(       ) امتحان سريري وشفوي  OSCE &nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(       ) إعادة امتحان مادة   &nbsp;&nbsp;&nbsp;&nbsp;(15,000 ريال)",
     ]
       .map(
         (label) =>
-          `<div class="exam-choice"><span class="exam-check">(     )</span><span>${escapeHtml(label.slice(5))}</span></div>`,
+          `<div class="exam-choice">
+<span class="exam-check">
+(             )</span>
+<span>${escapeHtml(label.slice(5))}</span></div>`,
       )
       .join("");
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
       <h1>إقرار وتفويض بالخصم من المرتب</h1>
       <section class="identity">
-        <div class="identity-name"><b>أنـا الدكتـــور/ة:</b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
+        <div class="identity-name"><b>أنـا الدكتـــور/ة:/
+        </b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
         <div><b>التخصـص الطبـي:</b> ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
         <div><b>المسـاق:</b> ${escapeHtml(course || "....................")}</div>
         <div><b>الدفعـة التدريبية:</b> ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
-   <div><b> الدراسي المستـوى:</b> ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
+   <div><b>المستـوى الدراسي:|</b> ${escapeHtml(value(HEADERS[4]) || ".................")}</div>
       </section>
 <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ${datePlaceholder}، وهي عبارة عن رسم:</p>
       <section class="exam-section"><div class="exam-grid">${examChoices}</div></section>
       <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
-  <span class="deduction-amount"> (............... ريال يمني);&nbsp;&nbsp;&nbsp;&nbsp;
-      من مستحقاتي/مرتبي لشهر: ( ....................)
+  <span class="deduction-amount"> (..................... ريال يمني)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+      من مستحقاتي/مرتبي لشهر: ( ........................)
       دفعة واحدة لصالح حساب المجلس.
     </span>
     </p>
-      <div class="trainee-signature">توقيع المتدرب: ........................</div>
+<div class="trainee-signature">توقيع المتدرب: .......................................
+</div>
       <section class="approval-block">
         <div class="financial-approval-note">
     <b>اعتماد وتوثيق الإدارة المالية (قسم الحسابات)</b>
@@ -603,9 +609,17 @@ export default function TraineeFinancialDataTab() {
       .amount-line { display:flex; flex-direction:column; align-items:flex-start; gap:3mm; margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
       .deduction-amount { display:inline-block; max-width:100%; border:1px solid #111; padding:1.5mm 3mm; background:#fff; }
       .salary-deduction { display:block; padding-top:1mm; }
-      .trainee-signature { margin:6mm 0 5mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:5mm 3mm;
-    color:#000; text-align:left; font-size:15px; font-weight:900; }
-      .approval-block { margin-top:auto; padding-top:2mm; }
+      .trainee-signature { margin:6mm 0 5mm;
+     padding:10mm 10mm;
+    color:#000; 
+    text-align:left; 
+  font-size:17px;
+font-weight:900; 
+font-family:"Cairo";
+      }
+      .approval-block {
+margin-top:15px; 
+padding-top:2mm; }
       .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:1px solid #555; 
       padding:3mm 2mm 3.5mm; background:#fff; color:#000;
       text-align:center; 
@@ -628,7 +642,7 @@ export default function TraineeFinancialDataTab() {
       font-weight:900; }
  .financial-approval-note { 
         font-family:"Cairo";
-  font-size:20px; 
+  font-size: 18px; 
   text-decoration-line: underline;
   text-align:center; 
       color:#000; 
