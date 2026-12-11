@@ -568,10 +568,10 @@ export default function TraineeFinancialDataTab() {
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:5mm!important; }
-      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:268mm; flex-direction:column; border:3px double #000; padding:5mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:5mm; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
       .authorization-sheet::before { position:absolute; content:""; inset:2mm; border:0.6px solid #777; pointer-events:none; }
       .authorization-sheet > * { position:relative; }
-      .authorization { direction:rtl; display:flex; min-height:238mm; flex:1; flex-direction:column; color:#000; font-size:12px; line-height:1.65; }
+      .authorization { direction:rtl; display:flex; min-height:0; flex:1; flex-direction:column; color:#000; font-size:12px; line-height:1.65; }
       .authorization h1 { margin:1mm 0 3mm; padding:0 0 3mm; border-bottom:3px double #000; color:#000; text-align:center; font-size:21px; font-weight:900; letter-spacing:.1px; }
       .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #777; color:#000; font-weight:900; }
       .latin-date { direction:ltr; unicode-bidi:isolate; display:inline-block; min-width:54mm; border-bottom:1px dotted #111; text-align:left; white-space:nowrap; }
@@ -593,7 +593,7 @@ export default function TraineeFinancialDataTab() {
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-        .authorization-sheet, .authorization, .identity, .exam-section, .trainee-signature, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
+        .identity, .exam-section, .trainee-signature, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
       }
     `;
     const opened = openBrowserPrintPreview({

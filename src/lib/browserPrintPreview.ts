@@ -1563,6 +1563,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   <script>
     (function() {
       const fitToContent = ${fitToContent ? "true" : "false"};
+      const configuredBottomMarginMm = ${options.defaultBottomMarginMm !== undefined ? JSON.stringify(Math.max(0, options.defaultBottomMarginMm)) : "null"};
       if (fitToContent) document.body.classList.add('fit-content-mode');
       const shouldPreparePdfExport = ${options.preparePdfExport ? "true" : "false"};
       const selOrientation = document.getElementById('selOrientation');
@@ -1614,6 +1615,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .reports-trainee-fee-cards span { font-size: calc(var(--print-cell-font-size, 16px) * 0.8125) !important; }',
           '#paperContainer #tableContainer .reports-trainee-fee-cards strong { font-size: calc(var(--print-cell-font-size, 16px) * 1.0625) !important; }',
           '#paperContainer #tableContainer :is(table.trainee-data-print-table, table.fa-preview-table, table.minutes-table, table.revenue-main-table, table.reports-data-table, table.reports-fee-status-table, table.expenses-fit-table) *, #paperContainer #tableContainer :is(.revenue-report-heading, .reports-print-heading, .reports-trainee-fee-cards, .fa-report-heading, .fa-official-minutes, .minutes-header, .expenses-print-title, #expenses-report) * { color: #000000 !important; }',
+          '#paperContainer .authorization-sheet { min-height: var(--print-page-content-height, 281mm) !important; font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
+          '#paperContainer .authorization-sheet .authorization, #paperContainer .authorization-sheet .authorization :is(.date-line, .identity, .declaration, .authorization-text, .exam-choice, .amount-line, .trainee-signature, .financial-approval) { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
+          '#paperContainer .authorization-sheet .authorization h1 { font-family: var(--print-header-font-family) !important; font-size: calc(var(--print-header-font-size, 14px) * 1.35) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
+          '#paperContainer .authorization-sheet .authorization :is(.date-line b, .identity b, .financial-approval b) { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer .authorization-sheet .exam-check { font-family: var(--print-data-font-family) !important; font-size: calc(var(--print-cell-font-size, 14px) * 1.4) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer .authorization-sheet .identity, #paperContainer .authorization-sheet .exam-section, #paperContainer .authorization-sheet .amount-line, #paperContainer .authorization-sheet .trainee-signature, #paperContainer .authorization-sheet .financial-approval > div { padding: var(--print-form-padding, 8px) !important; }',
+          '#paperContainer .authorization-sheet .identity { gap: var(--print-form-row-gap, 3px) var(--print-form-column-gap, 10px) !important; }',
+          '#paperContainer .authorization-sheet .exam-grid { gap: var(--print-form-row-gap, 3px) var(--print-form-column-gap, 10px) !important; }',
+          '#paperContainer .authorization-sheet .exam-choice { padding: var(--print-form-gap, 4px) var(--print-form-padding, 8px) !important; }',
+          '#paperContainer .authorization-sheet :is(.letterhead-title-ar, .letterhead-title-en, .letterhead-bismillah) { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
+          '#paperContainer .authorization-sheet :is(.letterhead-sub-ar, .letterhead-branch-ar, .letterhead-sub-en, .letterhead-branch-en) { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '@media print {',
           '  html, body { margin: 0 !important; padding: 0 !important; }',
           '  .sheet-viewport { margin: 0 !important; padding: 0 !important; }',
@@ -1932,7 +1944,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.setProperty('--print-page-margin', margin);
         paperContainer.style.setProperty('max-width', 'none', 'important');
         const heights = pageSize === 'A3' ? [420, 297] : pageSize === 'Letter' ? [279.4, 215.9] : [297, 210];
-        paperContainer.style.minHeight = heights[orientation === 'portrait' ? 0 : 1] + 'mm';
+        const pageHeightMm = heights[orientation === 'portrait' ? 0 : 1];
+        const topMarginMm = Math.max(0, parseFloat(margin) || 0);
+        const bottomMarginMm = configuredBottomMarginMm === null ? Math.max(6, topMarginMm) : configuredBottomMarginMm;
+        paperContainer.style.minHeight = pageHeightMm + 'mm';
+        paperContainer.style.setProperty('--print-page-content-height', Math.max(40, pageHeightMm - topMarginMm - bottomMarginMm) + 'mm');
         paperContainer.style.height = '';
         paperContainer.style.transform = 'none';
 
@@ -1960,10 +1976,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const scaledHorizontalPadding = horizontalPadding * scale;
         const scaledVerticalPadding = 3 * scale;
         const scaledHeaderVerticalPadding = 4 * scale;
+        const scaledFormPadding = 8 * scale;
+        const scaledFormGap = 4 * scale;
         paperContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         paperContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         paperContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
         paperContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
+        paperContainer.style.setProperty('--print-form-padding', scaledFormPadding + 'px');
+        paperContainer.style.setProperty('--print-form-gap', scaledFormGap + 'px');
+        paperContainer.style.setProperty('--print-form-row-gap', (3 * scale) + 'px');
+        paperContainer.style.setProperty('--print-form-column-gap', (10 * scale) + 'px');
         tableContainer.style.setProperty('--print-cell-font-size', scaledFontSize + 'px');
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
