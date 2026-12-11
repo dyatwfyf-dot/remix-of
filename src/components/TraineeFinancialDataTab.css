@@ -341,3 +341,20 @@
   overflow-wrap: normal !important;
   word-break: keep-all !important;
 }
+
+/* يظل عنوان الاسم مثبتًا رأسيًا فقط؛ ويتحرك العمود مع الجدول عند التمرير الأفقي. */
+.mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th:nth-child(2) {
+  right: auto !important;
+  left: auto !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: auto !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody td:nth-child(2) {
+  position: static !important;
+  right: auto !important;
+  left: auto !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: auto !important;
+  z-index: auto !important;
+  box-shadow: none !important;
+}
