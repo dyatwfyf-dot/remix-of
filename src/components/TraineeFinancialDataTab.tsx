@@ -587,47 +587,46 @@ export default function TraineeFinancialDataTab() {
     </main></div>`;
     const contentCss = `
       * { box-sizing:border-box; }
-      .report-letterhead-block { margin-bottom:5mm!important; }
-      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:3px double #000; padding:6mm 7mm; color:#000; 
-      font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
+      .report-letterhead-block { margin-bottom:4mm!important; }
+      .authorization-sheet { position:relative; direction:rtl; display:flex; min-height:var(--print-page-content-height,281mm); flex-direction:column; border:1.5px solid #17324d; padding:5mm 6mm; color:#0f172a;
+      background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
       }
-      .authorization-sheet::before { position:absolute; content:""; inset:2mm; border:0.6px solid #777; pointer-events:none; }
+      .authorization-sheet::before { position:absolute; content:""; inset:2.5mm; border:0.5px solid #c39a4a; pointer-events:none; }
       .authorization-sheet > * { position:relative; }
-      .authorization { direction:rtl; display:flex; min-height:0; flex:1; flex-direction:column; color:#000; font-size:15px; line-height:1.7; }
-      .authorization h1 { margin:1mm 0 4mm; padding:0 0 3mm; border-bottom:3px double #000; color:#000; text-align:center; font-size:22px; font-weight:900; letter-spacing:.1px; }
-      .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #777; color:#000; font-weight:900; }
+      .authorization { direction:rtl; display:flex; min-height:0; flex:1; flex-direction:column; color:#0f172a; font-size:14px; line-height:1.6; }
+      .authorization h1 { margin:1mm 0 4mm; padding:2.5mm 3mm 3mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-size:21px; font-weight:900; letter-spacing:.1px; }
+      .date-line { display:flex; direction:rtl; justify-content:space-between; align-items:center; margin:0 0 3mm; padding:1mm 0 2mm; border-bottom:1px solid #b7c5d3; color:#17324d; font-weight:900; }
       .date-value { direction:rtl; unicode-bidi:isolate; display:inline-flex; align-items:center; justify-content:space-between; gap:1mm; min-width:54mm;
       border-bottom:1px dotted #111;
       white-space:nowrap; }
       .date-value > span { display:inline-block; direction:rtl; unicode-bidi:isolate; }
-      .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 6mm; margin:1mm 0 3mm; padding:3.5mm; border:1.5px solid #111; border-top:2.5px solid #000; background:#fcfcfc; color:#000; font-weight:700; }
-      .identity b,.date-line b { color:#000; font-weight:900; }
-      .identity > div:not(.identity-name) { padding-bottom:1mm; border-bottom:1px dotted #aaa; }
-      .identity-name { grid-column:1 / -1; padding-bottom:2mm; border-bottom:1px solid #777; font-weight:900; }
-      .declaration,.authorization-text { margin:2mm 0; border:1px solid #aaa; border-right:2.5px solid #000; padding:2.5mm 3mm; background:#fafafa;
-      color:#000; 
-      text-align:justify; 
-      font-weight:800; }
-      .exam-section { margin:1.5mm 0 2mm; border:1.5px solid #111; padding:2.5mm; background:#fff; }
-      .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5mm 3mm; }
-      .exam-choice { display:grid; grid-template-columns:12mm minmax(0,1fr); align-items:center; gap:2mm; min-height:11mm; border:1px solid #555; padding:2mm 2.5mm; background:#fff; color:#000; font-weight:800; }
-      .exam-check { direction:ltr; font-size:18px; font-weight:900; text-align:center; white-space:nowrap; }
+      .identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.2mm 5mm; margin:1mm 0 3mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #17324d; background:#f7fafc; color:#0f172a; font-weight:700; }
+      .identity b,.date-line b { color:#17324d; font-weight:900; }
+      .identity > div:not(.identity-name) { padding:1mm 1mm; border-bottom:1px dotted #aebdca; }
+      .identity-name { grid-column:1 / -1; padding:1.5mm 1mm 2mm; border-bottom:1px solid #c39a4a; font-weight:900; }
+      .declaration,.authorization-text { margin:2mm 0; border:1px solid #c8d4de; border-right:3px solid #17324d; padding:2.5mm 3mm; background:#f8fafc;
+      color:#0f172a; text-align:justify; font-weight:800; }
+      .exam-section { margin:1.5mm 0 2mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; padding:2.5mm; background:#fff; }
+      .exam-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.2mm 3mm; }
+      .exam-choice { display:grid; grid-template-columns:10mm minmax(0,1fr); align-items:center; gap:2mm; min-height:11mm; border:1px solid #b7c5d3; padding:2mm 2.5mm; background:#fbfdff; color:#0f172a; font-weight:800; }
+      .exam-check { direction:ltr; color:#17324d; font-size:18px; font-weight:900; text-align:center; white-space:nowrap; }
       .exam-choice-copy { display:flex; min-width:0; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5mm 3mm; }
       .exam-choice-copy > bdi { min-width:0; overflow-wrap:anywhere; }
       .exam-choice-fee { flex:0 0 auto; white-space:nowrap; font-weight:900; }
-      .amount-line { display:flex; flex-direction:column; align-items:stretch; gap:2.5mm; margin:1.5mm 0 2mm; border:1.5px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; font-weight:900; }
-      .deduction-amount { display:block; max-width:100%; border:1px solid #111; padding:1.5mm 3mm; background:#fff; text-align:center; }
+      .amount-line { display:flex; flex-direction:column; align-items:stretch; gap:2.5mm; margin:1.5mm 0 2mm; border:1px solid #8ea6ba; border-right:3px solid #17324d; padding:2.5mm 3mm; background:#f1f6fa; color:#0f172a; font-weight:900; }
+      .deduction-amount { display:block; max-width:100%; border:1px solid #c39a4a; padding:1.5mm 3mm; background:#fff; text-align:center; }
       .salary-deduction { display:block; margin:0; padding:0; text-align:center; }
-      .trainee-signature { margin:4mm 0; padding:5mm 3mm; border-top:1px solid #777; border-bottom:1px solid #777; color:#000; text-align:left; font-size:17px; font-weight:900; font-family:"Cairo",sans-serif; }
+      .trainee-signature { margin:4mm 0; padding:4mm 3mm; border-top:1px solid #b7c5d3; border-bottom:1px solid #b7c5d3; color:#17324d; text-align:left; font-size:16px; font-weight:900; font-family:"Cairo",sans-serif; }
       .approval-block { margin-top:auto; padding-top:2mm; }
-      .financial-approval-note { margin:0; border-top:3px double #000; border-bottom:2px solid #000; padding:3mm 2mm; background:#fff; color:#000; text-align:center; font-family:"Cairo",sans-serif; font-size:18px; font-weight:900; line-height:1.5; text-decoration-line:underline; }
-      .financial-approval-statement { margin:0; padding:2.5mm 2mm; border-bottom:1px solid #777; color:#000; text-align:center; font-weight:800; }
-      .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:4mm; padding-top:4mm; border-top:1px solid #777; }
-      .financial-approval > div { display:flex; min-height:22mm; flex-direction:column; justify-content:space-between; text-align:center; gap:5mm; border:1.2px solid #111; border-top:2px solid #000; padding:3mm; background:#fff; }
-      .financial-approval b { color:#000; font-size:14px; font-weight:900; }
+      .financial-approval-note { margin:0; border-top:3px double #17324d; border-bottom:2px solid #17324d; padding:2.5mm 2mm; background:#17324d; color:#fff; text-align:center; font-family:"Cairo",sans-serif; font-size:17px; font-weight:900; line-height:1.5; }
+      .financial-approval-statement { margin:0; padding:2.5mm 2mm; border:1px solid #c8d4de; border-top:0; background:#f1f6fa; color:#17324d; text-align:center; font-weight:800; }
+      .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:5mm; margin-top:4mm; padding-top:4mm; border-top:1px solid #b7c5d3; }
+      .financial-approval > div { display:flex; min-height:24mm; flex-direction:column; justify-content:space-between; text-align:center; gap:5mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; padding:3mm; background:#fff; }
+      .financial-approval b { color:#17324d; font-size:14px; font-weight:900; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+        .authorization-sheet { min-height:281mm; }
         .identity, .exam-section, .trainee-signature, .approval-block, .financial-approval-note, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
       }
     `;

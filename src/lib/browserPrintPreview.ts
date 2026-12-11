@@ -1640,6 +1640,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-family: "Cairo", sans-serif !important; font-size: 7px !important; line-height: 1.25 !important; padding: 1mm .6mm !important; font-weight: 800 !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important; border: 1px solid #000 !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-size: 7px !important; padding: 1mm .6mm !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table tbody td { color: #111 !important; }',
+          '#paperContainer .authorization-sheet .authorization h1 { font-size: 21px !important; line-height: 1.5 !important; color: #17324d !important; border-top: 3px double #17324d !important; border-bottom: 3px double #17324d !important; }',
+          '#paperContainer .authorization-sheet .financial-approval-note { font-size: 17px !important; line-height: 1.5 !important; color: #fff !important; background: #17324d !important; border-top-color: #17324d !important; border-bottom-color: #17324d !important; }',
+          '#paperContainer .authorization-sheet .financial-approval-statement { color: #17324d !important; background: #f1f6fa !important; }',
         ].join('\\n');
         document.head.appendChild(liveSettingsStyle);
       }
