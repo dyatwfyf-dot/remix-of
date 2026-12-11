@@ -434,11 +434,6 @@ export default function TraineeFinancialDataTab() {
 
     return audits;
   }, [records, hafiza]);
-  const nameAuditWarningCount = (records || []).filter((record) => {
-    const name = normalize(record[HEADERS[2]]);
-    return Boolean(name && nameAuditByName.get(name)?.status !== "exact");
-  }).length;
-
   // مزامنة متدربي الدفعة السادسة من جدول أقساط 2026 إلى قاعدة بيانات المتدربين.
   // تتم الإضافة/استكمال الحقول الناقصة فقط، دون تعديل سجلات الأقساط أو بيانات المتدرب الأخرى.
   useEffect(() => {
@@ -1601,9 +1596,6 @@ export default function TraineeFinancialDataTab() {
             })}
           </div>
         </div>
-        <p className="mt-2 text-[11px] font-semibold leading-5 text-slate-600">
-          تُحدّث تواريخ القيد والأقساط السنوية ومواعيد الامتحانات التقديرية تلقائياً عند تغيير التاريخ. مواعيد الامتحانات تقديرية وفق تسلسل المستويات الحالي، أما إثبات السداد الفعلي فيبقى من «حوافظ التوريد» فقط.
-        </p>
       </section>
 
       {editingIndex !== null && (
@@ -1680,21 +1672,9 @@ export default function TraineeFinancialDataTab() {
         </section>
       )}
 
-      <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">
-        <span>ألوان الحالة الأكاديمية:</span>
-        <span className="rounded px-2 py-1 bg-red-200">منسحب</span>
-        <span className="rounded px-2 py-1 bg-yellow-200">مفصول</span>
-        <span className="rounded px-2 py-1 bg-green-200">متخرج / متخرجة</span>
-        <span className="rounded px-2 py-1 bg-orange-200">موقوف</span>
-        <span className="rounded px-2 py-1 bg-sky-100">مؤجل</span>
-        <span className="rounded px-2 py-1 bg-emerald-50">مستمر / منتظم</span>
-        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1 text-amber-900" title="يظهر التنبيه عند اختلاف الاسم أو المسافات أو عدم العثور على الاسم في حوافظ التوريد">
-          <AlertTriangle className="h-3.5 w-3.5" /> تدقيق الاسم: {nameAuditWarningCount}
-        </span>
-      </div>
       <div
         className="trainee-data-table-wrap overflow-auto rounded-xl border border-slate-400 bg-white shadow-sm"
-        style={{ maxHeight: "calc(100dvh - 280px)" }}
+        style={{ maxHeight: "calc(100dvh - 205px)" }}
       >
         <table
           className="trainee-data-table w-max min-w-full table-auto border-collapse text-center text-sm text-black"
