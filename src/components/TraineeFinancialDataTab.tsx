@@ -1801,7 +1801,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:anywhere]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "break-words [overflow-wrap:break-word]" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:anywhere]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "break-words [overflow-wrap:break-word]" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select

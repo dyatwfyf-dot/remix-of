@@ -21,8 +21,8 @@
   max-width: 150px !important;
   white-space: normal !important;
   overflow-wrap: anywhere !important;
-  background: linear-gradient(180deg,#fde68a 0%,#f59e0b 42%,#92400e 100%) !important;
-  border-color: #92400e !important;
+  background: linear-gradient(180deg,#0f766e 0%,#0d9488 100%) !important;
+  border-color: #0f766e !important;
   color: #fff !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr:nth-child(even) td { background:#f0f9ff; }
@@ -39,11 +39,12 @@
   width: auto !important;
   min-width: 60px !important;
   max-width: 150px !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  background: linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
-  box-shadow: -4px 0 8px rgba(15,23,42,.12);
-  font-weight: 900 !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  background: #e0f2fe !important;
+  box-shadow: none;
+  color: #000 !important;
+  font-weight: 600 !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr>td:nth-child(1) { min-width:48px; white-space:nowrap; }
 .mizan-trainee-financial-tab .trainee-data-table tfoot {
