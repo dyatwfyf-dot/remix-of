@@ -567,7 +567,7 @@ export default function TraineeFinancialDataTab() {
     const contentCss = `
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:4mm!important; }
-      .authorization { direction:rtl; display:flex; min-height:250mm; flex-direction:column; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:12px; line-height:1.7; }
+      .authorization { direction:rtl; display:flex; min-height:238mm; flex-direction:column; color:#000; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:12px; line-height:1.7; }
       .form-kicker { text-align:center; color:#000; font-size:10px; font-weight:900; }
       .authorization h1 { margin:1mm 0 3mm; text-align:center; color:#000; font-size:20px; font-weight:900; }
       .form-meta { display:flex; justify-content:space-between; gap:8mm; padding:2mm 3mm; border:1.5px solid #111; font-weight:800; }
@@ -590,7 +590,11 @@ export default function TraineeFinancialDataTab() {
       .sign-off { display:grid; grid-template-columns:1fr 1fr; gap:8mm; margin-top:4mm; text-align:center; }
       .sign-off > div { display:flex; min-height:20mm; flex-direction:column; justify-content:space-between; gap:8mm; padding:2mm; border:1px solid #111; }
       .sign-off span { font-size:10px; font-weight:700; }
-      @media print { @page { size:A4 portrait; margin:9mm; } .authorization, .authorization * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+      @media print {
+        @page { size:A4 portrait; margin:8mm; }
+        .authorization, .authorization * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+        .authorization, .identity, .exam-section, .trainee-signature, .financial-approval, .sign-off { break-inside:avoid; page-break-inside:avoid; }
+      }
     `;
     const opened = openBrowserPrintPreview({
       title: `تفويض مالي - ${escapeHtml(value(HEADERS[2]))}`,
@@ -598,7 +602,7 @@ export default function TraineeFinancialDataTab() {
       contentCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 9,
+      defaultMarginMm: 8,
     });
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
