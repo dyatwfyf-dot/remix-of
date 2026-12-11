@@ -1106,22 +1106,13 @@ export default function TraineeFinancialDataTab() {
       const total = visibleRows.reduce((sum, item) => sum + parseAmount(getDisplayValue(item.row, header)), 0);
       return `<td class="amount">${total.toLocaleString("en-US")}</td>`;
     }).join("");
-    const printColumnWidths = tableColumns.map(getTraineeColumnWidth);
-    const printColumnWidthTotal = printColumnWidths.reduce((sum, width) => sum + width, 0) || 1;
-    const printColumnGroup = printColumnWidths
-      .map((width) => `<col style="width:${(width / printColumnWidthTotal) * 100}%">`)
-      .join("");
-    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><colgroup>${printColumnGroup}</colgroup><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
+    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
-      h1 { text-align:center; font-size:19px; margin:3mm 0 2.5mm; font-weight:900; }
-      .rule-line { text-align:center; font-size:9px; font-weight:800; margin:2mm 0; }
-      .record-count { text-align:right; font-size:9px; font-weight:800; margin:2mm 0; }
-      table { width:100%; border-collapse:collapse; table-layout:auto; direction:rtl; font-size:9px; }
-      th,td { border:1px solid #000 !important; padding:1.35mm .9mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.35; font-family:"Cairo",sans-serif; font-weight:800; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-      thead { display:table-header-group !important; }
-      tfoot { display:table-footer-group !important; }
-      thead th { font-size:9px; line-height:1.3; }
-      thead tr:nth-child(2) th { font-size:8.5px; }
+      h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
+      .rule-line { text-align:center; font-size:8px; font-weight:800; margin:2mm 0; }
+      .record-count { text-align:right; font-size:8px; font-weight:800; margin:2mm 0; }
+      table { width:100%; border-collapse:collapse; table-layout:auto; direction:rtl; font-size:7px; }
+      th,td { border:1px solid #000 !important; padding:1mm .6mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.25; font-family:"Cairo",sans-serif; font-weight:800; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
       /* اتجاه الجدول RTL: حد المجموعة الفاصل يقع على الحافة اليمنى لأول عمود منها. */
       .trainee-data-print-table .fee-group-start { border-right:4px double #17212b !important; border-inline-start:0 !important; }
       thead tr:first-child th { background:linear-gradient(180deg,#246b8d 0%,#104968 100%) !important; color:#fff !important; font-weight:900; }
@@ -1156,21 +1147,9 @@ export default function TraineeFinancialDataTab() {
       tfoot td { background:linear-gradient(180deg,#bfdbfe 0%,#60a5fa 48%,#1d4ed8 100%) !important; color:#fff !important; font-weight:900; border-color:#1e40af !important; }
       .total-label { text-align:right; }
       .amount { direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; }
-      .report-date { margin-top:4mm; text-align:left; font-size:9px; }
+      .report-date { margin-top:4mm; text-align:left; font-size:8px; }
 
       /* أولوية أعلى من القواعد العامة اللاحقة في browserPrintPreview؛ خاصة بهذا الجدول فقط. */
-      #paperContainer #tableContainer table.trainee-data-print-table {
-        width:100% !important;
-        min-width:0 !important;
-        max-width:100% !important;
-        table-layout:fixed !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table th,
-      #paperContainer #tableContainer table.trainee-data-print-table td {
-        min-width:0 !important;
-        max-width:none !important;
-        overflow-wrap:anywhere !important;
-      }
       #paperContainer #tableContainer table.trainee-data-print-table th,
       #paperContainer #tableContainer table.trainee-data-print-table td {
         border:1px solid #000 !important;
@@ -1330,53 +1309,7 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
 
-      /* قواعد نهائية خاصة بتقرير بيانات المتدربين لتوحيد المعاينة والطباعة وPDF. */
-      #paperContainer #tableContainer table.trainee-data-print-table,
-      .preview-report-content table.trainee-data-print-table {
-        width:100% !important;
-        min-width:0 !important;
-        max-width:100% !important;
-        table-layout:auto !important;
-        border-collapse:collapse !important;
-        font-size:9px !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table th,
-      #paperContainer #tableContainer table.trainee-data-print-table td,
-      .preview-report-content table.trainee-data-print-table th,
-      .preview-report-content table.trainee-data-print-table td {
-        padding:1.35mm .9mm !important;
-        line-height:1.35 !important;
-        vertical-align:middle !important;
-        text-align:center !important;
-        white-space:normal !important;
-        overflow-wrap:anywhere !important;
-        word-break:normal !important;
-        font-size:9px !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table thead,
-      .preview-report-content table.trainee-data-print-table thead {
-        display:table-header-group !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table tfoot,
-      .preview-report-content table.trainee-data-print-table tfoot {
-        display:table-footer-group !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th,
-      .preview-report-content table.trainee-data-print-table thead tr:nth-child(2) th {
-        font-size:8.5px !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table .amount,
-      .preview-report-content table.trainee-data-print-table .amount {
-        white-space:nowrap !important;
-        overflow-wrap:normal !important;
-        word-break:keep-all !important;
-      }
-      #paperContainer #tableContainer table.trainee-data-print-table tr,
-      .preview-report-content table.trainee-data-print-table tr {
-        break-inside:avoid !important;
-        page-break-inside:avoid !important;
-      }
-      @media print { @page { size:A3 landscape; margin:8mm; } }
+      @media print { @page { size:A3 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
