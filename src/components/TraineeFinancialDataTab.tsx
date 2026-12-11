@@ -1425,32 +1425,71 @@ export default function TraineeFinancialDataTab() {
               </p>
             </div>
           </div>
-          <div className="grid w-full grid-cols-3 gap-1.5 sm:gap-2">
-            <button type="button" onClick={addRow} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <Plus className="h-4 w-4 shrink-0" /><span>إضافة صف</span>
+          <div className="flex w-full flex-nowrap items-stretch gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+            <button
+              type="button"
+              onClick={addRow}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>إضافة صف</span>
             </button>
-            <button type="button" onClick={addColumn} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <Plus className="h-4 w-4 shrink-0" /><span>إضافة عمود</span>
+            <button
+              type="button"
+              onClick={addColumn}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>إضافة عمود</span>
             </button>
             {hiddenColumns.length > 0 && (
-              <button type="button" onClick={restoreHiddenColumns} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-                <RotateCcw className="h-4 w-4 shrink-0" /><span>استعادة الأعمدة ({hiddenColumns.length})</span>
+              <button
+                type="button"
+                onClick={restoreHiddenColumns}
+                className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              >
+                <RotateCcw className="h-4 w-4 shrink-0" />
+                <span>استعادة الأعمدة ({hiddenColumns.length})</span>
               </button>
             )}
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <Upload className="h-4 w-4 shrink-0" /><span>استيراد Excel</span>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <Upload className="h-4 w-4 shrink-0" />
+              <span>استيراد Excel</span>
             </button>
-            <button type="button" onClick={exportExcel} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <Download className="h-4 w-4 shrink-0" /><span>تصدير Excel</span>
+            <button
+              type="button"
+              onClick={exportExcel}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <Download className="h-4 w-4 shrink-0" />
+              <span>تصدير Excel</span>
             </button>
-            <button type="button" onClick={printTraineeDataTable} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <Printer className="h-4 w-4 shrink-0" /><span>طباعة الجدول</span>
+            <button
+              type="button"
+              onClick={printTraineeDataTable}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <Printer className="h-4 w-4 shrink-0" />
+              <span>طباعة الجدول</span>
             </button>
-            <button type="button" onClick={() => {
-              setExamScheduleYear(availableExamYears.includes(new Date().getFullYear()) ? new Date().getFullYear() : (availableExamYears[0] ?? new Date().getFullYear()));
-              setShowExamScheduleReport(true);
-            }} className="flex min-w-0 min-h-[58px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-1.5 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5">
-              <CalendarDays className="h-4 w-4 shrink-0" /><span>كشف مواعيد الامتحانات</span>
+            <button
+              type="button"
+              onClick={() => {
+                setExamScheduleYear(
+                  availableExamYears.includes(new Date().getFullYear())
+                    ? new Date().getFullYear()
+                    : (availableExamYears[0] ?? new Date().getFullYear()),
+                );
+                setShowExamScheduleReport(true);
+              }}
+              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <CalendarDays className="h-4 w-4 shrink-0" />
+              <span>كشف مواعيد الامتحانات</span>
             </button>
             <input
               ref={fileInputRef}
@@ -1823,7 +1862,7 @@ export default function TraineeFinancialDataTab() {
                   </td>
                   );
                 })}
-                <td className="min-w-[170px] border border-slate-300 bg-white px-1 py-1 text-black">
+                <td className="min-w-[420px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
                   <button
                     type="button"
                     title="تحرير الصف"
@@ -1852,7 +1891,7 @@ export default function TraineeFinancialDataTab() {
                     type="button"
                     title="طباعة إقرار وتفويض بالخصم من المرتب"
                     onClick={() => printFinancialAuthorization(row)}
-                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#17324d] px-2 py-1.5 font-extrabold text-white"
+                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#17324d] px-2 py-1.5 font-extrabold !text-white"
                   >
                     <Printer className="h-4 w-4" /> تفويض مالي
                   </button>
