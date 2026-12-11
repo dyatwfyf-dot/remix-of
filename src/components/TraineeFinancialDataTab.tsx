@@ -532,10 +532,10 @@ export default function TraineeFinancialDataTab() {
     <span>/</span>
     <span>       م</span></bdi>`;
     const examChoices = [
- "(     ) امتحان كتابي أول Part 1&nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
- "(    ) امتحان كتابي نهائي    &nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
- "(       ) امتحان سريري وشفوي  OSCE &nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
- "(       ) إعادة امتحان مادة   &nbsp;&nbsp;&nbsp;&nbsp;(15,000 ريال)",
+ "(     ) امتحان كتابي أول Part 1;&nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(    ) امتحان كتابي نهائي    ;&nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(       ) امتحان سريري وشفوي  OSCE ;&nbsp;&nbsp;&nbsp;&nbsp;(30,000 ريال)",
+ "(       ) إعادة امتحان مادة  ;&nbsp;&nbsp;&nbsp;&nbsp;(15,000 ريال)",
     ]
       .map(
         (label) =>
@@ -615,7 +615,7 @@ export default function TraineeFinancialDataTab() {
     text-align:left; 
   font-size:17px;
 font-weight:900; 
-font-family:"Cairo";
+font-family:Cairo;
       }
       .approval-block {
 margin-top:15px; 
