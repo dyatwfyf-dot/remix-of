@@ -14,7 +14,6 @@ import {
   Trash2,
   Upload,
   X,
-  WalletCards,
 } from "lucide-react";
 import { toast } from "sonner";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
@@ -1878,14 +1877,6 @@ export default function TraineeFinancialDataTab() {
                     className="mx-0.5 rounded bg-rose-100 p-1.5 text-rose-800"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    title="عرض بطاقة حساب المتدرب"
-                    onClick={() => setCardTrainee(row)}
-                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-sky-100 px-2 py-1.5 text-sky-900"
-                  >
-                    <WalletCards className="h-4 w-4" /> بطاقة حساب متدرب
                   </button>
                   <button
                     type="button"
