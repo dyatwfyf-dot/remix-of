@@ -542,7 +542,7 @@ export default function TraineeFinancialDataTab() {
       .join("");
     const body = `${reportLetterheadHtml()}<main class="authorization" dir="rtl">
       <h1>قرار وتفويض صريح بالخصم من المرتب</h1>
-      <div class="date-line">التاريخ: ..... / ..... / 2026م</div>
+      <div class="date-line">التاريخ: ..... / ..... / 20....م</div>
       <section class="identity">
         <div>أنا الدكتور/ة: ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
         <div>التخصص الطبي: ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
@@ -550,10 +550,10 @@ export default function TraineeFinancialDataTab() {
         <div>الدفعة التدريبية: ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
         <div>المستوى:${escapeHtml(value(HEADERS[4]) || ".................")}</div>
       </section>
-      <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ..... / ..... / 2026م، وهي عبارة عن رسم:</p>
+      <p class="declaration">أقر بأني اطلعت على الرسوم المستحقة عليّ للامتحان المقرر انعقاده بتاريخ ..... / ..... / 20....م، وهي عبارة عن رسم:</p>
       <section class="exam-section">${examChoices}</section>
       <p class="authorization-text">ونظراً لعدم توفر الرسوم نقداً وقت السداد، فإنني أُفوّض الإدارة المالية بالفرع وهيئة المستشفى تفويضاً كاملاً وغير مشروط بخصم مبلغ وقدره:</p>
-      <p class="amount-line">[ ................... ريال يمني ] من مستحقاتي/مرتبي لشهر: ( .......... 2026م ) دفعة واحدة لصالح حساب المجلس.</p>
+      <p class="amount-line">[ ................... ريال يمني ] من مستحقاتي/مرتبي لشهر: ( .......... 20....م ) دفعة واحدة لصالح حساب المجلس.</p>
       <div class="trainee-signature">توقيع المتدرب المقر بما فيه: ........................</div>
       <div class="signature-divider">----------------------------------------------------------------------------</div>
       <section class="financial-approval">
