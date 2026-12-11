@@ -441,3 +441,28 @@
     font-size: 12px !important;
   }
 }
+
+/* تثبيت صفوف رؤوس الأعمدة داخل مساحة التمرير الرأسي للجدول. */
+.mizan-trainee-financial-tab .trainee-data-table-wrap {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 32 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
+  position: sticky !important;
+  top: 46px !important;
+  z-index: 30 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th:nth-child(2) {
+  z-index: 36 !important;
+}
+@media (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
+    top: 42px !important;
+  }
+}
