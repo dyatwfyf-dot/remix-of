@@ -1424,8 +1424,9 @@ export default function TraineeFinancialDataTab() {
       .report-summary span { color:#53677a; font-size:10px; font-weight:800; }
       .report-summary strong { color:#17324d; font-size:15px; font-weight:900; }
       .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #b8c7d5; padding:2.2mm 1.2mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
-      .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#17324d; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table { border:1px solid #000 !important; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
+      .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { text-align:right; font-weight:900; }
       .exam-schedule-table td.serial { width:7mm; color:#68798a; }
@@ -1451,8 +1452,9 @@ export default function TraineeFinancialDataTab() {
         #tableContainer .report-summary span { color:#53677a!important; }
         #tableContainer .report-summary strong { color:#17324d!important; }
         #tableContainer table.exam-schedule-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #b8c7d5!important; padding:2.2mm 1.2mm!important; white-space:normal!important; overflow-wrap:break-word!important; }
-        #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#17324d!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table { border:1px solid #000!important; }
+        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:2.2mm 1.2mm!important; white-space:normal!important; overflow-wrap:break-word!important; }
+        #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:right!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
