@@ -566,6 +566,10 @@ export default function TraineeFinancialDataTab() {
     </span>
     </p>
       <div class="trainee-signature">توقيع المتدرب: ........................</div>
+      <div class="financial-approval-note">
+        <b>اعتماد وتوثيق الإدارة المالية (قسم الحسابات):</b>
+        <span>تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</span>
+      </div>
       <section class="financial-approval">
         <div><b>امين الصندوق :</b><span>........................................</span></div>
         <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
@@ -599,6 +603,9 @@ export default function TraineeFinancialDataTab() {
       .salary-deduction { display:block; padding-top:1mm; }
       .trainee-signature { margin:10mm 0 10mm; border-top:1px solid #777; border-bottom:1px solid #777; padding:10.5mm;
     color:#000; text-align:left; font-size:17px; font-weight:1000; }
+      .financial-approval-note { margin:0 0 4mm; border:1.2px solid #111; border-right:3px solid #000; padding:2.5mm 3mm; background:#f7f7f7; color:#000; text-align:right; font-size:13px; line-height:1.7; }
+      .financial-approval-note b { display:block; margin-bottom:1mm; font-weight:900; }
+      .financial-approval-note span { display:block; font-weight:700; }
       .financial-approval { display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin-top:auto; padding-top:5mm; border-top:2px solid #111; }
       .financial-approval > div { 
       display:flex;
@@ -611,7 +618,7 @@ export default function TraineeFinancialDataTab() {
       @media print {
         @page { size:A4 portrait; margin:8mm; }
         .authorization-sheet, .authorization-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-        .identity, .exam-section, .trainee-signature, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
+        .identity, .exam-section, .trainee-signature, .financial-approval-note, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
       }
     `;
     const opened = openBrowserPrintPreview({

@@ -410,3 +410,34 @@
   overflow-wrap: anywhere !important;
   word-break: normal !important;
 }
+
+/* رفع وضوح نصوص جدول بيانات المتدربين على الشاشات الكبيرة والصغيرة. */
+.mizan-trainee-financial-tab .trainee-data-table tbody td {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody td input,
+.mizan-trainee-financial-tab .trainee-data-table tbody td select {
+  font-size: 16px !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th {
+  font-size: 16px !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
+  font-size: 14px !important;
+}
+@media (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-data-table tbody td {
+    font-size: 14px !important;
+  }
+  .mizan-trainee-financial-tab .trainee-data-table tbody td input,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td select {
+    font-size: 14px !important;
+  }
+  .mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th {
+    font-size: 14px !important;
+  }
+  .mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
+    font-size: 12px !important;
+  }
+}
