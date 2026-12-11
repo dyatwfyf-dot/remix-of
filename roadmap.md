@@ -1,5 +1,10 @@
 # Tasks
 
+## Trainee authorization and table layout
+- [ ] Correct financial authorization markup, exam options, spacing, and approval layout.
+- [ ] Stabilize trainee table column widths while preserving horizontal scrolling and sticky headers.
+- [ ] Verify the authorization preview and trainee table in the browser, then inspect the build.
+
 ## Excel import
 - [ ] Restore the November 4 Hafiza Excel parser, button messages, and worker limits in an isolated legacy path.
 - [ ] Add legacy Hafiza parser and append-behavior regression tests without weakening other tabs' coverage.
