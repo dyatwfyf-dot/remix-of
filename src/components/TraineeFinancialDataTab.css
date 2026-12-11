@@ -72,8 +72,7 @@
    min-width: 52px !important;
    max-width: 108px !important;
  }
- .mizan-trainee-financial-tab .trainee-data-table tbody td:nth-child(2) { top:auto!important; bottom:auto!important; }
- .mizan-trainee-financial-tab .trainee-data-table tbody td { padding:6px 5px!important; font-size:11px!important; }
+ .mizan-trainee-financial-tab .trainee-data-table tbody td { padding-block:0!important; font-size:11px!important; }
 }
 
 /* رؤوس جدول الرسوم على مستويين: فئة الرسم ثم الموعد والحالة والقيمة */
@@ -313,6 +312,7 @@
 /* تحتفظ الخلايا بعرض يتبع محتواها وتلتف النصوص الطويلة، باستثناء اسم المتدرب. */
 .mizan-trainee-financial-tab .trainee-data-table tbody td {
   height: auto !important;
+  padding-block: 0 !important;
   vertical-align: middle !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td:not(:last-child):not(:nth-child(2)) {
@@ -350,12 +350,31 @@
   inset-inline-start: auto !important;
   inset-inline-end: auto !important;
 }
-.mizan-trainee-financial-tab .trainee-data-table tbody td:nth-child(2) {
-  position: static !important;
-  right: auto !important;
+.mizan-trainee-financial-tab .trainee-data-table thead th,
+.mizan-trainee-financial-tab .trainee-data-table tfoot td {
+  padding-block: 0 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody tr {
+  height: auto !important;
+}
+
+/* تثبيت عنوان وعمود اسم المتدرب أفقيًا مثل جداول Excel أثناء التمرير. */
+.mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th:nth-child(2) {
+  position: sticky !important;
+  top: 0 !important;
+  right: 0 !important;
   left: auto !important;
-  inset-inline-start: auto !important;
-  inset-inline-end: auto !important;
-  z-index: auto !important;
-  box-shadow: none !important;
+  inset-inline-end: 0 !important;
+  z-index: 36 !important;
+  background: linear-gradient(180deg,#0f766e 0%,#0d9488 100%) !important;
+  color: #fff !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table tbody td:nth-child(2) {
+  position: sticky !important;
+  right: 0 !important;
+  left: auto !important;
+  inset-inline-end: 0 !important;
+  z-index: 25 !important;
+  background: #e0f2fe !important;
+  box-shadow: -4px 0 8px rgba(15,23,42,.12) !important;
 }
