@@ -307,6 +307,7 @@ export default function TraineeFinancialDataTab() {
   const batchStudyStartDates = useStore((state) => state.traineeBatchStudyStartDates || {});
   const setBatchStudyStartDates = useStore((state) => state.setTraineeBatchStudyStartDates);
   const hafiza = useStore((state) => state.hafiza);
+  const installments2025 = useStore((state) => state.installments2025);
   const installments2026 = useStore((state) => state.installments);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const columns = useMemo(() => [...VISIBLE_BASE_HEADERS, ...customColumns], [customColumns]);
@@ -678,21 +679,38 @@ export default function TraineeFinancialDataTab() {
     const traineeTitle = female ? "الدكتورة" : "الدكتور";
     const mentionedTrainee = female ? "للطبيبة المذكورة" : "للطبيب المذكور";
     const batch = value(HEADERS[3]);
-    const batchKey = normalizeBatchKey(batch);
+    const batchKey = normalizeBatchKey(batch) || "__missing__";
     const nameKey = normalizeTraineeName(name);
-    const matchingInstallments = (installments2026 || []).filter(
-      (item) => normalizeTraineeName(item.name) === nameKey,
+    const installmentYears = [
+      {
+        year: 2025,
+        rows: installments2025 || [],
+        months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"],
+      },
+      {
+        year: 2026,
+        rows: installments2026 || [],
+        months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"],
+      },
+    ];
+    const matchingInstallments = installmentYears.flatMap(({ rows }) => rows).filter(
+      (item) => normalizeTraineeName(item.name) === nameKey &&
+        (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
     );
-    const installment = matchingInstallments.find(
-      (item) => normalizeBatchKey(item.batch) === batchKey,
-    ) || (matchingInstallments.length === 1 ? matchingInstallments[0] : undefined);
-    const installmentPaid = installment
-      ? Object.values(installment.payments || {}).reduce((sum, amount) => sum + parseAmount(amount), 0)
-      : 0;
+    const installment = matchingInstallments[0];
+    const paidInstallmentEntries = installmentYears.flatMap(({ year, rows, months }) => rows
+      .filter((item) => normalizeTraineeName(item.name) === nameKey && (normalizeBatchKey(item.batch) || "__missing__") === batchKey)
+      .flatMap((item) => months.map((month, index) => ({ year, month, index, amount: parseAmount(item.payments?.[month]) })))
+      .filter((entry) => entry.amount > 0));
+    const lastPaidInstallment = paidInstallmentEntries.sort((a, b) => b.year - a.year || b.index - a.index)[0];
+    const installmentPaid = matchingInstallments.reduce(
+      (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
+      0,
+    );
     const hafizaPaid = (hafiza || [])
       .filter((item) => {
         const sameName = normalizeTraineeName(item.name) === nameKey;
-        const sameBatch = normalizeBatchKey(item.batch) === batchKey;
+        const sameBatch = (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
         const canUseNameOnly = !normalizeBatchKey(item.batch) && matchingInstallments.length <= 1;
         return sameName && (sameBatch || canUseNameOnly) && normalize(item.hafizaNo) && normalize(item.notifyNo);
       })
@@ -705,8 +723,10 @@ export default function TraineeFinancialDataTab() {
     const remaining = Math.max(0, totalDue - totalPaid);
     const studyYears = Math.max(1, parseAmount(trainee[STUDY_YEARS_HEADER]) || 2);
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
-    const startDate = value("بداية الدراسة", value("تاريخ بدء الانتظام الفعلي بالتدريب"));
-    const withdrawalDate = value("تاريخ تقديم طلب الانسحاب الفعلي", new Date().toLocaleDateString("ar-YE"));
+    const startDate = value("بداية الدراسة");
+    const withdrawalDate = lastPaidInstallment
+      ? (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month)
+      : "غير مسجل";
     const academicLevel = value(HEADERS[4]);
     const specialty = value(HEADERS[5]);
     const money = (amount: number) => amount.toLocaleString("en-US");
@@ -719,7 +739,7 @@ export default function TraineeFinancialDataTab() {
       ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل من المتدرب", "إجمالي المبالغ الموردة لحساب الفرع بموجب السندات والسجلات الرسمية", `(${money(totalPaid)})`],
     ];
     const rowsHtml = dueRows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
-    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2><p>الأخ الأستاذ ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة المحترم،،</p></header><p class="intro">تحية طيبة وبعد ،،،<br>تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>تاريخ تقديم طلب الانسحاب الفعلي:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyYears} سنة/سنوات دراسية — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.</p><p>2. <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً في المطالبة باسترداد المبالغ المسددة سابقاً وقدرها (${money(totalPaid)} ريال).</p><p>3. <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى من سداد أي رسوم امتحانية؛ إذ إن رسوم الامتحانات تُحصل حصراً عند التقديم الفعلي للاختبار.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمته وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
+    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2><div class="recipient-row"><span>الأخ الأستاذ ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،،</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>تاريخ تقديم طلب الانسحاب الفعلي:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyYears} سنة/سنوات دراسية — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.</p><p>2. <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً في المطالبة باسترداد المبالغ المسددة سابقاً وقدرها (${money(totalPaid)} ريال).</p><p>3. <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى من سداد أي رسوم امتحانية؛ إذ إن رسوم الامتحانات تُحصل حصراً عند التقديم الفعلي للاختبار.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمته وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
     const genderedBody = body
       .replace("بانسحابه من البرنامج التدريبي", `${withdrawalPhrase} من البرنامج التدريبي`)
       .replace("قضاها المتدرب مقيداً بالبرنامج", `${trainingPhrase} بالبرنامج`)
@@ -733,7 +753,10 @@ export default function TraineeFinancialDataTab() {
       .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:2mm; text-align:center; }
       .clearance-title h1 { margin:0; color:#17324d; font-size:15px; font-weight:900; }
       .clearance-title h2 { margin:1mm 0; color:#17324d; font-size:13px; font-weight:900; }
-      .clearance-title p { margin:1mm 0 0; text-align:right; font-weight:800; }
+      .recipient-row { display:flex; align-items:center; justify-content:space-between; gap:4mm; margin-top:2mm; padding:1.5mm 1mm 0; font-weight:900; }
+      .recipient-row span { text-align:right; }
+      .recipient-row b { margin-right:auto; text-align:left; white-space:nowrap; }
+      .greeting { margin:2mm 0 0; text-align:center; font-size:10px; font-weight:900; }
       .intro { margin:2mm 0; padding:2mm 2.5mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-weight:700; }
       .section { margin:1.5mm 0; break-inside:avoid; page-break-inside:avoid; }
       .section h3 { margin:0; padding:1.5mm 2mm; border-top:2px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:10px; font-weight:900; }
