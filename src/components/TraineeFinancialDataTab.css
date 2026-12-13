@@ -587,3 +587,54 @@
     font-size: 12px !important;
   }
 }
+
+/* أدوات التصفية والحذف طبقات مطلقة فلا تغيّر أبعاد رأس العمود أو عرضه. */
+.mizan-trainee-financial-tab .trainee-data-table thead th {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell > button:first-of-type {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: calc(100% - 18px) !important;
+  max-width: calc(100% - 18px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.15 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell > button[title^="إزالة العمود"],
+.mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell > button[title^="حذف العمود"] {
+  position: absolute !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 0 !important;
+  z-index: 5 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell > select[aria-label="تصفية جدول بيانات المتدربين حسب رقم الدفعة"] {
+  position: absolute !important;
+  inset-inline: 0 !important;
+  inset-block-end: 0 !important;
+  z-index: 4 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+}
