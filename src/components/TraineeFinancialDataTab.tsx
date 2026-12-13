@@ -681,6 +681,8 @@ export default function TraineeFinancialDataTab() {
     const batch = value(HEADERS[3]);
     const batchKey = normalizeBatchKey(batch) || "__missing__";
     const nameKey = normalizeTraineeName(name);
+    const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]
+      .includes(normalizeAcademicStatus(trainee["الحالة الأكاديمية"]));
     const installmentYears = [
       {
         year: 2025,
@@ -766,21 +768,37 @@ export default function TraineeFinancialDataTab() {
         ? "سنتان دراسيتان"
         : `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const registrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
+    const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
     const tuitionDue = firstBatch ? 0 : studyYears * 300000;
-    const examDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) ||
+    const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) ||
       ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
         .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
+    const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
+    const regularExamPaid = isWithdrawn
+      ? Math.min(feeSummary.examsPaid, scheduledExamDue)
+      : feeSummary.examsPaid;
+    const retakeExamPaid = isWithdrawn
+      ? Math.max(0, feeSummary.examsPaid - scheduledExamDue)
+      : 0;
+    const examDue = isWithdrawn ? feeSummary.examsPaid : scheduledExamDue;
     const totalDue = registrationDue + tuitionDue + examDue;
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
+    const money = (amount: number) => amount.toLocaleString("en-US");
     const tuitionNote = firstBatch
       ? "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة"
       : `مستحق لائحياً بمبلغ 300,000 ريال عن كل سنة دراسية (${studyDurationLabel})`;
-    const registrationNote = firstBatch
-      ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
-      : "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
-    const examNote = "رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى";
+    const registrationNote = isWithdrawn
+      ? "للمتدرب المنسحب: يُثبت المسدد فعلاً فقط، ولا تُسجل رسوم قيد غير مسددة"
+      : firstBatch
+        ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
+        : "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
+    const examNote = isWithdrawn
+      ? `المسدد من رسوم الامتحانات الأساسية: ${money(regularExamPaid)} ريال`
+      : `رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى — المسدد: ${money(feeSummary.examsPaid)}`;
+    const totalDueNote = isWithdrawn
+      ? "الأقساط المستحقة، ورسوم القيد والامتحانات المثبتة بسداد فعلي"
+      : "إجمالي الرسوم والأقساط المستحقة لائحياً";
     const tuitionRule = firstBatch
       ? "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة."
       : "1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل للمتدرب، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.";
@@ -789,7 +807,6 @@ export default function TraineeFinancialDataTab() {
       ? (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month)
       : "غير مسجل";
     const specialty = value(HEADERS[5]);
-    const money = (amount: number) => amount.toLocaleString("en-US");
     const tuitionBalance = tuitionDue - installmentPaid;
     const registrationBalance = registrationDue - feeSummary.registrationPaid;
     const examBalance = examDue - feeSummary.examsPaid;
@@ -799,8 +816,11 @@ export default function TraineeFinancialDataTab() {
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
-      { cells: ["6", "رسوم الامتحانات", `${examNote} — المسدد: ${money(feeSummary.examsPaid)}`], amount: feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -examDue },
-      { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", "إجمالي الرسوم والأقساط المستحقة لائحياً"], amount: totalDue },
+      { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -scheduledExamDue },
+      ...(isWithdrawn && retakeExamPaid > 0
+        ? [{ cells: ["7", "رسوم إعادة الامتحان", "الزيادة على إجمالي رسوم الامتحانات الأساسية؛ صُنفت رسوم إعادة امتحان وليست امتحاناً آخر"], amount: retakeExamPaid }]
+        : []),
+      { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
       { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات المتدرب`], amount: -totalPaid },
     ];
     const rowsHtml = financialRows.map(({ cells, amount }) => `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${amount < 0 ? "negative-amount" : ""}">${amount < 0 ? `(${money(Math.abs(amount))})` : money(amount)}</td></tr>`).join("");
