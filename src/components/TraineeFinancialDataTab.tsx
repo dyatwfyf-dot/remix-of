@@ -2237,7 +2237,7 @@ export default function TraineeFinancialDataTab() {
                         </div>
                       );
                     })() : header === HEADERS[2] ? (
-                      <span className="trainee-name-content inline-flex max-w-full flex-nowrap items-center justify-center gap-1.5 whitespace-nowrap">
+                      <span className="trainee-name-content">
                         <span>{formatValue(getDisplayValue(row, header), header)}</span>
                         {(() => {
                           const audit = nameAuditByName.get(normalize(row[HEADERS[2]]));
@@ -2254,7 +2254,7 @@ export default function TraineeFinancialDataTab() {
                             : `الاسم يحتاج مراجعة. الاسم الأقرب المسجل في الحوافظ: ${audit.candidate}`;
                           return (
                             <span
-                              className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-black leading-4 ${audit.status === "missing" ? "border-rose-300 bg-rose-100 text-rose-800" : "border-amber-300 bg-amber-100 text-amber-900"}`}
+                              className={`trainee-name-audit-badge inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-black leading-4 ${audit.status === "missing" ? "border-rose-300 bg-rose-100 text-rose-800" : "border-amber-300 bg-amber-100 text-amber-900"}`}
                               title={detail}
                               aria-label={detail}
                             >
