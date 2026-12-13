@@ -174,7 +174,7 @@ const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
 const TRAINEE_ACTIONS_COLUMN_WIDTH = 260;
 const getTraineeColumnWidth = (header: string): number => {
   if (header === HEADERS[0]) return 64;
-  if (header === HEADERS[2]) return 230;
+  if (header === HEADERS[2]) return 200;
   if (header === HEADERS[3]) return 140;
   if (header === HEADERS[4] || header === HEADERS[5]) return 140;
   if (header === "بداية الدراسة" || EXAM_DATE_HEADER_SET.has(header)) return 160;
