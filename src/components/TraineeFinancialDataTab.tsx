@@ -5,6 +5,7 @@ import {
   CalendarDays,
   Download,
   FileSpreadsheet,
+  FileCheck2,
   Pencil,
   Plus,
   Printer,
@@ -639,6 +640,94 @@ export default function TraineeFinancialDataTab() {
       defaultMarginMm: 8,
     });
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
+  };
+
+  const printClearanceStatement = (trainee: TraineeFinancialRecord) => {
+    const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
+    const name = value(HEADERS[2]);
+    const batch = value(HEADERS[3]);
+    const batchKey = normalizeBatchKey(batch);
+    const nameKey = normalizeTraineeName(name);
+    const matchingInstallments = (installments2026 || []).filter(
+      (item) => normalizeTraineeName(item.name) === nameKey,
+    );
+    const installment = matchingInstallments.find(
+      (item) => normalizeBatchKey(item.batch) === batchKey,
+    ) || (matchingInstallments.length === 1 ? matchingInstallments[0] : undefined);
+    const installmentPaid = installment
+      ? Object.values(installment.payments || {}).reduce((sum, amount) => sum + parseAmount(amount), 0)
+      : 0;
+    const hafizaPaid = (hafiza || [])
+      .filter((item) => {
+        const sameName = normalizeTraineeName(item.name) === nameKey;
+        const sameBatch = normalizeBatchKey(item.batch) === batchKey;
+        const canUseNameOnly = !normalizeBatchKey(item.batch) && matchingInstallments.length <= 1;
+        return sameName && (sameBatch || canUseNameOnly) && normalize(item.hafizaNo) && normalize(item.notifyNo);
+      })
+      .reduce((sum, item) => sum + parseAmount(item.notifyAmount || item.hafizaAmount), 0);
+    const registrationDue = isRegistrationFeeExemptBatch(batch) ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
+    const tuitionDue = parseAmount(trainee["الأقساط الدراسية المستحقة"]) || parseAmount(installment?.fees);
+    const examDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]);
+    const totalDue = parseAmount(trainee["إجمالي المستحق الكلي (ريال)"]) || registrationDue + tuitionDue + examDue;
+    const totalPaid = installmentPaid + hafizaPaid;
+    const remaining = Math.max(0, totalDue - totalPaid);
+    const studyYears = Math.max(1, parseAmount(trainee[STUDY_YEARS_HEADER]) || 2);
+    const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
+    const startDate = value("بداية الدراسة", value("تاريخ بدء الانتظام الفعلي بالتدريب"));
+    const withdrawalDate = value("تاريخ تقديم طلب الانسحاب الفعلي", new Date().toLocaleDateString("ar-YE"));
+    const academicLevel = value(HEADERS[4]);
+    const specialty = value(HEADERS[5]);
+    const money = (amount: number) => amount.toLocaleString("en-US");
+    const dueRows = [
+      ["1", `القسط الدراسي السنوي - السنة الأولى`, "مستحق لائحياً عن قيد وتدريب السنة الأولى بالكامل", money(annualTuition)],
+      ["2", `القسط الدراسي السنوي - السنة الثانية`, "مستحق لائحياً عن قيد وتدريب السنة الثانية بالكامل", money(annualTuition)],
+      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", "رسوم القيد المعتمدة لائحياً بالفرع عند الالتحاق", money(registrationDue)],
+      ["4", "رسوم الامتحانات (Part 1 والترفيعية)", examDue ? "تُحتسب بحسب الرسوم المسجلة في بيانات المتدرب" : "إعفاء تام لعدم التقدم أو خوض أي امتحان", examDue ? money(examDue) : "0 (معفى)"],
+      ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", "إجمالي الرسوم والأقساط المستحقة لائحياً", money(totalDue)],
+      ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل من المتدرب", "إجمالي المبالغ الموردة لحساب الفرع بموجب السندات والسجلات الرسمية", `(${money(totalPaid)})`],
+    ];
+    const rowsHtml = dueRows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
+    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب الطبيب المتدرب واحتساب المستحقات المالية النهائية</h2><p>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة المحترم،،</p></header><p class="intro">تحية طيبة وبعد ،،،<br>تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب الطبيب المتدرب الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية للطبيب المتدرب ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم الطبيب المتدرب:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>تاريخ تقديم طلب الانسحاب الفعلي:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyYears} سنة/سنوات دراسية — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.</p><p>2. <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً في المطالبة باسترداد المبالغ المسددة سابقاً وقدرها (${money(totalPaid)} ريال).</p><p>3. <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى من سداد أي رسوم امتحانية؛ إذ إن رسوم الامتحانات تُحصل حصراً عند التقديم الفعلي للاختبار.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف للطبيب المذكور إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمته وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
+    const contentCss = `
+      * { box-sizing:border-box; }
+      .clearance-sheet { min-height:var(--print-page-content-height,281mm); border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9px; line-height:1.35; }
+      .report-letterhead-block { margin-bottom:2mm!important; }
+      .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:2mm; text-align:center; }
+      .clearance-title h1 { margin:0; color:#17324d; font-size:15px; font-weight:900; }
+      .clearance-title h2 { margin:1mm 0; color:#17324d; font-size:13px; font-weight:900; }
+      .clearance-title p { margin:1mm 0 0; text-align:right; font-weight:800; }
+      .intro { margin:2mm 0; padding:2mm 2.5mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-weight:700; }
+      .section { margin:1.5mm 0; break-inside:avoid; page-break-inside:avoid; }
+      .section h3 { margin:0; padding:1.5mm 2mm; border-top:2px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:10px; font-weight:900; }
+      .details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }
+      .details div { display:flex; gap:1.5mm; padding:1.1mm 1.5mm; border-bottom:1px solid #c8d4de; }
+      .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
+      .details b { color:#17324d; white-space:nowrap; }
+      .details span { font-weight:800; }
+      .financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.5px; }
+      .financial-table th,.financial-table td { border:1px solid #334155; padding:1.1mm 1mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .financial-table th { background:#17324d; color:#fff; font-weight:900; }
+      .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:7%; }
+      .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:34%; }
+      .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:42%; }
+      .financial-table th:nth-child(4),.financial-table td:nth-child(4) { width:17%; }
+      .financial-table tbody tr:nth-child(even) { background:#f8fafc; }
+      .financial-table tfoot td { background:#d9f99d; color:#0f172a; font-size:10px; font-weight:900; }
+      .legal p,.recommendation p { margin:1.2mm 0; text-align:justify; font-weight:700; }
+      .recommendation p { padding:2mm; border:1px solid #8ea6ba; background:#f1f6fa; }
+      .closing { margin:2mm 0; text-align:center; font-weight:900; }
+      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin-top:2mm; padding-top:2mm; border-top:1px solid #8ea6ba; font-weight:800; line-height:2; }
+      @media print { @page { size:A4 portrait; margin:7mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+    `;
+    const opened = openBrowserPrintPreview({
+      title: `إفادة إخلاء - ${escapeHtml(name)}`,
+      tableHtml: body,
+      contentCss,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 7,
+    });
+    if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
   const printTraineeAccountCard = () => {
@@ -2072,6 +2161,14 @@ export default function TraineeFinancialDataTab() {
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#17324d] px-2 py-1.5 font-extrabold !text-white"
                   >
                     <Printer className="h-4 w-4" /> تفويض مالي
+                  </button>
+                  <button
+                    type="button"
+                    title="طباعة إفادة إخلاء مالية وإدارية"
+                    onClick={() => printClearanceStatement(row)}
+                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
+                  >
+                    <FileCheck2 className="h-4 w-4" /> إفادة إخلاء
                   </button>
                 </td>
               </tr>
