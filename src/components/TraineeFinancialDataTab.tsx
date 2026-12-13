@@ -753,7 +753,7 @@ export default function TraineeFinancialDataTab() {
       ? "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة."
       : "1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل للمتدرب، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
-    const startDate = value("بداية الدراسة");
+    const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
     const withdrawalDate = lastPaidInstallment
       ? (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month)
       : "غير مسجل";
