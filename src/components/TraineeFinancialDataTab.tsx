@@ -706,14 +706,10 @@ export default function TraineeFinancialDataTab() {
       (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
       0,
     );
-    const hafizaPaid = (hafiza || [])
-      .filter((item) => {
-        const sameName = normalizeTraineeName(item.name) === nameKey;
-        const sameBatch = (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-        const canUseNameOnly = !normalizeBatchKey(item.batch) && matchingInstallments.length <= 1;
-        return sameName && (sameBatch || canUseNameOnly) && normalize(item.hafizaNo) && normalize(item.notifyNo);
-      })
-      .reduce((sum, item) => sum + parseAmount(item.notifyAmount || item.hafizaAmount), 0);
+    const feeSummary = feePaymentSummaryByRow.get(trainee) || {
+      registrationPaid: 0,
+      examsPaid: 0,
+    };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
       .replace(/^المستوى\s*/, "")
@@ -744,7 +740,7 @@ export default function TraineeFinancialDataTab() {
       ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
         .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
     const totalDue = registrationDue + tuitionDue + examDue;
-    const totalPaid = installmentPaid + hafizaPaid;
+    const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
     const tuitionNote = firstBatch
       ? "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة"
@@ -769,7 +765,7 @@ export default function TraineeFinancialDataTab() {
       ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", registrationNote, money(registrationDue)],
       ["4", "رسوم الامتحانات (Part 1 والترفيعية)", examNote, examDue ? money(examDue) : "غير مسجل"],
       ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", "إجمالي الرسوم والأقساط المستحقة لائحياً", money(totalDue)],
-      ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل من المتدرب", "إجمالي المبالغ الموردة لحساب الفرع بموجب السندات والسجلات الرسمية", `(${money(totalPaid)})`],
+      ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل من المتدرب", `الأقساط من جدولي 2025 و2026 (${money(installmentPaid)}) + القيد والامتحانات من بيانات المتدرب`, `(${money(totalPaid)})`],
     ];
     const rowsHtml = dueRows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2><div class="recipient-row"><span>الأخ الأستاذ ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،،</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>تاريخ تقديم طلب الانسحاب الفعلي:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.</p><p>2. <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً في المطالبة باسترداد المبالغ المسددة سابقاً وقدرها (${money(totalPaid)} ريال).</p><p>3. <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى من سداد أي رسوم امتحانية؛ إذ إن رسوم الامتحانات تُحصل حصراً عند التقديم الفعلي للاختبار.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمته وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
