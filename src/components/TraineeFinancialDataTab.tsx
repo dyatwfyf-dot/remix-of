@@ -2186,7 +2186,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:anywhere]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "break-words [overflow-wrap:break-word]" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "trainee-exam-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
@@ -2217,7 +2217,7 @@ export default function TraineeFinancialDataTab() {
                       const suggestedDate = calculateRetakeDate(row[exam.actualDate]);
                       const inputDate = savedDate || suggestedDate;
                       return (
-                        <div className="mx-auto flex min-w-0 max-w-full flex-col items-center gap-1 whitespace-normal break-words">
+                        <div className="trainee-retake-control-stack mx-auto flex min-w-0 max-w-full flex-col items-center gap-1 whitespace-normal">
                           <input
                             type="date"
                             aria-label={`موعد إعادة ${exam.exam} للمتدرب ${normalize(row[HEADERS[2]])}`}
@@ -2227,7 +2227,7 @@ export default function TraineeFinancialDataTab() {
                             onChange={(event) => updateExamField(index, header, event.target.value)}
                             className={`block w-full min-w-0 max-w-full rounded-md border px-1 py-1 text-xs font-bold ${needsRetake ? "border-amber-400 bg-amber-50 text-slate-900" : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"}`}
                           />
-                          <span className={`max-w-full text-center text-[10px] font-extrabold leading-4 ${needsRetake ? "text-rose-700" : "text-slate-500"}`}>
+                          <span className={`trainee-retake-note max-w-full text-center text-[10px] font-extrabold leading-4 ${needsRetake ? "text-rose-700" : "text-slate-500"}`}>
                             {needsRetake
                               ? inputDate
                                 ? "تستحق رسوم الامتحان مجددًا"
