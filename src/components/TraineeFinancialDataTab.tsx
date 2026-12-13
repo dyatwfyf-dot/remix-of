@@ -2131,7 +2131,7 @@ export default function TraineeFinancialDataTab() {
                       ))}
                     </select>
                   )}
-                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
+                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className={`mr-1 rounded bg-rose-100 px-1 text-rose-800 ${header === HEADERS[2] ? "trainee-name-header-remove-button" : ""}`}>×</button>
                 </th>
               ))}
               {visibleFeeGroups.map((group) => (

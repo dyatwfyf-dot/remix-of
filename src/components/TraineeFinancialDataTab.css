@@ -604,6 +604,8 @@
   display: block !important;
   box-sizing: border-box !important;
   text-align: right !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell .trainee-name-audit-badge {
   position: static !important;
@@ -630,6 +632,9 @@
     max-width: 200px !important;
     padding: 6px 7px !important;
     font-size: 14px !important;
+  }
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell > .trainee-name-content > span:first-child {
+    font-size: 12px !important;
   }
 }
 
@@ -736,5 +741,24 @@
   padding: 0 !important;
   border-radius: 0 !important;
   font-size: 10px !important;
+  line-height: 1 !important;
+}
+.mizan-trainee-financial-tab .trainee-data-table thead th.trainee-name-header > .trainee-name-header-remove-button {
+  position: absolute !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 0 !important;
+  z-index: 6 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  font-size: 11px !important;
   line-height: 1 !important;
 }
