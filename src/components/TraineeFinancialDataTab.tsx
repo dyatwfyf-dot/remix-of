@@ -746,16 +746,16 @@ export default function TraineeFinancialDataTab() {
           return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
         })()
       : null;
-    const hasValidStudyDateRange = Boolean(
-      startDateObject && withdrawalDateObject && withdrawalDateObject >= startDateObject,
-    );
     const calendarMonthDifference = startDateObject && withdrawalDateObject
       ? (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 +
         withdrawalDateObject.getMonth() - startDateObject.getMonth()
       : 0;
-    // لا تُحسب سنة كاملة إلا عند بلوغ تاريخ الذكرى السنوية؛ وأي مدة بعدها تُحسب جزءًا من السنة التالية.
+    const hasValidStudyDateRange = Boolean(
+      startDateObject && withdrawalDateObject && calendarMonthDifference >= 0,
+    );
+    // تُحسب المدة بالشهر والسنة فقط؛ اليوم داخل الشهر لا يزيد عدد الأشهر.
     const actualStudyMonths = hasValidStudyDateRange
-      ? calendarMonthDifference + Number(withdrawalDateObject!.getDate() > startDateObject!.getDate())
+      ? calendarMonthDifference
       : 0;
     const studyYears = hasValidStudyDateRange
       ? Math.max(1, Math.ceil(actualStudyMonths / 12))
