@@ -2071,9 +2071,7 @@ export default function ReportsTab() {
       const fields = new Map(Object.entries(record).map(([header, value]) => [traineeNameKey(header), value]));
       const name = financialNameHeaders.map((header) => fields.get(header)).find((value) => String(value ?? "").trim());
       if (!name) return [];
-      const academicStatus = fields.get(traineeNameKey("الحالة الأكاديمية")) ?? fields.get(traineeNameKey("الحالة")) ?? "";
       const batch = String(fields.get(traineeNameKey("رقم الدفعة")) ?? "").trim();
-      if (isInactiveTraineeStatus(academicStatus) || isInactiveTraineeStatus(batch)) return [];
       return [{
         name: String(name).trim(),
         batch,
