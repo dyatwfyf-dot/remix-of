@@ -2079,7 +2079,7 @@ export default function TraineeFinancialDataTab() {
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {visibleMetaHeaders.map((header) => (
-                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
+                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${header === HEADERS[2] ? "trainee-name-header" : ""} ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
