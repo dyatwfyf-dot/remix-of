@@ -673,8 +673,8 @@ export default function TraineeFinancialDataTab() {
       ? "مطالبة المتدربة باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حقها لائحياً"
       : "مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً";
     const examPhrase = female
-      ? "طالما لم تتقدم المتدربة لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمها في كشوفات القاعات الامتحانية، فإنها تُعفى"
-      : "طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى";
+      ? "تلتزم المتدربة بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات"
+      : "يلتزم المتدرب بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات";
     const duePronoun = female ? "ذمتها" : "ذمته";
     const traineeTitle = female ? "الدكتورة" : "الدكتور";
     const mentionedTrainee = female ? "للطبيبة المذكورة" : "للطبيب المذكور";
@@ -697,7 +697,6 @@ export default function TraineeFinancialDataTab() {
       (item) => normalizeTraineeName(item.name) === nameKey &&
         (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
     );
-    const installment = matchingInstallments[0];
     const paidInstallmentEntries = installmentYears.flatMap(({ year, rows, months }) => rows
       .filter((item) => normalizeTraineeName(item.name) === nameKey && (normalizeBatchKey(item.batch) || "__missing__") === batchKey)
       .flatMap((item) => months.map((month, index) => ({ year, month, index, amount: parseAmount(item.payments?.[month]) })))
@@ -715,12 +714,6 @@ export default function TraineeFinancialDataTab() {
         return sameName && (sameBatch || canUseNameOnly) && normalize(item.hafizaNo) && normalize(item.notifyNo);
       })
       .reduce((sum, item) => sum + parseAmount(item.notifyAmount || item.hafizaAmount), 0);
-    const registrationDue = isRegistrationFeeExemptBatch(batch) ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
-    const tuitionDue = parseAmount(trainee["الأقساط الدراسية المستحقة"]) || parseAmount(installment?.fees);
-    const examDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]);
-    const totalDue = parseAmount(trainee["إجمالي المستحق الكلي (ريال)"]) || registrationDue + tuitionDue + examDue;
-    const totalPaid = installmentPaid + hafizaPaid;
-    const remaining = Math.max(0, totalDue - totalPaid);
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
       .replace(/^المستوى\s*/, "")
@@ -744,6 +737,25 @@ export default function TraineeFinancialDataTab() {
       : studyYears === 2
         ? "سنتان دراسيتان"
         : `${studyYears} سنوات دراسية`;
+    const firstBatch = isRegistrationFeeExemptBatch(batch);
+    const registrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
+    const tuitionDue = firstBatch ? 0 : studyYears * 300000;
+    const examDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) ||
+      ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
+        .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
+    const totalDue = registrationDue + tuitionDue + examDue;
+    const totalPaid = installmentPaid + hafizaPaid;
+    const remaining = Math.max(0, totalDue - totalPaid);
+    const tuitionNote = firstBatch
+      ? "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة"
+      : `مستحق لائحياً بمبلغ 300,000 ريال عن كل سنة دراسية (${studyDurationLabel})`;
+    const registrationNote = firstBatch
+      ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
+      : "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
+    const examNote = "رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى";
+    const tuitionRule = firstBatch
+      ? "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة."
+      : "1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل للمتدرب، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
     const startDate = value("بداية الدراسة");
     const withdrawalDate = lastPaidInstallment
@@ -752,10 +764,10 @@ export default function TraineeFinancialDataTab() {
     const specialty = value(HEADERS[5]);
     const money = (amount: number) => amount.toLocaleString("en-US");
     const dueRows = [
-      ["1", `القسط الدراسي السنوي - السنة الأولى`, "مستحق لائحياً عن قيد وتدريب السنة الأولى بالكامل", money(annualTuition)],
-      ["2", `القسط الدراسي السنوي - السنة الثانية`, "مستحق لائحياً عن قيد وتدريب السنة الثانية بالكامل", money(annualTuition)],
-      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", "رسوم القيد المعتمدة لائحياً بالفرع عند الالتحاق", money(registrationDue)],
-      ["4", "رسوم الامتحانات (Part 1 والترفيعية)", examDue ? "تُحتسب بحسب الرسوم المسجلة في بيانات المتدرب" : "إعفاء تام لعدم التقدم أو خوض أي امتحان", examDue ? money(examDue) : "0 (معفى)"],
+      ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote, money(annualTuition)],
+      ["2", "إجمالي الأقساط الدراسية عن مدة الدراسة", tuitionNote, money(tuitionDue)],
+      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", registrationNote, money(registrationDue)],
+      ["4", "رسوم الامتحانات (Part 1 والترفيعية)", examNote, examDue ? money(examDue) : "غير مسجل"],
       ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", "إجمالي الرسوم والأقساط المستحقة لائحياً", money(totalDue)],
       ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل من المتدرب", "إجمالي المبالغ الموردة لحساب الفرع بموجب السندات والسجلات الرسمية", `(${money(totalPaid)})`],
     ];
@@ -766,6 +778,7 @@ export default function TraineeFinancialDataTab() {
       .replace("قضاها المتدرب مقيداً بالبرنامج", `${trainingPhrase} بالبرنامج`)
       .replace("مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً", refundPhrase)
       .replace("طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى", examPhrase)
+      .replace("1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.", tuitionRule)
       .replace("بذمته وقدره", `${duePronoun} وقدره`);
     const contentCss = `
       * { box-sizing:border-box; }
