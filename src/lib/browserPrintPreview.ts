@@ -26,6 +26,7 @@ interface OpenBrowserPrintPreviewOptions {
   defaultPageSize?: "A4" | "A3" | "Letter";
   margin?: "minimal" | "normal";
   defaultMarginMm?: number;
+  defaultFontSize?: "auto" | "8" | "9" | "10" | "11" | "12" | "13" | "14";
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
@@ -146,6 +147,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   })[character] || character);
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
+  const defaultFontSize = options.defaultFontSize ?? "auto";
   const defaultMargin = options.defaultMarginMm !== undefined
     ? `${options.defaultMarginMm}mm`
     : options.margin === "normal" ? "8mm" : "3mm";
@@ -1469,14 +1471,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       <div class="toolbar-control">
         <label>حجم الخط:</label>
         <select id="selFontSize" title="حجم خط خلايا الجدول في المعاينة والطباعة">
-          <option value="auto" selected>تلقائي</option>
-          <option value="8">8 px</option>
-          <option value="9">9 px</option>
-          <option value="10">10 px</option>
-          <option value="11">11 px</option>
-          <option value="12">12 px</option>
-          <option value="13">13 px</option>
-          <option value="14">14 px</option>
+          <option value="auto" ${defaultFontSize === "auto" ? "selected" : ""}>تلقائي</option>
+          <option value="8" ${defaultFontSize === "8" ? "selected" : ""}>8 px</option>
+          <option value="9" ${defaultFontSize === "9" ? "selected" : ""}>9 px</option>
+          <option value="10" ${defaultFontSize === "10" ? "selected" : ""}>10 px</option>
+          <option value="11" ${defaultFontSize === "11" ? "selected" : ""}>11 px</option>
+          <option value="12" ${defaultFontSize === "12" ? "selected" : ""}>12 px</option>
+          <option value="13" ${defaultFontSize === "13" ? "selected" : ""}>13 px</option>
+          <option value="14" ${defaultFontSize === "14" ? "selected" : ""}>14 px</option>
         </select>
       </div>
 

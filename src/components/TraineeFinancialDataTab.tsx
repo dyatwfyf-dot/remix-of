@@ -845,7 +845,7 @@ export default function TraineeFinancialDataTab() {
       .replace("بذمته وقدره", `${duePronoun} وقدره`);
     const contentCss = `
       * { box-sizing:border-box; }
-      .clearance-sheet { width:100%; min-height:var(--print-page-content-height,285mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.3px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
+      .clearance-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.3px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
       .report-letterhead-block { margin-bottom:1mm!important; }
       .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:1.2mm; text-align:center; }
       .clearance-title h1 { margin:0; color:#17324d; font-size:15.5px; font-weight:900; line-height:1.2; }
@@ -885,22 +885,47 @@ export default function TraineeFinancialDataTab() {
       tableHtml: genderedBody,
       contentCss,
       finalCss: `
+        #paperContainer #tableContainer .clearance-sheet {
+          font-family:var(--print-data-font-family,"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif) !important;
+          font-size:var(--print-cell-font-size,9px) !important;
+          font-weight:var(--print-data-font-weight,800) !important;
+          font-style:var(--print-table-font-style,normal) !important;
+          line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important;
+        }
         #paperContainer #tableContainer .clearance-sheet .report-letterhead-block { margin-bottom:1mm !important; }
+        #paperContainer #tableContainer .clearance-sheet :is(.letterhead-title-ar,.letterhead-title-en,.letterhead-bismillah,.clearance-title h1,.clearance-title h2,.section h3,.details b) {
+          font-family:var(--print-header-font-family,"Cairo",sans-serif) !important;
+          font-weight:var(--print-header-font-weight,900) !important;
+          font-style:var(--print-table-font-style,normal) !important;
+        }
+        #paperContainer #tableContainer .clearance-sheet :is(.letterhead-sub-ar,.letterhead-sub-en,.letterhead-branch-ar,.letterhead-branch-en,.recipient-row,.greeting,.intro,.details div,.details span,.financial-note,.legal p,.recommendation p,.closing,.signatures) {
+          font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important;
+          font-weight:var(--print-data-font-weight,800) !important;
+          font-style:var(--print-table-font-style,normal) !important;
+          line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important;
+        }
         #paperContainer #tableContainer .clearance-sheet .letterhead-title-ar,
-        #paperContainer #tableContainer .clearance-sheet .letterhead-title-en { font-size:10.5px !important; line-height:1.15 !important; }
-        #paperContainer #tableContainer .clearance-sheet .letterhead-sub-ar,
-        #paperContainer #tableContainer .clearance-sheet .letterhead-sub-en,
-        #paperContainer #tableContainer .clearance-sheet .letterhead-branch-ar,
-        #paperContainer #tableContainer .clearance-sheet .letterhead-branch-en { font-size:8.5px !important; line-height:1.12 !important; }
-        #paperContainer #tableContainer .clearance-sheet .letterhead-bismillah { font-size:10px !important; line-height:1.1 !important; }
+        #paperContainer #tableContainer .clearance-sheet .letterhead-title-en { font-size:calc(var(--print-header-font-size,9px) * 1.15) !important; }
+        #paperContainer #tableContainer .clearance-sheet :is(.letterhead-sub-ar,.letterhead-sub-en,.letterhead-branch-ar,.letterhead-branch-en) { font-size:calc(var(--print-cell-font-size,9px) * .92) !important; }
+        #paperContainer #tableContainer .clearance-sheet .letterhead-bismillah { font-size:calc(var(--print-header-font-size,9px) * 1.15) !important; }
         #paperContainer #tableContainer .clearance-sheet .report-letterhead-frame { padding:2px 6px !important; }
-        #paperContainer #tableContainer .clearance-sheet .signatures { text-align:center !important; }
-        #paperContainer #tableContainer .clearance-sheet .signatures > div { text-align:center !important; }
+        #paperContainer #tableContainer .clearance-sheet .clearance-title h1 { font-size:calc(var(--print-header-font-size,9px) * 1.7) !important; }
+        #paperContainer #tableContainer .clearance-sheet .clearance-title h2 { font-size:calc(var(--print-header-font-size,9px) * 1.4) !important; }
+        #paperContainer #tableContainer .clearance-sheet .recipient-row { font-size:var(--print-cell-font-size,9px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .greeting { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.1) !important; font-weight:var(--print-header-font-weight,900) !important; }
+        #paperContainer #tableContainer .clearance-sheet .intro { font-size:var(--print-cell-font-size,9px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .section h3 { font-size:calc(var(--print-header-font-size,9px) * 1.11) !important; }
+        #paperContainer #tableContainer .clearance-sheet .details div,
+        #paperContainer #tableContainer .clearance-sheet .details span { font-size:var(--print-cell-font-size,9px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .details b { font-size:calc(var(--print-header-font-size,9px) * .96) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th,
-        #paperContainer #tableContainer .clearance-sheet .financial-table td { font-size:8.6px !important; line-height:1.2 !important; padding:0.7mm 0.8mm !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th { font-size:9px !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:9.2px !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td { font-size:var(--print-cell-font-size,9px) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-cell-padding,3px 4px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:calc(var(--print-cell-font-size,9px) * 1.02) !important; }
+        #paperContainer #tableContainer .clearance-sheet :is(.financial-note,.legal p,.recommendation p,.signatures) { font-size:var(--print-cell-font-size,9px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .closing { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures,
+        #paperContainer #tableContainer .clearance-sheet .signatures > div { text-align:center !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(1),
         #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:6% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(2),
@@ -909,11 +934,12 @@ export default function TraineeFinancialDataTab() {
         #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(3) { width:45% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(4),
         #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(4) { width:17% !important; }
-        @media print { @page { size:A4 portrait; margin:6mm; } #paperContainer #tableContainer .clearance-sheet { height:var(--print-page-content-height,285mm) !important; min-height:var(--print-page-content-height,285mm) !important; max-height:var(--print-page-content-height,285mm) !important; overflow:hidden !important; page-break-inside:avoid !important; break-inside:avoid !important; box-sizing:border-box !important; } }
+        @media print { #paperContainer #tableContainer .clearance-sheet { min-height:calc(var(--print-page-content-height,285mm) - 5mm) !important; height:auto !important; max-height:none !important; overflow:visible !important; page-break-inside:avoid !important; break-inside:avoid !important; box-sizing:border-box !important; } }
       `,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
       defaultMarginMm: 6,
+      defaultFontSize: "9",
     });
     if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
