@@ -1602,10 +1602,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer.sheet-paper { padding: ' + pageMargin + ' !important; margin: 0 auto !important; }',
           '#paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th, #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table tbody td, #paperContainer #tableContainer table.trainee-data-print-table tfoot td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th *, #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table tbody td *, #paperContainer #tableContainer table.trainee-data-print-table tfoot td * { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
+
+
+
+
           '#paperContainer #tableContainer table.fa-preview-table thead th, #paperContainer #tableContainer table.minutes-table th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table.fa-preview-table tbody td, #paperContainer #tableContainer table.fa-preview-table tfoot td, #paperContainer #tableContainer table.fa-preview-table tfoot th, #paperContainer #tableContainer table.minutes-table td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
@@ -1638,9 +1638,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '  #paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '}',
-          '#paperContainer #tableContainer table.trainee-data-print-table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; font-weight: var(--print-data-font-weight, 800) !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; font-weight: var(--print-header-font-weight, 900) !important; }',
+
+
+
           '#paperContainer .authorization-sheet .authorization h1 { font-size: 21px !important; line-height: 1.5 !important; color: #17324d !important; border-top: 3px double #17324d !important; border-bottom: 3px double #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-note { font-size: 17px !important; line-height: 1.5 !important; color: #fff !important; background: #17324d !important; border-top-color: #17324d !important; border-bottom-color: #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-statement { color: #17324d !important; background: #f1f6fa !important; }',
@@ -1961,12 +1961,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.transform = 'none';
 
         const table = paperContainer.querySelector('table');
-        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
-        const columnCount = Math.max(1, ...headerRows.map(function(row) {
-          return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
-        }));
-        const isReportsTabTable = table?.id === 'reports-table';
         const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
+        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
+        // The trainee table keeps its 4-Dec sizing rule: count cells in the final header row.
+        // Other reports retain the newer span-aware column calculation.
+        const traineeHeaderRow = isTraineeDataTable && headerRows.length ? headerRows[headerRows.length - 1] : null;
+        const columnCount = isTraineeDataTable
+          ? (traineeHeaderRow ? traineeHeaderRow.cells.length : 1)
+          : Math.max(1, ...headerRows.map(function(row) {
+              return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
+            }));
+        const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
         );
@@ -2044,7 +2049,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
-          contentTable.style.setProperty('table-layout', isTraineeDataTable ? 'fixed' : 'auto', 'important');
+          contentTable.style.setProperty('table-layout', 'auto', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         }
 
