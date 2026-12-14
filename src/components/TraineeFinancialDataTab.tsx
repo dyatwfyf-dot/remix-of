@@ -845,25 +845,25 @@ export default function TraineeFinancialDataTab() {
       .replace("بذمته وقدره", `${duePronoun} وقدره`);
     const contentCss = `
       * { box-sizing:border-box; }
-      .clearance-sheet { width:100%; min-height:var(--print-page-content-height,285mm); border:1.5px solid #17324d; padding:2.5mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9px; line-height:1.22; page-break-inside:avoid; break-inside:avoid; }
+      .clearance-sheet { width:100%; min-height:var(--print-page-content-height,285mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.3px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
       .report-letterhead-block { margin-bottom:1mm!important; }
       .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:1.2mm; text-align:center; }
-      .clearance-title h1 { margin:0; color:#17324d; font-size:15px; font-weight:900; line-height:1.15; }
-      .clearance-title h2 { margin:0.7mm 0; color:#17324d; font-size:12px; font-weight:900; line-height:1.15; }
-      .recipient-row { display:flex; align-items:center; justify-content:space-between; gap:3mm; margin-top:1mm; padding:0.8mm 1mm 0; font-size:9px; font-weight:900; line-height:1.2; }
+      .clearance-title h1 { margin:0; color:#17324d; font-size:15.5px; font-weight:900; line-height:1.2; }
+      .clearance-title h2 { margin:0.9mm 0; color:#17324d; font-size:12.5px; font-weight:900; line-height:1.2; }
+      .recipient-row { display:flex; align-items:center; justify-content:space-between; gap:3mm; margin-top:1.2mm; padding:1mm 1mm 0; font-size:9.3px; font-weight:900; line-height:1.25; }
       .recipient-row span { text-align:right; }
       .recipient-row b { margin-right:auto; text-align:left; white-space:nowrap; }
-      .greeting { margin:1mm 0 0; text-align:center; font-size:10px; font-weight:900; line-height:1.2; }
-      .intro { margin:1.2mm 0; padding:1.2mm 2mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-size:8.7px; line-height:1.22; font-weight:700; }
-      .section { margin:1mm 0; break-inside:avoid; page-break-inside:avoid; }
-      .section h3 { margin:0; padding:0.9mm 1.5mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:9.5px; line-height:1.15; font-weight:900; }
+      .greeting { margin:1.2mm 0 0; text-align:center; font-size:10.5px; font-weight:900; line-height:1.3; }
+      .intro { margin:1.6mm 0; padding:1.5mm 2mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-size:9.3px; line-height:1.3; font-weight:700; }
+      .section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }
+      .section h3 { margin:0; padding:1.1mm 1.5mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:10px; line-height:1.25; font-weight:900; }
       .details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }
-      .details div { display:flex; align-items:baseline; gap:1mm; padding:0.65mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:8.6px; line-height:1.16; }
+      .details div { display:flex; align-items:baseline; gap:1.2mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:9px; line-height:1.25; }
       .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
-      .details b { color:#17324d; white-space:nowrap; font-size:8.2px; }
+      .details b { color:#17324d; white-space:nowrap; font-size:8.6px; }
       .details span { font-weight:800; }
-      .financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8px; line-height:1.12; }
-      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.55mm 0.7mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; line-height:1.12; }
+      .financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.6px; line-height:1.2; }
+      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; line-height:1.2; }
       .financial-table th { background:#17324d; color:#fff; font-weight:900; }
       .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:6%; }
       .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:32%; }
@@ -871,13 +871,13 @@ export default function TraineeFinancialDataTab() {
       .financial-table th:nth-child(4),.financial-table td:nth-child(4) { width:17%; }
       .financial-table tbody tr:nth-child(even) { background:#f8fafc; }
       .financial-table .negative-amount { color:#b91c1c; font-weight:900; direction:ltr; }
-      .financial-table tfoot td { background:#d9f99d; color:#0f172a; font-size:8.8px; font-weight:900; }
-      .financial-note { margin:1mm 0 0; padding:1mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; font-size:8.2px; line-height:1.16; font-weight:900; text-align:justify; }
-      .legal p { margin:0.65mm 0; text-align:justify; font-size:8px; line-height:1.17; font-weight:700; }
-      .recommendation p { margin:0.7mm 0; padding:1.2mm 1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:8.5px; line-height:1.18; font-weight:700; }
-      .closing { margin:1mm 0; text-align:center; font-size:9px; line-height:1.2; font-weight:900; }
-      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin-top:1mm; padding-top:1mm; border-top:1px solid #8ea6ba; font-size:8.5px; font-weight:800; line-height:1.35; }
-      .signatures > div { padding:0.6mm 1mm; }
+      .financial-table tfoot td { background:#d9f99d; color:#0f172a; font-size:9.2px; font-weight:900; }
+      .financial-note { margin:1.3mm 0 0; padding:1.2mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; font-size:8.8px; line-height:1.25; font-weight:900; text-align:justify; }
+      .legal p { margin:1.1mm 0; text-align:justify; font-size:8.6px; line-height:1.3; font-weight:700; }
+      .recommendation p { margin:1.2mm 0; padding:1.5mm 1.8mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:9px; line-height:1.3; font-weight:700; }
+      .closing { margin:1.4mm 0; text-align:center; font-size:9.5px; line-height:1.25; font-weight:900; }
+      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin-top:1.4mm; padding-top:1.4mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; line-height:1.5; }
+      .signatures > div { padding:0.8mm 1mm; text-align:center; }
       @media print { @page { size:A4 portrait; margin:6mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .clearance-sheet { min-height:var(--print-page-content-height,285mm); page-break-inside:avoid; break-inside:avoid; } .financial-table tr { page-break-inside:avoid; break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
@@ -894,11 +894,13 @@ export default function TraineeFinancialDataTab() {
         #paperContainer #tableContainer .clearance-sheet .letterhead-branch-en { font-size:8.5px !important; line-height:1.12 !important; }
         #paperContainer #tableContainer .clearance-sheet .letterhead-bismillah { font-size:10px !important; line-height:1.1 !important; }
         #paperContainer #tableContainer .clearance-sheet .report-letterhead-frame { padding:2px 6px !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures { text-align:center !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures > div { text-align:center !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th,
-        #paperContainer #tableContainer .clearance-sheet .financial-table td { font-size:8px !important; line-height:1.12 !important; padding:0.55mm 0.7mm !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th { font-size:8.5px !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:8.8px !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td { font-size:8.6px !important; line-height:1.2 !important; padding:0.7mm 0.8mm !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th { font-size:9px !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:9.2px !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(1),
         #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:6% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(2),
