@@ -1033,7 +1033,7 @@ export default function TraineeFinancialDataTab() {
       { cells: ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote], amount: annualTuition },
       { cells: ["2", "إجمالي الأقساط الدراسية المستحقة عن مدة التدريب الفعلية", `احتُسبت المدة من ${startDate} حتى ${withdrawalDate}`], amount: tuitionDue },
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
-      { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
+      { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : shortStudyWithdrawal ? "إعفاء من الأقساط لعدم إكمال سنة دراسية" : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
       { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -scheduledExamDue },
       ...(isWithdrawn && retakeExamPaid > 0
