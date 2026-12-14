@@ -6,6 +6,7 @@ import {
   Download,
   FileSpreadsheet,
   FileCheck2,
+  FileText,
   Pencil,
   Plus,
   Printer,
@@ -660,6 +661,128 @@ export default function TraineeFinancialDataTab() {
       defaultMarginMm: 8,
     });
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
+  };
+
+  const printWithdrawalMemo = (trainee: TraineeFinancialRecord) => {
+    const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
+    const name = value(HEADERS[2]);
+    const female = isLikelyFemaleTrainee(name);
+    const traineeNoun = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
+    const duePronoun = female ? "ذمتها" : "ذمته";
+    const batch = value(HEADERS[3]);
+    const batchKey = normalizeBatchKey(batch) || "__missing__";
+    const nameKey = normalizeTraineeName(name);
+    const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]
+      .includes(normalizeAcademicStatus(trainee["الحالة الأكاديمية"]));
+    const installmentYears = [
+      { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
+      { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
+    ];
+    const matchingInstallments = installmentYears.flatMap(({ rows }) => rows).filter(
+      (item) => normalizeTraineeName(item.name) === nameKey && (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
+    );
+    const paidInstallmentEntries = installmentYears.flatMap(({ year, rows, months }) => rows
+      .filter((item) => normalizeTraineeName(item.name) === nameKey && (normalizeBatchKey(item.batch) || "__missing__") === batchKey)
+      .flatMap((item) => months.map((month, index) => ({ year, month, index, amount: parseAmount(item.payments?.[month]) })))
+      .filter((entry) => entry.amount > 0));
+    const lastPaidInstallment = paidInstallmentEntries.sort((a, b) => b.year - a.year || b.index - a.index)[0];
+    const installmentPaid = matchingInstallments.reduce(
+      (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
+      0,
+    );
+    const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
+    const academicLevel = value(HEADERS[4]);
+    const levelKey = normalizeAcademicStatus(academicLevel).replace(/^المستوى\s*/, "").replace(/^مستوى\s*/, "");
+    const levelYear = levelKey.includes("اول") ? 1 : levelKey.includes("ثان") ? 2 : levelKey.includes("ثال") ? 3 : levelKey.includes("راب") ? 4 : levelKey.includes("خامس") ? 5 : levelKey.includes("سادس") ? 6 : parseAmount(levelKey);
+    const monthIndexes: Record<string, number> = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
+    const parseStudyDate = (rawDate: string) => { const parsed = new Date(rawDate); return Number.isNaN(parsed.getTime()) ? null : parsed; };
+    const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
+    const startDateObject = parseStudyDate(startDate);
+    const withdrawalDateObject = lastPaidInstallment
+      ? (() => { const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim(); const monthIndex = monthIndexes[monthText]; const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/); const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year; return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0); })()
+      : null;
+    const calendarMonthDifference = startDateObject && withdrawalDateObject
+      ? (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + withdrawalDateObject.getMonth() - startDateObject.getMonth()
+      : 0;
+    const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
+    const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+    const studyYears = hasValidStudyDateRange ? Math.max(1, Math.ceil(actualStudyMonths / 12)) : Math.max(1, levelYear || 1);
+    const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
+    const firstBatch = isRegistrationFeeExemptBatch(batch);
+    const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
+    const tuitionDue = firstBatch ? 0 : studyYears * 300000;
+    const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
+    const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
+    const examDue = isWithdrawn ? feeSummary.examsPaid : scheduledExamDue;
+    const totalDue = registrationDue + tuitionDue + examDue;
+    const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
+    const remaining = Math.max(0, totalDue - totalPaid);
+    const money = (amount: number) => amount.toLocaleString("en-US");
+    const withdrawalDate = lastPaidInstallment ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` : "غير مسجل";
+    const paidStatement = totalPaid ? `${money(totalPaid)} ريال` : "لا يوجد مبلغ مثبت";
+    const financialRows = [
+      ["1", "الأقساط الدراسية السنوية (السنة الأولى)", firstBatch ? "إعفاء الدفعة الأولى" : "مستحقة لائحياً عن سنة القيد الأولى", studyYears >= 1 ? 300000 : 0],
+      ["2", "الأقساط الدراسية السنوية (السنة الثانية)", studyYears >= 2 ? "مستحقة لائحياً عن سنة القيد الثانية" : "غير مستحقة بحسب مدة التدريب", studyYears >= 2 ? 300000 : 0],
+      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
+      ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
+      ["5", "إجمالي الرسوم المسددة بالفعل من المتدرب (ب)", "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
+      ["6", "صافي المبلغ المتبقي المستحق بذمة المتدرب (أ - ب)", "واجب السداد نهائياً لإتمام إخلاء الطرف", remaining],
+    ];
+    const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${number === "6" ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
+    const recommendation = `نوصي بعدم تسليم ${female ? "المتدربة المذكورة" : "المتدرب المذكور"} إفادة الانسحاب الرسمية أو وثائق إخلاء الطرف، وإبلاغ الأمانة العامة وإدارة الفرع الجديد (في حال قيامه بالتسجيل لديهم) بتعليق قيده النهائي، لحين توقيف وتسوية صافي المبلغ المتبقي ${duePronoun} وقدره: ( ${money(remaining)} ريال يمني ) وتوريده لحساب المجلس بالفرع لإتمام إخلاء طرفه رسمياً.`;
+    const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان الانسحاب والموقف المالي والالتزامات المتبقية على متدرب</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية للمتدرب (تُعبأ دفترياً)</h3><div class="memo-details"><div><b>اسم الطبيب المتدرب الرباعي</b><span>${escapeHtml(name)}</span></div><div><b>الرقم التدريبي والتخصص</b><span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span></div><div><b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>تاريخ طلب الانسحاب الفعلي</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section"><h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p><div class="memo-signatures"><div><b>رفع المذكرة / الشؤون المالية والحسابات</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>مسؤول المذكرة / الشؤون الأكاديمية</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>اعتماد وتوجيه / رئيس فرع المجلس</b><br>الاسم: ................................<br>التوقيع والختم: ......................<br>التاريخ: ..... / ..... / 2026م</div></div></div>`;
+    const contentCss = `
+      * { box-sizing:border-box; }
+      .withdrawal-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.2px; line-height:1.3; }
+      .report-letterhead-block { margin-bottom:1mm!important; }
+      .memo-title { border:1px solid #17324d; background:#f3f7fa; color:#17324d; padding:1.5mm; text-align:center; font-size:14px; font-weight:900; }
+      .memo-meta,.memo-recipient { display:flex; justify-content:space-between; gap:4mm; padding:1.5mm 1mm 0; font-weight:800; }
+      .memo-recipient { display:grid; grid-template-columns:1fr auto; padding-top:2mm; }
+      .memo-recipient p { grid-column:1 / -1; margin:0; text-align:center; font-weight:900; }
+      .memo-intro { margin:2mm 0; padding:1.5mm 2mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-weight:700; }
+      .memo-section { margin:1.5mm 0; break-inside:avoid; page-break-inside:avoid; }
+      .memo-section h3 { margin:0; padding:1.2mm 1.5mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:10.5px; font-weight:900; }
+      .memo-details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }
+      .memo-details div { display:flex; flex-direction:column; gap:.7mm; min-height:13mm; padding:1.2mm 1.5mm; border-bottom:1px solid #c8d4de; }
+      .memo-details div:nth-child(odd) { border-left:1px solid #c8d4de; }
+      .memo-details b { color:#17324d; font-size:8.6px; }
+      .memo-details span { font-weight:800; }
+      .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.7px; }
+      .memo-financial-table th,.memo-financial-table td { border:1px solid #334155; padding:1.1mm 1mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .memo-financial-table th { background:#17324d; color:#fff; font-weight:900; }
+      .memo-financial-table th:nth-child(1),.memo-financial-table td:nth-child(1) { width:42%; }
+      .memo-financial-table th:nth-child(2),.memo-financial-table td:nth-child(2) { width:38%; }
+      .memo-financial-table th:nth-child(3),.memo-financial-table td:nth-child(3) { width:20%; direction:ltr; }
+      .memo-financial-table tbody tr:nth-child(even) { background:#f8fafc; }
+      .memo-financial-table .negative-amount { color:#b91c1c; font-weight:900; }
+      .memo-financial-table .memo-total-row td { background:#fde7d7; color:#9a3412; font-weight:900; }
+      .memo-paid-note { margin:1.5mm 0 0; padding:1.2mm; border:1px solid #8ea6ba; background:#f1f6fa; font-weight:800; }
+      .recommendation p { margin:0; padding:1.8mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-weight:700; }
+      .memo-closing { margin:2mm 0; text-align:center; font-weight:900; }
+      .memo-signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:2.5mm; padding-top:2mm; border-top:1px solid #8ea6ba; text-align:center; font-size:8.5px; line-height:1.55; }
+      .memo-signatures > div { min-height:25mm; padding:1.5mm; background:#f7fafc; }
+      .memo-signatures b { color:#17324d; }
+      @media print { @page { size:A4 portrait; margin:6mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .memo-section,.memo-financial-table tr,.memo-signatures { break-inside:avoid; page-break-inside:avoid; } }
+    `;
+    const opened = openBrowserPrintPreview({
+      title: `مذكرة انسحاب - ${escapeHtml(name)}`,
+      tableHtml: body,
+      contentCss,
+      finalCss: `
+        #paperContainer #tableContainer .withdrawal-sheet { font-family:var(--print-data-font-family,"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet :is(.memo-title,.memo-section h3,.memo-details b,.memo-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { font-size:var(--print-cell-font-size,9px) !important; padding:var(--print-cell-padding,3px 4px) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-title { font-size:calc(var(--print-header-font-size,9px) * 1.55) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-section h3 { font-size:calc(var(--print-header-font-size,9px) * 1.12) !important; }
+        @media print { #paperContainer #tableContainer .withdrawal-sheet { min-height:calc(var(--print-page-content-height,285mm) - 5mm) !important; height:auto !important; max-height:none !important; overflow:visible !important; } }
+      `,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 6,
+      defaultFontSize: "9",
+    });
+    if (!opened) toast.error("تعذر فتح معاينة مذكرة الانسحاب؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
   const printClearanceStatement = (trainee: TraineeFinancialRecord) => {
@@ -2383,6 +2506,14 @@ export default function TraineeFinancialDataTab() {
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
                     <FileCheck2 className="h-4 w-4" /> إفادة إخلاء
+                  </button>
+                  <button
+                    type="button"
+                    title="طباعة مذكرة رفع ببيان الانسحاب والموقف المالي"
+                    onClick={() => printWithdrawalMemo(row)}
+                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
+                  >
+                    <FileText className="h-4 w-4" /> مذكرة انسحاب
                   </button>
                 </td>
               </tr>
