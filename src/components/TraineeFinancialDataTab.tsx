@@ -29,6 +29,7 @@ import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
 import { calculateTraineeFeeSchedule, isRegistrationFeeExemptBatch, recalculateTraineeFinancialRecord, STUDY_YEARS_HEADER, TRAINEE_FEE_SCHEDULE_HEADERS } from "@/lib/traineeFinancialCalculations";
 
 const HEADERS = database.headers as string[];
+const WITHDRAWAL_DATE_HEADER = "تاريخ الانسحاب";
 const REGISTRY_HEADER = HEADERS[1];
 const VISIBLE_BASE_HEADERS = [
   HEADERS[0], HEADERS[2], HEADERS[3], HEADERS[4], STUDY_YEARS_HEADER, HEADERS[5], ...HEADERS.slice(6),
@@ -143,6 +144,31 @@ const formatValue = (value: unknown, header: string) =>
     ? value.toLocaleString("en-US")
     : String(value ?? "");
 const parseAmount = (value: unknown) => Number(String(value ?? 0).replace(/[,٬\s]/g, "")) || 0;
+const parseTrainingDate = (value: unknown): Date | null => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dayFirstMatch = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  const year = isoMatch ? Number(isoMatch[1]) : dayFirstMatch ? Number(dayFirstMatch[3]) : NaN;
+  const month = isoMatch ? Number(isoMatch[2]) : dayFirstMatch ? Number(dayFirstMatch[2]) : NaN;
+  const day = isoMatch ? Number(isoMatch[3]) : dayFirstMatch ? Number(dayFirstMatch[1]) : NaN;
+  if (Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day)) {
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+      ? date
+      : null;
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime())
+    ? null
+    : new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+};
+const formatTrainingDate = (value: unknown): string => {
+  const date = parseTrainingDate(value);
+  return date
+    ? `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`
+    : String(value ?? "");
+};
 const normalizeDescription = (value: unknown) =>
   String(value ?? "")
     .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -311,7 +337,13 @@ export default function TraineeFinancialDataTab() {
   const installments2025 = useStore((state) => state.installments2025);
   const installments2026 = useStore((state) => state.installments);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const columns = useMemo(() => [...VISIBLE_BASE_HEADERS, ...customColumns], [customColumns]);
+  const orderedCustomColumns = useMemo(() => {
+    const next = Array.from(new Set(customColumns.filter((header) => header !== WITHDRAWAL_DATE_HEADER)));
+    const academicStatusIndex = next.indexOf("الحالة الأكاديمية");
+    next.splice(academicStatusIndex < 0 ? next.length : academicStatusIndex, 0, WITHDRAWAL_DATE_HEADER);
+    return next;
+  }, [customColumns]);
+  const columns = useMemo(() => [...VISIBLE_BASE_HEADERS, ...orderedCustomColumns], [orderedCustomColumns]);
   const visibleMetaHeaders = useMemo(() => TABLE_META_HEADERS.filter((header) => !hiddenColumns.includes(header)), [hiddenColumns]);
   const visibleFeeGroups = useMemo(
     () => FEE_TABLE_GROUPS.map((group) => ({ ...group, columns: group.columns.filter((column) => !hiddenColumns.includes(column.header)) }))
@@ -322,7 +354,7 @@ export default function TraineeFinancialDataTab() {
     () => [...TABLE_PAYMENT_SUMMARY_HEADERS, ...TABLE_TOTAL_HEADERS].filter((header) => !hiddenColumns.includes(header)),
     [hiddenColumns],
   );
-  const visibleCustomColumns = useMemo(() => customColumns.filter((header) => !hiddenColumns.includes(header)), [customColumns, hiddenColumns]);
+  const visibleCustomColumns = useMemo(() => orderedCustomColumns.filter((header) => !hiddenColumns.includes(header)), [orderedCustomColumns, hiddenColumns]);
   // إزالة العمود من العرض فقط؛ القيم الأصلية تظل محفوظة ويمكن استعادتها.
   const tableColumns = useMemo(() => [
     ...visibleMetaHeaders,
@@ -336,8 +368,8 @@ export default function TraineeFinancialDataTab() {
     ...TRAINEE_FEE_SCHEDULE_HEADERS,
     ...VISIBLE_BASE_HEADERS.slice(6),
     ...PAYMENT_SUMMARY_HEADERS,
-    ...customColumns,
-  ], [customColumns]);
+    ...orderedCustomColumns,
+  ], [orderedCustomColumns]);
   const batchOptions = useMemo(() => {
     const options = new Map<string, string>();
     (records || []).forEach((row) => {
@@ -678,7 +710,10 @@ export default function TraineeFinancialDataTab() {
       .includes(academicStatus);
     const memoAction = isGraduate ? "التخرج" : "الانسحاب";
     const traineeNameLabel = female ? "اسم الطبيبة المتدربة الرباعي" : "اسم الطبيب المتدرب الرباعي";
-    const memoDateLabel = isGraduate ? "آخر تاريخ سداد مثبت" : "تاريخ طلب الانسحاب الفعلي";
+    const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
+    const memoDateLabel = manualWithdrawalDate
+      ? (isGraduate ? "تاريخ انتهاء التدريب الفعلي المعتمد" : "تاريخ الانسحاب الفعلي المعتمد")
+      : isGraduate ? "آخر تاريخ سداد مثبت" : "تاريخ الانسحاب وفق آخر قسط مسدد";
     const installmentYears = [
       { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
       { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
@@ -700,12 +735,14 @@ export default function TraineeFinancialDataTab() {
     const levelKey = normalizeAcademicStatus(academicLevel).replace(/^المستوى\s*/, "").replace(/^مستوى\s*/, "");
     const levelYear = levelKey.includes("اول") ? 1 : levelKey.includes("ثان") ? 2 : levelKey.includes("ثال") ? 3 : levelKey.includes("راب") ? 4 : levelKey.includes("خامس") ? 5 : levelKey.includes("سادس") ? 6 : parseAmount(levelKey);
     const monthIndexes: Record<string, number> = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
-    const parseStudyDate = (rawDate: string) => { const parsed = new Date(rawDate); return Number.isNaN(parsed.getTime()) ? null : parsed; };
     const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
-    const startDateObject = parseStudyDate(startDate);
-    const withdrawalDateObject = lastPaidInstallment
+    const startDateObject = parseTrainingDate(startDate);
+    const installmentWithdrawalDateObject = lastPaidInstallment
       ? (() => { const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim(); const monthIndex = monthIndexes[monthText]; const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/); const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year; return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0); })()
       : null;
+    const withdrawalDateObject = manualWithdrawalDate
+      ? parseTrainingDate(manualWithdrawalDate)
+      : installmentWithdrawalDateObject;
     const calendarMonthDifference = startDateObject && withdrawalDateObject
       ? (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + withdrawalDateObject.getMonth() - startDateObject.getMonth()
       : 0;
@@ -723,7 +760,9 @@ export default function TraineeFinancialDataTab() {
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
     const money = (amount: number) => amount.toLocaleString("en-US");
-    const withdrawalDate = lastPaidInstallment ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` : "غير مسجل";
+    const withdrawalDate = manualWithdrawalDate
+      ? formatTrainingDate(manualWithdrawalDate)
+      : lastPaidInstallment ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` : "غير مسجل";
     const paidStatement = totalPaid ? `${money(totalPaid)} ريال` : "لا يوجد مبلغ مثبت";
     const remainingNote = isGraduate
       ? remaining > 0
@@ -804,6 +843,7 @@ export default function TraineeFinancialDataTab() {
   const printClearanceStatement = (trainee: TraineeFinancialRecord) => {
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
+    const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
     const female = isLikelyFemaleTrainee(name);
     const traineeNoun = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
     const withdrawalPhrase = female ? "بانسحابها" : "بانسحابه";
@@ -872,13 +912,9 @@ export default function TraineeFinancialDataTab() {
       يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5,
       يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11,
     };
-    const parseStudyDate = (rawDate: string) => {
-      const parsed = new Date(rawDate);
-      return Number.isNaN(parsed.getTime()) ? null : parsed;
-    };
     const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
-    const startDateObject = parseStudyDate(startDate);
-    const withdrawalDateObject = lastPaidInstallment
+    const startDateObject = parseTrainingDate(startDate);
+    const installmentWithdrawalDateObject = lastPaidInstallment
       ? (() => {
           const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim();
           const monthIndex = monthIndexes[monthText];
@@ -887,6 +923,9 @@ export default function TraineeFinancialDataTab() {
           return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
         })()
       : null;
+    const withdrawalDateObject = manualWithdrawalDate
+      ? parseTrainingDate(manualWithdrawalDate)
+      : installmentWithdrawalDateObject;
     const calendarMonthDifference = startDateObject && withdrawalDateObject
       ? (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 +
         withdrawalDateObject.getMonth() - startDateObject.getMonth()
@@ -942,9 +981,11 @@ export default function TraineeFinancialDataTab() {
       ? "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة."
       : "1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل للمتدرب، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
-    const withdrawalDate = lastPaidInstallment
-      ? (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month)
-      : "غير مسجل";
+    const withdrawalDate = manualWithdrawalDate
+      ? formatTrainingDate(manualWithdrawalDate)
+      : lastPaidInstallment
+        ? (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month)
+        : "غير مسجل";
     const specialty = value(HEADERS[5]);
     const tuitionBalance = tuitionDue - installmentPaid;
     const registrationBalance = registrationDue - feeSummary.registrationPaid;
@@ -974,7 +1015,7 @@ export default function TraineeFinancialDataTab() {
     const recommendationText = remaining === 0
       ? `بناءً على ما تقدم، وبعد مطابقة المستحقات مع جميع المبالغ المسددة، فقد ثبت أن ${female ? "المتدربة" : "المتدرب"} المذكور قد سدد ما عليه من رسوم والتزامات مالية مقررة حتى تاريخ الانسحاب، ولا يوجد عليه رصيد مستحق. وعليه توصي الإدارة المالية والحسابات بالموافقة على إصدار مذكرة إخلاء طرف وإفادة مالية رسمية له، بعد استكمال الاعتمادات الإدارية المعتادة.`
       : `بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي ${duePronoun} وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.`;
-    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2><div class="recipient-row"><span>الأخ الأستاذ ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،،</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>تاريخ تقديم طلب الانسحاب الفعلي:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel}${actualStudyMonths ? ` (${actualStudyMonths} شهراً)` : ""} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد:</b> تم احتساب الأقساط على أساس مدة التدريب الفعلية من تاريخ بدء التدريب حتى تاريخ الانسحاب، وبواقع 300,000 ريال عن كل سنة تدريبية مكتملة أو جزء من سنة.</p><p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p><p>3. <b>المبالغ غير المسددة:</b> كل مبلغ ظاهر بين قوسين وباللون الأحمر في الجدول يمثل رصيداً مستحقاً لم يثبت سداده، ويلزم سداده قبل إتمام إخلاء الطرف.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
+    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية بشأن:</h1><h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2><div class="recipient-row"><span>الأخ الأستاذ ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،،</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel}${actualStudyMonths ? ` (${actualStudyMonths} شهراً)` : ""} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>1. <b>إلزامية سداد الأقساط عن فترات القيد:</b> تم احتساب الأقساط على أساس مدة التدريب الفعلية من تاريخ بدء التدريب حتى تاريخ الانسحاب، وبواقع 300,000 ريال عن كل سنة تدريبية مكتملة أو جزء من سنة.</p><p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p><p>3. <b>المبالغ غير المسددة:</b> كل مبلغ ظاهر بين قوسين وباللون الأحمر في الجدول يمثل رصيداً مستحقاً لم يثبت سداده، ويلزم سداده قبل إتمام إخلاء الطرف.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p><footer class="signatures"><div>مُرفع لسيادتكم من / مدير الشؤون المالية والحسابات بالفرع<br>الاسم: ........................................<br>التوقيع: ......................................</div><div>توجيه واعتماد الأستاذ الدكتور / رئيس فرع المجلس<br>التوجيه: ......................................<br>التوقيع والختم: ............................</div></footer></div>`;
     const genderedBody = body
       .replace("بانسحابه من البرنامج التدريبي", `${withdrawalPhrase} من البرنامج التدريبي`)
       .replace("قضاها المتدرب مقيداً بالبرنامج", `${trainingPhrase} بالبرنامج`)
@@ -1267,6 +1308,7 @@ export default function TraineeFinancialDataTab() {
   );
 
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
+    if (header === WITHDRAWAL_DATE_HEADER) return formatTrainingDate(row[header]);
     const retakeColumn = EXAM_RESULT_COLUMNS.find((column) => column.retake === header);
     if (retakeColumn) return getRetakeDate(row, retakeColumn);
     if (header === "رسوم القيد والتسجيل" && isRegistrationFeeExemptBatch(row[HEADERS[3]])) return 0;
@@ -2118,11 +2160,11 @@ export default function TraineeFinancialDataTab() {
                 ) : (
                   <input
                     value={String(draft[header] ?? "")}
-                    type={EXAM_DATE_HEADER_SET.has(header) ? "date" : header === STUDY_YEARS_HEADER ? "number" : "text"}
+                    type={EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "date" : header === STUDY_YEARS_HEADER ? "number" : "text"}
                     min={header === STUDY_YEARS_HEADER ? 1 : undefined}
                     step={header === STUDY_YEARS_HEADER ? 1 : undefined}
                     onChange={(event) =>
-                      setDraft((current) => EXAM_DATE_HEADER_SET.has(header)
+                      setDraft((current) => EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER
                         ? { ...current, [header]: event.target.value }
                         : recalculateTraineeFinancialRecord({
                           ...current,
@@ -2268,7 +2310,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) ? "trainee-exam-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
@@ -2318,7 +2360,28 @@ export default function TraineeFinancialDataTab() {
                           </span>
                         </div>
                       );
-                    })() : header === HEADERS[2] ? (
+                    })() : header === WITHDRAWAL_DATE_HEADER ? (
+                      <div className="trainee-withdrawal-date-control flex min-w-0 items-center gap-1">
+                        <input
+                          type="date"
+                          aria-label={`تاريخ الانسحاب الفعلي للمتدرب ${normalize(row[HEADERS[2]])}`}
+                          title="أدخل تاريخ الانسحاب الفعلي؛ وعند مسحه يعود الاحتساب إلى آخر قسط مسدد"
+                          value={String(row[header] ?? "")}
+                          onChange={(event) => updateExamField(index, header, event.target.value)}
+                          className="trainee-withdrawal-date-input min-w-0 rounded-md border border-slate-300 bg-white px-1 py-1 text-xs font-bold text-slate-800"
+                        />
+                        <button
+                          type="button"
+                          title="مسح تاريخ الانسحاب والعودة إلى تاريخ آخر قسط مسدد"
+                          aria-label={`مسح تاريخ الانسحاب للمتدرب ${normalize(row[HEADERS[2]])}`}
+                          disabled={!String(row[header] ?? "").trim()}
+                          onClick={() => updateExamField(index, header, "")}
+                          className="trainee-withdrawal-date-clear grid h-7 w-6 shrink-0 place-items-center rounded border border-rose-200 bg-rose-50 text-sm font-black text-rose-700 disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ) : header === HEADERS[2] ? (
                       <span className="trainee-name-content">
                         <span>{formatValue(getDisplayValue(row, header), header)}</span>
                         {(() => {
