@@ -672,8 +672,13 @@ export default function TraineeFinancialDataTab() {
     const batch = value(HEADERS[3]);
     const batchKey = normalizeBatchKey(batch) || "__missing__";
     const nameKey = normalizeTraineeName(name);
+    const academicStatus = normalizeAcademicStatus(trainee["الحالة الأكاديمية"]);
+    const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
     const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]
-      .includes(normalizeAcademicStatus(trainee["الحالة الأكاديمية"]));
+      .includes(academicStatus);
+    const memoAction = isGraduate ? "التخرج" : "الانسحاب";
+    const traineeNameLabel = female ? "اسم الطبيبة المتدربة الرباعي" : "اسم الطبيب المتدرب الرباعي";
+    const memoDateLabel = isGraduate ? "آخر تاريخ سداد مثبت" : "تاريخ طلب الانسحاب الفعلي";
     const installmentYears = [
       { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
       { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
@@ -720,17 +725,28 @@ export default function TraineeFinancialDataTab() {
     const money = (amount: number) => amount.toLocaleString("en-US");
     const withdrawalDate = lastPaidInstallment ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` : "غير مسجل";
     const paidStatement = totalPaid ? `${money(totalPaid)} ريال` : "لا يوجد مبلغ مثبت";
+    const remainingNote = isGraduate
+      ? remaining > 0
+        ? "رصيد مالي متبقٍ يجب تسويته لإتمام إخلاء الطرف المالي"
+        : "تمت تسوية الالتزامات المالية ولا يوجد رصيد مستحق"
+      : "واجب السداد نهائياً لإتمام إخلاء الطرف";
     const financialRows = [
       ["1", "الأقساط الدراسية السنوية (السنة الأولى)", firstBatch ? "إعفاء الدفعة الأولى" : "مستحقة لائحياً عن سنة القيد الأولى", studyYears >= 1 ? 300000 : 0],
       ["2", "الأقساط الدراسية السنوية (السنة الثانية)", studyYears >= 2 ? "مستحقة لائحياً عن سنة القيد الثانية" : "غير مستحقة بحسب مدة التدريب", studyYears >= 2 ? 300000 : 0],
       ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
       ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
-      ["5", "إجمالي الرسوم المسددة بالفعل من المتدرب (ب)", "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
-      ["6", "صافي المبلغ المتبقي المستحق بذمة المتدرب (أ - ب)", "واجب السداد نهائياً لإتمام إخلاء الطرف", remaining],
+      ["5", `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
+      ["6", `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
     ];
     const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${number === "6" ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
-    const recommendation = `نوصي بعدم تسليم ${female ? "المتدربة المذكورة" : "المتدرب المذكور"} إفادة الانسحاب الرسمية أو وثائق إخلاء الطرف، وإبلاغ الأمانة العامة وإدارة الفرع الجديد (في حال قيامه بالتسجيل لديهم) بتعليق قيده النهائي، لحين توقيف وتسوية صافي المبلغ المتبقي ${duePronoun} وقدره: ( ${money(remaining)} ريال يمني ) وتوريده لحساب المجلس بالفرع لإتمام إخلاء طرفه رسمياً.`;
-    const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان الانسحاب والموقف المالي والالتزامات المتبقية على متدرب</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية للمتدرب (تُعبأ دفترياً)</h3><div class="memo-details"><div><b>اسم الطبيب المتدرب الرباعي</b><span>${escapeHtml(name)}</span></div><div><b>الرقم التدريبي والتخصص</b><span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span></div><div><b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>تاريخ طلب الانسحاب الفعلي</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section"><h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p><div class="memo-signatures"><div><b>رفع المذكرة / الشؤون المالية والحسابات</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>مسؤول المذكرة / الشؤون الأكاديمية</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>اعتماد وتوجيه / رئيس فرع المجلس</b><br>الاسم: ................................<br>التوقيع والختم: ......................<br>التاريخ: ..... / ..... / 2026م</div></div></div>`;
+    const recommendation = isGraduate
+      ? remaining > 0
+        ? `نوصي بإثبات إتمام ${female ? "الطبيبة المتخرجة" : "الطبيب المتخرج"} متطلبات التخرج أكاديمياً، مع إثبات وجود مديونية مالية متبقية ${duePronoun} بمبلغ ( ${money(remaining)} ريال يمني ). كما نوصي بإشعار ${female ? "الخريجة" : "الخريج"} رسمياً بضرورة سداد المبلغ وتوريده إلى حساب المجلس بالفرع، ومتابعة التحصيل، وعدم اعتماد إخلاء الطرف المالي النهائي أو إصدار ما يفيد براءة الذمة المالية إلا بعد تسوية الرصيد. ولا يترتب على ذلك تغيير الحالة الأكاديمية أو حجب إثبات التخرج.`
+        : `نوصي باعتماد إتمام ${female ? "الطبيبة المتخرجة" : "الطبيب المتخرج"} جميع الالتزامات المالية؛ إذ بلغ إجمالي المسدد ( ${money(totalPaid)} ريال يمني ) ولا يوجد رصيد متبقٍ بذمته. وعليه نوصي بإقفال الحساب المالي واعتماد براءة الذمة وإتمام إجراءات إخلاء الطرف المالي، مع استكمال إجراءات تسليم وثائق التخرج وفق الأنظمة المعتمدة.`
+      : `نوصي بعدم تسليم ${female ? "المتدربة المذكورة" : "المتدرب المذكور"} إفادة الانسحاب الرسمية أو وثائق إخلاء الطرف، وإبلاغ الأمانة العامة وإدارة الفرع الجديد (في حال قيامه بالتسجيل لديهم) بتعليق قيده النهائي، لحين توقيف وتسوية صافي المبلغ المتبقي ${duePronoun} وقدره: ( ${money(remaining)} ريال يمني ) وتوريده لحساب المجلس بالفرع لإتمام إخلاء طرفه رسمياً.`;
+    const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان ${memoAction} والموقف المالي والالتزامات المتبقية على ${isGraduate ? (female ? "خريجة" : "خريج") : (female ? "طبيبة متدربة" : "طبيب متدرب")}</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">${isGraduate
+        ? `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان تخرج ${traineeNoun} الموضحة بياناته أدناه، ${female ? "والتي أتمت" : "والذي أتم"} متطلبات البرنامج التدريبي بالفرع، مع بيان الموقف المالي والالتزامات المسددة والرصيد المتبقي ${duePronoun}، إن وجد، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:`
+        : `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:`}</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية ${isGraduate ? (female ? "للخريجة" : "للخريج") : "للمتدرب"} (تُعبأ دفترياً)</h3><div class="memo-details"><div><b>${traineeNameLabel}</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية</b><span>${escapeHtml(value("الحالة الأكاديمية"))}</span></div><div><b>الرقم التدريبي والتخصص</b><span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span></div><div><b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section"><h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p><div class="memo-signatures"><div><b>رفع المذكرة / الشؤون المالية والحسابات</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>مسؤول المذكرة / الشؤون الأكاديمية</b><br>الاسم: ................................<br>التوقيع: ..............................<br>التاريخ: ..... / ..... / 2026م</div><div><b>اعتماد وتوجيه / رئيس فرع المجلس</b><br>الاسم: ................................<br>التوقيع والختم: ......................<br>التاريخ: ..... / ..... / 2026م</div></div></div>`;
     const contentCss = `
       * { box-sizing:border-box; }
       .withdrawal-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.2px; line-height:1.3; }
@@ -765,7 +781,7 @@ export default function TraineeFinancialDataTab() {
       @media print { @page { size:A4 portrait; margin:6mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .memo-section,.memo-financial-table tr,.memo-signatures { break-inside:avoid; page-break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
-      title: `مذكرة انسحاب - ${escapeHtml(name)}`,
+      title: `مذكرة ${memoAction} - ${escapeHtml(name)}`,
       tableHtml: body,
       contentCss,
       finalCss: `
@@ -782,7 +798,7 @@ export default function TraineeFinancialDataTab() {
       defaultMarginMm: 6,
       defaultFontSize: "9",
     });
-    if (!opened) toast.error("تعذر فتح معاينة مذكرة الانسحاب؛ اسمح بالنوافذ المنبثقة في المتصفح");
+    if (!opened) toast.error(`تعذر فتح معاينة مذكرة ${memoAction}؛ اسمح بالنوافذ المنبثقة في المتصفح`);
   };
 
   const printClearanceStatement = (trainee: TraineeFinancialRecord) => {
@@ -2369,11 +2385,11 @@ export default function TraineeFinancialDataTab() {
                   </button>
                   <button
                     type="button"
-                    title="طباعة مذكرة رفع ببيان الانسحاب والموقف المالي"
+                    title={`طباعة مذكرة رفع ببيان ${["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "التخرج" : "الانسحاب"} والموقف المالي`}
                     onClick={() => printWithdrawalMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> مذكرة انسحاب
+                    <FileText className="h-4 w-4" /> {["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : "مذكرة انسحاب"}
                   </button>
                 </td>
               </tr>
