@@ -783,7 +783,7 @@
     align-items: center !important;
   }
 
-  .mizan-trainee-financial-tab > section:first-of-type > div:first-child > div:first-child {
+  .mizan-trainee-financial-tab > section:first-of-type > div:first-child > div:first-child > span:first-child {
     width: 38px !important;
     height: 38px !important;
     flex: 0 0 38px !important;
@@ -1160,8 +1160,8 @@
     line-height: 1.25 !important;
   }
 
-  .mizan-trainee-financial-tab > section:has(> div > div.grid.grid-cols-1) input,
-  .mizan-trainee-financial-tab > section:has(> div > div.grid.grid-cols-1) select {
+  .mizan-trainee-financial-tab > section:has(> div.grid.grid-cols-1) input,
+  .mizan-trainee-financial-tab > section:has(> div.grid.grid-cols-1) select {
     box-sizing: border-box !important;
     width: 100% !important;
     min-width: 0 !important;
