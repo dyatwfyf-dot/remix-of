@@ -147,8 +147,8 @@ const parseAmount = (value: unknown) => Number(String(value ?? 0).replace(/[,٬\
 const parseTrainingDate = (value: unknown): Date | null => {
   const raw = String(value ?? "").trim();
   if (!raw) return null;
-  const isoMatch = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
-  const dayFirstMatch = raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dayFirstMatch = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   const year = isoMatch ? Number(isoMatch[1]) : dayFirstMatch ? Number(dayFirstMatch[3]) : NaN;
   const month = isoMatch ? Number(isoMatch[2]) : dayFirstMatch ? Number(dayFirstMatch[2]) : NaN;
   const day = isoMatch ? Number(isoMatch[3]) : dayFirstMatch ? Number(dayFirstMatch[1]) : NaN;
@@ -738,7 +738,7 @@ export default function TraineeFinancialDataTab() {
     const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
     const startDateObject = parseTrainingDate(startDate);
     const installmentWithdrawalDateObject = lastPaidInstallment
-      ? (() => { const monthText = lastPaidInstallment.month.replace(/\\s*\\d{4}\\s*$/, "").trim(); const monthIndex = monthIndexes[monthText]; const yearMatch = lastPaidInstallment.month.match(/(20\\d{2})/); const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year; return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0); })()
+      ? (() => { const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim(); const monthIndex = monthIndexes[monthText]; const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/); const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year; return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0); })()
       : null;
     const withdrawalDateObject = manualWithdrawalDate
       ? parseTrainingDate(manualWithdrawalDate)
@@ -916,9 +916,9 @@ export default function TraineeFinancialDataTab() {
     const startDateObject = parseTrainingDate(startDate);
     const installmentWithdrawalDateObject = lastPaidInstallment
       ? (() => {
-          const monthText = lastPaidInstallment.month.replace(/\\s*\\d{4}\\s*$/, "").trim();
+          const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim();
           const monthIndex = monthIndexes[monthText];
-          const yearMatch = lastPaidInstallment.month.match(/(20\\d{2})/);
+          const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/);
           const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year;
           return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
         })()
