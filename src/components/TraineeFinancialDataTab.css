@@ -1209,3 +1209,67 @@
     max-width: 92px !important;
   }
 }
+
+
+/* تاريخ الانسحاب: حقل تاريخ قابل للمسح دون التأثير في تخطيط بقية الأعمدة. */
+@media screen {
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell {
+    min-width:160px !important;
+    width:160px !important;
+    max-width:160px !important;
+    white-space:nowrap !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell .trainee-withdrawal-date-control {
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell .trainee-withdrawal-date-input {
+    box-sizing:border-box !important;
+    flex:1 1 0 !important;
+    width:calc(100% - 27px) !important;
+    min-width:0 !important;
+    max-width:calc(100% - 27px) !important;
+    height:30px !important;
+    min-height:30px !important;
+    padding:2px 3px !important;
+    direction:ltr !important;
+    text-align:center !important;
+    font-size:11px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell .trainee-withdrawal-date-clear {
+    display:grid !important;
+    box-sizing:border-box !important;
+    flex:0 0 23px !important;
+    width:23px !important;
+    min-width:23px !important;
+    max-width:23px !important;
+    height:28px !important;
+    min-height:28px !important;
+    padding:0 !important;
+    line-height:1 !important;
+  }
+}
+
+@media screen and (max-width:640px) {
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell {
+    width:128px !important;
+    min-width:128px !important;
+    max-width:128px !important;
+    padding:3px !important;
+  }
+}
+
+@media screen and (max-width:390px) {
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell {
+    width:118px !important;
+    min-width:118px !important;
+    max-width:118px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-withdrawal-date-cell .trainee-withdrawal-date-input {
+    font-size:9px !important;
+  }
+}
