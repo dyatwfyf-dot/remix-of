@@ -1598,28 +1598,46 @@ export default function TraineeFinancialDataTab() {
   };
 
   const printTraineeDataTable = () => {
-    const metaHeaders = visibleMetaHeaders.map(
+    // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
+    // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
+    const hasPrintableValue = (header: string) => visibleRows.length === 0 || visibleRows.some(({ row }) => {
+      const value = getDisplayValue(row, header);
+      return value !== undefined && value !== null && String(value).trim() !== "" && String(value).trim() !== "—";
+    });
+    const printMetaHeaders = visibleMetaHeaders.filter(hasPrintableValue);
+    const printFeeGroups = visibleFeeGroups
+      .map((group) => ({ ...group, columns: group.columns.filter((column) => hasPrintableValue(column.header)) }))
+      .filter((group) => group.columns.length > 0);
+    const printSummaryHeaders = visibleSummaryHeaders.filter(hasPrintableValue);
+    const printCustomColumns = visibleCustomColumns.filter(hasPrintableValue);
+    const printColumns = [
+      ...printMetaHeaders,
+      ...printFeeGroups.flatMap((group) => group.columns.map((column) => column.header)),
+      ...printSummaryHeaders,
+      ...printCustomColumns,
+    ];
+    const metaHeaders = printMetaHeaders.map(
       (header) => `<th rowspan="2" class="meta-header">${escapeHtml(displayColumnHeader(header))}</th>`,
     ).join("");
-    const feeGroupHeaders = visibleFeeGroups.map(
+    const feeGroupHeaders = printFeeGroups.map(
       (group) => `<th colspan="${group.columns.length}" class="fee-category-group ${group.className} fee-group-start">${escapeHtml(group.title)}</th>`,
     ).join("");
-    const summaryColumnCount = visibleSummaryHeaders.length;
+    const summaryColumnCount = printSummaryHeaders.length;
     const summaryGroupHeader = summaryColumnCount
       ? `<th colspan="${summaryColumnCount}" class="fee-category-group fee-group-summary fee-group-start">ملخص السداد والإجماليات</th>`
       : "";
-    const customGroupHeader = visibleCustomColumns.length
-      ? `<th colspan="${visibleCustomColumns.length}" class="fee-category-group fee-group-custom fee-group-start">حقول إضافية</th>`
+    const customGroupHeader = printCustomColumns.length
+      ? `<th colspan="${printCustomColumns.length}" class="fee-category-group fee-group-custom fee-group-start">حقول إضافية</th>`
       : "";
-    const feeSubHeaders = visibleFeeGroups.flatMap((group) =>
+    const feeSubHeaders = printFeeGroups.flatMap((group) =>
       group.columns.map((column, index) =>
         `<th class="fee-subcolumn ${group.className}-sub ${index === 0 ? "fee-group-start" : ""}">${escapeHtml(column.label)}</th>`,
       ),
     ).join("");
-    const summarySubHeaders = visibleSummaryHeaders
+    const summarySubHeaders = printSummaryHeaders
       .map((header, index) => `<th class="fee-subcolumn fee-group-summary-sub ${index === 0 ? "fee-group-start" : ""}">${escapeHtml(displayColumnHeader(header))}</th>`)
       .join("");
-    const customSubHeaders = visibleCustomColumns
+    const customSubHeaders = printCustomColumns
       .map((label, index) => `<th class="fee-subcolumn fee-group-custom-sub ${index === 0 ? "fee-group-start" : ""}">${escapeHtml(label)}</th>`)
       .join("");
     const tableHead = `<tr>${metaHeaders}${feeGroupHeaders}${summaryGroupHeader}${customGroupHeader}</tr><tr>${feeSubHeaders}${summarySubHeaders}${customSubHeaders}</tr>`;
@@ -1634,21 +1652,21 @@ export default function TraineeFinancialDataTab() {
       return "";
     };
     const tableBody = visibleRows.map(({ row, index }) =>
-      `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${tableColumns.map((header) => {
-        const group = getFeeGroupForColumn(header);
-        const groupStart = isFirstColumnInFeeGroup(header) || visibleSummaryHeaders[0] === header || visibleCustomColumns[0] === header;
-        const groupClass = group ? group.className : visibleSummaryHeaders.includes(header) ? "fee-group-summary" : visibleCustomColumns.includes(header) ? "fee-group-custom" : "";
+      `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${printColumns.map((header) => {
+        const group = printFeeGroups.find((item) => item.columns.some((column) => column.header === header));
+        const groupStart = printFeeGroups.some((item) => item.columns[0]?.header === header) || printSummaryHeaders[0] === header || printCustomColumns[0] === header;
+        const groupClass = group ? group.className : printSummaryHeaders.includes(header) ? "fee-group-summary" : printCustomColumns.includes(header) ? "fee-group-custom" : "";
         return `<td class="${groupClass}-cell ${groupStart ? "fee-group-start" : ""}">${escapeHtml(getDisplayValue(row, header))}</td>`;
       }).join("")}</tr>`,
     ).join("");
-    const firstFinancialHeader = visibleFeeGroups[0]?.columns[0]?.header || visibleSummaryHeaders[0] || visibleCustomColumns[0];
-    const firstFinancialIndex = firstFinancialHeader ? tableColumns.indexOf(firstFinancialHeader) : tableColumns.length;
-    const footerCells = tableColumns.slice(firstFinancialIndex).map((header) => {
+    const firstFinancialHeader = printFeeGroups[0]?.columns[0]?.header || printSummaryHeaders[0] || printCustomColumns[0];
+    const firstFinancialIndex = firstFinancialHeader ? printColumns.indexOf(firstFinancialHeader) : printColumns.length;
+    const footerCells = printColumns.slice(firstFinancialIndex).map((header) => {
       if (!CURRENCY_COLUMNS.has(header)) return "<td></td>";
       const total = visibleRows.reduce((sum, item) => sum + parseAmount(getDisplayValue(item.row, header)), 0);
       return `<td class="amount">${total.toLocaleString("en-US")}</td>`;
     }).join("");
-    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
+    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table"><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
       .rule-line { text-align:center; font-size:8px; font-weight:800; margin:2mm 0; }
@@ -1664,6 +1682,7 @@ export default function TraineeFinancialDataTab() {
       thead th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; }
       thead th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; }
       thead th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; }
+      thead th.fee-group-practical { background:linear-gradient(180deg,#64748b,#334155) !important; color:#fff !important; }
       thead th.fee-group-summary { background:linear-gradient(180deg,#4b6175,#293d50) !important; }
       thead th.fee-group-custom { background:linear-gradient(180deg,#667b4d,#3f512f) !important; }
       thead th.fee-group-registration-sub { background:linear-gradient(180deg,#d5f1ed,#a9ddd5) !important; color:#064e4b !important; border-color:#168b83 !important; }
@@ -1680,6 +1699,7 @@ export default function TraineeFinancialDataTab() {
       .trainee-data-print-table tbody td.fee-group-first-written-cell { background:#f0f7fc !important; border-color:#b8d9ed !important; }
       .trainee-data-print-table tbody td.fee-group-final-written-cell { background:#f6f2fb !important; border-color:#d8c9ee !important; }
       .trainee-data-print-table tbody td.fee-group-clinical-cell { background:#fcf5ef !important; border-color:#edc9ae !important; }
+      .trainee-data-print-table tbody td.fee-group-practical-cell { background:#f1f5f9 !important; border-color:#cbd5e1 !important; }
       tbody tr.status-withdrawn td { background:#fecaca !important; }
       tbody tr.status-dismissed td { background:#fef08a !important; }
       tbody tr.status-graduate td { background:#bbf7d0 !important; }
@@ -1792,6 +1812,9 @@ export default function TraineeFinancialDataTab() {
       }
       #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-clinical-cell {
         background:#fcf5ef !important; border-color:#edc9ae !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-practical-cell {
+        background:#f1f5f9 !important; border-color:#cbd5e1 !important;
       }
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
         border-right:4px double #17212b !important;
