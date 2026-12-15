@@ -2109,8 +2109,16 @@ export default function TraineeFinancialDataTab() {
       const batchKey = normalizeBatchKey(row[HEADERS[3]]);
       const startDate = normalize(row["بداية الدراسة"]) || normalize(batchStudyStartDates[batchKey]) || "—";
       const payment = getFeePaymentSummary(row);
+      const traineeNameKey = normalizeTraineeName(row[HEADERS[2]]);
+      const installmentPaid = [...(installments2025 || []), ...(installments2026 || [])]
+        .filter((item) =>
+          normalizeTraineeName(item.name) === traineeNameKey &&
+          (normalizeBatchKey(item.batch) || "__missing__") === (batchKey || "__missing__")
+        )
+        .reduce((sum, item) =>
+          sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0), 0);
       const totalDue = parseAmount(getDisplayValue(row, "إجمالي المستحق الكلي (ريال)"));
-      const totalPaid = payment.totalPaid;
+      const totalPaid = payment.totalPaid + installmentPaid;
       const remaining = Math.max(0, totalDue - totalPaid);
       return `<tr>
         <td class="serial">${index + 1}</td>
