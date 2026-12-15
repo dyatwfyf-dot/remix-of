@@ -1600,7 +1600,7 @@ export default function TraineeFinancialDataTab() {
   const printTraineeDataTable = () => {
     // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
     // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
-    const hasPrintableValue = (header: string) => visibleRows.some(({ row }) => {
+    const hasPrintableValue = (header: string) => visibleRows.length === 0 || visibleRows.some(({ row }) => {
       const value = getDisplayValue(row, header);
       return value !== undefined && value !== null && String(value).trim() !== "" && String(value).trim() !== "—";
     });
