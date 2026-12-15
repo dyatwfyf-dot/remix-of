@@ -2167,7 +2167,7 @@ export default function TraineeFinancialDataTab() {
       .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
-      @media print { @page { size:A3 landscape; margin:8mm; } thead { display:table-header-group; } }
+      @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
       title,
@@ -2188,7 +2188,7 @@ export default function TraineeFinancialDataTab() {
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
       defaultOrientation: "landscape",
-      defaultPageSize: "A3",
+      defaultPageSize: "A4",
       defaultMarginMm: 8,
     });
     if (opened) setShowAcademicStatusReport(false);
