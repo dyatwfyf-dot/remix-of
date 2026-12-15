@@ -1660,7 +1660,7 @@ export default function TraineeFinancialDataTab() {
       }).join("")}</tr>`,
     ).join("");
     const firstFinancialHeader = printFeeGroups[0]?.columns[0]?.header || printSummaryHeaders[0] || printCustomColumns[0];
-    const firstFinancialIndex = firstFinancialHeader ? printColumns.indexOf(firstFinancialHeader) : tableColumns.length;
+    const firstFinancialIndex = firstFinancialHeader ? printColumns.indexOf(firstFinancialHeader) : printColumns.length;
     const footerCells = printColumns.slice(firstFinancialIndex).map((header) => {
       if (!CURRENCY_COLUMNS.has(header)) return "<td></td>";
       const total = visibleRows.reduce((sum, item) => sum + parseAmount(getDisplayValue(item.row, header)), 0);
@@ -1682,6 +1682,7 @@ export default function TraineeFinancialDataTab() {
       thead th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; }
       thead th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; }
       thead th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; }
+      thead th.fee-group-practical { background:linear-gradient(180deg,#64748b,#334155) !important; color:#fff !important; }
       thead th.fee-group-summary { background:linear-gradient(180deg,#4b6175,#293d50) !important; }
       thead th.fee-group-custom { background:linear-gradient(180deg,#667b4d,#3f512f) !important; }
       thead th.fee-group-registration-sub { background:linear-gradient(180deg,#d5f1ed,#a9ddd5) !important; color:#064e4b !important; border-color:#168b83 !important; }
@@ -1698,6 +1699,7 @@ export default function TraineeFinancialDataTab() {
       .trainee-data-print-table tbody td.fee-group-first-written-cell { background:#f0f7fc !important; border-color:#b8d9ed !important; }
       .trainee-data-print-table tbody td.fee-group-final-written-cell { background:#f6f2fb !important; border-color:#d8c9ee !important; }
       .trainee-data-print-table tbody td.fee-group-clinical-cell { background:#fcf5ef !important; border-color:#edc9ae !important; }
+      .trainee-data-print-table tbody td.fee-group-practical-cell { background:#f1f5f9 !important; border-color:#cbd5e1 !important; }
       tbody tr.status-withdrawn td { background:#fecaca !important; }
       tbody tr.status-dismissed td { background:#fef08a !important; }
       tbody tr.status-graduate td { background:#bbf7d0 !important; }
@@ -1810,6 +1812,9 @@ export default function TraineeFinancialDataTab() {
       }
       #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-clinical-cell {
         background:#fcf5ef !important; border-color:#edc9ae !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-practical-cell {
+        background:#f1f5f9 !important; border-color:#cbd5e1 !important;
       }
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
         border-right:4px double #17212b !important;
