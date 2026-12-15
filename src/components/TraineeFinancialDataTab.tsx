@@ -210,8 +210,8 @@ const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.flatMap((column) => [column.actual
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
 const TRAINEE_ACTIONS_COLUMN_WIDTH = 260;
-const getTraineeColumnWidth = (header: string): number => {
-  if (header === HEADERS[0]) return 64;
+const getTraineeColumnWidth = (header: string, serialColumnWidth = 56): number => {
+  if (header === HEADERS[0]) return serialColumnWidth;
   if (header === HEADERS[2]) return 200;
   if (header === HEADERS[3]) return 140;
   if (header === HEADERS[4] || header === HEADERS[5]) return 140;
@@ -1520,6 +1520,14 @@ export default function TraineeFinancialDataTab() {
     return filtered;
   }, [records, deferredQuery, selectedBatch, sort, tableColumns, batchStudyStartDates, feeScheduleByRecord, feePaymentSummaryByRow]);
 
+  const serialColumnWidth = useMemo(() => {
+    const longestSerialLength = visibleRows.reduce((longest, { row }) => {
+      const serialValue = formatValue(getDisplayValue(row, HEADERS[0]), HEADERS[0]);
+      return Math.max(longest, String(serialValue ?? "").trim().length);
+    }, 1);
+    return Math.max(56, Math.min(120, 34 + longestSerialLength * 9));
+  }, [visibleRows]);
+
   const startEdit = (index: number) => {
     setEditingIndex(index);
     setDraft({ ...(records[index] || {}) });
@@ -2064,7 +2072,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={addRow}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>إضافة صف</span>
@@ -2072,7 +2080,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={addColumn}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>إضافة عمود</span>
@@ -2081,7 +2089,7 @@ export default function TraineeFinancialDataTab() {
               <button
                 type="button"
                 onClick={restoreHiddenColumns}
-                className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+                className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
               >
                 <RotateCcw className="h-4 w-4 shrink-0" />
                 <span>استعادة الأعمدة ({hiddenColumns.length})</span>
@@ -2090,7 +2098,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Upload className="h-4 w-4 shrink-0" />
               <span>استيراد Excel</span>
@@ -2098,7 +2106,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={exportExcel}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Download className="h-4 w-4 shrink-0" />
               <span>تصدير Excel</span>
@@ -2106,7 +2114,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={printTraineeDataTable}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Printer className="h-4 w-4 shrink-0" />
               <span>طباعة الجدول</span>
@@ -2121,7 +2129,7 @@ export default function TraineeFinancialDataTab() {
                 );
                 setShowExamScheduleReport(true);
               }}
-              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <CalendarDays className="h-4 w-4 shrink-0" />
               <span>كشف مواعيد الامتحانات</span>
@@ -2156,9 +2164,9 @@ export default function TraineeFinancialDataTab() {
           <h2 className="font-black text-[#17324d]">بداية الدراسة حسب الدفعة</h2>
           <span className="rounded-lg bg-[#2e6b8a] px-2 py-1 text-[10px] font-extrabold text-white">من 2021 فصاعداً</span>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="trainee-batch-date-grid grid grid-cols-3 gap-2">
           {batchOptions.map(([key, label]) => (
-            <label key={key} className="flex min-w-0 flex-col gap-1 rounded-xl border border-[#c4d9e8] bg-white/90 p-2 text-xs font-extrabold text-slate-700 shadow-sm">
+            <label key={key} className="trainee-batch-date-field flex min-w-0 flex-col gap-1 rounded-xl border border-[#c4d9e8] bg-white/90 p-2 text-xs font-extrabold text-slate-700 shadow-sm">
               <span>{label}</span>
               <input
                 type="date"
@@ -2177,7 +2185,7 @@ export default function TraineeFinancialDataTab() {
         </div>
         <div className="mt-3 rounded-xl border border-[#b8d4e8] bg-white/90 p-3 shadow-sm">
           <h3 className="mb-2 font-black text-[#17324d]">ملخص المتدربين حسب الدفعة</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="trainee-batch-summary-grid grid grid-cols-3 gap-2">
             {batchOptions.map(([key, label], batchIndex) => {
               const batchRecords = (records || []).filter((record) => normalizeBatchKey(record[HEADERS[3]]) === key);
               const counts = { withdrawn: 0, graduates: 0, dismissed: 0, active: 0 };
@@ -2217,14 +2225,14 @@ export default function TraineeFinancialDataTab() {
               <button
                 type="button"
                 onClick={saveEdit}
-                className="flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white"
+                className="trainee-edit-action-button flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white"
               >
                 <Save className="h-4 w-4" /> حفظ التغييرات
               </button>
               <button
                 type="button"
                 onClick={() => setEditingIndex(null)}
-                className="flex items-center gap-1 rounded-lg bg-slate-600 px-3 py-2 text-sm font-bold text-white"
+                className="trainee-edit-action-button flex items-center gap-1 rounded-lg bg-slate-600 px-3 py-2 text-sm font-bold text-white"
               >
                 <X className="h-4 w-4" /> إلغاء
               </button>
@@ -2233,11 +2241,11 @@ export default function TraineeFinancialDataTab() {
           <p className="mb-2 text-xs font-semibold leading-6 text-slate-600">
             تُحسب الرسوم الدراسية تلقائيًا بمبلغ 300,000 ريال عن كل سنة دراسة، مع إعفاء الدفعة الأولى من رسوم القيد والتسجيل والأقساط الدراسية. وتُحدّث حالات مراحل الامتحانات والإجماليات عند تعديل المستوى.
           </p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="trainee-edit-fields-grid grid grid-cols-3 gap-2">
             {columns.map((header) => (
               <label
                 key={header}
-                className="flex min-w-0 flex-col gap-1 text-xs font-bold text-slate-700"
+                className="trainee-edit-field flex min-w-0 flex-col gap-1 text-xs font-bold text-slate-700"
               >
                 {header}
                 {EXAM_RESULT_HEADER_SET.has(header) ? (
@@ -2288,22 +2296,22 @@ export default function TraineeFinancialDataTab() {
         <table
           className="trainee-data-table w-max min-w-full table-fixed border-collapse text-center text-sm text-black"
           dir="rtl"
-          style={{ width: "max-content", minWidth: "100%", tableLayout: "fixed" }}
+          style={{ width: "max-content", minWidth: "100%", tableLayout: "fixed", "--trainee-serial-column-width": `${serialColumnWidth}px` } as React.CSSProperties}
         >
           <colgroup>
             {tableColumns.map((header) => (
-              <col key={header} style={{ width: getTraineeColumnWidth(header) }} />
+              <col key={header} className={header === HEADERS[0] ? "trainee-serial-column" : header === HEADERS[2] ? "trainee-name-column" : undefined} style={{ width: getTraineeColumnWidth(header, serialColumnWidth) }} />
             ))}
             <col style={{ width: TRAINEE_ACTIONS_COLUMN_WIDTH }} />
           </colgroup>
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {visibleMetaHeaders.map((header) => (
-                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${header === HEADERS[2] ? "trainee-name-header" : ""} ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
+                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${header === HEADERS[0] ? "trainee-serial-header" : ""} ${header === HEADERS[2] ? "trainee-name-header" : ""} ${header === HEADERS[3] ? "trainee-batch-header" : ""} ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
@@ -2314,7 +2322,7 @@ export default function TraineeFinancialDataTab() {
                       title="اختر دفعة لعرض متدربيها فقط في الجدول والطباعة وملف PDF"
                       value={selectedBatch}
                       onChange={(event) => setSelectedBatch(event.target.value)}
-                      className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs font-bold text-slate-900"
+                      className="trainee-batch-filter-control mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs font-bold text-slate-900"
                     >
                       <option value="all">كل الدفعات</option>
                       {batchFilterOptions.map(([key, label]) => (
@@ -2322,7 +2330,7 @@ export default function TraineeFinancialDataTab() {
                       ))}
                     </select>
                   )}
-                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className={`mr-1 rounded bg-rose-100 px-1 text-rose-800 ${header === HEADERS[2] ? "trainee-name-header-remove-button" : ""}`}>×</button>
+                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className={`trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800 ${header === HEADERS[2] ? "trainee-name-header-remove-button" : ""}`}>×</button>
                 </th>
               ))}
               {visibleFeeGroups.map((group) => (
@@ -2350,12 +2358,12 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === column.header ? { key: column.header, desc: !current.desc } : { key: column.header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {column.label}
                     {sort?.key === column.header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
                   </button>
-                  <button type="button" title={`إزالة العمود ${column.header} من الجدول`} onClick={() => hideColumn(column.header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
+                  <button type="button" title={`إزالة العمود ${column.header} من الجدول`} onClick={() => hideColumn(column.header)} className="trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
                 </th>
               ))}
               {visibleSummaryHeaders.map((header, index) => (
@@ -2363,12 +2371,12 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
                   </button>
-                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
+                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
                 </th>
               ))}
               {visibleCustomColumns.map((header, index) => (
@@ -2376,7 +2384,7 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {header}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
@@ -2406,7 +2414,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[0] ? "trainee-serial-cell" : ""} ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
