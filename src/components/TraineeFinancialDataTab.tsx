@@ -209,7 +209,7 @@ const EXAM_RESULT_HEADERS = EXAM_RESULT_COLUMNS.map((column) => column.result);
 const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.flatMap((column) => [column.actualDate, column.retake]);
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
-const TRAINEE_ACTIONS_COLUMN_WIDTH = 260;
+const TRAINEE_ACTIONS_COLUMN_WIDTH = 430;
 const getTraineeColumnWidth = (header: string, serialColumnWidth = 56): number => {
   if (header === HEADERS[0]) return serialColumnWidth;
   if (header === HEADERS[2]) return 200;
@@ -2348,7 +2348,7 @@ export default function TraineeFinancialDataTab() {
                   حقول إضافية
                 </th>
               )}
-              <th rowSpan={2} className="table-header-cell min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white">
+              <th rowSpan={2} className="trainee-actions-header table-header-cell min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white">
                 إجراءات
               </th>
             </tr>
@@ -2517,7 +2517,7 @@ export default function TraineeFinancialDataTab() {
                   </td>
                   );
                 })}
-                <td className="min-w-[240px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
+                <td className="trainee-actions-cell border border-slate-300 bg-white px-1 py-1 text-black">
                   <button
                     type="button"
                     title="تحرير الصف"
