@@ -2310,3 +2310,99 @@
     font-size: 12.5px !important;
   }
 }
+
+
+/* تحسين حقول تواريخ بداية الدراسة والفواصل وأزرار الإجراءات — شاشة التبويب فقط. */
+@media screen {
+  .mizan-trainee-financial-tab .trainee-batch-date-field {
+    border: 1px solid #000 !important;
+    background: linear-gradient(145deg, #e8f3ff 0%, #d7eaff 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 5px rgba(15,23,42,.08) !important;
+    color: #17324d !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field > span {
+    color: #17324d !important;
+    font-weight: 900 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field input[type="date"] {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+    color: #10283d !important;
+    border-radius: 7px !important;
+    box-shadow: inset 0 1px 2px rgba(15,23,42,.08) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field input[type="date"]:focus {
+    border-color: #000 !important;
+    outline: 2px solid rgba(23,50,77,.18) !important;
+    outline-offset: 1px !important;
+  }
+
+  /* فاصل أسود واضح بين الأقسام الرئيسية دون التأثير على البطاقات الداخلية. */
+  .mizan-trainee-financial-tab > section + section {
+    border-top: 1px solid #000 !important;
+    padding-top: 10px !important;
+  }
+
+  /* تصغير أزرار عمود الإجراءات مع إبقائها في صف واحد. */
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button {
+    min-height: 30px !important;
+    height: 30px !important;
+    margin: 0 1px !important;
+    padding: 4px 6px !important;
+    font-size: 11.5px !important;
+    line-height: 1.15 !important;
+    border-radius: 6px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="تحرير الصف"],
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="حذف الصف"] {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    padding: 4px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex-basis: 14px !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-batch-date-field {
+    border-width: 1px !important;
+    padding: 6px 5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field input[type="date"] {
+    border-width: 1px !important;
+    min-height: 31px !important;
+    height: 31px !important;
+    padding-inline: 3px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button {
+    min-height: 28px !important;
+    height: 28px !important;
+    margin-inline: 1px !important;
+    padding: 3px 4px !important;
+    font-size: 10.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="تحرير الصف"],
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="حذف الصف"] {
+    width: 28px !important;
+    min-width: 28px !important;
+    max-width: 28px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button svg {
+    width: 13px !important;
+    height: 13px !important;
+    flex-basis: 13px !important;
+  }
+}
