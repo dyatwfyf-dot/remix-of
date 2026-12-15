@@ -694,6 +694,7 @@ export default function TraineeFinancialDataTab() {
         .authorization-sheet { min-height:281mm; }
         .identity, .exam-section, .trainee-signature, .approval-block, .financial-approval-note, .financial-approval { break-inside:avoid; page-break-inside:avoid; }
       }
+
     `;
     const opened = openBrowserPrintPreview({
       title: `تفويض مالي - ${escapeHtml(value(HEADERS[2]))}`,
@@ -1918,6 +1919,67 @@ export default function TraineeFinancialDataTab() {
         background:linear-gradient(to left,#fff 0 1px,transparent 1px 4px,#fff 4px 5px,transparent 5px 6px) !important;
       }
       @media print { @page { size:A3 landscape; margin:6mm; } }
+
+      /* Final print-preview rules: black 1px grid and white ordinary rows. */
+      .trainee-data-print-table,
+      #paperContainer #tableContainer table.trainee-data-print-table {
+        border-collapse:collapse !important;
+        border-color:#000 !important;
+      }
+      .trainee-data-print-table th,
+      .trainee-data-print-table td,
+      #paperContainer #tableContainer table.trainee-data-print-table th,
+      #paperContainer #tableContainer table.trainee-data-print-table td {
+        border:1px solid #000 !important;
+        border-color:#000 !important;
+        box-shadow:none !important;
+      }
+      .trainee-data-print-table .fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+        border-right:1px solid #000 !important;
+        border-inline-start:1px solid #000 !important;
+      }
+      .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
+        background:#fff !important;
+        color:#111 !important;
+      }
+      .trainee-data-print-table tbody td.fee-group-registration-cell,
+      .trainee-data-print-table tbody td.fee-group-first-written-cell,
+      .trainee-data-print-table tbody td.fee-group-final-written-cell,
+      .trainee-data-print-table tbody td.fee-group-clinical-cell,
+      .trainee-data-print-table tbody td.fee-group-practical-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-registration-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-first-written-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-final-written-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-clinical-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.fee-group-practical-cell {
+        border-color:#000 !important;
+      }
+      .trainee-data-print-table tbody tr.status-withdrawn > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fecaca !important; }
+      .trainee-data-print-table tbody tr.status-dismissed > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef08a !important; }
+      .trainee-data-print-table tbody tr.status-graduate > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td { background:#bbf7d0 !important; }
+      .trainee-data-print-table tbody tr.status-paused > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td { background:#fed7aa !important; }
+      .trainee-data-print-table tbody tr.status-postponed > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
+      .trainee-data-print-table tbody tr.status-active > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+      @media print {
+        @page { size:A3 landscape; margin:6mm; }
+        .trainee-data-print-table th,
+        .trainee-data-print-table td {
+          border:1px solid #000 !important;
+          -webkit-print-color-adjust:exact !important;
+          print-color-adjust:exact !important;
+        }
+        .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
+          background:#fff !important;
+        }
+      }
     `;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
