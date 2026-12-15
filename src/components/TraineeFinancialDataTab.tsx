@@ -2047,10 +2047,10 @@ export default function TraineeFinancialDataTab() {
 
   return (
     <div className="mizan-trainee-financial-tab min-h-[calc(100dvh-140px)] bg-[#f4f9fd] p-2 text-slate-900 sm:p-4" dir="rtl">
-      <section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
+      <section className="trainee-page-header mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#2e6b8a] text-white">
+            <span className="trainee-page-icon grid h-11 w-11 place-items-center rounded-xl bg-[#2e6b8a] text-white">
               <FileSpreadsheet className="h-6 w-6" />
             </span>
             <div>
@@ -2064,7 +2064,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={addRow}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>إضافة صف</span>
@@ -2072,7 +2072,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={addColumn}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span>إضافة عمود</span>
@@ -2081,7 +2081,7 @@ export default function TraineeFinancialDataTab() {
               <button
                 type="button"
                 onClick={restoreHiddenColumns}
-                className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+                className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
               >
                 <RotateCcw className="h-4 w-4 shrink-0" />
                 <span>استعادة الأعمدة ({hiddenColumns.length})</span>
@@ -2090,7 +2090,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Upload className="h-4 w-4 shrink-0" />
               <span>استيراد Excel</span>
@@ -2098,7 +2098,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={exportExcel}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Download className="h-4 w-4 shrink-0" />
               <span>تصدير Excel</span>
@@ -2106,7 +2106,7 @@ export default function TraineeFinancialDataTab() {
             <button
               type="button"
               onClick={printTraineeDataTable}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Printer className="h-4 w-4 shrink-0" />
               <span>طباعة الجدول</span>
@@ -2121,7 +2121,7 @@ export default function TraineeFinancialDataTab() {
                 );
                 setShowExamScheduleReport(true);
               }}
-              className="flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-max min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <CalendarDays className="h-4 w-4 shrink-0" />
               <span>كشف مواعيد الامتحانات</span>
@@ -2135,14 +2135,14 @@ export default function TraineeFinancialDataTab() {
             />
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-end gap-2">
+        <div className="trainee-search-row mt-3 flex flex-wrap items-end gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-500" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="بحث في جميع بيانات المتدربين..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pe-9 ps-3 text-sm outline-none focus:border-sky-600"
+              className="trainee-search-input w-full rounded-lg border border-slate-300 bg-white py-2 pe-9 ps-3 text-sm outline-none focus:border-sky-600"
             />
           </div>
           <span className="pb-2 text-xs font-bold text-slate-600">
@@ -2151,7 +2151,7 @@ export default function TraineeFinancialDataTab() {
         </div>
       </section>
 
-<section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
+<section className="trainee-batch-panel mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-black text-[#17324d]">بداية الدراسة حسب الدفعة</h2>
           <span className="rounded-lg bg-[#2e6b8a] px-2 py-1 text-[10px] font-extrabold text-white">من 2021 فصاعداً</span>
@@ -2208,7 +2208,7 @@ export default function TraineeFinancialDataTab() {
       </section>
 
       {editingIndex !== null && (
-        <section className="mb-3 rounded-xl border border-sky-300 bg-white p-3 shadow-sm">
+        <section className="trainee-edit-panel mb-3 rounded-xl border border-sky-300 bg-white p-3 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-extrabold">
               تحرير بيانات الصف {normalize(draft[HEADERS[0]]) || "الجديد"}
