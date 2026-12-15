@@ -873,8 +873,8 @@
     font-size: 12px !important;
   }
 
-  .mizan-trainee-financial-tab > section:nth-of-type(2) > div > div.grid.grid-cols-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  .mizan-trainee-financial-tab .trainee-batch-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 6px !important;
   }
 
