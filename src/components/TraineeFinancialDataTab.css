@@ -2093,3 +2093,220 @@
     font-size: 8.2px !important;
   }
 }
+
+
+/* ضبط نهائي لعمود الإجراءات ومقاسات الخط في تبويب المتدربين — شاشة العرض فقط.
+   تتجاوز هذه القواعد قيود العرض القديمة المتعارضة، ولا تغيّر الطباعة أو PDF. */
+@media screen {
+  .mizan-trainee-financial-tab {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table colgroup col:last-child,
+  .mizan-trainee-financial-tab .trainee-data-table thead th.trainee-actions-header,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell,
+  .mizan-trainee-financial-tab .trainee-data-table tfoot td:last-child {
+    box-sizing: border-box !important;
+    width: 430px !important;
+    min-width: 430px !important;
+    max-width: 430px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table thead th.trainee-actions-header,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell {
+    padding: 5px 7px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+    box-sizing: border-box !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    margin: 0 3px !important;
+    padding: 6px 9px !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="تحرير الصف"],
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="حذف الصف"] {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    padding: 6px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex: 0 0 16px !important;
+  }
+
+  /* توحيد النصوص والحقول والبطاقات على مقياس قريب من بقية تبويبات التطبيق. */
+  .mizan-trainee-financial-tab .trainee-toolbar-button {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-search-input,
+  .mizan-trainee-financial-tab .trainee-batch-date-field input,
+  .mizan-trainee-financial-tab .trainee-edit-field input,
+  .mizan-trainee-financial-tab .trainee-edit-field select {
+    font-size: 14px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field,
+  .mizan-trainee-financial-tab .trainee-edit-field {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:first-child > span:first-child {
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card .trainee-batch-summary-count {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span {
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-edit-panel h2,
+  .mizan-trainee-financial-tab .trainee-batch-panel h2,
+  .mizan-trainee-financial-tab .trainee-batch-panel h3 {
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-edit-panel p {
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-edit-action-button {
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td input,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td select {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tfoot td {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-data-table colgroup col:last-child,
+  .mizan-trainee-financial-tab .trainee-data-table thead th.trainee-actions-header,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell,
+  .mizan-trainee-financial-tab .trainee-data-table tfoot td:last-child {
+    width: 430px !important;
+    min-width: 430px !important;
+    max-width: 430px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button {
+    min-height: 36px !important;
+    height: 36px !important;
+    margin-inline: 2px !important;
+    padding: 5px 7px !important;
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="تحرير الصف"],
+  .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button[title="حذف الصف"] {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-toolbar-button {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field,
+  .mizan-trainee-financial-tab .trainee-edit-field {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-date-field input,
+  .mizan-trainee-financial-tab .trainee-edit-field input,
+  .mizan-trainee-financial-tab .trainee-edit-field select,
+  .mizan-trainee-financial-tab .trainee-search-input {
+    font-size: 13px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:first-child > span:first-child {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span {
+    font-size: 11px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-edit-panel h2,
+  .mizan-trainee-financial-tab .trainee-batch-panel h2,
+  .mizan-trainee-financial-tab .trainee-batch-panel h3 {
+    font-size: 14px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-edit-panel p {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell {
+    font-size: 12.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td,
+  .mizan-trainee-financial-tab .trainee-data-table tfoot td {
+    font-size: 13px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-data-table tbody td input,
+  .mizan-trainee-financial-tab .trainee-data-table tbody td select {
+    font-size: 12.5px !important;
+  }
+}
