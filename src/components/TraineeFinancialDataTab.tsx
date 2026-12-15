@@ -1675,9 +1675,9 @@ export default function TraineeFinancialDataTab() {
       .rule-line { text-align:center; font-size:8px; font-weight:800; margin:2mm 0; }
       .record-count { text-align:right; font-size:8px; font-weight:800; margin:2mm 0; }
       table { width:100%; border-collapse:collapse; table-layout:auto; direction:rtl; font-size:7px; }
-      th,td { border:0.75px solid #333 !important; padding:1mm .6mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.25; font-family:"Cairo",sans-serif; font-weight:800; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+      th,td { border:0.7px solid #333 !important; padding:1mm .6mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.25; font-family:"Cairo",sans-serif; font-weight:800; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
       /* اتجاه الجدول RTL: حد المجموعة الفاصل يقع على الحافة اليمنى لأول عمود منها. */
-      .trainee-data-print-table .fee-group-start { border-right:0.75px solid #17212b !important; border-inline-start:0 !important; }
+      .trainee-data-print-table .fee-group-start { border-right:0.7px solid #17212b !important; border-inline-start:0 !important; }
       thead tr:first-child th { background:linear-gradient(180deg,#246b8d 0%,#104968 100%) !important; color:#fff !important; font-weight:900; }
       thead tr:nth-child(2) th { background:#f4e4b5 !important; color:#17212b !important; font-weight:900; }
       thead th.fee-category-group { color:#fff !important; }
@@ -1717,7 +1717,7 @@ export default function TraineeFinancialDataTab() {
       /* أولوية أعلى من القواعد العامة اللاحقة في browserPrintPreview؛ خاصة بهذا الجدول فقط. */
       #paperContainer #tableContainer table.trainee-data-print-table th,
       #paperContainer #tableContainer table.trainee-data-print-table td {
-        border:0.75px solid #333 !important;
+        border:0.7px solid #333 !important;
         font-family:"Cairo",sans-serif !important;
         font-weight:800 !important;
         -webkit-print-color-adjust:exact !important;
@@ -1820,7 +1820,7 @@ export default function TraineeFinancialDataTab() {
         background:#f1f5f9 !important; border-color:#cbd5e1 !important;
       }
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
-        border-right:0.75px solid #17212b !important;
+        border-right:0.7px solid #17212b !important;
         border-inline-start:0 !important;
       }
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-category-group.fee-group-start {
@@ -1868,7 +1868,7 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; color:#fff !important; border-color:#103e62 !important; }
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; color:#fff !important; border-color:#3d2b67 !important; }
       #paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; border-color:#683317 !important; }
-      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:0.75px solid #17212b !important; border-inline-start:0 !important; box-shadow:none !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start { border-right:0.7px solid #17212b !important; border-inline-start:0 !important; box-shadow:none !important; }
       /* توحيد لون حدود التقرير بالكامل، مع إبقاء ألوان الخلفيات الخاصة بالمجموعات. */
       #paperContainer #tableContainer table.trainee-data-print-table th:not(.fee-group-start),
       #paperContainer #tableContainer table.trainee-data-print-table td:not(.fee-group-start) {
@@ -1885,25 +1885,29 @@ export default function TraineeFinancialDataTab() {
 
 
 
-      /* فاصل الأقسام: خطان رأسيان رفيعان وبينهما مسافة واضحة، ويظهران في الرأس والبيانات والإجماليات. */
+      /* فواصل مزدوجة متصلة بصرياً من أول رأس المجموعة حتى آخر صف وإجمالي في كل صفحة. */
+      .trainee-data-print-table .fee-group-start,
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
         position:relative !important;
-        border-right:0.75px solid #17212b !important;
-        padding-right:7px !important;
+        border-right:0.7px solid #17212b !important;
+        padding-right:8px !important;
         box-shadow:none !important;
       }
+      .trainee-data-print-table .fee-group-start::after,
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start::after {
         content:"" !important;
         position:absolute !important;
-        top:0 !important;
+        top:-1px !important;
+        bottom:-1px !important;
         right:0 !important;
-        bottom:0 !important;
-        width:5px !important;
+        width:6px !important;
+        z-index:10 !important;
         pointer-events:none !important;
-        background:linear-gradient(to left,#17212b 0 1px,transparent 1px 3px,#17212b 3px 4px,transparent 4px 5px) !important;
+        background:linear-gradient(to left,#17212b 0 1px,transparent 1px 4px,#17212b 4px 5px,transparent 5px 6px) !important;
       }
+      .trainee-data-print-table thead th.fee-category-group.fee-group-start::after,
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-category-group.fee-group-start::after {
-        background:linear-gradient(to left,#fff 0 1px,transparent 1px 3px,#fff 3px 4px,transparent 4px 5px) !important;
+        background:linear-gradient(to left,#fff 0 1px,transparent 1px 4px,#fff 4px 5px,transparent 5px 6px) !important;
       }
       @media print { @page { size:A3 landscape; margin:6mm; } }
     `;
