@@ -210,8 +210,8 @@ const EXAM_DATE_HEADERS = EXAM_RESULT_COLUMNS.flatMap((column) => [column.actual
 const EXAM_RESULT_HEADER_SET = new Set<string>(EXAM_RESULT_HEADERS);
 const EXAM_DATE_HEADER_SET = new Set<string>(EXAM_DATE_HEADERS);
 const TRAINEE_ACTIONS_COLUMN_WIDTH = 260;
-const getTraineeColumnWidth = (header: string): number => {
-  if (header === HEADERS[0]) return 64;
+const getTraineeColumnWidth = (header: string, serialColumnWidth = 56): number => {
+  if (header === HEADERS[0]) return serialColumnWidth;
   if (header === HEADERS[2]) return 200;
   if (header === HEADERS[3]) return 140;
   if (header === HEADERS[4] || header === HEADERS[5]) return 140;
@@ -1520,6 +1520,14 @@ export default function TraineeFinancialDataTab() {
     return filtered;
   }, [records, deferredQuery, selectedBatch, sort, tableColumns, batchStudyStartDates, feeScheduleByRecord, feePaymentSummaryByRow]);
 
+  const serialColumnWidth = useMemo(() => {
+    const longestSerialLength = visibleRows.reduce((longest, { row }) => {
+      const serialValue = formatValue(getDisplayValue(row, HEADERS[0]), HEADERS[0]);
+      return Math.max(longest, String(serialValue ?? "").trim().length);
+    }, 1);
+    return Math.max(56, Math.min(120, 34 + longestSerialLength * 9));
+  }, [visibleRows]);
+
   const startEdit = (index: number) => {
     setEditingIndex(index);
     setDraft({ ...(records[index] || {}) });
@@ -2288,22 +2296,22 @@ export default function TraineeFinancialDataTab() {
         <table
           className="trainee-data-table w-max min-w-full table-fixed border-collapse text-center text-sm text-black"
           dir="rtl"
-          style={{ width: "max-content", minWidth: "100%", tableLayout: "fixed" }}
+          style={{ width: "max-content", minWidth: "100%", tableLayout: "fixed", "--trainee-serial-column-width": `${serialColumnWidth}px` } as React.CSSProperties}
         >
           <colgroup>
             {tableColumns.map((header) => (
-              <col key={header} style={{ width: getTraineeColumnWidth(header) }} />
+              <col key={header} className={header === HEADERS[0] ? "trainee-serial-column" : header === HEADERS[2] ? "trainee-name-column" : undefined} style={{ width: getTraineeColumnWidth(header, serialColumnWidth) }} />
             ))}
             <col style={{ width: TRAINEE_ACTIONS_COLUMN_WIDTH }} />
           </colgroup>
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {visibleMetaHeaders.map((header) => (
-                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${header === HEADERS[2] ? "trainee-name-header" : ""} ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
+                <th key={header} rowSpan={2} className={`table-header-cell min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white ${header === HEADERS[0] ? "trainee-serial-header" : ""} ${header === HEADERS[2] ? "trainee-name-header" : ""} ${header === HEADERS[3] ? "trainee-batch-header" : ""} ${displayColumnHeader(header).length > 18 ? "table-header-cell-long" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
@@ -2314,7 +2322,7 @@ export default function TraineeFinancialDataTab() {
                       title="اختر دفعة لعرض متدربيها فقط في الجدول والطباعة وملف PDF"
                       value={selectedBatch}
                       onChange={(event) => setSelectedBatch(event.target.value)}
-                      className="mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs font-bold text-slate-900"
+                      className="trainee-batch-filter-control mt-1 block w-full min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs font-bold text-slate-900"
                     >
                       <option value="all">كل الدفعات</option>
                       {batchFilterOptions.map(([key, label]) => (
@@ -2322,7 +2330,7 @@ export default function TraineeFinancialDataTab() {
                       ))}
                     </select>
                   )}
-                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className={`mr-1 rounded bg-rose-100 px-1 text-rose-800 ${header === HEADERS[2] ? "trainee-name-header-remove-button" : ""}`}>×</button>
+                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className={`trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800 ${header === HEADERS[2] ? "trainee-name-header-remove-button" : ""}`}>×</button>
                 </th>
               ))}
               {visibleFeeGroups.map((group) => (
@@ -2350,12 +2358,12 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === column.header ? { key: column.header, desc: !current.desc } : { key: column.header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {column.label}
                     {sort?.key === column.header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
                   </button>
-                  <button type="button" title={`إزالة العمود ${column.header} من الجدول`} onClick={() => hideColumn(column.header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
+                  <button type="button" title={`إزالة العمود ${column.header} من الجدول`} onClick={() => hideColumn(column.header)} className="trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
                 </th>
               ))}
               {visibleSummaryHeaders.map((header, index) => (
@@ -2363,12 +2371,12 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
                   </button>
-                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
+                  <button type="button" title={`إزالة العمود ${header} من الجدول`} onClick={() => hideColumn(header)} className="trainee-column-remove-button mr-1 rounded bg-rose-100 px-1 text-rose-800">×</button>
                 </th>
               ))}
               {visibleCustomColumns.map((header, index) => (
@@ -2376,7 +2384,7 @@ export default function TraineeFinancialDataTab() {
                   <button
                     type="button"
                     onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
-                    className="whitespace-normal break-words"
+                    className="trainee-header-sort-button whitespace-normal break-words"
                   >
                     {header}
                     {sort?.key === header ? (sort.desc ? " ↓" : " ↑") : " ↕"}
@@ -2406,7 +2414,7 @@ export default function TraineeFinancialDataTab() {
                   return (
                   <td
                     key={header}
-                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
+                    className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[0] ? "trainee-serial-cell" : ""} ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
                     {EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
