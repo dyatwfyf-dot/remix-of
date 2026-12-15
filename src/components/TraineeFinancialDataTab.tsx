@@ -408,6 +408,8 @@ export default function TraineeFinancialDataTab() {
   const [cardTrainee, setCardTrainee] = useState<TraineeFinancialRecord | null>(null);
   const [showExamScheduleReport, setShowExamScheduleReport] = useState(false);
   const [examScheduleYear, setExamScheduleYear] = useState(new Date().getFullYear());
+  const [showAcademicStatusReport, setShowAcademicStatusReport] = useState(false);
+  const [academicReportStatus, setAcademicReportStatus] = useState("withdrawn");
 
   const addColumn = () => {
     const name = normalize(window.prompt("اكتب اسم العمود الجديد:") || "");
@@ -2073,6 +2075,118 @@ export default function TraineeFinancialDataTab() {
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
+
+  const printAcademicStatusReport = () => {
+    const statusLabels: Record<string, string> = {
+      all: "جميع الحالات الأكاديمية",
+      withdrawn: "منسحب",
+      dismissed: "مفصول",
+      graduate: "متخرج",
+      active: "مستمر",
+      paused: "موقوف",
+      postponed: "مؤجل",
+      other: "حالات أخرى",
+    };
+    const classifyStatus = (value: unknown) => {
+      const status = normalizeAcademicStatus(value);
+      if (["منسحب","منسحبه","انسحب","انسحبت","منقطع","منقطعه","مستقيل","مستقيله"].includes(status)) return "withdrawn";
+      if (["مفصول","مفصوله","مفصولين","مفصولون","فصل","راسب","راسبه"].includes(status)) return "dismissed";
+      if (["متخرج","متخرجه","متخرجين","متخرجون","خريج","خريجه","خريجين","خريجون"].includes(status)) return "graduate";
+      if (["موقوف","موقوفه","موقوفين","موقوفون","معتذر","معتذره"].includes(status)) return "paused";
+      if (["مؤجل","مؤجله"].includes(status)) return "postponed";
+      if (!status || ["مستمر","مستمره","منتظم","منتظمه","على راس العمل"].includes(status)) return "active";
+      return "other";
+    };
+    const rows = (records || []).filter((row) =>
+      academicReportStatus === "all" || classifyStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) === academicReportStatus
+    );
+    if (!rows.length) {
+      toast.info(`لا توجد سجلات للمتدربين ضمن حالة «${statusLabels[academicReportStatus] || academicReportStatus}»`);
+      return;
+    }
+    const bodyRows = rows.map((row, index) => {
+      const academicStatus = normalize(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) || "غير محدد";
+      const batchKey = normalizeBatchKey(row[HEADERS[3]]);
+      const startDate = normalize(row["بداية الدراسة"]) || normalize(batchStudyStartDates[batchKey]) || "—";
+      const payment = getFeePaymentSummary(row);
+      const totalDue = parseAmount(getDisplayValue(row, "إجمالي المستحق الكلي (ريال)"));
+      const totalPaid = payment.totalPaid;
+      const remaining = Math.max(0, totalDue - totalPaid);
+      return `<tr>
+        <td class="serial">${index + 1}</td>
+        <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
+        <td>${escapeHtml(normalize(row[HEADERS[3]]) || "—")}</td>
+        <td>${escapeHtml(normalize(row[HEADERS[5]]) || "—")}</td>
+        <td>${escapeHtml(normalize(row[HEADERS[4]]) || "—")}</td>
+        <td class="date">${escapeHtml(formatTrainingDate(startDate))}</td>
+        <td class="date">${escapeHtml(formatTrainingDate(row[WITHDRAWAL_DATE_HEADER]) || "—")}</td>
+        <td class="status">${escapeHtml(academicStatus)}</td>
+        <td class="amount">${totalDue.toLocaleString("en-US")}</td>
+        <td class="amount">${totalPaid.toLocaleString("en-US")}</td>
+        <td class="amount">${remaining.toLocaleString("en-US")}</td>
+      </tr>`;
+    }).join("");
+    const title = `كشف المتدربين حسب الحالة الأكاديمية — ${statusLabels[academicReportStatus] || academicReportStatus}`;
+    const body = `${reportLetterheadHtml()}<main class="exam-report academic-status-report">
+      <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
+      <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
+      <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
+      <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
+      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الانسحاب</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
+      <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
+    </main>`;
+    const contentCss = `
+      * { box-sizing:border-box; }
+      .report-letterhead-block { margin-bottom:4mm!important; }
+      .exam-report { direction:rtl; color:#172b3b; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
+      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:11px; letter-spacing:.3px; }
+      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:21px; font-weight:900; }
+      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:13px; font-weight:800; }
+      .report-summary { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; margin-bottom:4mm; padding:3mm; border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
+      .report-summary span { color:#53677a; font-size:10px; font-weight:800; }
+      .report-summary strong { color:#17324d; font-size:12px; font-weight:900; }
+      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8px; border:1px solid #000!important; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
+      .exam-schedule-table td.name { text-align:right; font-weight:900; }
+      .exam-schedule-table td.serial { color:#68798a; }
+      .exam-schedule-table td.date { direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .exam-schedule-table td.amount { direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:900; }
+      .exam-schedule-table td.status { font-weight:900; }
+      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:9px; font-weight:700; }
+      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
+      .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
+      .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
+      @media print { @page { size:A3 landscape; margin:8mm; } thead { display:table-header-group; } }
+    `;
+    const opened = openBrowserPrintPreview({
+      title,
+      tableHtml: body,
+      contentCss,
+      finalCss: `
+        #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
+        #tableContainer .report-kicker { color:#8b6a34!important; }
+        #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
+        #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
+        #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
+        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; white-space:normal!important; overflow-wrap:anywhere!important; font-size:8px!important; }
+        #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
+        #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
+        #tableContainer table.academic-status-table tbody td.name { text-align:right!important; font-weight:900!important; }
+        #tableContainer table.academic-status-table tbody td.amount { direction:ltr!important; white-space:nowrap!important; font-variant-numeric:tabular-nums!important; }
+        #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
+      `,
+      defaultOrientation: "landscape",
+      defaultPageSize: "A3",
+      defaultMarginMm: 8,
+    });
+    if (opened) setShowAcademicStatusReport(false);
+    else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
+  };
+
   const importBusy = useRef(false);
   const importExcel = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -2180,6 +2294,17 @@ export default function TraineeFinancialDataTab() {
             >
               <Printer className="h-4 w-4 shrink-0" />
               <span>طباعة الجدول</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAcademicReportStatus("withdrawn");
+                setShowAcademicStatusReport(true);
+              }}
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-rose-500 via-rose-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#881337,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>كشف حسب الحالة الأكاديمية</span>
             </button>
             <button
               type="button"
@@ -2679,6 +2804,47 @@ export default function TraineeFinancialDataTab() {
               <div className="flex flex-wrap justify-end gap-2">
                 <button type="button" onClick={() => setShowExamScheduleReport(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-extrabold text-slate-700">إلغاء</button>
                 <button type="button" disabled={!examScheduleRows.some((row) => row.year === examScheduleYear)} onClick={printExamScheduleReport} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"><Printer className="h-4 w-4" /> معاينة / حفظ PDF</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {showAcademicStatusReport && (
+        <div className="fixed inset-0 z-[126] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="كشف المتدربين حسب الحالة الأكاديمية">
+          <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-2xl">
+            <header className="flex items-center justify-between bg-gradient-to-l from-[#17324d] to-[#315c78] px-4 py-3 text-white">
+              <div className="flex items-center gap-2"><FileText className="h-5 w-5" /><div><h2 className="font-black">كشف المتدربين حسب الحالة الأكاديمية</h2><p className="text-xs font-bold text-white/80">اختر الحالة لإعداد كشف تفصيلي ومعاينته أو حفظه PDF</p></div></div>
+              <button type="button" onClick={() => setShowAcademicStatusReport(false)} aria-label="إغلاق" className="rounded-lg bg-white/15 p-2"><X className="h-5 w-5" /></button>
+            </header>
+            <div className="space-y-4 p-4">
+              <label className="block text-sm font-black text-slate-700">الحالة الأكاديمية
+                <select value={academicReportStatus} onChange={(event) => setAcademicReportStatus(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900 outline-none focus:border-rose-600">
+                  <option value="all">جميع الحالات الأكاديمية</option>
+                  <option value="withdrawn">منسحب</option>
+                  <option value="dismissed">مفصول</option>
+                  <option value="graduate">متخرج</option>
+                  <option value="active">مستمر</option>
+                  <option value="paused">موقوف</option>
+                  <option value="postponed">مؤجل</option>
+                  <option value="other">حالات أخرى</option>
+                </select>
+              </label>
+              <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm font-bold text-rose-950">
+                سيتم تضمين {records.filter((row) => {
+                  const status = normalizeAcademicStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]);
+                  const category = ["منسحب","منسحبه","انسحب","انسحبت","منقطع","منقطعه","مستقيل","مستقيله"].includes(status) ? "withdrawn"
+                    : ["مفصول","مفصوله","مفصولين","مفصولون","فصل","راسب","راسبه"].includes(status) ? "dismissed"
+                    : ["متخرج","متخرجه","متخرجين","متخرجون","خريج","خريجه","خريجين","خريجون"].includes(status) ? "graduate"
+                    : ["موقوف","موقوفه","موقوفين","موقوفون","معتذر","معتذره"].includes(status) ? "paused"
+                    : ["مؤجل","مؤجله"].includes(status) ? "postponed"
+                    : (!status || ["مستمر","مستمره","منتظم","منتظمه","على راس العمل"].includes(status)) ? "active" : "other";
+                  return academicReportStatus === "all" || category === academicReportStatus;
+                }).length} متدربًا في الكشف.
+              </div>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setShowAcademicStatusReport(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-extrabold text-slate-700">إلغاء</button>
+                <button type="button" onClick={printAcademicStatusReport} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow"><Printer className="h-4 w-4" /> معاينة / حفظ PDF</button>
               </div>
             </div>
           </section>
