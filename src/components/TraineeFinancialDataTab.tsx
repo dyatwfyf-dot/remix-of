@@ -2106,32 +2106,88 @@ export default function TraineeFinancialDataTab() {
     }
     const bodyRows = rows.map((row, index) => {
       const academicStatus = normalize(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) || "غير محدد";
-      const batchKey = normalizeBatchKey(row[HEADERS[3]]);
-      const startDate = normalize(row["بداية الدراسة"]) || normalize(batchStudyStartDates[batchKey]) || "—";
-      const payment = getFeePaymentSummary(row);
+      const normalizedStatus = normalizeAcademicStatus(academicStatus);
+      const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(normalizedStatus);
+      const batch = normalize(row[HEADERS[3]]);
+      const batchKey = normalizeBatchKey(batch) || "__missing__";
       const traineeNameKey = normalizeTraineeName(row[HEADERS[2]]);
-      const installmentPaid = [...(installments2025 || []), ...(installments2026 || [])]
-        .filter((item) =>
-          normalizeTraineeName(item.name) === traineeNameKey &&
-          (normalizeBatchKey(item.batch) || "__missing__") === (batchKey || "__missing__")
-        )
-        .reduce((sum, item) =>
-          sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0), 0);
-      const totalDue = parseAmount(getDisplayValue(row, "إجمالي المستحق الكلي (ريال)"));
-      const totalPaid = payment.totalPaid + installmentPaid;
+      const installmentYears = [
+        { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
+        { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
+      ];
+      const matchingInstallments = installmentYears.flatMap(({ rows: installmentRows }) => installmentRows).filter(
+        (item) => normalizeTraineeName(item.name) === traineeNameKey &&
+          (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
+      );
+      const paidInstallmentEntries = installmentYears.flatMap(({ year, rows: installmentRows, months }) => installmentRows
+        .filter((item) => normalizeTraineeName(item.name) === traineeNameKey && (normalizeBatchKey(item.batch) || "__missing__") === batchKey)
+        .flatMap((item) => months.map((month, monthIndex) => ({ year, month, index: monthIndex, amount: parseAmount(item.payments?.[month]) })))
+        .filter((entry) => entry.amount > 0));
+      const lastPaidInstallment = paidInstallmentEntries.sort((a, b) => b.year - a.year || b.index - a.index)[0];
+      const installmentPaid = matchingInstallments.reduce(
+        (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
+        0,
+      );
+      const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, examsPaid: 0 };
+      const academicLevel = normalize(row[HEADERS[4]]) || "غير محدد";
+      const levelKey = normalizeAcademicStatus(academicLevel).replace(/^المستوى\s*/, "").replace(/^مستوى\s*/, "");
+      const levelYear = levelKey.includes("اول") ? 1 : levelKey.includes("ثان") ? 2 : levelKey.includes("ثال") ? 3 : levelKey.includes("راب") ? 4 : levelKey.includes("خامس") ? 5 : levelKey.includes("سادس") ? 6 : parseAmount(levelKey);
+      const monthIndexes: Record<string, number> = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
+      const startDate = normalize(batchStudyStartDates[batchKey]) || normalize(row["بداية الدراسة"]);
+      const startDateObject = parseTrainingDate(startDate);
+      const manualWithdrawalDate = normalize(row[WITHDRAWAL_DATE_HEADER]);
+      const installmentWithdrawalDateObject = lastPaidInstallment
+        ? (() => {
+            const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim();
+            const monthIndex = monthIndexes[monthText];
+            const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/);
+            const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year;
+            return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
+          })()
+        : null;
+      const withdrawalDateObject = manualWithdrawalDate ? parseTrainingDate(manualWithdrawalDate) : installmentWithdrawalDateObject;
+      const calendarMonthDifference = startDateObject && withdrawalDateObject
+        ? (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + withdrawalDateObject.getMonth() - startDateObject.getMonth()
+        : 0;
+      const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
+      const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
+        isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
+      const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+      const studyYears = hasValidStudyDateRange
+        ? Math.max(1, Math.ceil(actualStudyMonths / 12))
+        : Math.max(1, levelYear || 1);
+      const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
+      const firstBatch = isRegistrationFeeExemptBatch(batch);
+      const tuitionExempt = firstBatch || shortStudyWithdrawal;
+      const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]);
+      const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
+      const scheduledExamDue = parseAmount(row["إجمالي رسوم الامتحانات"]) ||
+        ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(row[header]), 0);
+      const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
+      const examDue = shortStudyWithdrawal ? 0 : isWithdrawn ? feeSummary.examsPaid : scheduledExamDue;
+      const totalDue = registrationDue + tuitionDue + examDue;
+      const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
       const remaining = Math.max(0, totalDue - totalPaid);
+      const withdrawalDate = manualWithdrawalDate
+        ? formatTrainingDate(manualWithdrawalDate)
+        : lastPaidInstallment
+          ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}`
+          : "غير مسجل";
+      const money = (amount: number) => amount.toLocaleString("en-US");
+      const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
       return `<tr>
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
-        <td>${escapeHtml(normalize(row[HEADERS[3]]) || "—")}</td>
+        <td>${escapeHtml(batch || "—")}</td>
         <td>${escapeHtml(normalize(row[HEADERS[5]]) || "—")}</td>
-        <td>${escapeHtml(normalize(row[HEADERS[4]]) || "—")}</td>
-        <td class="date">${escapeHtml(formatTrainingDate(startDate))}</td>
-        <td class="date">${escapeHtml(formatTrainingDate(row[WITHDRAWAL_DATE_HEADER]) || "—")}</td>
+        <td>${escapeHtml(academicLevel)}</td>
+        <td class="date">${escapeHtml(startDate ? formatTrainingDate(startDate) : "—")}</td>
+        <td class="date">${escapeHtml(withdrawalDate === "غير مسجل" ? "—" : withdrawalDate)}</td>
+        <td class="duration">${escapeHtml(studyDuration)}</td>
         <td class="status">${escapeHtml(academicStatus)}</td>
-        <td class="amount">${totalDue.toLocaleString("en-US")}</td>
-        <td class="amount">${totalPaid.toLocaleString("en-US")}</td>
-        <td class="amount">${remaining.toLocaleString("en-US")}</td>
+        <td class="amount">${money(totalDue)}</td>
+        <td class="amount">${money(totalPaid)}</td>
+        <td class="amount">${money(remaining)}</td>
       </tr>`;
     }).join("");
     const title = `كشف المتدربين حسب الحالة الأكاديمية — ${statusLabels[academicReportStatus] || academicReportStatus}`;
@@ -2140,7 +2196,7 @@ export default function TraineeFinancialDataTab() {
       <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
       <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
       <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
-      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الانسحاب</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الانسحاب / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -2163,6 +2219,7 @@ export default function TraineeFinancialDataTab() {
       .exam-schedule-table td.date { direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap; }
       .exam-schedule-table td.amount { direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:900; }
       .exam-schedule-table td.status { font-weight:900; }
+       .academic-status-table td.duration { font-weight:900; white-space:nowrap; }
       .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:9px; font-weight:700; }
       .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
