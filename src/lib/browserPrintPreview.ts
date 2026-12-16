@@ -113,6 +113,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       // Leave invalid or browser-specific image sources unchanged; they must not block printing.
     }
   });
+  // Enforce black text for every ordinary table-body row in the shared browser preview.
+  // Grand-total rows keep their existing white-on-blue treatment.
+  parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
+    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row")) return;
+    row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
+      element.style.setProperty("color", "#000000", "important");
+    });
+  });
   // Captions precede the repeating column head and print only on the first page.
   // Never move headings into tbody: browsers always paint thead before tbody.
   parsedContent.querySelectorAll("table").forEach((table) => {
@@ -1409,6 +1417,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   word-break: normal !important;
   overflow-wrap: normal !important;
   hyphens: none !important;
+}
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th),
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th) * {
+  color: #000000 !important;
 }
 </style>
 </head>
