@@ -515,6 +515,61 @@ export default function TraineeFinancialDataTab() {
 
     return audits;
   }, [records, hafiza]);
+  // تدقيق الدفعة والتخصص بمقارنتهما مع السجلات المرتبطة باسم المتدرب في حوافظ التوريد.
+  // يعتمد على كل حوافظ الاسم نفسه لتجنب التنبيه الخاطئ عند وجود أكثر من توريد للمتدرب.
+  const hafizaFieldAuditByName = useMemo(() => {
+    const normalizeSpecialtyKey = (value: unknown) => normalizeAcademicStatus(value)
+      .replace(/[إأآ]/g, "ا")
+      .replace(/[ىي]/g, "ي")
+      .replace(/[ة]/g, "ه")
+      .replace(/[\sـ،,.؛-]/g, "");
+    const grouped = new Map<string, { batches: string[]; specialties: string[]; batchLabels: string[]; specialtyLabels: string[] }>();
+    (hafiza || []).forEach((item) => {
+      const nameKey = normalizeTraineeName(item.name);
+      if (!nameKey) return;
+      const current = grouped.get(nameKey) || { batches: [], specialties: [], batchLabels: [], specialtyLabels: [] };
+      const batchKey = normalizeBatchKey(item.batch);
+      const specialtyKey = normalizeSpecialtyKey(item.specialty);
+      if (batchKey && !current.batches.includes(batchKey)) {
+        current.batches.push(batchKey);
+        current.batchLabels.push(normalize(item.batch));
+      }
+      if (specialtyKey && !current.specialties.includes(specialtyKey)) {
+        current.specialties.push(specialtyKey);
+        current.specialtyLabels.push(normalize(item.specialty));
+      }
+      grouped.set(nameKey, current);
+    });
+
+    const audits = new Map<string, {
+      batch?: { status: "missing" | "mismatch"; candidates: string[] };
+      specialty?: { status: "missing" | "mismatch"; candidates: string[] };
+    }>();
+    (records || []).forEach((record) => {
+      const traineeName = normalize(record[HEADERS[2]]);
+      if (!traineeName) return;
+      const canonicalName = normalizeTraineeName(traineeName);
+      const nameAudit = nameAuditByName.get(traineeName);
+      const matched = grouped.get(canonicalName) ||
+        (nameAudit?.candidate ? grouped.get(normalizeTraineeName(nameAudit.candidate)) : undefined);
+      if (!matched) return;
+
+      const batchKey = normalizeBatchKey(record[HEADERS[3]]);
+      const specialtyKey = normalizeSpecialtyKey(record[HEADERS[5]]);
+      const audit: {
+        batch?: { status: "missing" | "mismatch"; candidates: string[] };
+        specialty?: { status: "missing" | "mismatch"; candidates: string[] };
+      } = {};
+      if (matched.batches.length && (!batchKey || !matched.batches.includes(batchKey))) {
+        audit.batch = { status: batchKey ? "mismatch" : "missing", candidates: matched.batchLabels };
+      }
+      if (matched.specialties.length && (!specialtyKey || !matched.specialties.includes(specialtyKey))) {
+        audit.specialty = { status: specialtyKey ? "mismatch" : "missing", candidates: matched.specialtyLabels };
+      }
+      if (audit.batch || audit.specialty) audits.set(traineeName, audit);
+    });
+    return audits;
+  }, [records, hafiza, nameAuditByName]);
   // مزامنة متدربي الدفعة السادسة من جدول أقساط 2026 إلى قاعدة بيانات المتدربين.
   // تتم الإضافة/استكمال الحقول الناقصة فقط، دون تعديل سجلات الأقساط أو بيانات المتدرب الأخرى.
   useEffect(() => {
@@ -2756,6 +2811,30 @@ export default function TraineeFinancialDataTab() {
                           return (
                             <span
                               className={`trainee-name-audit-badge inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-black leading-4 ${audit.status === "missing" ? "border-rose-300 bg-rose-100 text-rose-800" : "border-amber-300 bg-amber-100 text-amber-900"}`}
+                              title={detail}
+                              aria-label={detail}
+                            >
+                              <AlertTriangle className="h-3 w-3 shrink-0" />
+                              {badgeText}
+                            </span>
+                          );
+                        })()}
+                      </span>
+                    ) : header === HEADERS[3] || header === HEADERS[5] ? (
+                      <span className="trainee-name-content">
+                        <span>{formatValue(getDisplayValue(row, header), header)}</span>
+                        {(() => {
+                          const audit = hafizaFieldAuditByName.get(normalize(row[HEADERS[2]]));
+                          const fieldAudit = header === HEADERS[3] ? audit?.batch : audit?.specialty;
+                          if (!fieldAudit) return null;
+                          const fieldLabel = header === HEADERS[3] ? "الدفعة" : "التخصص";
+                          const badgeText = fieldAudit.status === "missing" ? `${fieldLabel} غير مسجل` : `اختلاف ${fieldLabel}`;
+                          const detail = fieldAudit.status === "missing"
+                            ? `قيمة ${fieldLabel} غير مسجلة هنا، بينما تظهر في حوافظ التوريد: ${fieldAudit.candidates.join("، ")}`
+                            : `قيمة ${fieldLabel} لا تطابق المسجل في حوافظ التوريد. القيم الموجودة هناك: ${fieldAudit.candidates.join("، ")}`;
+                          return (
+                            <span
+                              className="trainee-name-audit-badge inline-flex items-center gap-0.5 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[10px] font-black leading-4 text-amber-900"
                               title={detail}
                               aria-label={detail}
                             >
