@@ -190,6 +190,8 @@ const normalizeBatchKey = (value: unknown) => normalizeAcademicStatus(value).rep
 const traineeFinancialKey = (name: unknown, batch: unknown) =>
   `${normalizeTraineeName(name)}\u0000${normalizeBatchKey(batch) || "__missing__"}`;
 const displayColumnHeader = (header: string) => ({
+  "اسم المتدرب حسب الشهادة": "اسم المتدرب",
+  "رقم الدفعة": "الدفعة",
   "موعد الكتابي الأول": "حالة الكتابي الأول",
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
   "موعد السريري الشفوي": "حالة السريري الشفوي",
