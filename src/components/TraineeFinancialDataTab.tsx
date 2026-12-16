@@ -80,8 +80,8 @@ const isLikelyFemaleTrainee = (value: unknown) => {
     "ايات", "ابتسام", "ابتهال", "اسماء", "اسيل", "افراح", "اماني", "اميره", "انتصار", "انعام", "انجي", "ايمان",
     "اخلاص", "براءه", "بسمله", "بيان", "تهاني", "جمانه", "جميله", "حنان", "حنين", "حور", "حوريه", "خديجه",
     "دعاء", "دلال", "رحاب", "رحمه", "رزان", "رقيه", "روان", "رؤى", "ريم", "ريهام", "زينب", "ساره", "سعاد",
-    "سماح", "سمر", "سناء", "سندس", "ساره", "شيماء", "صفاء", "ضحى", "طيبه", "عائشه", "عبير", "عفاف", "غاده",
-    "غدير", "فاتن", "فاطمه", "فدوى", "فريده", "كوثر", "ليان", "ليلى", "لمياء", "مريم", "مها", "منال", "منى",
+    "هديل", "سمر", "سناء", "رجاء", "ساره", "شيماء", "صفاء", "جهاد", "طيبه", "عائشه", "عبير", "املاك", "غاده",
+    "امل", "أمل", "فاطمه", "فدوى", "فريده", "كوثر", "ليان", "ليلى", "لمياء", "مريم", "مها", "منال", "منى",
     "مهيره", "مي", "مياده", "ناديه", "نجوى", "نورا", "نورين", "نهى", "هدى", "هبه", "وفاء", "ياسمين", "يمنى",
   ]);
   const firstName = tokens[0] || "";
@@ -880,7 +880,8 @@ export default function TraineeFinancialDataTab() {
 <span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span>
 </div>
 <div>
-<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section"><h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
+<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section">
+<h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
 <div class="memo-signatures">
 <div>
           
@@ -1175,16 +1176,25 @@ line-height:1.5; }
       `بناءً على ما تقدم، وبعد مطابقة المستحقات مع جميع المبالغ المسددة، فقد ثبت أن ${female ? "المتدربة" : "المتدرب"} المذكور قد سدد ما عليه من رسوم والتزامات مالية مقررة حتى تاريخ الانسحاب، ولا يوجد عليه رصيد مستحق. وعليه توصي الإدارة المالية والحسابات بالموافقة على إصدار مذكرة إخلاء طرف وإفادة مالية رسمية له، بعد استكمال الاعتمادات الإدارية المعتادة.` :
       `بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي ${duePronoun} وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.`;
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
-    <h1>مذكرة رفع مالية وإدارية بشأن:</h1>
-    <h2>بيان انسحاب ${traineeNoun} واحتساب المستحقات المالية النهائية</h2>
+    <h1>مذكرة رفع مالية بشأن:</h1>
+    <h2>طلب انسحاب ${traineeNoun} واحتساب
+    المستحقات المالية النهائية</h2>
     <div class="recipient-row">
-<span>الأخ الدكتور  ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
+<span>        الأخ 
+${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
 </p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortStudyWithdrawal
       ? "مع تطبيق الإعفاء من الأقساط الدراسية ورسوم الامتحانات لعدم إكمال سنة دراسية"
-      : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel}${actualStudyMonths ? ` (${actualStudyMonths} شهراً)` : ""} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3><p>${shortStudyWithdrawal
+      : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel}${actualStudyMonths ? ` (${actualStudyMonths} شهراً)` : ""} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section">
+      
+  <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
+  <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
+  <h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3>
+  <p>${shortStudyWithdrawal
       ? "1. <b>الإعفاء من الأقساط الدراسية:</b> نظراً لوقوع الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة، فلا تُسجل على المتدرب أي أقساط دراسية عن مدة التدريب."
-      : "1. <b>إلزامية سداد الأقساط عن فترات القيد:</b> تم احتساب الأقساط على أساس مدة التدريب الفعلية من تاريخ بدء التدريب حتى تاريخ الانسحاب، وبواقع 300,000 ريال عن كل سنة تدريبية مكتملة أو جزء من سنة."}</p><p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p><p>3. <b>المبالغ غير المسددة:</b> كل مبلغ ظاهر بين قوسين وباللون الأحمر في الجدول يمثل رصيداً مستحقاً لم يثبت سداده، ويلزم سداد
-      ه قبل إتمام إخلاء الطرف.</p></section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section><p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p>
+      : "1. <b>إلزامية سداد الأقساط عن فترات القيد:</b> تم احتساب الأقساط على أساس مدة التدريب الفعلية من تاريخ بدء التدريب حتى تاريخ الانسحاب، وبواقع 300,000 ريال عن كل سنة تدريبية مكتملة أو جزء من سنة."}</p>
+      <p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p>
+      </section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section>
+      <p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p>
 <footer class="signatures">
 <div>مدير الشؤون المالية 
 والحسابات بالفرع
@@ -1215,7 +1225,15 @@ line-height:1.5; }
       .recipient-row span { text-align:right; }
       .recipient-row b { margin-right:auto; text-align:left; white-space:nowrap; }
       .greeting { margin:1.2mm 0 0; text-align:center; font-size:10.5px; font-weight:900; line-height:1.3; }
-      .intro { margin:1.6mm 0; padding:1.5mm 2mm; border-right:3px solid #17324d; background:#f8fafc; text-align:justify; font-size:9.3px; line-height:1.3; font-weight:700; }
+      .intro {
+  margin:1.6mm 0; 
+  padding:1.5mm 2mm; 
+  border-right:3px solid #17324d; 
+  background:#f8fafc; 
+  text-align:center; 
+  font-size:14px;
+  line-height:1.3;
+  font-weight:1000; }
       .section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }
       .section h3 { margin:0; padding:1.1mm 1.5mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:10px; line-height:1.25; font-weight:900; }
       .details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }
@@ -1223,8 +1241,15 @@ line-height:1.5; }
       .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
       .details b { color:#17324d; white-space:nowrap; font-size:8.6px; }
       .details span { font-weight:800; }
-      .financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.6px; line-height:1.2; }
-      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; line-height:1.2; }
+      .financial-table { 
+width:100%;
+border-collapse:collapse; table-layout:fixed;
+font-size:13px; line-height:1.2; }
+      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; 
+      text-align:center;
+vertical-align:middle;
+overflow-wrap:normal; 
+line-height:1.2; }
       .financial-table th { background:#17324d; color:#fff; font-weight:900; }
       .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:6%; }
       .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:32%; }
@@ -2158,7 +2183,7 @@ line-height:1.5; }
       * { box-sizing:border-box; }
       .report-letterhead-block { margin-bottom:4mm!important; }
       .exam-report { direction:rtl; color:#172b3b; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; }
-      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:11px; letter-spacing:.3px; }
+      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:14px; letter-spacing:.3px; }
       .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:21px; font-weight:900; }
       .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:13px; font-weight:800; }
       .report-summary { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr; align-items:center; margin-bottom:4mm; padding:3mm; border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
@@ -2169,10 +2194,21 @@ line-height:1.5; }
       .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
-      .exam-schedule-table td.name { text-align:right; font-weight:900; }
-      .exam-schedule-table td.serial { width:7mm; color:#68798a; }
+      .exam-schedule-table td.name { 
+      text-align:center; 
+      font-weight:900;
+      color:#000;
+      }
+      .exam-schedule-table td.serial { 
+      width:7mm; 
+      color:#000;
+      }
       .exam-schedule-table td.exam-type { color:#1c526e; font-weight:900; }
-      .exam-schedule-table td.date { direction:ltr; font-variant-numeric:tabular-nums; font-weight:900; }
+      .exam-schedule-table td.date { 
+      direction:ltr;
+  font-variant-numeric:tabular-nums; font-weight:900; 
+    color:#000;
+      }
       .year-label { display:inline-block; padding:1mm 2mm; border:1px solid #d3bd91; border-radius:2mm; background:#fff7e8; color:#725321; font-weight:900; }
       .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:9px; font-weight:700; }
       .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:12mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
@@ -2434,17 +2470,18 @@ line-height:1.5; }
       <section className="trainee-page-header mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="trainee-page-icon grid h-11 w-11 place-items-center rounded-xl bg-[#2e6b8a] text-white">
+            <span className="trainee-page-icon grid h-14 w-14 place-items-center rounded-xl bg-[#2e6b8a] text-white">
               <FileSpreadsheet className="h-6 w-6" />
             </span>
             <div>
-              <h1 className="text-lg font-black text-[#17324d]">بيانات المتدربين</h1>
+<h1 className="text-lg font-black text-[#17324d]">بيانات المتدربين</h1>
               <p className="text-xs font-semibold text-slate-600">
                 قاعدة بيانات قابلة للتحرير والاستيراد والتصدير — {records.length} سجلًا
               </p>
             </div>
           </div>
-          <div className="trainee-actions-grid grid w-full grid-cols-3 gap-1.5 sm:gap-2">
+          
+<div className="trainee-actions-grid grid w-full grid-cols-3 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={addRow}
@@ -2474,25 +2511,26 @@ line-height:1.5; }
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+             
+ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
-              <Upload className="h-4 w-4 shrink-0" />
+              <Upload className="h-10 w-10 shrink-0" />
               <span>استيراد Excel</span>
             </button>
             <button
               type="button"
               onClick={exportExcel}
-              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[15px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
-              <Download className="h-4 w-4 shrink-0" />
+              <Download className="h-10 w-10 shrink-0" />
               <span>تصدير Excel</span>
             </button>
-            <button
-              type="button"
-              onClick={printTraineeDataTable}
-              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+           
+<button type="button"
+onClick={printTraineeDataTable}
+className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
-              <Printer className="h-4 w-4 shrink-0" />
+              <Printer className="h-11 w-11 shrink-0" />
               <span>طباعة الجدول</span>
             </button>
             <button
@@ -2501,7 +2539,8 @@ line-height:1.5; }
                 setAcademicReportStatus("withdrawn");
                 setShowAcademicStatusReport(true);
               }}
-              className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-rose-500 via-rose-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#881337,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
+            
+className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-rose-500 via-rose-700 to-slate-900 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#881337,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <FileText className="h-4 w-4 shrink-0" />
               <span>كشف حسب الحالة الأكاديمية</span>

@@ -96,8 +96,8 @@ const tabs: TabItem[] = [
   {
     value: "trainee-data",
     navTintClass: "bg-secondary border-border text-secondary-foreground",
-    label: "بيانات المتدربين",
-    shortLabel: "بيانات المتدربين",
+    label: " المتدربين",
+    shortLabel: " المتدربين",
     icon: <ContactRound className="w-5 h-5 sm:w-6 sm:h-6" />,
     activeClass: "bg-primary",
   },
