@@ -182,9 +182,9 @@ const ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES = new Set([
   "مؤجل", "مؤجله", "مؤجلين", "مؤجلون",
 ]);
 const EXAM_FEE_DATE_RULES = [
-  { feeHeader: "رسم الكتابي الأول", expectedDateHeader: "موعد الكتابي الأول المتوقع", actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
-  { feeHeader: "رسم الكتابي النهائي", expectedDateHeader: "موعد الكتابي النهائي المتوقع", actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
-  { feeHeader: "رسم السريري الشفوي", expectedDateHeader: "موعد السريري الشفوي المتوقع", actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
+  { feeHeader: "رسم الكتابي الأول", resultHeaders: ["نتيجة الكتابي الأول"], actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
+  { feeHeader: "رسم الكتابي النهائي", resultHeaders: ["نتيجة الكتابي النهائي"], actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
+  { feeHeader: "رسم السريري الشفوي", resultHeaders: ["نتيجة الامتحان الشفوي", "نتيجة الامتحان العملي"], actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
 ] as const;
 const getExamFeesDueBeforeAcademicStatus = (
   trainee: TraineeFinancialRecord,
@@ -192,40 +192,23 @@ const getExamFeesDueBeforeAcademicStatus = (
   startDate: Date | null,
   statusDate: Date | null,
 ) => {
-  const scheduledTotal = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || EXAM_FEE_DATE_RULES.reduce(
-    (sum, rule) => sum + parseAmount(trainee[rule.feeHeader]),
-    0,
-  );
   const appliesExitCutoff = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus) ||
-    isTemporarySuspensionStatus(academicStatus) ||
-    academicStatus.includes("ايقاف قيد") ||
-    academicStatus.includes("وقف القيد");
-  if (!appliesExitCutoff) {
-    return { amount: scheduledTotal, excluded: [] as string[] };
-  }
+    isTemporarySuspensionStatus(academicStatus) || academicStatus.includes("ايقاف قيد") || academicStatus.includes("وقف القيد");
   const excluded: string[] = [];
-  if (!statusDate || !startDate) {
-    EXAM_FEE_DATE_RULES.forEach((rule) => {
-      if (parseAmount(trainee[rule.feeHeader]) > 0) excluded.push(rule.label);
-    });
-    return { amount: 0, excluded };
-  }
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const actualExamDates = rule.actualDateHeaders
-      .map((header) => parseTrainingDate(trainee[header]))
-      .filter((date): date is Date => date !== null);
-    const expectedExamDate = parseTrainingDate(trainee[rule.expectedDateHeader]);
-    const isWithinTrainingPeriod = (date: Date) =>
-      date.getTime() >= startDate.getTime() && date.getTime() <= statusDate.getTime();
-    const fallsWithinActualTraining = actualExamDates.length
-      ? actualExamDates.some(isWithinTrainingPeriod)
-      : Boolean(expectedExamDate && isWithinTrainingPeriod(expectedExamDate));
-    if (!fallsWithinActualTraining) { excluded.push(rule.label); return sum; }
+    const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
+      const result = normalize(trainee[resultHeader]);
+      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result)) return false;
+      const dateHeader = rule.actualDateHeaders[index];
+      const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
+      return Boolean(startDate && statusDate && actualDate && actualDate.getTime() >= startDate.getTime() && actualDate.getTime() <= statusDate.getTime());
+    });
+    if (!eligibleAttemptExists) { excluded.push(rule.label); return sum; }
     return sum + fee;
   }, 0);
-  return { amount, excluded };
+  return { amount, excluded, appliesExitCutoff };
 };
 const addTrainingYears = (date: Date, years: number): Date => {
   const year = date.getFullYear() + years;
@@ -3116,7 +3099,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                         aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
                         value={String(row[header] ?? "")}
                         onChange={(event) => updateExamField(index, header, event.target.value)}
-                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : requiresExamRetake(row[header]) ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
+                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : normalize(row[header]) === "لم يختبر" ? "border-slate-400 bg-slate-100 text-slate-700" : requiresExamRetake(row[header]) ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
                       >
                         <option value="">غير محدد</option>
                         <option value="ناجح">ناجح</option>
@@ -3124,6 +3107,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                         <option value="غايب">غايب</option>
                         <option value="رافض">رافض</option>
                         <option value="تأجيل">تأجيل</option>
+                        <option value="لم يختبر">لم يختبر</option>
                       </select>
                     ) : EXAM_RESULT_COLUMNS.some((column) => column.actualDate === header) ? (
                       <input
