@@ -1606,8 +1606,10 @@ line-height:1.2; }
       `,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 6,
-      defaultFontSize: "9",
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToContent: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -3305,7 +3307,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onClick={() => printClearanceStatement(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> مذكرة رفع مالية وإدارية
+                    <FileText className="h-4 w-4" /> مذكرة مالية
                   </button>
                   <button
                     type="button"
@@ -3313,7 +3315,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onClick={() => printWithdrawalMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> مذكرة إحاطة بالحالة الأكاديمية والمالية
+                    <FileText className="h-4 w-4" /> مذكرة حالة
                   </button>
                 </td>
               </tr>
