@@ -941,8 +941,6 @@ export default function TraineeFinancialDataTab() {
       ? (statusDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + statusDateObject.getMonth() - startDateObject.getMonth()
       : 0;
     const hasValidStudyDateRange = Boolean(startDateObject && statusDateObject && calendarMonthDifference >= 0);
-    const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
-      isStudyPeriodUnderOneYear(startDateObject, statusDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, statusDateObject);
     const trainingDurationDays = hasValidStudyDateRange
@@ -998,9 +996,7 @@ export default function TraineeFinancialDataTab() {
       ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
       : shortTrainingPeriod
         ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
-        : shortStudyWithdrawal
-          ? "إعفاء رسوم الامتحانات للانسحاب قبل إكمال سنة"
-          : "مبالغ مستحقة لم يثبت توريدها بالكامل";
+        : "مبالغ مستحقة لم يثبت توريدها بالكامل";
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم سنوية قبل إكمال 30 يوماً"
       : firstBatch
@@ -1008,7 +1004,7 @@ export default function TraineeFinancialDataTab() {
         : studyYears + " سنة كاملة × 300,000 ريال";
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
-      : "10,000 ريال مرة واحدة؛ يخصم المسدد المثبت";
+      : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote = examFeeRule.excluded.length
       ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب الفعلية حتى تاريخ الحالة؛ واستُبعد: " + examFeeRule.excluded.join("، ")
       : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة";
@@ -1295,8 +1291,6 @@ export default function TraineeFinancialDataTab() {
     const hasValidStudyDateRange = Boolean(
       startDateObject && withdrawalDateObject && calendarMonthDifference >= 0,
     );
-    const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
-      isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
     // تُحسب مدة التدريب بالأيام الفعلية؛ كل 30 يوماً شهر وكل 12 شهراً سنة دراسية.
@@ -1337,11 +1331,9 @@ export default function TraineeFinancialDataTab() {
       firstBatch ?
       "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة" :
       `مستحق لائحياً بمبلغ 300,000 ريال عن سنة دراسية كاملة (رسوم سنة كاملة) — ${studyDurationLabel}`;
-    const registrationNote = isWithdrawn ?
-      `لـ${female ? "لمتدربة المنسحبة" : "لمتدرب منسحب"}: يُثبت المسدد فعلاً فقط، ولا تُسجل رسوم قيد غير مسددة` :
-      firstBatch ?
-      "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة" :
-      "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
+    const registrationNote = firstBatch
+      ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
+      : "رسوم القيد والتسجيل (10,000 ريال) واجبة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote = examFeeRule.excluded.length > 0
       ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
       : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد: ${money(feeSummary.examsPaid)} ريال`;
@@ -1380,7 +1372,7 @@ export default function TraineeFinancialDataTab() {
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : tuitionExempt ? (shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
-      { cells: ["6", "رسوم الامتحانات", examNote], amount: regularExamPaid },
+      { cells: ["6", "رسوم الامتحانات", examNote], amount: regularExamPaid > 0 ? regularExamPaid : -examDue },
       { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
       { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`], amount: -totalPaid },
     ];
@@ -1409,7 +1401,7 @@ export default function TraineeFinancialDataTab() {
       : `وبعد المطابقة المالية، تبين وجود التزامات مالية متبقية على ${traineeLabel} بمبلغ (${money(remaining)} ريال يمني). وتوصي الإدارة بإشعار ${traineeLabel} بالمبلغ واستكمال إجراءات التحصيل والتوريد وإرفاق سندات السداد قبل اعتماد إخلاء الطرف المالي.`;
     const recommendationText = (() => {
       if (isGraduate) return `بعد التحقق من السجل الأكاديمي، تبين أن ${traineeLabel} قد ${female ? "استكملت" : "استكمل"} متطلبات التخرج وفق البيانات المعتمدة. وتوصي الإدارة بإثبات حالة التخرج واستكمال إجراءات الوثائق، مع معالجة أي التزامات مالية متبقية بصورة مستقلة، دون المساس بثبوت الحالة الأكاديمية. ${financialNotice}`;
-      if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${shortStudyWithdrawal ? "كما يُطبق الإعفاء من رسوم الامتحانات عند الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
+      if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${financialNotice}`;
       if (isDismissed) return `بشأن حالة ${statusLabel} المثبتة في ملف ${traineeLabel}، توصي الإدارة بإحاطة رئيس الفرع بالموقف الأكاديمي وإثبات الحالة وفق القرار المعتمد، واستكمال الإجراءات الإدارية والمالية المترتبة عليها بحسب اللوائح، دون اعتبارها طلب انسحاب أو تخرج ما لم يصدر قرار بذلك. ${financialNotice}`;
       if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف قيد ${traineeLabel} المؤقت لمدة سنة وفق القرار المعتمد، ومتابعة شروط وموعد استئناف التدريب، مع بقاء الحالة منفصلة عن حالتي الانسحاب والتخرج. ${financialNotice}`;
       if (isPausedOrPostponed) return `توصي الإدارة بإثبات حالة ${statusLabel} الخاصة بـ${traineeLabel} وفق القرار المعتمد، وإحالة المتابعة إلى الشؤون الأكاديمية، مع استكمال المطابقة المالية وفق اللوائح. ${financialNotice}`;
