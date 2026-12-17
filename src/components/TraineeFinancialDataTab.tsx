@@ -961,8 +961,36 @@ export default function TraineeFinancialDataTab() {
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
     const registrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
+    const examEvidenceRules = [
+      { fee: "رسم الكتابي الأول", status: "موعد الكتابي الأول", actualDate: "تاريخ الكتابي الأول الفعلي", result: "نتيجة الكتابي الأول", label: "الكتابي الأول" },
+      { fee: "رسم الكتابي النهائي", status: "موعد الكتابي النهائي", actualDate: "تاريخ الكتابي النهائي الفعلي", result: "نتيجة الكتابي النهائي", label: "الكتابي النهائي" },
+      { fee: "رسم السريري الشفوي", status: "موعد السريري الشفوي", actualDate: "تاريخ الامتحان الشفوي الفعلي", result: "نتيجة الامتحان الشفوي", label: "السريري الشفوي" },
+    ];
+    const completedExamDue = examEvidenceRules.reduce((sum, exam) => {
+      const status = normalizeAcademicStatus(trainee[exam.status]);
+      const actualDate = parseTrainingDate(trainee[exam.actualDate]);
+      const result = normalize(trainee[exam.result]);
+      const examWasCompleted = status === "تم" || Boolean(actualDate) || Boolean(result);
+      const completedBeforeExit = !actualDate || !statusDateObject || actualDate.getTime() <= statusDateObject.getTime();
+      return examWasCompleted && completedBeforeExit ? sum + parseAmount(trainee[exam.fee]) : sum;
+    }, 0);
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, statusDateObject);
-    const examDue = shortStudyWithdrawal ? 0 : examFeeRule.amount;
+    // للانسحاب والانقطاع والفصل: لا تستحق رسوم امتحان غير منفذ ما لم يثبت توريد رسمه.
+    // للخريج/المتدرب المستمر يبقى احتساب الرسوم وفق جدول الاستحقاق المعتمد.
+    const isExitCase = isWithdrawn || isUnexcusedInterruption || isDismissed;
+    const examDue = shortStudyWithdrawal
+      ? 0
+      : isGraduate
+        ? examFeeRule.amount
+        : isExitCase
+          ? Math.max(completedExamDue, feeSummary.examsPaid)
+          : examFeeRule.amount;
+    const excludedUncompletedExams = isExitCase
+      ? examEvidenceRules.filter((exam) => {
+          const status = normalizeAcademicStatus(trainee[exam.status]);
+          return status !== "تم" && !parseTrainingDate(trainee[exam.actualDate]) && !normalize(trainee[exam.result]);
+        }).map((exam) => exam.label)
+      : examFeeRule.excluded;
 
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
@@ -1009,10 +1037,12 @@ export default function TraineeFinancialDataTab() {
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة؛ يخصم المسدد المثبت";
     const examNote = shortStudyWithdrawal
-      ? "معفاة لانسحاب قبل إكمال سنة من بدء الدراسة"
-      : examFeeRule.excluded.length
-        ? "استبعاد الامتحانات المستقبلية: " + examFeeRule.excluded.join("، ")
-        : "الرسوم التي حل موعدها حتى تاريخ الحالة";
+      ? "إعفاء رسوم الامتحانات عند الانسحاب قبل إكمال سنة من بدء الدراسة"
+      : isExitCase
+        ? "احتسب ما ثبت أداؤه أو توريده؛ واستبعد غير المنفذ: " + (excludedUncompletedExams.join("، ") || "لا يوجد")
+        : examFeeRule.excluded.length
+          ? "استبعاد الامتحانات المستقبلية: " + examFeeRule.excluded.join("، ")
+          : "الرسوم التي حل موعدها حتى تاريخ الحالة";
     const totalDueNote = shortTrainingPeriod
       ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
       : firstBatch
