@@ -191,28 +191,23 @@ const formatTrainingDurationPart = (
 const formatTrainingDuration = (startDate: Date | null, endDate: Date | null): string => {
   if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return "غير محددة";
 
-  let totalMonths =
-    (endDate.getFullYear() - startDate.getFullYear()) * 12 +
-    endDate.getMonth() - startDate.getMonth();
-  if (addTrainingMonths(startDate, totalMonths).getTime() > endDate.getTime()) {
-    totalMonths -= 1;
-  }
-
+  // تعتمد المدة الإدارية على وحدات ثابتة: 30 يوماً للشهر و12 شهراً للسنة.
+  const totalDays = Math.floor(
+    (Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()) -
+      Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
+      86400000,
+  );
+  const totalMonths = Math.floor(totalDays / 30);
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
-  const monthAnchor = addTrainingMonths(startDate, totalMonths);
-  const days = Math.max(0, Math.floor(
-    (Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()) -
-      Date.UTC(monthAnchor.getFullYear(), monthAnchor.getMonth(), monthAnchor.getDate())) /
-      86400000,
-  ));
+  const days = totalDays % 30;
 
   const parts: string[] = [];
   if (years > 0) parts.push(formatTrainingDurationPart(years, "سنة واحدة", "سنتان", "سنوات", "سنة"));
   if (months > 0) parts.push(formatTrainingDurationPart(months, "شهر واحد", "شهران", "أشهر", "شهراً"));
   if (days > 0) parts.push(formatTrainingDurationPart(days, "يوم واحد", "يومان", "أيام", "يوماً"));
 
-  return parts.length ? parts.join(" و") : "يوم واحد";
+  return parts.length ? parts.join(" و") : "أقل من يوم";
 };
 const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null): boolean => {
   if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
