@@ -196,10 +196,20 @@ const getExamFeesDueBeforeAcademicStatus = (
     (sum, rule) => sum + parseAmount(trainee[rule.feeHeader]),
     0,
   );
-  if (!statusDate || !ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus)) {
+  const appliesExitCutoff = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus) ||
+    isTemporarySuspensionStatus(academicStatus) ||
+    academicStatus.includes("ايقاف قيد") ||
+    academicStatus.includes("وقف القيد");
+  if (!appliesExitCutoff) {
     return { amount: scheduledTotal, excluded: [] as string[] };
   }
   const excluded: string[] = [];
+  if (!statusDate || !startDate) {
+    EXAM_FEE_DATE_RULES.forEach((rule) => {
+      if (parseAmount(trainee[rule.feeHeader]) > 0) excluded.push(rule.label);
+    });
+    return { amount: 0, excluded };
+  }
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
@@ -949,8 +959,8 @@ export default function TraineeFinancialDataTab() {
     // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
     const scheduledRegistrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
-    const registrationDue = firstBatch ? 0 : hasValidStudyDateRange
-      ? (statusDateObject!.getTime() >= startDateObject!.getTime() ? scheduledRegistrationDue : 0)
+    const registrationDue = firstBatch ? 0 : startDateObject && statusDateObject
+      ? (statusDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
       : scheduledRegistrationDue;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
@@ -1312,8 +1322,8 @@ export default function TraineeFinancialDataTab() {
     const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
       .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, withdrawalDateObject);
-    const registrationDue = firstBatch ? 0 : hasValidStudyDateRange
-      ? (withdrawalDateObject!.getTime() >= startDateObject!.getTime() ? scheduledRegistrationDue : 0)
+    const registrationDue = firstBatch ? 0 : startDateObject && withdrawalDateObject
+      ? (withdrawalDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
       : isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
     const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const retakeExamPaid = 0;
