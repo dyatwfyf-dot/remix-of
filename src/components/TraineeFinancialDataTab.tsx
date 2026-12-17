@@ -216,6 +216,11 @@ const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null)
   // أقل من سنة يعني قبل حلول الذكرى السنوية الأولى، ويشمل ذلك أقل من ستة أشهر.
   return endDate.getTime() < addTrainingYears(startDate, 1).getTime();
 };
+const isStudyPeriodUnderOneMonth = (startDate: Date | null, endDate: Date | null): boolean => {
+  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
+  // لا تُعفى الرسوم الدراسية السنوية إلا إذا لم يكتمل شهر تقويمي كامل.
+  return endDate.getTime() < addTrainingMonths(startDate, 1).getTime();
+};
 const formatTrainingDate = (value: unknown): string => {
   const date = parseTrainingDate(value);
   return date ?
@@ -870,12 +875,14 @@ export default function TraineeFinancialDataTab() {
     const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
     const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
+    const shortTrainingPeriod = hasValidStudyDateRange &&
+      isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
     const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ? Math.max(1, Math.ceil(actualStudyMonths / 12)) : Math.max(1, levelYear || 1);
     const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const tuitionExempt = firstBatch || shortStudyWithdrawal;
+    const tuitionExempt = firstBatch || shortTrainingPeriod;
     const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
@@ -894,13 +901,15 @@ export default function TraineeFinancialDataTab() {
       isGraduate ?
       "رصيد مالي متبقٍ يجب تسويته لإتمام إخلاء الطرف المالي" :
       shortStudyWithdrawal ?
-      "إعفاء من الأقساط الدراسية ورسوم الامتحانات؛ والمتبقي إن وجد يقتصر على الرسوم الأخرى الموضحة" :
+      (shortTrainingPeriod
+        ? "إعفاء من الرسوم الدراسية السنوية ورسوم الامتحانات لكون مدة التدريب أقل من شهر"
+        : "تُحتسب رسوم دراسية عن سنة كاملة، مع الإعفاء من رسوم الامتحانات وفق مدة الانسحاب") :
       "واجب السداد نهائياً لإتمام إخلاء الطرف";
     const financialRows = [
-      ["1", "الأقساط الدراسية السنوية (السنة الأولى)", tuitionExempt ? (shortStudyWithdrawal ? "إعفاء للانسحاب قبل إكمال سنة دراسية" : "إعفاء الدفعة الأولى") : "مستحقة لائحياً عن سنة القيد الأولى", tuitionExempt ? 0 : studyYears >= 1 ? 300000 : 0],
+      ["1", "الأقساط الدراسية السنوية (السنة الأولى)", tuitionExempt ? (shortTrainingPeriod ? "إعفاء لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "مستحقة لائحياً عن سنة كاملة (رسوم سنة دراسية كاملة)", tuitionExempt ? 0 : studyYears >= 1 ? 300000 : 0],
       ["2", "الأقساط الدراسية السنوية (السنة الثانية)", tuitionExempt ? "معفاة ولا تُسجل أقساط دراسية" : studyYears >= 2 ? "مستحقة لائحياً عن سنة القيد الثانية" : "غير مستحقة بحسب مدة التدريب", tuitionExempt ? 0 : studyYears >= 2 ? 300000 : 0],
       ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
-      ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", shortStudyWithdrawal ? "رسوم القيد المثبتة فقط؛ لا أقساط دراسية ولا رسوم امتحان" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
+      ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", shortTrainingPeriod ? "لا رسوم دراسية سنوية لمدة أقل من شهر؛ وتُطبق بقية الاستحقاقات" : shortStudyWithdrawal ? "رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
       ["5", `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
       ["6", `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
     ];
@@ -910,13 +919,15 @@ export default function TraineeFinancialDataTab() {
       isGraduate ?
       `نوصي بإثبات إتمام ${female ? "الطبيبة المتخرجة" : "الطبيب المتخرج"} متطلبات التخرج أكاديمياً، مع إثبات وجود مديونية مالية متبقية ${duePronoun} بمبلغ ( ${money(remaining)} ريال يمني ). كما نوصي بإشعار ${female ? "الخريجة" : "الخريج"} رسمياً بضرورة سداد المبلغ وتوريده إلى حساب المجلس بالفرع، ومتابعة التحصيل، وعدم اعتماد إخلاء الطرف المالي النهائي أو إصدار ما يفيد براءة الذمة المالية إلا بعد تسوية الرصيد. ولا يترتب على ذلك تغيير الحالة الأكاديمية أو حجب إثبات التخرج.` :
       shortStudyWithdrawal ?
-      `نوصي باعتماد الإعفاء من الأقساط الدراسية ورسوم الامتحانات لوقوع الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة، مع عدم إصدار إخلاء الطرف المالي النهائي في الوقت الحالي؛ لوجود رصيد مالي متبقٍ قدره ( ${money(remaining)} ريال يمني ) يجب تسويته أولاً، وتظل المبالغ المسددة مثبتة في السجلات دون حذف أو تعديل.` :
+      `نوصي بتطبيق إعفاء رسوم الامتحانات بسبب مدة الانسحاب؛ ${shortTrainingPeriod ? "ولا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من شهر" : "وتُحتسب رسوم دراسية عن سنة كاملة (300,000 ريال)"}، مع عدم إصدار إخلاء الطرف المالي النهائي في الوقت الحالي؛ لوجود رصيد مالي متبقٍ قدره ( ${money(remaining)} ريال يمني ) يجب تسويته أولاً، وتظل المبالغ المسددة مثبتة في السجلات دون حذف أو تعديل.` :
       `نوصي بعدم تسليم ${female ? "المتدربة المذكورة" : "المتدرب المذكور"} إفادة الانسحاب الرسمية أو وثائق إخلاء الطرف، وإبلاغ الأمانة العامة وإدارة الفرع الجديد (في حال قيامه بالتسجيل لديهم) بتعليق قيده النهائي، لحين توقيف وتسوية صافي المبلغ المتبقي ${duePronoun} وقدره: ( ${money(remaining)} ريال يمني ) وتوريده لحساب المجلس بالفرع لإتمام إخلاء طرفه رسمياً.`;
     const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان ${memoAction} والموقف المالي والالتزامات المتبقية على ${isGraduate ? (female ? "خريجة" : "خريج") : (female ? "طبيبة متدربة" : "طبيب متدرب")}</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">${isGraduate
         ? `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان تخرج ${traineeNoun} الموضحة بياناته أدناه، ${female ? "والتي أتمت" : "والذي أتم"} متطلبات البرنامج التدريبي بالفرع، مع بيان الموقف المالي والالتزامات المسددة والرصيد المتبقي ${duePronoun}، إن وجد، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:`
-        : `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع ${shortStudyWithdrawal
-          ? "مع تطبيق الإعفاء من الأقساط الدراسية ورسوم الامتحانات لعدم إكمال سنة دراسية"
-          : "وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس"}:`}</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية ${isGraduate ? (female ? "للخريجة" : "للخريج") : "للمتدرب"} (تُعبأ دفترياً)</h3><div class="memo-details">
+        : `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع ${shortTrainingPeriod
+          ? "لأن مدة التدريب أقل من شهر، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
+          : shortStudyWithdrawal
+            ? "مع احتساب رسوم دراسية عن سنة كاملة (300,000 ريال) وإعفاء رسوم الامتحانات وفق مدة الانسحاب"
+            : "وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس"}:`}</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية ${isGraduate ? (female ? "للخريجة" : "للخريج") : "للمتدرب"} (تُعبأ دفترياً)</h3><div class="memo-details">
           <div>
 
 <b>${traineeNameLabel}</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية</b><span>${escapeHtml(value("الحالة الأكاديمية"))}</span></div><div>
@@ -1118,6 +1129,8 @@ line-height:1.5; }
     );
     const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
+    const shortTrainingPeriod = hasValidStudyDateRange &&
+      isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
     // تُحسب المدة بالشهر والسنة فقط؛ اليوم داخل الشهر لا يزيد عدد الأشهر.
     const actualStudyMonths = hasValidStudyDateRange ?
       calendarMonthDifference :
@@ -1132,7 +1145,7 @@ line-height:1.5; }
       "سنتان دراسيتان" :
       `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const tuitionExempt = firstBatch || shortStudyWithdrawal;
+    const tuitionExempt = firstBatch || shortTrainingPeriod;
     const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
@@ -1153,11 +1166,11 @@ line-height:1.5; }
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
     const money = (amount: number) => amount.toLocaleString("en-US");
-    const tuitionNote = shortStudyWithdrawal ?
-      "إعفاء كامل من الأقساط الدراسية بسبب الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة" :
+    const tuitionNote = shortTrainingPeriod ?
+      "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر" :
       firstBatch ?
       "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة" :
-      `مستحق لائحياً بمبلغ 300,000 ريال عن كل سنة دراسية (${studyDurationLabel})`;
+      `مستحق لائحياً بمبلغ 300,000 ريال عن سنة دراسية كاملة (رسوم سنة كاملة) — ${studyDurationLabel}`;
     const registrationNote = isWithdrawn ?
       "للمتدرب المنسحب: يُثبت المسدد فعلاً فقط، ولا تُسجل رسوم قيد غير مسددة" :
       firstBatch ?
@@ -1168,13 +1181,15 @@ line-height:1.5; }
       isWithdrawn ?
       `المسدد من رسوم الامتحانات الأساسية: ${money(regularExamPaid)} ريال` :
       `رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى — المسدد: ${money(feeSummary.examsPaid)}`;
-    const totalDueNote = shortStudyWithdrawal ?
-      "تُثبت رسوم القيد المسددة فقط؛ لا أقساط دراسية ولا رسوم امتحانات مستحقة" :
+    const totalDueNote = shortTrainingPeriod ?
+      "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من شهر؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق" :
+      shortStudyWithdrawal ?
+      "تُحتسب رسوم سنة دراسية كاملة (300,000 ريال)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب" :
       isWithdrawn ?
       "الأقساط المستحقة، ورسوم القيد والامتحانات المثبتة بسداد فعلي" :
       "إجمالي الرسوم والأقساط المستحقة لائحياً";
-    const tuitionRule = shortStudyWithdrawal ?
-      "1. <b>الإعفاء بسبب مدة الدراسة:</b> إذا وقع الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة، فلا تُسجل على المتدرب أي أقساط دراسية، ويُعتمد تاريخ الانسحاب الفعلي المسجل لحساب المدة." :
+    const tuitionRule = shortTrainingPeriod ?
+      "1. <b>الإعفاء بسبب قِصر مدة التدريب:</b> إذا كانت المدة الفعلية أقل من شهر كامل من تاريخ بدء الدراسة حتى تاريخ الانسحاب، فلا تُسجل على المتدرب أي رسوم دراسية سنوية." :
       firstBatch ?
       "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة." :
       "1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل للمتدرب، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.";
@@ -1199,7 +1214,7 @@ line-height:1.5; }
       { cells: ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote], amount: annualTuition },
       { cells: ["2", "إجمالي الأقساط الدراسية المستحقة عن مدة التدريب الفعلية", `احتُسبت المدة من ${startDate} حتى ${withdrawalDate}`], amount: tuitionDue },
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
-      { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : shortStudyWithdrawal ? "إعفاء من الأقساط لعدم إكمال سنة دراسية" : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
+      { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : tuitionExempt ? (shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
       { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -scheduledExamDue },
       ...(isWithdrawn && retakeExamPaid > 0 ? [{ cells: ["7", "رسوم إعادة الامتحان", "الزيادة على إجمالي رسوم الامتحانات الأساسية؛ صُنفت رسوم إعادة امتحان وليست امتحاناً آخر"], amount: retakeExamPaid }] : []),
@@ -1215,8 +1230,10 @@ line-height:1.5; }
     const unpaidStatement = unpaidItems ?
       `وتبين من المطابقة المالية أن ${unpaidItems} مازالت مستحقة على ${duePronoun} ولم يثبت سدادها بالكامل.` :
       "وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة بعد خصم جميع المدفوعات المثبتة.";
-    const recommendationText = shortStudyWithdrawal ?
-      `بناءً على ما تقدم، ثبت أن مدة الدراسة الفعلية أقل من سنة؛ ولذلك لا تُسجل على ${female ? "المتدربة" : "المتدرب"} أي أقساط دراسية أو رسوم امتحانات. وتظل المبالغ التي سبق توريدها مثبتة في السجلات المالية دون حذف أو تعديل، ولا يوجد رصيد مستحق عن هذين البندين. وعليه توصي الإدارة المالية بالموافقة على إصدار إفادة الانسحاب وإخلاء الطرف بعد استكمال الاعتمادات الإدارية المعتادة.` :
+    const recommendationText = shortTrainingPeriod ?
+      `بناءً على ما تقدم، ثبت أن مدة التدريب الفعلية أقل من شهر؛ ولذلك لا تُسجل على ${female ? "المتدربة" : "المتدرب"} أي رسوم دراسية سنوية، وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق. وتظل المبالغ المسددة مثبتة في السجلات المالية دون حذف أو تعديل.` :
+      shortStudyWithdrawal ?
+      `بناءً على ما تقدم، تُحتسب على ${female ? "المتدربة" : "المتدرب"} رسوم دراسية عن سنة كاملة (300,000 ريال)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب، وتُخصم المبالغ المسددة المثبتة في السجلات المالية.` :
       remaining === 0 ?
       `بناءً على ما تقدم، وبعد مطابقة المستحقات مع جميع المبالغ المسددة، فقد ثبت أن ${female ? "المتدربة" : "المتدرب"} المذكور قد سدد ما عليه من رسوم والتزامات مالية مقررة حتى تاريخ الانسحاب، ولا يوجد عليه رصيد مستحق. وعليه توصي الإدارة المالية والحسابات بالموافقة على إصدار مذكرة إخلاء طرف وإفادة مالية رسمية له، بعد استكمال الاعتمادات الإدارية المعتادة.` :
       `بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي ${duePronoun} وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.`;
@@ -1227,16 +1244,20 @@ line-height:1.5; }
     <div class="recipient-row">
 <span>        الأخ 
 ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
-</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortStudyWithdrawal
-      ? "مع تطبيق الإعفاء من الأقساط الدراسية ورسوم الامتحانات لعدم إكمال سنة دراسية"
-      : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
+</p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortTrainingPeriod
+      ? "لأن مدة التدريب أقل من شهر، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
+      : shortStudyWithdrawal
+        ? "مع احتساب رسوم دراسية عن سنة كاملة (300,000 ريال) وإعفاء رسوم الامتحانات بسبب مدة الانسحاب"
+        : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
       
   <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
   <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
   <h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3>
-  <p>${shortStudyWithdrawal
-      ? "1. <b>الإعفاء من الأقساط الدراسية:</b> نظراً لوقوع الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة، فلا تُسجل على المتدرب أي أقساط دراسية عن مدة التدريب."
-      : "1. <b>إلزامية سداد الأقساط عن فترات القيد:</b> تم احتساب الأقساط على أساس مدة التدريب الفعلية من تاريخ بدء التدريب حتى تاريخ الانسحاب، وبواقع 300,000 ريال عن كل سنة تدريبية مكتملة أو جزء من سنة."}</p>
+  <p>${shortTrainingPeriod
+      ? "1. <b>الإعفاء بسبب قِصر مدة التدريب:</b> إذا كانت مدة التدريب الفعلية أقل من شهر كامل، فلا تُسجل أي رسوم دراسية سنوية."
+      : firstBatch
+        ? "1. <b>إعفاء الدفعة الأولى:</b> تُطبق قاعدة الإعفاء المعتمدة للدفعة الأولى من الرسوم الدراسية."
+        : "1. <b>الرسوم الدراسية السنوية:</b> إذا بلغت مدة التدريب الفعلية شهراً كاملاً أو أكثر، تُحتسب رسوم سنة دراسية كاملة بواقع 300,000 ريال عن كل سنة مستحقة وفق المدة، ويُوضح ذلك في البيان المالي (رسوم سنة دراسية كاملة)."}</p>
       <p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p>
       </section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section>
       <p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p>
