@@ -2033,7 +2033,7 @@ export default function TraineeFinancialDataTab() {
 
   return (
     <div className="mizan-trainee-financial-tab min-h-[calc(100dvh-140px)] bg-[#f4f9fd] p-2 text-slate-900 sm:p-4" dir="rtl">
-      <section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
+      <section className="trainee-control-panel mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#2e6b8a] text-white">
@@ -2046,7 +2046,7 @@ export default function TraineeFinancialDataTab() {
               </p>
             </div>
           </div>
-          <div className="trainee-actions-grid grid w-full grid-cols-3 gap-1.5 sm:gap-2">
+          <div className="trainee-actions-grid trainee-primary-actions grid w-full grid-cols-3 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={addRow}
@@ -2121,8 +2121,8 @@ export default function TraineeFinancialDataTab() {
             />
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-end gap-2">
-          <div className="relative min-w-[220px] flex-1">
+        <div className="trainee-search-row mt-3 flex flex-wrap items-end gap-2">
+          <div className="trainee-search-box relative min-w-[220px] flex-1">
             <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-500" />
             <input
               value={query}
@@ -2137,7 +2137,7 @@ export default function TraineeFinancialDataTab() {
         </div>
       </section>
 
-<section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
+      <section className="trainee-batch-panel mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-black text-[#17324d]">بداية الدراسة حسب الدفعة</h2>
           <span className="rounded-lg bg-[#2e6b8a] px-2 py-1 text-[10px] font-extrabold text-white">من 2021 فصاعداً</span>
@@ -2194,7 +2194,7 @@ export default function TraineeFinancialDataTab() {
       </section>
 
       {editingIndex !== null && (
-        <section className="mb-3 rounded-xl border border-sky-300 bg-white p-3 shadow-sm">
+        <section className="trainee-edit-panel mb-3 rounded-xl border border-sky-300 bg-white p-3 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-extrabold">
               تحرير بيانات الصف {normalize(draft[HEADERS[0]]) || "الجديد"}
@@ -2474,7 +2474,7 @@ export default function TraineeFinancialDataTab() {
                   </td>
                   );
                 })}
-                <td className="min-w-[240px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
+                <td className="trainee-row-actions min-w-[240px] whitespace-nowrap border border-slate-300 bg-white px-1 py-1 text-black">
                   <button
                     type="button"
                     title="تحرير الصف"
