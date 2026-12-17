@@ -244,6 +244,8 @@
 .mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-dismissed > td { background:#fef08a !important; }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-graduate > td { background:#bbf7d0 !important; }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-paused > td { background:#fed7aa !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-suspended-year > td { background:#e9d5ff !important; color:#3b0764 !important; }
+.mizan-trainee-financial-tab .academic-status-report tr.academic-status-suspended-year > td { background:#e9d5ff !important; color:#3b0764 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-postponed > td { background:#e0f2fe !important; }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr.academic-status-active > td { background:#d1fae5 !important; }
 
