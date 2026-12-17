@@ -213,9 +213,15 @@ const getExamFeesDueBeforeAcademicStatus = (
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const actualExamDate = rule.actualDateHeaders.map((header) => parseTrainingDate(trainee[header])).find((date) => date !== null) || null;
-    const examDate = actualExamDate || parseTrainingDate(trainee[rule.expectedDateHeader]);
-    const fallsWithinActualTraining = Boolean(startDate && examDate && examDate.getTime() >= startDate.getTime() && examDate.getTime() <= statusDate.getTime());
+    const actualExamDates = rule.actualDateHeaders
+      .map((header) => parseTrainingDate(trainee[header]))
+      .filter((date): date is Date => date !== null);
+    const expectedExamDate = parseTrainingDate(trainee[rule.expectedDateHeader]);
+    const isWithinTrainingPeriod = (date: Date) =>
+      date.getTime() >= startDate.getTime() && date.getTime() <= statusDate.getTime();
+    const fallsWithinActualTraining = actualExamDates.length
+      ? actualExamDates.some(isWithinTrainingPeriod)
+      : Boolean(expectedExamDate && isWithinTrainingPeriod(expectedExamDate));
     if (!fallsWithinActualTraining) { excluded.push(rule.label); return sum; }
     return sum + fee;
   }, 0);
