@@ -547,7 +547,7 @@ export default function InstallmentsTab() {
   // اقرأ الحالة الأكاديمية من العمود المخصص إن وجد، ولا تعتمد على الملاحظات وحدها.
   const getInstallmentAcademicStatus = (row: any) => {
     const statusEntry = Object.entries(row?.customData || {}).find(
-      ([key]) => normalizeNotesStatus(key) === normalizeNotesStatus("الحالة الأكاديمية"),
+      ([key]) => normalizeNotesStatus(key).includes(normalizeNotesStatus("الحالة الأكاديمية")),
     );
     return statusEntry?.[1] ?? row?.academicStatus ?? row?.academic_status ?? row?.notes;
   };
