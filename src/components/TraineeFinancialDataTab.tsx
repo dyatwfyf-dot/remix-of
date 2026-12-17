@@ -958,13 +958,20 @@ export default function TraineeFinancialDataTab() {
       ["6", `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
     ];
     const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${number === "6" ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
-    const recommendation = remaining === 0 ?
-      `بناءً على المطابقة المالية، ثبت أن صافي الرصيد المتبقي على ${female ? "المتدربة" : "المتدرب"} المذكور بلغ (صفر ريال يمني)، ولا توجد أي مبالغ مالية مستحقة بذمته حتى تاريخ إعداد هذه المذكرة، سواء كانت حالته الأكاديمية متخرجاً أم منسحباً. وعليه نوصي بإقفال الحساب المالي واعتماد براءة الذمة وإصدار مذكرة/إفادة إخلاء الطرف المالي، مع استكمال الإجراءات الإدارية والأكاديمية الخاصة بحالته وفق الأنظمة المعتمدة.` :
-      isGraduate ?
-      `نوصي بإثبات إتمام ${female ? "الطبيبة المتخرجة" : "الطبيب المتخرج"} متطلبات التخرج أكاديمياً، مع إثبات وجود مديونية مالية متبقية ${duePronoun} بمبلغ ( ${money(remaining)} ريال يمني ). كما نوصي بإشعار ${female ? "الخريجة" : "الخريج"} رسمياً بضرورة سداد المبلغ وتوريده إلى حساب المجلس بالفرع، ومتابعة التحصيل، وعدم اعتماد إخلاء الطرف المالي النهائي أو إصدار ما يفيد براءة الذمة المالية إلا بعد تسوية الرصيد. ولا يترتب على ذلك تغيير الحالة الأكاديمية أو حجب إثبات التخرج.` :
-      shortStudyWithdrawal ?
-      `نوصي بتطبيق إعفاء رسوم الامتحانات بسبب مدة الانسحاب؛ ${shortTrainingPeriod ? "ولا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من شهر" : "وتُحتسب رسوم دراسية عن سنة كاملة (300,000 ريال)"}، مع عدم إصدار إخلاء الطرف المالي النهائي في الوقت الحالي؛ لوجود رصيد مالي متبقٍ قدره ( ${money(remaining)} ريال يمني ) يجب تسويته أولاً، وتظل المبالغ المسددة مثبتة في السجلات دون حذف أو تعديل.` :
-      `نوصي بعدم تسليم ${female ? "المتدربة المذكورة" : "المتدرب المذكور"} إفادة الانسحاب الرسمية أو وثائق إخلاء الطرف، وإبلاغ الأمانة العامة وإدارة الفرع الجديد (في حال قيامه بالتسجيل لديهم) بتعليق قيده النهائي، لحين توقيف وتسوية صافي المبلغ المتبقي ${duePronoun} وقدره: ( ${money(remaining)} ريال يمني ) وتوريده لحساب المجلس بالفرع لإتمام إخلاء طرفه رسمياً${examFeeRule.excluded.length > 0 ? `، مع إثبات عدم استحقاق رسوم ${examFeeRule.excluded.join(" و")} لوقوع مواعيدها بعد تاريخ الحالة الأكاديمية` : ""}.`;
+    const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
+    const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
+    const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
+    const recommendation = (() => {
+      const balanceText = remaining === 0
+        ? "وقد أظهرت المطابقة المالية خلو الذمة من أي رصيد مستحق، وعليه توصي الإدارة المالية بإقفال الحساب وإصدار إخلاء الطرف المالي بعد استكمال الاعتمادات."
+        : `وقد أظهرت المطابقة المالية وجود رصيد مستحق قدره (${money(remaining)} ريال يمني)، وتوصي الإدارة بإشعار صاحب الشأن بالسداد وتوريد المبلغ إلى حساب الفرع، وعدم اعتماد إخلاء الطرف المالي النهائي إلا بعد التسوية.`;
+      if (isGraduate) return `بعد التحقق من استكمال المتطلبات الأكاديمية، توصي الإدارة باعتماد واقعة التخرج وإثباتها في السجلات الرسمية، مع استكمال إجراءات تسليم الوثائق وفق الصلاحيات المعتمدة. ${balanceText} ولا يترتب على المديونية المالية، إن وجدت، إلغاء الحالة الأكاديمية أو حجب إثبات التخرج.`;
+      if (isWithdrawn) return `توصي الإدارة باعتماد واقعة الانسحاب وتاريخها المثبتين في ملف المتدرب، وتحديث السجلات الأكاديمية والمالية وفق اللوائح النافذة. ${balanceText}${shortStudyWithdrawal ? ` كما يُراعى تطبيق حكم مدة الانسحاب: ${shortTrainingPeriod ? "عدم احتساب رسوم دراسية سنوية لعدم اكتمال شهر تدريب" : "احتساب رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات وفق القاعدة المعتمدة"}.` : ""}`;
+      if (isDismissed) return `توصي الإدارة بإثبات حالة الفصل/الرسوب كما وردت في السجل الأكاديمي، واستكمال ما يلزم من إجراءات الإبلاغ والتوثيق دون تعديل الحالة إلا بموجب قرار معتمد. ${balanceText}`;
+      if (isTemporarilySuspended) return `توصي الإدارة بإثبات حالة إيقاف القيد المؤقت لمدة سنة في السجلات الأكاديمية، والالتزام بمدة الإيقاف والقرار الصادر بشأنها، وعدم اعتبارها انسحاباً أو تخرجاً. وتُراجع الالتزامات المالية وفق المستحقات المثبتة واللوائح المعتمدة، ثم يُستكمل الإجراء المالي: ${remaining === 0 ? "لا يوجد رصيد مستحق، ويوصى بإقفال الحساب بعد الاعتماد." : `يوجد رصيد مستحق قدره (${money(remaining)} ريال يمني) ويلزم إشعار المتدرب بتسويته.`}`;
+      if (isPausedOrPostponed) return `توصي الإدارة بإبقاء الحالة الأكاديمية (${escapeHtml(value("الحالة الأكاديمية"))}) وفق قرارها المعتمد، واستكمال إجراءات المتابعة والتوثيق لدى الشؤون الأكاديمية. ${balanceText}`;
+      return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين دون تغيير ما لم يصدر قرار رسمي بخلاف ذلك، واستكمال متابعة ملف المتدرب وفق اللوائح والإجراءات المعتمدة. ${balanceText}`;
+    })();
     const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان ${memoAction} والموقف المالي والالتزامات المتبقية على ${isGraduate ? (female ? "خريجة" : "خريج") : (female ? "طبيبة متدربة" : "طبيب متدرب")}</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">${isGraduate
         ? `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان تخرج ${traineeNoun} الموضحة بياناته أدناه، ${female ? "والتي أتمت" : "والذي أتم"} متطلبات البرنامج التدريبي بالفرع، مع بيان الموقف المالي والالتزامات المسددة والرصيد المتبقي ${duePronoun}، إن وجد، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:`
         : `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع ${shortTrainingPeriod
@@ -1020,7 +1027,7 @@ export default function TraineeFinancialDataTab() {
       .memo-details b { color:#17324d; font-size:8.6px; }
       .memo-details span { font-weight:800; }
       .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.7px; }
-      .memo-financial-table th,.memo-financial-table td { border:1px solid #334155; padding:1.1mm 1mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .memo-financial-table th,.memo-financial-table td { border:1px solid #334155; padding:1.1mm 1mm; text-align:center; vertical-align:middle; white-space:nowrap; overflow-wrap:normal; word-break:keep-all; }
       .memo-financial-table th { background:#17324d; color:#fff; font-weight:900; }
       .memo-financial-table th:nth-child(1),.memo-financial-table td:nth-child(1) { width:42%; }
       .memo-financial-table th:nth-child(2),.memo-financial-table td:nth-child(2) { width:38%; }
@@ -1056,7 +1063,8 @@ line-height:1.5; }
         #paperContainer #tableContainer .withdrawal-sheet { font-family:var(--print-data-font-family,"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; }
         #paperContainer #tableContainer .withdrawal-sheet :is(.memo-title,.memo-section h3,.memo-details b,.memo-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { font-size:var(--print-cell-font-size,9px) !important; padding:var(--print-cell-padding,3px 4px) !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { font-size:var(--print-cell-font-size,9px) !important; padding:var(--print-cell-padding,3px 4px) !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-title { font-size:calc(var(--print-header-font-size,9px) * 1.55) !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-section h3 { font-size:calc(var(--print-header-font-size,9px) * 1.12) !important; }
         @media print { #paperContainer #tableContainer .withdrawal-sheet { min-height:calc(var(--print-page-content-height,285mm) - 5mm) !important; height:auto !important; max-height:none !important; overflow:visible !important; } }
@@ -1282,13 +1290,19 @@ line-height:1.5; }
     const unpaidStatement = unpaidItems ?
       `وتبين من المطابقة المالية أن ${unpaidItems} مازالت مستحقة على ${duePronoun} ولم يثبت سدادها بالكامل.` :
       "وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة بعد خصم جميع المدفوعات المثبتة.";
-    const recommendationText = shortTrainingPeriod ?
-      `بناءً على ما تقدم، ثبت أن مدة التدريب الفعلية أقل من شهر؛ ولذلك لا تُسجل على ${female ? "المتدربة" : "المتدرب"} أي رسوم دراسية سنوية، وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق. وتظل المبالغ المسددة مثبتة في السجلات المالية دون حذف أو تعديل.` :
-      shortStudyWithdrawal ?
-      `بناءً على ما تقدم، تُحتسب على ${female ? "المتدربة" : "المتدرب"} رسوم دراسية عن سنة كاملة (300,000 ريال)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب، وتُخصم المبالغ المسددة المثبتة في السجلات المالية.` :
-      remaining === 0 ?
-      `بناءً على ما تقدم، وبعد مطابقة المستحقات مع جميع المبالغ المسددة، فقد ثبت أن ${female ? "المتدربة" : "المتدرب"} المذكور قد سدد ما عليه من رسوم والتزامات مالية مقررة حتى تاريخ الانسحاب، ولا يوجد عليه رصيد مستحق. وعليه توصي الإدارة المالية والحسابات بالموافقة على إصدار مذكرة إخلاء طرف وإفادة مالية رسمية له، بعد استكمال الاعتمادات الإدارية المعتادة.` :
-      `بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الانسحاب النهائية أو تسليم وثائق إخلاء الطرف ${mentionedTrainee} إلا بعد استيفاء وسداد صافي المبلغ المتبقي ${duePronoun} وقدره (${money(remaining)} ريال يمني) لحساب الفرع، وذلك تطبيقاً للوائح والقوانين المعتمدة وحفاظاً على حقوق المجلس المالية.`;
+    const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
+    const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
+    const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
+    const recommendationText = (() => {
+      const balanceText = remaining === 0
+        ? "وقد ثبت خلو الذمة من أي مبالغ مستحقة بعد المطابقة، وتوصي الإدارة بإقفال الحساب وإصدار الإفادة المالية بعد استكمال الاعتمادات."
+        : `وقد ثبت وجود رصيد مستحق قدره (${money(remaining)} ريال يمني)، وتوصي الإدارة بإشعار صاحب الشأن بالسداد وعدم إصدار إخلاء الطرف المالي النهائي قبل التسوية.`;
+      if (isGraduate) return `توصي الإدارة باعتماد حالة التخرج وإثبات استكمال المتطلبات الأكاديمية في السجلات الرسمية، واستكمال إجراءات تسليم وثائق التخرج وفق الصلاحيات المعتمدة. ${balanceText} ولا تؤثر المديونية، إن وجدت، في ثبوت الحالة الأكاديمية.`;
+      if (isWithdrawn) return `توصي الإدارة باعتماد طلب الانسحاب وتوثيق تاريخه وتحديث السجل الأكاديمي وفق اللوائح المعتمدة. ${shortTrainingPeriod ? "كما لا تُحتسب رسوم دراسية سنوية لعدم اكتمال شهر من التدريب، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : shortStudyWithdrawal ? "كما تُحتسب رسوم سنة دراسية كاملة وفق القاعدة المعتمدة، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب." : ""} ${balanceText}`;
+      if (isDismissed) return `توصي الإدارة بإثبات حالة الفصل/الرسوب وفق القرار الأكاديمي المعتمد، واستكمال إجراءات التوثيق والإبلاغ دون تغيير الحالة إلا بقرار رسمي. ${balanceText}`;
+      if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف القيد المؤقت لمدة سنة وفق القرار المعتمد، وعدم تصنيف الحالة على أنها انسحاب أو تخرج، ومتابعة تاريخ انتهاء الإيقاف ومتطلبات استئناف التدريب. ${balanceText}`;
+      return `توصي الإدارة بإبقاء الحالة الأكاديمية المسجلة كما هي، واستكمال الإجراءات الإدارية والمالية وفق اللوائح والقرارات المعتمدة، وعدم إصدار مستند يغيّر الوضع الأكاديمي إلا بناءً على مستند رسمي. ${balanceText}`;
+    })();
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
     <h1>مذكرة رفع مالية بشأن:</h1>
     <h2>طلب انسحاب ${traineeNoun} واحتساب
@@ -1423,7 +1437,7 @@ line-height:1.2; }
         #paperContainer #tableContainer .clearance-sheet .details span { font-size:var(--print-cell-font-size,9px) !important; }
         #paperContainer #tableContainer .clearance-sheet .details b { font-size:calc(var(--print-header-font-size,9px) * .96) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table td { font-size:var(--print-cell-font-size,9px) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-cell-padding,3px 4px) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-size:var(--print-cell-font-size,9px) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-cell-padding,3px 4px) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:calc(var(--print-cell-font-size,9px) * 1.02) !important; }
         #paperContainer #tableContainer .clearance-sheet :is(.financial-note,.legal p,.recommendation p,.signatures) { font-size:var(--print-cell-font-size,9px) !important; }
