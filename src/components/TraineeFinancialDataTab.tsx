@@ -1311,19 +1311,13 @@ export default function TraineeFinancialDataTab() {
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
       .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
-    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, withdrawalDateObject);
-    const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
-    const regularExamPaid = shortStudyWithdrawal ?
-      0 :
-      isWithdrawn ?
-      Math.min(feeSummary.examsPaid, examFeeRule.amount) :
-      feeSummary.examsPaid;
-    const retakeExamPaid = shortStudyWithdrawal ?
-      0 :
-      isWithdrawn ?
-      Math.max(0, feeSummary.examsPaid - scheduledExamDue) :
-      0;
-    const examDue = shortStudyWithdrawal ? 0 : isWithdrawn ? Math.min(feeSummary.examsPaid, examFeeRule.amount) : examFeeRule.amount;
+    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, withdrawalDateObject);
+    const registrationDue = firstBatch ? 0 : hasValidStudyDateRange
+      ? (withdrawalDateObject!.getTime() >= startDateObject!.getTime() ? scheduledRegistrationDue : 0)
+      : isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
+    const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
+    const retakeExamPaid = 0;
+    const examDue = examFeeRule.amount;
     const totalDue = registrationDue + tuitionDue + examDue;
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
@@ -1338,23 +1332,17 @@ export default function TraineeFinancialDataTab() {
       firstBatch ?
       "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة" :
       "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
-    const examNote = shortStudyWithdrawal ?
-      "إعفاء كامل من رسوم الامتحانات لعدم إكمال سنة من تاريخ بدء الدراسة" :
-      examFeeRule.excluded.length > 0 ?
-      `استُبعدت رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال` :
-      isWithdrawn ?
-      `المسدد من رسوم الامتحانات الأساسية: ${money(regularExamPaid)} ريال` :
-      `رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى — المسدد: ${money(feeSummary.examsPaid)}`;
+    const examNote = examFeeRule.excluded.length > 0
+      ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
+      : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد: ${money(feeSummary.examsPaid)} ريال`;
     const totalDueNote = shortTrainingPeriod ?
       "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من 30 يوماً؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق" :
       firstBatch ?
       "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة، مع تطبيق بقية الاستحقاقات والإعفاءات" :
-      shortStudyWithdrawal ?
-      "تُحتسب رسوم سنة دراسية كاملة (300,000 ريال عن كل سنة مستحقة)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب" :
-      isWithdrawn ?
-      "الأقساط المستحقة، ورسوم القيد والامتحانات المستحقة حتى تاريخ الحالة الأكاديمية" :
       examFeeRule.excluded.length > 0 ?
-      "الأقساط ورسوم القيد والامتحانات السابقة أو الواقعة حتى تاريخ الحالة الأكاديمية فقط" :
+      "الأقساط ورسوم القيد والامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة الأكاديمية فقط" :
+      isWithdrawn ?
+      "الأقساط ورسوم القيد والامتحانات المستحقة حتى تاريخ الحالة الأكاديمية" :
       "إجمالي الرسوم والأقساط المستحقة لائحياً";
     const tuitionRule = shortTrainingPeriod ?
       "1. <b>الإعفاء بسبب قِصر مدة التدريب:</b> إذا كانت المدة الفعلية أقل من شهر كامل من تاريخ بدء الدراسة حتى تاريخ الانسحاب، فلا تُسجل على المتدرب أي رسوم دراسية سنوية." :
@@ -1386,8 +1374,7 @@ export default function TraineeFinancialDataTab() {
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : tuitionExempt ? (shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
-      { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -examFeeRule.amount },
-      ...(isWithdrawn && retakeExamPaid > 0 ? [{ cells: ["7", "رسوم إعادة الامتحان", "الزيادة على إجمالي رسوم الامتحانات الأساسية؛ صُنفت رسوم إعادة امتحان وليست امتحاناً آخر"], amount: retakeExamPaid }] : []),
+      { cells: ["6", "رسوم الامتحانات", examNote], amount: regularExamPaid },
       { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
       { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`], amount: -totalPaid },
     ];
