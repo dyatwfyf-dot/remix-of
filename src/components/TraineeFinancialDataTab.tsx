@@ -177,43 +177,38 @@ const ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES = new Set([
   "منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
   "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
   "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره", "معتذرين", "معتذرون",
-  "موقوف قيد مؤقت (سنه)", "ايقاف قيد موقت (سنه)",
+  "موقوف قيد مؤقت (سنه)", "ايقاف قيد موقت (سنه)", "ايقاف القيد", "ايقاف القيد المؤقت", "ايقاف قيد مؤقت", "وقف القيد",
   "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
   "مؤجل", "مؤجله", "مؤجلين", "مؤجلون",
 ]);
 const EXAM_FEE_DATE_RULES = [
-  { feeHeader: "رسم الكتابي الأول", expectedDateHeader: "موعد الكتابي الأول المتوقع", actualDateHeader: "تاريخ الكتابي الأول الفعلي", label: "الكتابي الأول" },
-  { feeHeader: "رسم الكتابي النهائي", expectedDateHeader: "موعد الكتابي النهائي المتوقع", actualDateHeader: "تاريخ الكتابي النهائي الفعلي", label: "الكتابي النهائي" },
-  { feeHeader: "رسم السريري الشفوي", expectedDateHeader: "موعد السريري الشفوي المتوقع", actualDateHeader: "تاريخ الامتحان الشفوي الفعلي", label: "السريري الشفوي" },
+  { feeHeader: "رسم الكتابي الأول", resultHeaders: ["نتيجة الكتابي الأول"], actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
+  { feeHeader: "رسم الكتابي النهائي", resultHeaders: ["نتيجة الكتابي النهائي"], actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
+  { feeHeader: "رسم السريري الشفوي", resultHeaders: ["نتيجة الامتحان الشفوي", "نتيجة الامتحان العملي"], actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
 ] as const;
 const getExamFeesDueBeforeAcademicStatus = (
   trainee: TraineeFinancialRecord,
   academicStatus: string,
+  startDate: Date | null,
   statusDate: Date | null,
 ) => {
-  const scheduledTotal = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || EXAM_FEE_DATE_RULES.reduce(
-    (sum, rule) => sum + parseAmount(trainee[rule.feeHeader]),
-    0,
-  );
-  if (!statusDate || !ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus)) {
-    return { amount: scheduledTotal, excluded: [] as string[] };
-  }
-  const componentTotal = EXAM_FEE_DATE_RULES.reduce((sum, rule) => sum + parseAmount(trainee[rule.feeHeader]), 0);
-  if (!componentTotal) return { amount: scheduledTotal, excluded: [] as string[] };
+  const appliesExitCutoff = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus) ||
+    isTemporarySuspensionStatus(academicStatus) || academicStatus.includes("ايقاف قيد") || academicStatus.includes("وقف القيد");
   const excluded: string[] = [];
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const expectedDate = parseTrainingDate(trainee[rule.expectedDateHeader]);
-    const actualDate = parseTrainingDate(trainee[rule.actualDateHeader]);
-    const examDate = expectedDate || actualDate;
-    if (examDate && examDate.getTime() > statusDate.getTime()) {
-      excluded.push(rule.label);
-      return sum;
-    }
+    const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
+      const result = normalize(trainee[resultHeader]);
+      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result)) return false;
+      const dateHeader = rule.actualDateHeaders[index];
+      const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
+      return Boolean(startDate && statusDate && actualDate && actualDate.getTime() >= startDate.getTime() && actualDate.getTime() <= statusDate.getTime());
+    });
+    if (!eligibleAttemptExists) { excluded.push(rule.label); return sum; }
     return sum + fee;
   }, 0);
-  return { amount, excluded };
+  return { amount, excluded, appliesExitCutoff };
 };
 const addTrainingYears = (date: Date, years: number): Date => {
   const year = date.getFullYear() + years;
@@ -935,8 +930,6 @@ export default function TraineeFinancialDataTab() {
       ? (statusDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + statusDateObject.getMonth() - startDateObject.getMonth()
       : 0;
     const hasValidStudyDateRange = Boolean(startDateObject && statusDateObject && calendarMonthDifference >= 0);
-    const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
-      isStudyPeriodUnderOneYear(startDateObject, statusDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, statusDateObject);
     const trainingDurationDays = hasValidStudyDateRange
@@ -952,39 +945,13 @@ export default function TraineeFinancialDataTab() {
     const tuitionExempt = firstBatch || shortTrainingPeriod;
     // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
-    const registrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const scheduledRegistrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const registrationDue = firstBatch ? 0 : startDateObject && statusDateObject
+      ? (statusDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
+      : scheduledRegistrationDue;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
-    const examEvidenceRules = [
-      { fee: "رسم الكتابي الأول", status: "موعد الكتابي الأول", actualDate: "تاريخ الكتابي الأول الفعلي", result: "نتيجة الكتابي الأول", label: "الكتابي الأول" },
-      { fee: "رسم الكتابي النهائي", status: "موعد الكتابي النهائي", actualDate: "تاريخ الكتابي النهائي الفعلي", result: "نتيجة الكتابي النهائي", label: "الكتابي النهائي" },
-      { fee: "رسم السريري الشفوي", status: "موعد السريري الشفوي", actualDate: "تاريخ الامتحان الشفوي الفعلي", result: "نتيجة الامتحان الشفوي", label: "السريري الشفوي" },
-    ];
-    const completedExamDue = examEvidenceRules.reduce((sum, exam) => {
-      const status = normalizeAcademicStatus(trainee[exam.status]);
-      const actualDate = parseTrainingDate(trainee[exam.actualDate]);
-      const result = normalize(trainee[exam.result]);
-      const examWasCompleted = status === "تم" || Boolean(actualDate) || Boolean(result);
-      const completedBeforeExit = !actualDate || !statusDateObject || actualDate.getTime() <= statusDateObject.getTime();
-      return examWasCompleted && completedBeforeExit ? sum + parseAmount(trainee[exam.fee]) : sum;
-    }, 0);
-    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, statusDateObject);
-    // للانسحاب والانقطاع والفصل: لا تستحق رسوم امتحان غير منفذ ما لم يثبت توريد رسمه.
-    // للخريج/المتدرب المستمر يبقى احتساب الرسوم وفق جدول الاستحقاق المعتمد.
-    const isExitCase = isWithdrawn || isUnexcusedInterruption || isDismissed;
-    const examDue = shortStudyWithdrawal
-      ? 0
-      : isGraduate
-        ? examFeeRule.amount
-        : isExitCase
-          ? Math.max(completedExamDue, feeSummary.examsPaid)
-          : examFeeRule.amount;
-    const excludedUncompletedExams = isExitCase
-      ? examEvidenceRules.filter((exam) => {
-          const status = normalizeAcademicStatus(trainee[exam.status]);
-          return status !== "تم" && !parseTrainingDate(trainee[exam.actualDate]) && !normalize(trainee[exam.result]);
-        }).map((exam) => exam.label)
-      : examFeeRule.excluded;
-
+    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
+    const examDue = examFeeRule.amount;
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
     const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
@@ -1005,7 +972,7 @@ export default function TraineeFinancialDataTab() {
     const remaining =
       Math.max(0, tuitionDue - installmentPaid) +
       Math.max(0, registrationDue - feeSummary.registrationPaid) +
-      Math.max(0, examDue - (shortStudyWithdrawal ? 0 : feeSummary.examsPaid)) +
+      Math.max(0, examDue - Math.min(examDue, feeSummary.examsPaid)) +
       Math.max(0, graduationDocumentsDue - graduationDocumentsPaid);
     const money = (amount: number) => amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
@@ -1018,9 +985,7 @@ export default function TraineeFinancialDataTab() {
       ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
       : shortTrainingPeriod
         ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
-        : shortStudyWithdrawal
-          ? "إعفاء رسوم الامتحانات للانسحاب قبل إكمال سنة"
-          : "مبالغ مستحقة لم يثبت توريدها بالكامل";
+        : "مبالغ مستحقة لم يثبت توريدها بالكامل";
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم سنوية قبل إكمال 30 يوماً"
       : firstBatch
@@ -1028,14 +993,10 @@ export default function TraineeFinancialDataTab() {
         : studyYears + " سنة كاملة × 300,000 ريال";
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
-      : "10,000 ريال مرة واحدة؛ يخصم المسدد المثبت";
-    const examNote = shortStudyWithdrawal
-      ? "إعفاء رسوم الامتحانات عند الانسحاب قبل إكمال سنة من بدء الدراسة"
-      : isExitCase
-        ? "احتسب ما ثبت أداؤه أو توريده؛ واستبعد غير المنفذ: " + (excludedUncompletedExams.join("، ") || "لا يوجد")
-        : examFeeRule.excluded.length
-          ? "استبعاد الامتحانات المستقبلية: " + examFeeRule.excluded.join("، ")
-          : "الرسوم التي حل موعدها حتى تاريخ الحالة";
+      : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
+    const examNote = examFeeRule.excluded.length
+      ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب الفعلية حتى تاريخ الحالة؛ واستُبعد: " + examFeeRule.excluded.join("، ")
+      : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة";
     const totalDueNote = shortTrainingPeriod
       ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
       : firstBatch
@@ -1127,7 +1088,7 @@ export default function TraineeFinancialDataTab() {
       reportLetterheadHtml() +
       '<div class="memo-title">' + memoTitle + escapeHtml(female ? "المتدربة" : "المتدرب") + '</div>' +
       '<div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div>' +
-      '<div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div>' +
+      '<div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p class="memo-greeting">تحية طيبة وبعد ،،،</p></div>' +
       '<p class="memo-intro">' + escapeHtml(memoIntro + " " + statusTrainingSummary) + '</p>' +
       '<section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية (تُعبأ دفترياً)</h3><div class="memo-details">' +
       '<div><b>' + traineeNameLabel + '</b><span>' + escapeHtml(name) + ' — رقم السجل: ' + escapeHtml(value(REGISTRY_HEADER)) + '</span></div>' +
@@ -1156,7 +1117,7 @@ export default function TraineeFinancialDataTab() {
       '.memo-title { border:1px solid #17324d; background:#f3f7fa; color:#17324d; padding:0.9mm 1.2mm; text-align:center; font-size:11px; line-height:1.1; font-weight:900; }',
       '.memo-meta,.memo-recipient { display:flex; justify-content:space-between; gap:2mm; padding:0.8mm 0.6mm 0; font-size:7.5px; line-height:1.1; font-weight:800; }',
       '.memo-recipient { display:grid; grid-template-columns:1fr auto; padding-top:1mm; }',
-      '.memo-recipient p { grid-column:1 / -1; margin:0.5mm 0 0; text-align:center; font-size:7.5px; font-weight:900; }',
+      '.memo-recipient p { grid-column:1 / -1; width:100%; max-width:100%; margin:0.5mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:7.5px; font-weight:900; }',
       '.memo-intro { margin:0.8mm 0; padding:0.8mm 1.2mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:7.4px; line-height:1.12; font-weight:700; }',
       '.memo-section { margin:0.7mm 0; break-inside:avoid; page-break-inside:avoid; }',
       '.memo-section h3 { margin:0; padding:0.6mm 0.9mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:7.8px; line-height:1.1; font-weight:900; }',
@@ -1192,6 +1153,7 @@ export default function TraineeFinancialDataTab() {
         '#paperContainer #tableContainer .withdrawal-sheet { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet :is(.memo-title,.memo-section h3,.memo-details b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet :is(.memo-intro,.memo-details div,.memo-details span,.memo-paid-note,.memo-legal p,.recommendation p,.memo-closing,.memo-signatures) { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; }',
+        '#paperContainer #tableContainer .withdrawal-sheet .memo-greeting { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:clamp(8px,min(calc(var(--print-cell-font-size,8px) * .82),11px),11px) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:1.15 !important; white-space:normal !important; overflow-wrap:anywhere !important; max-width:100% !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-title { font-size:calc(var(--print-header-font-size,8px) * 1.35) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-section h3 { font-size:calc(var(--print-header-font-size,8px) * .98) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-details b { font-size:calc(var(--print-header-font-size,8px) * .88) !important; }',
@@ -1318,8 +1280,6 @@ export default function TraineeFinancialDataTab() {
     const hasValidStudyDateRange = Boolean(
       startDateObject && withdrawalDateObject && calendarMonthDifference >= 0,
     );
-    const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
-      isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
     // تُحسب مدة التدريب بالأيام الفعلية؛ كل 30 يوماً شهر وكل 12 شهراً سنة دراسية.
@@ -1342,21 +1302,12 @@ export default function TraineeFinancialDataTab() {
     const tuitionExempt = firstBatch || shortTrainingPeriod;
     const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
-    const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
-      .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
-    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, withdrawalDateObject);
-    const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
-    const regularExamPaid = shortStudyWithdrawal ?
-      0 :
-      isWithdrawn ?
-      Math.min(feeSummary.examsPaid, examFeeRule.amount) :
-      feeSummary.examsPaid;
-    const retakeExamPaid = shortStudyWithdrawal ?
-      0 :
-      isWithdrawn ?
-      Math.max(0, feeSummary.examsPaid - scheduledExamDue) :
-      0;
-    const examDue = shortStudyWithdrawal ? 0 : isWithdrawn ? Math.min(feeSummary.examsPaid, examFeeRule.amount) : examFeeRule.amount;
+    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, withdrawalDateObject);
+    const registrationDue = firstBatch ? 0 : startDateObject && withdrawalDateObject
+      ? (withdrawalDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
+      : isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
+    const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
+    const examDue = examFeeRule.amount;
     const totalDue = registrationDue + tuitionDue + examDue;
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
     const remaining = Math.max(0, totalDue - totalPaid);
@@ -1366,43 +1317,31 @@ export default function TraineeFinancialDataTab() {
       firstBatch ?
       "إعفاء كامل للدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة" :
       `مستحق لائحياً بمبلغ 300,000 ريال عن سنة دراسية كاملة (رسوم سنة كاملة) — ${studyDurationLabel}`;
-    const registrationNote = isWithdrawn ?
-      `لـ${female ? "لمتدربة المنسحبة" : "لمتدرب منسحب"}: يُثبت المسدد فعلاً فقط، ولا تُسجل رسوم قيد غير مسددة` :
-      firstBatch ?
-      "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة" :
-      "رسوم القيد والتسجيل واجبة السداد حسب البيانات المعتمدة";
-    const examNote = shortStudyWithdrawal ?
-      "إعفاء كامل من رسوم الامتحانات لعدم إكمال سنة من تاريخ بدء الدراسة" :
-      examFeeRule.excluded.length > 0 ?
-      `استُبعدت رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال` :
-      isWithdrawn ?
-      `المسدد من رسوم الامتحانات الأساسية: ${money(regularExamPaid)} ريال` :
-      `رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى — المسدد: ${money(feeSummary.examsPaid)}`;
+    const registrationNote = firstBatch
+      ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
+      : "رسوم القيد والتسجيل (10,000 ريال) واجبة عند بدء الدراسة؛ يخصم المسدد المثبت";
+    const examNote = examFeeRule.excluded.length > 0
+      ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
+      : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد: ${money(feeSummary.examsPaid)} ريال`;
     const totalDueNote = shortTrainingPeriod ?
       "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من 30 يوماً؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق" :
       firstBatch ?
       "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة، مع تطبيق بقية الاستحقاقات والإعفاءات" :
-      shortStudyWithdrawal ?
-      "تُحتسب رسوم سنة دراسية كاملة (300,000 ريال عن كل سنة مستحقة)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب" :
-      isWithdrawn ?
-      "الأقساط المستحقة، ورسوم القيد والامتحانات المستحقة حتى تاريخ الحالة الأكاديمية" :
       examFeeRule.excluded.length > 0 ?
-      "الأقساط ورسوم القيد والامتحانات السابقة أو الواقعة حتى تاريخ الحالة الأكاديمية فقط" :
+      "الأقساط ورسوم القيد والامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة الأكاديمية فقط" :
+      isWithdrawn ?
+      "الأقساط ورسوم القيد والامتحانات المستحقة حتى تاريخ الحالة الأكاديمية" :
       "إجمالي الرسوم والأقساط المستحقة لائحياً";
     const tuitionRule = shortTrainingPeriod ?
       "1. <b>الإعفاء بسبب قِصر مدة التدريب:</b> إذا كانت المدة الفعلية أقل من شهر كامل من تاريخ بدء الدراسة حتى تاريخ الانسحاب، فلا تُسجل على المتدرب أي رسوم دراسية سنوية." :
       firstBatch ?
       "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة." :
       `1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل لـ${female ? "لمتدربة" : "لمتدرب"}، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.`;
-    const examPhrase = shortStudyWithdrawal ?
-      female ?
-      "لا تُسجل على المتدربة أي رسوم امتحانات إذا وقع انسحابها قبل إكمال سنة من تاريخ بدء الدراسة" :
-      "لا تُسجل على المتدرب أي رسوم امتحانات إذا وقع انسحابه قبل إكمال سنة من تاريخ بدء الدراسة" :
-      examFeeRule.excluded.length > 0 ?
-      `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})، وتُحتسب فقط رسوم الامتحانات التي حل موعدها قبله` :
-      female ?
-      "تلتزم المتدربة بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات" :
-      "يلتزم المتدرب بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات";
+    const examPhrase = examFeeRule.excluded.length > 0
+      ? `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم أي امتحان يقع خارج مدة التدريب الفعلية أو لم يثبت موعده؛ وتُحتسب فقط الامتحانات الواقعة بين تاريخ بداية الدراسة وتاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})`
+      : female
+        ? "تُحتسب على المتدربة رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبها فقط"
+        : "تُحتسب على المتدرب رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبه فقط";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
     const withdrawalDate = manualWithdrawalDate ?
       formatTrainingDate(manualWithdrawalDate) :
@@ -1419,8 +1358,7 @@ export default function TraineeFinancialDataTab() {
       { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : tuitionExempt ? (shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
       { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
-      { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -examFeeRule.amount },
-      ...(isWithdrawn && retakeExamPaid > 0 ? [{ cells: ["7", "رسوم إعادة الامتحان", "الزيادة على إجمالي رسوم الامتحانات الأساسية؛ صُنفت رسوم إعادة امتحان وليست امتحاناً آخر"], amount: retakeExamPaid }] : []),
+      { cells: ["6", "رسوم الامتحانات", examNote], amount: regularExamPaid > 0 ? regularExamPaid : -examDue },
       { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
       { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`], amount: -totalPaid },
     ];
@@ -1449,7 +1387,7 @@ export default function TraineeFinancialDataTab() {
       : `وبعد المطابقة المالية، تبين وجود التزامات مالية متبقية على ${traineeLabel} بمبلغ (${money(remaining)} ريال يمني). وتوصي الإدارة بإشعار ${traineeLabel} بالمبلغ واستكمال إجراءات التحصيل والتوريد وإرفاق سندات السداد قبل اعتماد إخلاء الطرف المالي.`;
     const recommendationText = (() => {
       if (isGraduate) return `بعد التحقق من السجل الأكاديمي، تبين أن ${traineeLabel} قد ${female ? "استكملت" : "استكمل"} متطلبات التخرج وفق البيانات المعتمدة. وتوصي الإدارة بإثبات حالة التخرج واستكمال إجراءات الوثائق، مع معالجة أي التزامات مالية متبقية بصورة مستقلة، دون المساس بثبوت الحالة الأكاديمية. ${financialNotice}`;
-      if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${shortStudyWithdrawal ? "كما يُطبق الإعفاء من رسوم الامتحانات عند الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
+      if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${financialNotice}`;
       if (isDismissed) return `بشأن حالة ${statusLabel} المثبتة في ملف ${traineeLabel}، توصي الإدارة بإحاطة رئيس الفرع بالموقف الأكاديمي وإثبات الحالة وفق القرار المعتمد، واستكمال الإجراءات الإدارية والمالية المترتبة عليها بحسب اللوائح، دون اعتبارها طلب انسحاب أو تخرج ما لم يصدر قرار بذلك. ${financialNotice}`;
       if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف قيد ${traineeLabel} المؤقت لمدة سنة وفق القرار المعتمد، ومتابعة شروط وموعد استئناف التدريب، مع بقاء الحالة منفصلة عن حالتي الانسحاب والتخرج. ${financialNotice}`;
       if (isPausedOrPostponed) return `توصي الإدارة بإثبات حالة ${statusLabel} الخاصة بـ${traineeLabel} وفق القرار المعتمد، وإحالة المتابعة إلى الشؤون الأكاديمية، مع استكمال المطابقة المالية وفق اللوائح. ${financialNotice}`;
@@ -3161,7 +3099,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                         aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
                         value={String(row[header] ?? "")}
                         onChange={(event) => updateExamField(index, header, event.target.value)}
-                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : requiresExamRetake(row[header]) ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
+                        className={`min-w-[92px] rounded-md border px-2 py-1 text-sm font-black ${row[header] === "ناجح" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : normalize(row[header]) === "لم يختبر" ? "border-slate-400 bg-slate-100 text-slate-700" : requiresExamRetake(row[header]) ? "border-rose-400 bg-rose-50 text-rose-800" : "border-slate-300 bg-white text-slate-800"}`}
                       >
                         <option value="">غير محدد</option>
                         <option value="ناجح">ناجح</option>
@@ -3169,6 +3107,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                         <option value="غايب">غايب</option>
                         <option value="رافض">رافض</option>
                         <option value="تأجيل">تأجيل</option>
+                        <option value="لم يختبر">لم يختبر</option>
                       </select>
                     ) : EXAM_RESULT_COLUMNS.some((column) => column.actualDate === header) ? (
                       <input
