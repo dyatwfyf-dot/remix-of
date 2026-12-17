@@ -122,7 +122,7 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
     return "academic-status-graduate bg-green-200 [&>td]:!bg-green-200";
-  if (status === "ايقاف قيد موقت (سنه)")
+  if (["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(status))
     return "academic-status-suspended-year bg-violet-200 [&>td]:!bg-violet-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
     return "academic-status-paused bg-orange-200 [&>td]:!bg-orange-200";
@@ -1936,6 +1936,7 @@ line-height:1.2; }
       if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "status-withdrawn";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
+      if (["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(status)) return "status-suspended-year";
       if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status)) return "status-paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "status-postponed";
       if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "status-active";
@@ -1996,6 +1997,7 @@ line-height:1.2; }
       tbody tr.status-withdrawn td { background:#fecaca !important; }
       tbody tr.status-dismissed td { background:#fef08a !important; }
       tbody tr.status-graduate td { background:#bbf7d0 !important; }
+      tbody tr.status-suspended-year td { background:#ddd6fe !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
       tbody tr.status-paused td { background:#fed7aa !important; }
       tbody tr.status-postponed td { background:#e0f2fe !important; }
       tbody tr.status-active td { background:#d1fae5 !important; }
