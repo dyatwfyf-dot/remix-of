@@ -1380,7 +1380,7 @@ font-size:13px; line-height:1.2; }
       .financial-table th,.financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; 
       text-align:center;
 vertical-align:middle;
-overflow-wrap:normal; 
+white-space:nowrap; overflow-wrap:normal; word-break:keep-all;
 line-height:1.2; }
       .financial-table th { background:#17324d; color:#fff; font-weight:900; }
       .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:6%; }
@@ -1438,7 +1438,7 @@ line-height:1.2; }
         #paperContainer #tableContainer .clearance-sheet .details b { font-size:calc(var(--print-header-font-size,9px) * .96) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table td { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-size:var(--print-cell-font-size,9px) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-cell-padding,3px 4px) !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:clamp(1.2,var(--print-cell-line-height,1.3),1.4) !important; padding:var(--print-header-padding,var(--print-cell-padding,3px 4px)) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:calc(var(--print-cell-font-size,9px) * 1.02) !important; }
         #paperContainer #tableContainer .clearance-sheet :is(.financial-note,.legal p,.recommendation p,.signatures) { font-size:var(--print-cell-font-size,9px) !important; }
         #paperContainer #tableContainer .clearance-sheet .closing { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }
