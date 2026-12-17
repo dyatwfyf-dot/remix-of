@@ -113,6 +113,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       // Leave invalid or browser-specific image sources unchanged; they must not block printing.
     }
   });
+  // Enforce black text for every ordinary table-body row in the shared browser preview.
+  // Grand-total rows keep their existing white-on-blue treatment.
+  parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
+    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row")) return;
+    row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
+      element.style.setProperty("color", "#000000", "important");
+    });
+  });
   // Captions precede the repeating column head and print only on the first page.
   // Never move headings into tbody: browsers always paint thead before tbody.
   parsedContent.querySelectorAll("table").forEach((table) => {
@@ -1363,6 +1371,27 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row, tr.signature-spacer-row {
     break-inside: avoid !important; page-break-inside: avoid !important;
   }
+  /* A data row taller than the printable page must be allowed to flow across pages. */
+  tr.pdf-oversized-row,
+  tr.pdf-oversized-row > td,
+  tr.pdf-oversized-row > th {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  tr.pdf-oversized-row > td,
+  tr.pdf-oversized-row > th,
+  tr.pdf-oversized-row > td *,
+  tr.pdf-oversized-row > th * {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+  tr.pdf-oversized-row > td,
+  tr.pdf-oversized-row > th {
+    padding: 2px 3px !important;
+  }
   .report-letterhead-block {
     break-inside: avoid !important; page-break-inside: avoid !important;
     break-after: avoid !important; page-break-after: avoid !important;
@@ -1409,6 +1438,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   word-break: normal !important;
   overflow-wrap: normal !important;
   hyphens: none !important;
+}
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th),
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th) * {
+  color: #000000 !important;
 }
 </style>
 </head>
@@ -1602,10 +1635,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer.sheet-paper { padding: ' + pageMargin + ' !important; margin: 0 auto !important; }',
           '#paperContainer #tableContainer table thead th { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table tbody td, #paperContainer #tableContainer table tfoot td { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th, #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table tbody td, #paperContainer #tableContainer table.trainee-data-print-table tfoot td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead tr:first-child th *, #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table tbody td *, #paperContainer #tableContainer table.trainee-data-print-table tfoot td * { font-family: var(--print-data-font-family) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
+
+
+
+
           '#paperContainer #tableContainer table.fa-preview-table thead th, #paperContainer #tableContainer table.minutes-table th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table.fa-preview-table tbody td, #paperContainer #tableContainer table.fa-preview-table tfoot td, #paperContainer #tableContainer table.fa-preview-table tfoot th, #paperContainer #tableContainer table.minutes-table td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
@@ -1638,9 +1671,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '  #paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '  #paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '}',
-          '#paperContainer #tableContainer table.trainee-data-print-table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; font-weight: var(--print-data-font-weight, 800) !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-family: var(--print-header-font-family) !important; font-size: var(--print-header-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; font-weight: var(--print-header-font-weight, 900) !important; }',
+
+
+
           '#paperContainer .authorization-sheet .authorization h1 { font-size: 21px !important; line-height: 1.5 !important; color: #17324d !important; border-top: 3px double #17324d !important; border-bottom: 3px double #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-note { font-size: 17px !important; line-height: 1.5 !important; color: #fff !important; background: #17324d !important; border-top-color: #17324d !important; border-bottom-color: #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-statement { color: #17324d !important; background: #f1f6fa !important; }',
@@ -1827,6 +1860,26 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         applyDateFilter();
       });
 
+      function markOversizedRowsForPrint() {
+        var pageHeights = selPageSize.value === 'A3'
+          ? { portrait: 420, landscape: 297 }
+          : selPageSize.value === 'Letter'
+            ? { portrait: 279.4, landscape: 215.9 }
+            : { portrait: 297, landscape: 210 };
+        var pageHeightMm = pageHeights[selOrientation.value] || 297;
+        var topMarginMm = Math.max(0, parseFloat(selMargin.value) || 0);
+        var bottomMarginMm = configuredBottomMarginMm === null
+          ? Math.max(6, topMarginMm)
+          : configuredBottomMarginMm;
+        var printableHeightPx = Math.max(240, (pageHeightMm - topMarginMm - bottomMarginMm) * 96 / 25.4);
+        var oversizedThresholdPx = printableHeightPx * 0.9;
+        tableContainer.querySelectorAll('table tbody tr').forEach(function(row) {
+          var protectedRow = row.matches('.total-row, .report-grand-total-row, .reports-trainee-total-row, .signature-block-row, .signature-spacer-row');
+          var isOversized = !protectedRow && row.getBoundingClientRect().height > oversizedThresholdPx;
+          row.classList.toggle('pdf-oversized-row', isOversized);
+        });
+      }
+
       function ensureMultiPagePrintLayout() {
         if (document.getElementById('multi-page-print-layout')) return;
         var style = document.createElement('style');
@@ -1908,6 +1961,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           ensureMultiPagePrintLayout();
           // Re-append live settings after helper styles immediately before printing.
           updatePageSettings();
+          markOversizedRowsForPrint();
           groupReportTails();
           window.focus();
           // Keep this call synchronous in the actual toolbar click handler.
@@ -1961,12 +2015,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.transform = 'none';
 
         const table = paperContainer.querySelector('table');
-        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
-        const columnCount = Math.max(1, ...headerRows.map(function(row) {
-          return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
-        }));
-        const isReportsTabTable = table?.id === 'reports-table';
         const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
+        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
+        // The trainee table keeps its 4-Dec sizing rule: count cells in the final header row.
+        // Other reports retain the newer span-aware column calculation.
+        const traineeHeaderRow = isTraineeDataTable && headerRows.length ? headerRows[headerRows.length - 1] : null;
+        const columnCount = isTraineeDataTable
+          ? (traineeHeaderRow ? traineeHeaderRow.cells.length : 1)
+          : Math.max(1, ...headerRows.map(function(row) {
+              return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
+            }));
+        const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
         );
@@ -2044,7 +2103,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
-          contentTable.style.setProperty('table-layout', isTraineeDataTable ? 'fixed' : 'auto', 'important');
+          contentTable.style.setProperty('table-layout', 'auto', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         }
 
@@ -2128,14 +2187,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             fontStacks[selHeaderFont.value] || fontStacks.cairo,
             fontStacks[selDataFont.value] || fontStacks.ibm
           ];
+          // Load shared heading/data fonts and explicitly selected fonts only.
+          // Do not wait for every optional font bundled with the application.
           var fontRequests = [
             '400 12px "Cairo"', '700 12px "Cairo"', '900 12px "Cairo"',
-            '400 12px "Mohammad Bold Art 1"',
-            '400 12px "Mohanad Bold Arabic"', '700 12px "Mohanad Bold Arabic"', '900 12px "Mohanad Bold Arabic"',
-            '700 12px "Al Qabas Bold"',
-            '400 12px "IBM Plex Sans Arabic"', '500 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"',
-            '400 12px "Noto Sans Arabic"', '600 12px "Noto Sans Arabic"',
-            '400 12px "Noto Naskh Arabic"'
+            '400 12px "IBM Plex Sans Arabic"', '700 12px "IBM Plex Sans Arabic"', '900 12px "IBM Plex Sans Arabic"',
+            '400 12px "Noto Sans Arabic"', '700 12px "Noto Sans Arabic"'
           ];
           selectedFonts.forEach(function(stack) {
             var primaryFont = stack.split(',')[0].trim();
@@ -2166,8 +2223,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           }));
         });
         Array.from(document.images).forEach(function(image) {
+          // Load lazy images before pagination, otherwise images on later pages
+          // can be missing from the exported document.
+          image.setAttribute('loading', 'eager');
           var decode = function() {
-            return typeof image.decode === 'function' ? image.decode().catch(function() {}) : Promise.resolve();
+            if (typeof image.decode !== 'function') return Promise.resolve();
+            return Promise.race([
+              image.decode().catch(function() {}),
+              new Promise(function(resolve) { window.setTimeout(resolve, 1500); })
+            ]);
           };
           if (image.complete) {
             pending.push(decode());
@@ -2175,29 +2239,45 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           }
           pending.push(new Promise(function(resolve) {
             var settled = false;
-            var finish = function() {
-              if (settled) return;
-              settled = true;
-              decode().then(resolve);
-            };
-            var fail = function() {
-              if (settled) return;
-              settled = true;
+            var timeoutId = window.setTimeout(finish, 10000);
+            function complete() {
+              window.clearTimeout(timeoutId);
               resolve();
-            };
-            image.addEventListener('load', finish, { once: true });
-            image.addEventListener('error', fail, { once: true });
-            if (image.complete) finish();
+            }
+            function finish() {
+              if (settled) return;
+              settled = true;
+              image.removeEventListener('load', onLoad);
+              image.removeEventListener('error', onError);
+              complete();
+            }
+            function onLoad() {
+              if (settled) return;
+              settled = true;
+              image.removeEventListener('load', onLoad);
+              image.removeEventListener('error', onError);
+              decode().then(complete, complete);
+            }
+            function onError() { finish(); }
+            image.addEventListener('load', onLoad, { once: true });
+            image.addEventListener('error', onError, { once: true });
+            if (image.complete) onLoad();
           }));
         });
+        var rowCount = document.querySelectorAll('#tableContainer table tbody tr').length;
+        var imageCount = document.images.length;
+        var resourceDeadlineMs = Math.min(
+          30000,
+          Math.max(9000, 8000 + Math.min(rowCount, 3000) * 4 + Math.min(imageCount, 80) * 100)
+        );
         var deadline;
         return Promise.race([
           Promise.all(pending),
           new Promise(function(resolve) {
             deadline = window.setTimeout(function() {
-              console.warn('[PDF] Resource loading timed out; continuing with available fonts and images.');
+              console.warn('[PDF] Resource deadline reached; continuing with available fonts and images.');
               resolve();
-            }, 15000);
+            }, resourceDeadlineMs);
           })
         ]).finally(function() { window.clearTimeout(deadline); }).then(function() {
           return new Promise(function(resolve) {

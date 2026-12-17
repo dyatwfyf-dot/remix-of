@@ -114,7 +114,7 @@ export function buildTraineeFeeNotifications(
   const roster: Array<{ name: string; batch: string; record: TraineeFinancialRecord; key: string }> = [];
 
   (records || []).forEach((record) => {
-    const name = recordValue(record, ["اسم المتدرب حسب الشهادة", "اسم المتدرب", "اسم الطالب", "الاسم الكامل", "الاسم"]);
+    const name = recordValue(record, ["اسم المتدرب حسب الشهادة", "اسم المتدرب", "اسم المتدرب ", "اسم الطالب", "الاسم الكامل", "الاسم"]);
     if (!String(name).trim()) return;
     const status = recordValue(record, ["الحالة الأكاديمية", "الحالة", "وضع المتدرب"]);
     if (isInactiveTraineeStatus(status)) return;

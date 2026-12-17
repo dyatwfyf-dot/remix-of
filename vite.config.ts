@@ -48,7 +48,6 @@ export default defineConfig({
           "fonts/mohanad-bold-arabic.ttf",
           "fonts/alqabas-bold.ttf",
           "manifest.json",
-          "report-letterhead.png",
           "robots.txt",
         ],
         workbox: {
