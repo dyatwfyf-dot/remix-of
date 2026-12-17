@@ -1448,11 +1448,11 @@ export default function TraineeFinancialDataTab() {
       return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين لـ${traineeLabel}، ومتابعة استكمال متطلبات البرنامج التدريبي والالتزامات المالية وفق لوائح المجلس اليمني للاختصاصات الطبية. ${financialNotice}`;
     })();
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
-    <h1>إفادة إخلاء مالي</h1>
+    <h1>مذكرة رفع مالية وإدارية</h1>
     <h2>بيان الموقف الأكاديمي والمالي لـ${traineeNoun} — ${escapeHtml(statusAction)}</h2>
     <div class="recipient-row">
 <span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
-</p></header><p class="intro">ترفع الإدارة المالية والحسابات بفرع المجلس إلى سيادتكم هذه الإفادة المالية والأكاديمية التفصيلية، بناءً على طلب ${traineeNoun} إصدار إفادة إخلاء مالي، لبيان بياناته/بياناتها وحالته/حالتها الأكاديمية والموقف المالي حتى التاريخ المرجعي المثبت في الملف، سواء كانت الحالة انسحاباً أو فصلاً أو تخرجاً أو إيقافاً أو تأجيلاً أو غير ذلك، مع بيان الرسوم المقررة والمدفوعات والإعفاءات وصافي الالتزامات المالية المتبقية، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس.</p><section class="section"><h3>أولاً: البيانات الشخصية والتدريبية لـ${traineeNoun}</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية:</b><span>${escapeHtml(statusLabel)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>المستوى الحالي:</b><span>${escapeHtml(academicLevel)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${statusDateLabel}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
+</p></header><p class="intro">بالإشارة إلى الطلب الخطي المقدم من ${traineeNoun} إلى سيادتكم بشأن الحصول على إفادة إخلاء الطرف المالي، والمحَال من سيادتكم إلى الإدارة المالية والحسابات بالفرع؛ نرفع لسيادتكم هذه المذكرة الرسمية بعد مراجعة الملف الأكاديمي والمالي، لتحديد التكييف اللائحي والحساب المالي للالتزامات المستحقة والمتبقية بذمة ${traineeLabel} لصالح الفرع، وبيان الرسوم المقررة والمبالغ المسددة فعلاً والإعفاءات وصافي المبلغ المتبقي، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس، مع رفع التوصية المناسبة لاتخاذ القرار من قبلكم.</p><section class="section"><h3>أولاً: البيانات الشخصية والتدريبية لـ${traineeNoun}</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية:</b><span>${escapeHtml(statusLabel)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>المستوى الحالي:</b><span>${escapeHtml(academicLevel)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${statusDateLabel}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
       
   <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
   <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي الالتزامات المالية المتبقية على ${traineeLabel} لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
@@ -1546,7 +1546,7 @@ line-height:1.2; }
       @media print { @page { size:A4 portrait; margin:6mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .clearance-sheet { min-height:var(--print-page-content-height,285mm); page-break-inside:avoid; break-inside:avoid; } .financial-table tr { page-break-inside:avoid; break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
-      title: `إفادة إخلاء - ${escapeHtml(name)}`,
+      title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
       tableHtml: genderedBody,
       contentCss,
       finalCss: `
@@ -3298,11 +3298,11 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   </button>
                   <button
                     type="button"
-                    title="طباعة إفادة إخلاء مالية وإدارية"
+                    title="طباعة مذكرة رفع مالية وإدارية إلى رئيس فرع المجلس"
                     onClick={() => printClearanceStatement(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileCheck2 className="h-4 w-4" /> إفادة إخلاء
+                    <FileText className="h-4 w-4" /> مذكرة رفع مالية وإدارية
                   </button>
                   <button
                     type="button"
