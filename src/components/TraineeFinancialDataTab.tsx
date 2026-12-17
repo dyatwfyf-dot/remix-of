@@ -113,6 +113,13 @@ const normalizeAcademicStatus = (value: unknown) =>
   .replace(/\s+/g, " ")
   .toLocaleLowerCase("ar");
 
+const isTemporarySuspensionStatus = (value: unknown) => {
+  const status = normalizeAcademicStatus(value);
+  const hasTemporaryMarker = ["موقت", "مؤقت", "موقتا", "مؤقتا"].some((word) => status.includes(word));
+  const hasSuspensionMarker = ["ايقاف", "وقف", "موقوف"].some((word) => status.includes(word));
+  return status.includes("قيد") && hasTemporaryMarker && hasSuspensionMarker;
+};
+
 const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
@@ -122,7 +129,7 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
     return "academic-status-graduate bg-green-200 [&>td]:!bg-green-200";
-  if (["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(status))
+  if (isTemporarySuspensionStatus(status))
     return "academic-status-suspended-year bg-violet-200 [&>td]:!bg-violet-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
     return "academic-status-paused bg-orange-200 [&>td]:!bg-orange-200";
@@ -984,7 +991,7 @@ export default function TraineeFinancialDataTab() {
     ];
     const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${String(number) === String(financialRows.length) ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
-    const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
+    const isTemporarilySuspended = isTemporarySuspensionStatus(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const recommendation = (() => {
       const traineeLabel = female ? "المتدربة" : "المتدرب";
@@ -1330,7 +1337,7 @@ line-height:1.5; }
       `وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة على ${duePronoun} بعد خصم جميع المدفوعات المثبتة.`;
     const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
-    const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
+    const isTemporarilySuspended = isTemporarySuspensionStatus(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const statusLabel = value("الحالة الأكاديمية");
     const statusAction = isWithdrawn ? "الانسحاب" : isGraduate ? "التخرج" : isDismissed ? "الفصل/الرسوب" : isTemporarilySuspended ? "إيقاف القيد المؤقت" : isPausedOrPostponed ? "وقف/تأجيل القيد" : "الحالة الأكاديمية";
@@ -2000,7 +2007,7 @@ line-height:1.2; }
       if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "status-withdrawn";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
-      if (["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(status)) return "status-suspended-year";
+      if (isTemporarySuspensionStatus(status)) return "status-suspended-year";
       if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status)) return "status-paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "status-postponed";
       if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "status-active";
@@ -2449,7 +2456,7 @@ line-height:1.2; }
       if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "withdrawn";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status)) return "dismissed";
       if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(status)) return "graduate";
-      if (status === "ايقاف قيد موقت (سنه)") return "suspendedYear";
+      if (isTemporarySuspensionStatus(status)) return "suspendedYear";
       if (["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(status)) return "paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "postponed";
       if (!status || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "active";
@@ -2535,7 +2542,7 @@ line-height:1.2; }
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
       const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
-      const reportRowClass = normalizedStatus === "ايقاف قيد موقت (سنه)" ? "academic-status-suspended-year" : "";
+      const reportRowClass = isTemporarySuspensionStatus(normalizedStatus) ? "academic-status-suspended-year" : "";
       return `<tr class="${reportRowClass}">
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
@@ -3315,7 +3322,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   const category = ["منسحب","منسحبه","انسحب","انسحبت","منقطع","منقطعه","مستقيل","مستقيله"].includes(status) ? "withdrawn"
                     : ["مفصول","مفصوله","مفصولين","مفصولون","فصل","راسب","راسبه"].includes(status) ? "dismissed"
                     : ["متخرج","متخرجه","متخرجين","متخرجون","خريج","خريجه","خريجين","خريجون"].includes(status) ? "graduate"
-                    : status === "ايقاف قيد موقت (سنه)" ? "suspendedYear"
+                    : isTemporarySuspensionStatus(status) ? "suspendedYear"
                     : ["موقوف","موقوفه","موقوفين","موقوفون","معتذر","معتذره"].includes(status) ? "paused"
                     : ["مؤجل","مؤجله"].includes(status) ? "postponed"
                     : (!status || ["مستمر","مستمره","منتظم","منتظمه","على راس العمل"].includes(status)) ? "active" : "other";
