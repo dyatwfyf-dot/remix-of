@@ -893,8 +893,8 @@ export default function TraineeFinancialDataTab() {
     const traineeNameLabel = female ? "اسم الطبيبة المتدربة" : "اسم الطبيب المتدرب";
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
     const memoDateLabel = manualWithdrawalDate
-      ? (isGraduate ? "تاريخ التخرج المعتمد" : isUnexcusedInterruption ? "تاريخ قرار طي القيد/الانقطاع" : isDismissed ? "تاريخ قرار الفصل/الإنهاء" : "تاريخ الانسحاب المعتمد")
-      : isGraduate ? "آخر تاريخ سداد مثبت" : isUnexcusedInterruption ? "تاريخ الانقطاع وفق آخر قسط مسدد" : isDismissed ? "التاريخ المرجعي وفق آخر قسط مسدد" : "تاريخ الانسحاب وفق آخر قسط مسدد";
+      ? (isGraduate ? "تاريخ التخرج المعتمد" : isUnexcusedInterruption ? "تاريخ قرار طي القيد/الانقطاع" : isDismissed ? "تاريخ قرار الفصل/الإنهاء" : isWithdrawn ? "تاريخ الانسحاب المعتمد" : "التاريخ المرجعي للحالة الأكاديمية")
+      : isGraduate ? "آخر تاريخ سداد مثبت" : isUnexcusedInterruption ? "تاريخ الانقطاع وفق آخر قسط مسدد" : isDismissed ? "التاريخ المرجعي وفق آخر قسط مسدد" : isWithdrawn ? "تاريخ الانسحاب وفق آخر قسط مسدد" : "التاريخ المرجعي وفق آخر قسط مسدد";
 
     const installmentYears = [
       { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
@@ -1110,14 +1110,18 @@ export default function TraineeFinancialDataTab() {
         ? "مذكرة رفع بطلب طي القيد الوجوبي بسبب الانقطاع بشأن "
         : isDismissed
           ? "مذكرة إحاطة بحالة الفصل والموقف المالي بشأن "
-          : "مذكرة طلب انسحاب والموقف المالي بشأن ";
+          : isWithdrawn
+            ? "مذكرة طلب انسحاب والموقف المالي بشأن "
+            : "مذكرة إحاطة بالحالة الأكاديمية والموقف المالي بشأن ";
     const memoIntro = isGraduate
       ? "ترفع الإدارة المالية والحسابات هذه المذكرة للإحاطة بثبوت تخرج " + traineeNoun + "، وبيان الموقف المالي والالتزامات المتبقية، والتوصية بإبلاغ " + (female ? "الخريجة" : "الخريج") + " بالسداد دون ربط ثبوت التخرج بتسوية المديونية."
       : isUnexcusedInterruption
         ? "ترفع الإدارة المالية والحسابات هذه المذكرة بشأن انقطاع " + traineeNoun + " عن التدريب دون عذر كتابي مقبول، لعرض الحالة والتوجيه باستكمال إجراءات طي القيد الوجوبي، مع بيان المستحقات حتى تاريخ القرار."
         : isDismissed
           ? "ترفع الإدارة المالية والحسابات هذه المذكرة بشأن قرار الفصل/الرسوب المسجل بحق " + traineeNoun + "، مع بيان المستحقات والدفعات والتوصية باستكمال الإجراء الإداري والمالي."
-          : "ترفع الإدارة المالية والحسابات هذه المذكرة بشأن طلب الانسحاب الخطي المقدم من " + traineeNoun + " بعد انقضاء الثلاثين يوماً الأولى، مع بيان المستحقات والمبالغ المسددة والمتبقية، وطلب التوجيه برفع الموضوع إلى الفرع الرئيسي للمجلس بصنعاء.";
+          : isWithdrawn
+            ? "ترفع الإدارة المالية والحسابات هذه المذكرة بشأن طلب الانسحاب الخطي المقدم من " + traineeNoun + " بعد انقضاء الثلاثين يوماً الأولى، مع بيان المستحقات والمبالغ المسددة والمتبقية، وطلب التوجيه برفع الموضوع إلى الفرع الرئيسي للمجلس بصنعاء."
+            : "ترفع الإدارة المالية والحسابات هذه المذكرة للإحاطة بالحالة الأكاديمية المسجلة (" + statusLabel + ") وبيان الموقف المالي والإجراء الإداري المطلوب وفق اللوائح.";
     const body = '<div class="withdrawal-sheet" dir="rtl" style="--memo-table-font-size:' + memoTableFontSize + 'px">' +
       reportLetterheadHtml() +
       '<div class="memo-title">' + memoTitle + escapeHtml(female ? "المتدربة" : "المتدرب") + '</div>' +
@@ -3306,7 +3310,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onClick={() => printWithdrawalMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> {["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : ["منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طي قيد وجوبي" : "مذكرة طلب انسحاب"}
+                    <FileText className="h-4 w-4" /> {["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : ["منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طي قيد وجوبي" : ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة فصل/إنهاء قيد" : ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طلب انسحاب" : "مذكرة الحالة الأكاديمية"}
                   </button>
                 </td>
               </tr>
