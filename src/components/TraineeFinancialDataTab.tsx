@@ -1098,7 +1098,6 @@ line-height:1.5; }
       "مطالبة المتدربة باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حقها لائحياً" :
       "مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً";
     const duePronoun = female ? "ذمتها" : "ذمته";
-    const traineeTitle = female ? "الدكتورة" : "الدكتور";
     const mentionedTrainee = female ? "للطبيبة المذكورة" : "للطبيب المذكور";
     const batch = value(HEADERS[3]);
     const batchKey = normalizeBatchKey(batch) || "__missing__";
@@ -1193,7 +1192,7 @@ line-height:1.5; }
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-    // تُحسب المدة بالشهر والسنة فقط؛ اليوم داخل الشهر لا يزيد عدد الأشهر.
+    // تُحسب مدة التدريب بالأيام الفعلية؛ كل 30 يوماً شهر وكل 12 شهراً سنة دراسية.
     const trainingDurationDays = hasValidStudyDateRange ?
       getTrainingDurationDays(startDateObject, withdrawalDateObject) :
       null;
@@ -1307,7 +1306,6 @@ line-height:1.5; }
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const recommendationText = (() => {
-      const traineeAddress = female ? "المتدربة" : "المتدرب";
       const financialNotice = remaining === 0
         ? "وقد أظهرت المطابقة المالية أن صافي الرصيد صفر ريال؛ لا توجد أي مبالغ مالية مستحقة. وبناءً عليه يمكن استكمال إجراءات إخلاء الطرف المالي بعد اعتمادها من الجهة المختصة."
         : `وقد أظهرت المطابقة المالية وجود رصيد مستحق بذمتكم قدره (${money(remaining)} ريال يمني). لذا يرجى مراجعة الإدارة المالية والحسابات بالفرع وسداد المبلغ وتقديم سند التوريد؛ لاستكمال إجراءات إخلاء الطرف المالي، ولا يُعد هذا الإجراء إلغاءً لحالتكم الأكاديمية.`;
