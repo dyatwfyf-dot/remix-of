@@ -953,22 +953,33 @@ export default function TraineeFinancialDataTab() {
       "رصيد مالي متبقٍ يجب تسويته لإتمام إخلاء الطرف المالي" :
       shortTrainingPeriod ?
       "إعفاء من الرسوم الدراسية السنوية لكون مدة التدريب أقل من 30 يوماً، مع تطبيق أحكام رسوم الامتحانات" :
-      firstBatch && shortStudyWithdrawal ?
-      "إعفاء الدفعة الأولى من الأقساط الدراسية، مع تطبيق الإعفاء من رسوم الامتحانات للانسحاب قبل إكمال سنة" :
+      firstBatch ?
+      "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة" :
       shortStudyWithdrawal ?
       "تُحتسب رسوم دراسية عن سنة كاملة (300,000 ريال عن كل سنة مستحقة)، مع الإعفاء من رسوم الامتحانات وفق مدة الانسحاب" :
       examFeeRule.excluded.length > 0 ?
       `تُستبعد رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})` :
       "واجب السداد نهائياً لإتمام إخلاء الطرف";
+    const tuitionFinancialRows = tuitionExempt
+      ? [["1", "الأقساط الدراسية السنوية", shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً" : "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية", 0]]
+      : Array.from({ length: studyYears }, (_, index) => [
+        String(index + 1),
+        `الأقساط الدراسية السنوية (السنة ${index + 1})`,
+        `رسوم سنة دراسية كاملة (${money(300000)} ريال)`,
+        300000,
+      ]);
+    const registrationRowNumber = tuitionFinancialRows.length + 1;
+    const obligationsRowNumber = tuitionFinancialRows.length + 2;
+    const paidRowNumber = tuitionFinancialRows.length + 3;
+    const balanceRowNumber = tuitionFinancialRows.length + 4;
     const financialRows = [
-      ["1", "الأقساط الدراسية السنوية (السنة الأولى)", tuitionExempt ? (shortTrainingPeriod ? "إعفاء لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "مستحقة لائحياً عن سنة كاملة (رسوم سنة دراسية كاملة)", tuitionExempt ? 0 : studyYears >= 1 ? 300000 : 0],
-      ["2", "الأقساط الدراسية السنوية (السنة الثانية)", tuitionExempt ? "معفاة ولا تُسجل أقساط دراسية" : studyYears >= 2 ? "مستحقة لائحياً عن سنة القيد الثانية" : "غير مستحقة بحسب مدة التدريب", tuitionExempt ? 0 : studyYears >= 2 ? 300000 : 0],
-      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
-      ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", shortTrainingPeriod ? "لا رسوم دراسية سنوية لمدة أقل من 30 يوماً؛ وتُطبق بقية الاستحقاقات" : firstBatch ? "إعفاء الدفعة الأولى من الأقساط الدراسية؛ وتُطبق بقية الاستحقاقات والإعفاءات" : shortStudyWithdrawal ? "رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات" : examFeeRule.excluded.length > 0 ? "استُبعدت رسوم الامتحانات التي يحل موعدها بعد تاريخ الحالة الأكاديمية" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
-      ["5", `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
-      ["6", `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
+      ...tuitionFinancialRows,
+      [String(registrationRowNumber), "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
+      [String(obligationsRowNumber), "إجمالي الالتزامات المستحقة لائحياً (أ)", shortTrainingPeriod ? "لا رسوم دراسية سنوية لمدة أقل من 30 يوماً؛ وتُطبق بقية الاستحقاقات" : firstBatch ? "إعفاء الدفعة الأولى من الأقساط الدراسية؛ وتُطبق بقية الاستحقاقات والإعفاءات" : shortStudyWithdrawal ? "رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات" : examFeeRule.excluded.length > 0 ? "استُبعدت رسوم الامتحانات التي يحل موعدها بعد تاريخ الحالة الأكاديمية" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
+      [String(paidRowNumber), `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
+      [String(balanceRowNumber), `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
     ];
-    const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${number === "6" ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
+    const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${String(number) === String(financialRows.length) ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
