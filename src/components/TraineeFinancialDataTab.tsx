@@ -122,6 +122,8 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
     return "academic-status-graduate bg-green-200 [&>td]:!bg-green-200";
+  if (status === "ايقاف قيد موقت (سنه)")
+    return "academic-status-suspended-year bg-violet-200 [&>td]:!bg-violet-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
     return "academic-status-paused bg-orange-200 [&>td]:!bg-orange-200";
   if (["مؤجل", "مؤجله"].includes(status))
@@ -137,7 +139,7 @@ const isExcludedFromExamSchedule = (value: unknown) => {
     "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل",
     "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
     "منسحب", "منسحبه", "منسحبين", "منسحبون", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
-    "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره",
+    "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره", "ايقاف قيد موقت (سنه)",
   ].includes(status);
 };
 const formatValue = (value: unknown, header: string) =>
@@ -2299,6 +2301,7 @@ line-height:1.2; }
       graduate: "متخرج",
       active: "مستمر",
       paused: "موقوف",
+      suspendedYear: "إيقاف قيد مؤقت (سنة)",
       postponed: "مؤجل",
       other: "حالات أخرى",
     };
@@ -2307,6 +2310,7 @@ line-height:1.2; }
       if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "withdrawn";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status)) return "dismissed";
       if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(status)) return "graduate";
+      if (status === "ايقاف قيد موقت (سنه)") return "suspendedYear";
       if (["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(status)) return "paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "postponed";
       if (!status || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "active";
@@ -2389,7 +2393,8 @@ line-height:1.2; }
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
       const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
-      return `<tr>
+      const reportRowClass = normalizedStatus === "ايقاف قيد موقت (سنه)" ? "academic-status-suspended-year" : "";
+      return `<tr class="${reportRowClass}">
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
         <td>${escapeHtml(batch || "—")}</td>
@@ -2718,7 +2723,23 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                 className="trainee-edit-field flex min-w-0 flex-col gap-1 text-xs font-bold text-slate-700"
               >
                 {header}
-                {EXAM_RESULT_HEADER_SET.has(header) ? (
+                {header === "الحالة الأكاديمية" ? (
+                  <select
+                    value={String(draft[header] ?? "")}
+                    onChange={(event) => setDraft((current) => ({ ...current, [header]: event.target.value }))}
+                    className="min-w-0 rounded-md border border-violet-300 bg-white px-2 py-2 text-sm font-semibold text-black outline-none focus:border-violet-600"
+                  >
+                    {String(draft[header] ?? "").trim() && !["مستمر", "منسحب", "مفصول", "متخرج", "موقوف", "مؤجل", "إيقاف قيد مؤقت (سنة)"].includes(String(draft[header]).trim()) && <option value={String(draft[header])}>{String(draft[header])}</option>}
+                    <option value="">غير محدد</option>
+                    <option value="مستمر">مستمر</option>
+                    <option value="منسحب">منسحب</option>
+                    <option value="مفصول">مفصول</option>
+                    <option value="متخرج">متخرج</option>
+                    <option value="موقوف">موقوف</option>
+                    <option value="مؤجل">مؤجل</option>
+                    <option value="إيقاف قيد مؤقت (سنة)">إيقاف قيد مؤقت (سنة)</option>
+                  </select>
+                ) : EXAM_RESULT_HEADER_SET.has(header) ? (
                   <select
                     value={String(draft[header] ?? "")}
                     onChange={(event) => setDraft((current) => ({ ...current, [header]: event.target.value }))}
@@ -3141,6 +3162,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   <option value="graduate">متخرج</option>
                   <option value="active">مستمر</option>
                   <option value="paused">موقوف</option>
+                  <option value="suspendedYear">إيقاف قيد مؤقت (سنة)</option>
                   <option value="postponed">مؤجل</option>
                   <option value="other">حالات أخرى</option>
                 </select>
@@ -3151,6 +3173,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   const category = ["منسحب","منسحبه","انسحب","انسحبت","منقطع","منقطعه","مستقيل","مستقيله"].includes(status) ? "withdrawn"
                     : ["مفصول","مفصوله","مفصولين","مفصولون","فصل","راسب","راسبه"].includes(status) ? "dismissed"
                     : ["متخرج","متخرجه","متخرجين","متخرجون","خريج","خريجه","خريجين","خريجون"].includes(status) ? "graduate"
+                    : status === "ايقاف قيد موقت (سنه)" ? "suspendedYear"
                     : ["موقوف","موقوفه","موقوفين","موقوفون","معتذر","معتذره"].includes(status) ? "paused"
                     : ["مؤجل","مؤجله"].includes(status) ? "postponed"
                     : (!status || ["مستمر","مستمره","منتظم","منتظمه","على راس العمل"].includes(status)) ? "active" : "other";
