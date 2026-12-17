@@ -214,13 +214,6 @@ const addTrainingYears = (date: Date, years: number): Date => {
   const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
   return new Date(year, month, day);
 };
-const addTrainingMonths = (date: Date, months: number): Date => {
-  const totalMonth = date.getMonth() + months;
-  const year = date.getFullYear() + Math.floor(totalMonth / 12);
-  const month = ((totalMonth % 12) + 12) % 12;
-  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
-  return new Date(year, month, day);
-};
 const formatTrainingDurationPart = (
   count: number,
   singular: string,
@@ -258,10 +251,18 @@ const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null)
   // أقل من سنة يعني قبل حلول الذكرى السنوية الأولى، ويشمل ذلك أقل من ستة أشهر.
   return endDate.getTime() < addTrainingYears(startDate, 1).getTime();
 };
+const getTrainingDurationDays = (startDate: Date | null, endDate: Date | null): number | null => {
+  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return null;
+  return Math.floor(
+    (Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()) -
+      Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
+      86400000,
+  );
+};
 const isStudyPeriodUnderOneMonth = (startDate: Date | null, endDate: Date | null): boolean => {
-  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
-  // لا تُعفى الرسوم الدراسية السنوية إلا إذا لم يكتمل شهر تقويمي كامل.
-  return endDate.getTime() < addTrainingMonths(startDate, 1).getTime();
+  const durationDays = getTrainingDurationDays(startDate, endDate);
+  // الشهر التدريبي المعتمد 30 يوماً؛ لا تستحق الرسوم السنوية قبل إكماله.
+  return durationDays !== null && durationDays < 30;
 };
 const formatTrainingDate = (value: unknown): string => {
   const date = parseTrainingDate(value);
@@ -919,7 +920,8 @@ export default function TraineeFinancialDataTab() {
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-    const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+    const trainingDurationDays = hasValidStudyDateRange ? getTrainingDurationDays(startDateObject, withdrawalDateObject) : null;
+    const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ? Math.max(1, Math.ceil(actualStudyMonths / 12)) : Math.max(1, levelYear || 1);
     const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
@@ -942,43 +944,58 @@ export default function TraineeFinancialDataTab() {
       "صافي الرصيد صفر ريال؛ لا توجد أي مبالغ مالية مستحقة" :
       isGraduate ?
       "رصيد مالي متبقٍ يجب تسويته لإتمام إخلاء الطرف المالي" :
+      shortTrainingPeriod ?
+      "إعفاء من الرسوم الدراسية السنوية لكون مدة التدريب أقل من 30 يوماً، مع تطبيق أحكام رسوم الامتحانات" :
+      firstBatch ?
+      "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة" :
       shortStudyWithdrawal ?
-      (shortTrainingPeriod
-        ? "إعفاء من الرسوم الدراسية السنوية ورسوم الامتحانات لكون مدة التدريب أقل من شهر"
-        : "تُحتسب رسوم دراسية عن سنة كاملة، مع الإعفاء من رسوم الامتحانات وفق مدة الانسحاب") :
+      "تُحتسب رسوم دراسية عن سنة كاملة (300,000 ريال عن كل سنة مستحقة)، مع الإعفاء من رسوم الامتحانات وفق مدة الانسحاب" :
       examFeeRule.excluded.length > 0 ?
       `تُستبعد رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})` :
       "واجب السداد نهائياً لإتمام إخلاء الطرف";
+    const tuitionFinancialRows = tuitionExempt
+      ? [["1", "الأقساط الدراسية السنوية", shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً" : "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية", 0]]
+      : Array.from({ length: studyYears }, (_, index) => [
+        String(index + 1),
+        `الأقساط الدراسية السنوية (السنة ${index + 1})`,
+        `رسوم سنة دراسية كاملة (${money(300000)} ريال)`,
+        300000,
+      ]);
+    const registrationRowNumber = tuitionFinancialRows.length + 1;
+    const obligationsRowNumber = tuitionFinancialRows.length + 2;
+    const paidRowNumber = tuitionFinancialRows.length + 3;
+    const balanceRowNumber = tuitionFinancialRows.length + 4;
     const financialRows = [
-      ["1", "الأقساط الدراسية السنوية (السنة الأولى)", tuitionExempt ? (shortTrainingPeriod ? "إعفاء لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "مستحقة لائحياً عن سنة كاملة (رسوم سنة دراسية كاملة)", tuitionExempt ? 0 : studyYears >= 1 ? 300000 : 0],
-      ["2", "الأقساط الدراسية السنوية (السنة الثانية)", tuitionExempt ? "معفاة ولا تُسجل أقساط دراسية" : studyYears >= 2 ? "مستحقة لائحياً عن سنة القيد الثانية" : "غير مستحقة بحسب مدة التدريب", tuitionExempt ? 0 : studyYears >= 2 ? 300000 : 0],
-      ["3", "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
-      ["4", "إجمالي الالتزامات المستحقة لائحياً (أ)", shortTrainingPeriod ? "لا رسوم دراسية سنوية لمدة أقل من شهر؛ وتُطبق بقية الاستحقاقات" : shortStudyWithdrawal ? "رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات" : examFeeRule.excluded.length > 0 ? "استُبعدت رسوم الامتحانات التي يحل موعدها بعد تاريخ الحالة الأكاديمية" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
-      ["5", `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
-      ["6", `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
+      ...tuitionFinancialRows,
+      [String(registrationRowNumber), "رسوم القيد والتسجيل الأولية (مرة واحدة)", firstBatch ? "إعفاء الدفعة الأولى" : "رسوم قيد وسجل علمي ومجلة", registrationDue],
+      [String(obligationsRowNumber), "إجمالي الالتزامات المستحقة لائحياً (أ)", shortTrainingPeriod ? "لا رسوم دراسية سنوية لمدة أقل من 30 يوماً؛ وتُطبق بقية الاستحقاقات" : firstBatch ? "إعفاء الدفعة الأولى من الأقساط الدراسية؛ وتُطبق بقية الاستحقاقات والإعفاءات" : shortStudyWithdrawal ? "رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات" : examFeeRule.excluded.length > 0 ? "استُبعدت رسوم الامتحانات التي يحل موعدها بعد تاريخ الحالة الأكاديمية" : "مجموع الأقساط ورسوم القيد والامتحانات", totalDue],
+      [String(paidRowNumber), `إجمالي الرسوم المسددة بالفعل من ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (ب)`, "المبالغ الموردة بحساب الفرع بسندات", -totalPaid],
+      [String(balanceRowNumber), `صافي المبلغ المتبقي المستحق بذمة ${isGraduate ? (female ? "الخريجة" : "الخريج") : "المتدرب"} (أ - ب)`, remainingNote, remaining],
     ];
-    const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${number === "6" ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
+    const rowsHtml = financialRows.map(([number, label, note, amount]) => `<tr class="${String(number) === String(financialRows.length) ? "memo-total-row" : ""}"><td>${escapeHtml(String(label))}</td><td>${escapeHtml(String(note))}</td><td class="${Number(amount) < 0 ? "negative-amount" : ""}">${Number(amount) < 0 ? `(${money(Math.abs(Number(amount)))})` : money(Number(amount))}</td></tr>`).join("");
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const recommendation = (() => {
-      const balanceText = remaining === 0
-        ? "وقد أظهرت المطابقة المالية خلو الذمة من أي رصيد مستحق، وعليه توصي الإدارة المالية بإقفال الحساب وإصدار إخلاء الطرف المالي بعد استكمال الاعتمادات."
-        : `وقد أظهرت المطابقة المالية وجود رصيد مستحق قدره (${money(remaining)} ريال يمني)، وتوصي الإدارة بإشعار صاحب الشأن بالسداد وتوريد المبلغ إلى حساب الفرع، وعدم اعتماد إخلاء الطرف المالي النهائي إلا بعد التسوية.`;
-      if (isGraduate) return `بعد التحقق من استكمال المتطلبات الأكاديمية، توصي الإدارة باعتماد واقعة التخرج وإثباتها في السجلات الرسمية، مع استكمال إجراءات تسليم الوثائق وفق الصلاحيات المعتمدة. ${balanceText} ولا يترتب على المديونية المالية، إن وجدت، إلغاء الحالة الأكاديمية أو حجب إثبات التخرج.`;
-      if (isWithdrawn) return `توصي الإدارة باعتماد واقعة الانسحاب وتاريخها المثبتين في ملف المتدرب، وتحديث السجلات الأكاديمية والمالية وفق اللوائح النافذة. ${balanceText}${shortStudyWithdrawal ? ` كما يُراعى تطبيق حكم مدة الانسحاب: ${shortTrainingPeriod ? "عدم احتساب رسوم دراسية سنوية لعدم اكتمال شهر تدريب" : "احتساب رسوم سنة دراسية كاملة مع إعفاء رسوم الامتحانات وفق القاعدة المعتمدة"}.` : ""}`;
-      if (isDismissed) return `توصي الإدارة بإثبات حالة الفصل/الرسوب كما وردت في السجل الأكاديمي، واستكمال ما يلزم من إجراءات الإبلاغ والتوثيق دون تعديل الحالة إلا بموجب قرار معتمد. ${balanceText}`;
-      if (isTemporarilySuspended) return `توصي الإدارة بإثبات حالة إيقاف القيد المؤقت لمدة سنة في السجلات الأكاديمية، والالتزام بمدة الإيقاف والقرار الصادر بشأنها، وعدم اعتبارها انسحاباً أو تخرجاً. وتُراجع الالتزامات المالية وفق المستحقات المثبتة واللوائح المعتمدة، ثم يُستكمل الإجراء المالي: ${remaining === 0 ? "لا يوجد رصيد مستحق، ويوصى بإقفال الحساب بعد الاعتماد." : `يوجد رصيد مستحق قدره (${money(remaining)} ريال يمني) ويلزم إشعار المتدرب بتسويته.`}`;
-      if (isPausedOrPostponed) return `توصي الإدارة بإبقاء الحالة الأكاديمية (${escapeHtml(value("الحالة الأكاديمية"))}) وفق قرارها المعتمد، واستكمال إجراءات المتابعة والتوثيق لدى الشؤون الأكاديمية. ${balanceText}`;
-      return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين دون تغيير ما لم يصدر قرار رسمي بخلاف ذلك، واستكمال متابعة ملف المتدرب وفق اللوائح والإجراءات المعتمدة. ${balanceText}`;
+      const financialNotice = remaining === 0
+        ? "وقد أظهرت المطابقة المالية أن صافي الرصيد صفر ريال؛ لا توجد أي مبالغ مالية مستحقة، ويمكن استكمال إجراءات إخلاء الطرف المالي بعد اعتمادها من الجهة المختصة."
+        : `أظهرت المطابقة المالية وجود رصيد مستحق بذمتكم قدره (${money(remaining)} ريال يمني). لذا يرجى مراجعة الإدارة المالية والحسابات بالفرع وسداد المبلغ وتقديم سند التوريد لاستكمال إجراءات إخلاء الطرف المالي، ولا يؤثر ذلك في ثبوت حالتكم الأكاديمية.`;
+      if (isGraduate) return `تُحيطكم إدارة فرع المجلس اليمني للاختصاصات الطبية علماً بأنه تم إثبات حالة التخرج وفق السجل الأكاديمي والبيانات المعتمدة، ويرجى استكمال إجراءات استلام الوثائق لدى الجهة المختصة. ${financialNotice} وتُعالج أي التزامات مالية بصورة مستقلة، دون المساس بثبوت الحالة الأكاديمية أو استحقاق إثبات التخرج.`;
+      if (isWithdrawn) return `تُحيطكم إدارة فرع المجلس اليمني للاختصاصات الطبية علماً بأنه تم احتساب الموقف المالي وفق تاريخ بدء الدراسة وتاريخ الانسحاب الفعلي المعتمد، وطبقاً للأحكام المالية النافذة بالمجلس. ${shortTrainingPeriod ? "وبما أن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب عليكم رسوم دراسية سنوية." : firstBatch ? "وتُطبق على دفعتكم قاعدة الإعفاء الكامل من الأقساط الدراسية السنوية طوال مدة الدراسة." : `وبما أن مدة التدريب بلغت ثلاثين يوماً فأكثر، فقد احتُسبت رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب، وأُثبت ذلك في البيان المالي.`} ${shortStudyWithdrawal ? "كما طُبق الإعفاء من رسوم الامتحانات للانسحاب قبل إكمال سنة دراسية، وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
+      if (isDismissed) return `تُفيدكم إدارة الفرع بأن الحالة الأكاديمية المثبتة في سجلات المجلس هي (${value("الحالة الأكاديمية")})، وأن أي إجراء لاحق يخضع للقرار الأكاديمي المعتمد واللوائح المنظمة. ${financialNotice}`;
+      if (isTemporarilySuspended) return `تُفيدكم إدارة الفرع بأن حالة إيقاف القيد المؤقت لمدة سنة مثبتة في سجلات المجلس وفق القرار المعتمد، ولا تُعد هذه الحالة انسحاباً أو تخرجاً. ويرجى الالتزام بمدة الإيقاف ومراجعة الشؤون الأكاديمية بشأن متطلبات استئناف التدريب. ${financialNotice}`;
+      if (isPausedOrPostponed) return `تُفيدكم إدارة الفرع بأن حالتكم الأكاديمية (${value("الحالة الأكاديمية")}) قائمة وفق القرار المعتمد، ويرجى الالتزام بما ورد فيه ومراجعة الشؤون الأكاديمية عند طلب استئناف التدريب أو تعديل الحالة. ${financialNotice}`;
+      return `تُفيدكم إدارة الفرع بأن حالتكم الأكاديمية المسجلة لدى المجلس تبقى معتمدة إلى حين صدور قرار رسمي بتعديلها، ويرجى استكمال المتطلبات الأكاديمية والمالية وفق اللوائح والإجراءات المعتمدة بالمجلس. ${financialNotice}`;
     })();
     const body = `<div class="withdrawal-sheet" dir="rtl">${reportLetterheadHtml()}<div class="memo-title">مذكرة رفع ببيان ${memoAction} والموقف المالي والالتزامات المتبقية على ${isGraduate ? (female ? "خريجة" : "خريج") : (female ? "طبيبة متدربة" : "طبيب متدرب")}</div><div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div><div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div><p class="memo-intro">${isGraduate
         ? `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان تخرج ${traineeNoun} الموضحة بياناته أدناه، ${female ? "والتي أتمت" : "والذي أتم"} متطلبات البرنامج التدريبي بالفرع، مع بيان الموقف المالي والالتزامات المسددة والرصيد المتبقي ${duePronoun}، إن وجد، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس:`
         : `نرفع إليكم هذه المذكرة الرسمية للإبلاغ والإحاطة ببيان انسحاب ${traineeNoun} الموضحة بياناته أدناه، والذي أبدى رغبته بالانسحاب النهائي من البرنامج التدريبي بالفرع (أو قام بالتسجيل بفرع آخر دون استكمال إخلاء الطرف المالي)، مع بيان الموقف اللائحي والحساب المالي للالتزامات المتبقية ${duePronoun} لصالح الفرع ${shortTrainingPeriod
-          ? "لأن مدة التدريب أقل من شهر، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
-          : shortStudyWithdrawal
-            ? "مع احتساب رسوم دراسية عن سنة كاملة (300,000 ريال) وإعفاء رسوم الامتحانات وفق مدة الانسحاب"
-            : "وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس"}:`}</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية ${isGraduate ? (female ? "للخريجة" : "للخريج") : "للمتدرب"} (تُعبأ دفترياً)</h3><div class="memo-details">
+          ? "لأن مدة التدريب أقل من 30 يوماً، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
+          : firstBatch
+            ? "مع تطبيق إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
+            : shortStudyWithdrawal
+              ? "مع احتساب رسوم سنة دراسية كاملة (300,000 ريال عن كل سنة مستحقة) وإعفاء رسوم الامتحانات وفق مدة الانسحاب"
+              : "وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس"}:`}</p><section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية ${isGraduate ? (female ? "للخريجة" : "للخريج") : "للمتدرب"} (تُعبأ دفترياً)</h3><div class="memo-details">
           <div>
 
 <b>${traineeNameLabel}</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية</b><span>${escapeHtml(value("الحالة الأكاديمية"))}</span></div><div>
@@ -1089,7 +1106,6 @@ line-height:1.5; }
       "مطالبة المتدربة باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حقها لائحياً" :
       "مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً";
     const duePronoun = female ? "ذمتها" : "ذمته";
-    const traineeTitle = female ? "الدكتورة" : "الدكتور";
     const mentionedTrainee = female ? "للطبيبة المذكورة" : "للطبيب المذكور";
     const batch = value(HEADERS[3]);
     const batchKey = normalizeBatchKey(batch) || "__missing__";
@@ -1184,10 +1200,13 @@ line-height:1.5; }
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-    // تُحسب المدة بالشهر والسنة فقط؛ اليوم داخل الشهر لا يزيد عدد الأشهر.
-    const actualStudyMonths = hasValidStudyDateRange ?
-      calendarMonthDifference :
-      0;
+    // تُحسب مدة التدريب بالأيام الفعلية؛ كل 30 يوماً شهر وكل 12 شهراً سنة دراسية.
+    const trainingDurationDays = hasValidStudyDateRange ?
+      getTrainingDurationDays(startDateObject, withdrawalDateObject) :
+      null;
+    const actualStudyMonths = trainingDurationDays === null ?
+      0 :
+      Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ?
       Math.max(1, Math.ceil(actualStudyMonths / 12)) :
@@ -1238,9 +1257,11 @@ line-height:1.5; }
       `المسدد من رسوم الامتحانات الأساسية: ${money(regularExamPaid)} ريال` :
       `رسوم الامتحانات واجبة السداد، ولا يشملها إعفاء الدفعة الأولى — المسدد: ${money(feeSummary.examsPaid)}`;
     const totalDueNote = shortTrainingPeriod ?
-      "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من شهر؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق" :
+      "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من 30 يوماً؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق" :
+      firstBatch ?
+      "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة، مع تطبيق بقية الاستحقاقات والإعفاءات" :
       shortStudyWithdrawal ?
-      "تُحتسب رسوم سنة دراسية كاملة (300,000 ريال)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب" :
+      "تُحتسب رسوم سنة دراسية كاملة (300,000 ريال عن كل سنة مستحقة)، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب" :
       isWithdrawn ?
       "الأقساط المستحقة، ورسوم القيد والامتحانات المستحقة حتى تاريخ الحالة الأكاديمية" :
       examFeeRule.excluded.length > 0 ?
@@ -1295,28 +1316,29 @@ line-height:1.5; }
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const recommendationText = (() => {
-      const balanceText = remaining === 0
-        ? "وقد ثبت خلو الذمة من أي مبالغ مستحقة بعد المطابقة، وتوصي الإدارة بإقفال الحساب وإصدار الإفادة المالية بعد استكمال الاعتمادات."
-        : `وقد ثبت وجود رصيد مستحق قدره (${money(remaining)} ريال يمني)، وتوصي الإدارة بإشعار صاحب الشأن بالسداد وعدم إصدار إخلاء الطرف المالي النهائي قبل التسوية.`;
-      if (isGraduate) return `توصي الإدارة باعتماد حالة التخرج وإثبات استكمال المتطلبات الأكاديمية في السجلات الرسمية، واستكمال إجراءات تسليم وثائق التخرج وفق الصلاحيات المعتمدة. ${balanceText} ولا تؤثر المديونية، إن وجدت، في ثبوت الحالة الأكاديمية.`;
-      if (isWithdrawn) return `توصي الإدارة باعتماد طلب الانسحاب وتوثيق تاريخه وتحديث السجل الأكاديمي وفق اللوائح المعتمدة. ${shortTrainingPeriod ? "كما لا تُحتسب رسوم دراسية سنوية لعدم اكتمال شهر من التدريب، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : shortStudyWithdrawal ? "كما تُحتسب رسوم سنة دراسية كاملة وفق القاعدة المعتمدة، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب." : ""} ${balanceText}`;
-      if (isDismissed) return `توصي الإدارة بإثبات حالة الفصل/الرسوب وفق القرار الأكاديمي المعتمد، واستكمال إجراءات التوثيق والإبلاغ دون تغيير الحالة إلا بقرار رسمي. ${balanceText}`;
-      if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف القيد المؤقت لمدة سنة وفق القرار المعتمد، وعدم تصنيف الحالة على أنها انسحاب أو تخرج، ومتابعة تاريخ انتهاء الإيقاف ومتطلبات استئناف التدريب. ${balanceText}`;
-      if (isPausedOrPostponed) return `توصي الإدارة بإبقاء حالة (${value("الحالة الأكاديمية")}) وفق قرار الإيقاف أو التأجيل المعتمد، ومتابعة شروط استئناف التدريب وتحديث الملف الأكاديمي عند صدور قرار جديد. ${balanceText}`;
-      return `توصي الإدارة بإبقاء الحالة الأكاديمية المسجلة كما هي، واستكمال الإجراءات الإدارية والمالية وفق اللوائح والقرارات المعتمدة، وعدم إصدار مستند يغيّر الوضع الأكاديمي إلا بناءً على مستند رسمي. ${balanceText}`;
+      const financialNotice = remaining === 0
+        ? "وقد أظهرت المطابقة المالية أن صافي الرصيد صفر ريال؛ لا توجد أي مبالغ مالية مستحقة. وبناءً عليه يمكن استكمال إجراءات إخلاء الطرف المالي بعد اعتمادها من الجهة المختصة."
+        : `وقد أظهرت المطابقة المالية وجود رصيد مستحق بذمتكم قدره (${money(remaining)} ريال يمني). لذا يرجى مراجعة الإدارة المالية والحسابات بالفرع وسداد المبلغ وتقديم سند التوريد؛ لاستكمال إجراءات إخلاء الطرف المالي، ولا يُعد هذا الإجراء إلغاءً لحالتكم الأكاديمية.`;
+      if (isGraduate) return `تُحيطكم الإدارة المالية والحسابات بفرع المجلس اليمني للاختصاصات الطبية علماً بأنه قد تم إثبات حالة التخرج وفق السجل الأكاديمي والبيانات المعتمدة، مع ضرورة استكمال إجراءات استلام الوثائق لدى الجهة المختصة. ${financialNotice} وفي حال وجود أي التزام مالي، فإنه يُعالج بصورة مستقلة ولا يمس ثبوت الحالة الأكاديمية أو استحقاق إثبات التخرج.`;
+      if (isWithdrawn) return `تُحيطكم الإدارة المالية والحسابات بفرع المجلس اليمني للاختصاصات الطبية علماً بأنه تم احتساب الموقف المالي وفق تاريخ بدء الدراسة وتاريخ الانسحاب الفعلي المعتمد، وبحسب الأحكام المالية النافذة بالمجلس. ${shortTrainingPeriod ? "ونظراً لأن مدة التدريب الفعلية أقل من ثلاثين يوماً، فلا تُحتسب عليكم رسوم دراسية سنوية." : firstBatch ? "وتُطبق على دفعتكم قاعدة الإعفاء الكامل من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ونظراً لاكتمال ثلاثين يوماً أو أكثر، فقد احتُسبت رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة، وفق مدة التدريب، مع توضيح ذلك في البيان المالي.`} ${shortStudyWithdrawal ? "كما طُبقت قاعدة الإعفاء من رسوم الامتحانات للانسحاب قبل إكمال سنة دراسية، وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
+      if (isDismissed) return `تُفيدكم الإدارة بأن الحالة الأكاديمية المثبتة في سجلات المجلس هي (${value("الحالة الأكاديمية")})، وأن أي إجراء لاحق يخضع للقرار الأكاديمي المعتمد واللوائح المنظمة. ${financialNotice}`;
+      if (isTemporarilySuspended) return `تُفيدكم الإدارة بأن حالة إيقاف القيد المؤقت لمدة سنة مثبتة في سجلات المجلس وفق القرار المعتمد، ولا تُعد هذه الحالة انسحاباً أو تخرجاً. ويلزم الالتزام بمدة الإيقاف ومراجعة الشؤون الأكاديمية بشأن متطلبات استئناف التدريب. ${financialNotice}`;
+      if (isPausedOrPostponed) return `تُفيدكم الإدارة بأن حالتكم الأكاديمية (${value("الحالة الأكاديمية")}) قائمة وفق القرار المعتمد، ويرجى الالتزام بما ورد فيه ومراجعة الشؤون الأكاديمية عند طلب استئناف التدريب أو تعديل الحالة. ${financialNotice}`;
+      return `تُفيدكم الإدارة بأن حالتكم الأكاديمية المسجلة لدى المجلس تبقى معتمدة إلى حين صدور قرار رسمي بتعديلها، ويرجى استكمال المتطلبات الأكاديمية والمالية وفق اللوائح والإجراءات المعتمدة بالمجلس. ${financialNotice}`;
     })();
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
     <h1>مذكرة رفع مالية بشأن:</h1>
     <h2>طلب انسحاب ${traineeNoun} واحتساب
     المستحقات المالية النهائية</h2>
     <div class="recipient-row">
-<span>        الأخ 
-${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
+<span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
 </p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortTrainingPeriod
       ? "لأن مدة التدريب أقل من شهر، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
-      : shortStudyWithdrawal
-        ? "مع احتساب رسوم دراسية عن سنة كاملة (300,000 ريال) وإعفاء رسوم الامتحانات بسبب مدة الانسحاب"
-        : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
+      : firstBatch
+        ? "مع تطبيق إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
+        : shortStudyWithdrawal
+          ? "مع احتساب رسوم سنة دراسية كاملة (300,000 ريال عن كل سنة مستحقة) وإعفاء رسوم الامتحانات بسبب مدة الانسحاب"
+          : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
       
   <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
   <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
@@ -2462,13 +2484,16 @@ line-height:1.2; }
       const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
       const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
         isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
-      const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+      const shortTrainingPeriod = hasValidStudyDateRange &&
+        isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
+      const trainingDurationDays = hasValidStudyDateRange ? getTrainingDurationDays(startDateObject, withdrawalDateObject) : null;
+      const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
       const studyYears = hasValidStudyDateRange ?
         Math.max(1, Math.ceil(actualStudyMonths / 12)) :
         Math.max(1, levelYear || 1);
       const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
       const firstBatch = isRegistrationFeeExemptBatch(batch);
-      const tuitionExempt = firstBatch || shortStudyWithdrawal;
+      const tuitionExempt = firstBatch || shortTrainingPeriod;
       const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]);
       const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
       const scheduledExamDue = parseAmount(row["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(row[header]), 0);
