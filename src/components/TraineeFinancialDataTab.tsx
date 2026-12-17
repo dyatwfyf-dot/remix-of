@@ -177,14 +177,14 @@ const ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES = new Set([
   "منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
   "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
   "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره", "معتذرين", "معتذرون",
-  "موقوف قيد مؤقت (سنه)", "ايقاف قيد موقت (سنه)",
+  "موقوف قيد مؤقت (سنه)", "ايقاف قيد موقت (سنه)", "ايقاف القيد", "ايقاف القيد المؤقت", "ايقاف قيد مؤقت", "وقف القيد",
   "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
   "مؤجل", "مؤجله", "مؤجلين", "مؤجلون",
 ]);
 const EXAM_FEE_DATE_RULES = [
-  { feeHeader: "رسم الكتابي الأول", expectedDateHeader: "موعد الكتابي الأول المتوقع", actualDateHeader: "تاريخ الكتابي الأول الفعلي", label: "الكتابي الأول" },
-  { feeHeader: "رسم الكتابي النهائي", expectedDateHeader: "موعد الكتابي النهائي المتوقع", actualDateHeader: "تاريخ الكتابي النهائي الفعلي", label: "الكتابي النهائي" },
-  { feeHeader: "رسم السريري الشفوي", expectedDateHeader: "موعد السريري الشفوي المتوقع", actualDateHeader: "تاريخ الامتحان الشفوي الفعلي", label: "السريري الشفوي" },
+  { feeHeader: "رسم الكتابي الأول", expectedDateHeader: "موعد الكتابي الأول المتوقع", actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
+  { feeHeader: "رسم الكتابي النهائي", expectedDateHeader: "موعد الكتابي النهائي المتوقع", actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
+  { feeHeader: "رسم السريري الشفوي", expectedDateHeader: "موعد السريري الشفوي المتوقع", actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
 ] as const;
 const getExamFeesDueBeforeAcademicStatus = (
   trainee: TraineeFinancialRecord,
@@ -203,7 +203,8 @@ const getExamFeesDueBeforeAcademicStatus = (
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const examDate = parseTrainingDate(trainee[rule.actualDateHeader]) || parseTrainingDate(trainee[rule.expectedDateHeader]);
+    const actualExamDate = rule.actualDateHeaders.map((header) => parseTrainingDate(trainee[header])).find((date) => date !== null) || null;
+    const examDate = actualExamDate || parseTrainingDate(trainee[rule.expectedDateHeader]);
     const fallsWithinActualTraining = Boolean(startDate && examDate && examDate.getTime() >= startDate.getTime() && examDate.getTime() <= statusDate.getTime());
     if (!fallsWithinActualTraining) { excluded.push(rule.label); return sum; }
     return sum + fee;
@@ -953,9 +954,7 @@ export default function TraineeFinancialDataTab() {
       : scheduledRegistrationDue;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
-    const isExitCase = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus);
     const examDue = examFeeRule.amount;
-    const excludedUncompletedExams = examFeeRule.excluded;
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
     const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
@@ -976,7 +975,7 @@ export default function TraineeFinancialDataTab() {
     const remaining =
       Math.max(0, tuitionDue - installmentPaid) +
       Math.max(0, registrationDue - feeSummary.registrationPaid) +
-      Math.max(0, examDue - (shortStudyWithdrawal ? 0 : feeSummary.examsPaid)) +
+      Math.max(0, examDue - Math.min(examDue, feeSummary.examsPaid)) +
       Math.max(0, graduationDocumentsDue - graduationDocumentsPaid);
     const money = (amount: number) => amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
@@ -1094,7 +1093,7 @@ export default function TraineeFinancialDataTab() {
       reportLetterheadHtml() +
       '<div class="memo-title">' + memoTitle + escapeHtml(female ? "المتدربة" : "المتدرب") + '</div>' +
       '<div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div>' +
-      '<div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p>تحية طيبة وبعد ،،،</p></div>' +
+      '<div class="memo-recipient"><b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b><strong>المحترم</strong><p class="memo-greeting">تحية طيبة وبعد ،،،</p></div>' +
       '<p class="memo-intro">' + escapeHtml(memoIntro + " " + statusTrainingSummary) + '</p>' +
       '<section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية (تُعبأ دفترياً)</h3><div class="memo-details">' +
       '<div><b>' + traineeNameLabel + '</b><span>' + escapeHtml(name) + ' — رقم السجل: ' + escapeHtml(value(REGISTRY_HEADER)) + '</span></div>' +
@@ -1123,7 +1122,7 @@ export default function TraineeFinancialDataTab() {
       '.memo-title { border:1px solid #17324d; background:#f3f7fa; color:#17324d; padding:0.9mm 1.2mm; text-align:center; font-size:11px; line-height:1.1; font-weight:900; }',
       '.memo-meta,.memo-recipient { display:flex; justify-content:space-between; gap:2mm; padding:0.8mm 0.6mm 0; font-size:7.5px; line-height:1.1; font-weight:800; }',
       '.memo-recipient { display:grid; grid-template-columns:1fr auto; padding-top:1mm; }',
-      '.memo-recipient p { grid-column:1 / -1; margin:0.5mm 0 0; text-align:center; font-size:7.5px; font-weight:900; }',
+      '.memo-recipient p { grid-column:1 / -1; width:100%; max-width:100%; margin:0.5mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:7.5px; font-weight:900; }',
       '.memo-intro { margin:0.8mm 0; padding:0.8mm 1.2mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:7.4px; line-height:1.12; font-weight:700; }',
       '.memo-section { margin:0.7mm 0; break-inside:avoid; page-break-inside:avoid; }',
       '.memo-section h3 { margin:0; padding:0.6mm 0.9mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:7.8px; line-height:1.1; font-weight:900; }',
@@ -1159,6 +1158,7 @@ export default function TraineeFinancialDataTab() {
         '#paperContainer #tableContainer .withdrawal-sheet { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet :is(.memo-title,.memo-section h3,.memo-details b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet :is(.memo-intro,.memo-details div,.memo-details span,.memo-paid-note,.memo-legal p,.recommendation p,.memo-closing,.memo-signatures) { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; }',
+        '#paperContainer #tableContainer .withdrawal-sheet .memo-greeting { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:clamp(8px,min(calc(var(--print-cell-font-size,8px) * .82),11px),11px) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:1.15 !important; white-space:normal !important; overflow-wrap:anywhere !important; max-width:100% !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-title { font-size:calc(var(--print-header-font-size,8px) * 1.35) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-section h3 { font-size:calc(var(--print-header-font-size,8px) * .98) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-details b { font-size:calc(var(--print-header-font-size,8px) * .88) !important; }',
@@ -1349,15 +1349,11 @@ export default function TraineeFinancialDataTab() {
       firstBatch ?
       "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط الدراسية السنوية طوال مدة الدراسة، وفق القاعدة المعتمدة لهذه الدفعة." :
       `1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحتسب الأقساط الدراسية بمبلغ 300,000 ريال عن كل سنة دراسية بحسب المستوى المسجل لـ${female ? "لمتدربة" : "لمتدرب"}، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز.`;
-    const examPhrase = shortStudyWithdrawal ?
-      female ?
-      "لا تُسجل على المتدربة أي رسوم امتحانات إذا وقع انسحابها قبل إكمال سنة من تاريخ بدء الدراسة" :
-      "لا تُسجل على المتدرب أي رسوم امتحانات إذا وقع انسحابه قبل إكمال سنة من تاريخ بدء الدراسة" :
-      examFeeRule.excluded.length > 0 ?
-      `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم الامتحانات القادمة بعد تاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})، وتُحتسب فقط رسوم الامتحانات التي حل موعدها قبله` :
-      female ?
-      "تلتزم المتدربة بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات" :
-      "يلتزم المتدرب بسداد رسوم الامتحانات المقررة عند التقدم للاختبارات، ولا يشمل الإعفاء رسوم الامتحانات";
+    const examPhrase = examFeeRule.excluded.length > 0
+      ? `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم أي امتحان يقع خارج مدة التدريب الفعلية أو لم يثبت موعده؛ وتُحتسب فقط الامتحانات الواقعة بين تاريخ بداية الدراسة وتاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})`
+      : female
+        ? "تُحتسب على المتدربة رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبها فقط"
+        : "تُحتسب على المتدرب رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبه فقط";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
     const withdrawalDate = manualWithdrawalDate ?
       formatTrainingDate(manualWithdrawalDate) :
