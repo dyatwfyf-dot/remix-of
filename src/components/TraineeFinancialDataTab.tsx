@@ -214,13 +214,6 @@ const addTrainingYears = (date: Date, years: number): Date => {
   const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
   return new Date(year, month, day);
 };
-const addTrainingMonths = (date: Date, months: number): Date => {
-  const totalMonth = date.getMonth() + months;
-  const year = date.getFullYear() + Math.floor(totalMonth / 12);
-  const month = ((totalMonth % 12) + 12) % 12;
-  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
-  return new Date(year, month, day);
-};
 const formatTrainingDurationPart = (
   count: number,
   singular: string,
