@@ -189,6 +189,7 @@ const EXAM_FEE_DATE_RULES = [
 const getExamFeesDueBeforeAcademicStatus = (
   trainee: TraineeFinancialRecord,
   academicStatus: string,
+  startDate: Date | null,
   statusDate: Date | null,
 ) => {
   const scheduledTotal = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || EXAM_FEE_DATE_RULES.reduce(
@@ -198,19 +199,13 @@ const getExamFeesDueBeforeAcademicStatus = (
   if (!statusDate || !ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus)) {
     return { amount: scheduledTotal, excluded: [] as string[] };
   }
-  const componentTotal = EXAM_FEE_DATE_RULES.reduce((sum, rule) => sum + parseAmount(trainee[rule.feeHeader]), 0);
-  if (!componentTotal) return { amount: scheduledTotal, excluded: [] as string[] };
   const excluded: string[] = [];
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const expectedDate = parseTrainingDate(trainee[rule.expectedDateHeader]);
-    const actualDate = parseTrainingDate(trainee[rule.actualDateHeader]);
-    const examDate = expectedDate || actualDate;
-    if (examDate && examDate.getTime() > statusDate.getTime()) {
-      excluded.push(rule.label);
-      return sum;
-    }
+    const examDate = parseTrainingDate(trainee[rule.actualDateHeader]) || parseTrainingDate(trainee[rule.expectedDateHeader]);
+    const fallsWithinActualTraining = Boolean(startDate && examDate && examDate.getTime() >= startDate.getTime() && examDate.getTime() <= statusDate.getTime());
+    if (!fallsWithinActualTraining) { excluded.push(rule.label); return sum; }
     return sum + fee;
   }, 0);
   return { amount, excluded };
@@ -952,39 +947,15 @@ export default function TraineeFinancialDataTab() {
     const tuitionExempt = firstBatch || shortTrainingPeriod;
     // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
-    const registrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const scheduledRegistrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const registrationDue = firstBatch ? 0 : hasValidStudyDateRange
+      ? (statusDateObject!.getTime() >= startDateObject!.getTime() ? scheduledRegistrationDue : 0)
+      : scheduledRegistrationDue;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
-    const examEvidenceRules = [
-      { fee: "رسم الكتابي الأول", status: "موعد الكتابي الأول", actualDate: "تاريخ الكتابي الأول الفعلي", result: "نتيجة الكتابي الأول", label: "الكتابي الأول" },
-      { fee: "رسم الكتابي النهائي", status: "موعد الكتابي النهائي", actualDate: "تاريخ الكتابي النهائي الفعلي", result: "نتيجة الكتابي النهائي", label: "الكتابي النهائي" },
-      { fee: "رسم السريري الشفوي", status: "موعد السريري الشفوي", actualDate: "تاريخ الامتحان الشفوي الفعلي", result: "نتيجة الامتحان الشفوي", label: "السريري الشفوي" },
-    ];
-    const completedExamDue = examEvidenceRules.reduce((sum, exam) => {
-      const status = normalizeAcademicStatus(trainee[exam.status]);
-      const actualDate = parseTrainingDate(trainee[exam.actualDate]);
-      const result = normalize(trainee[exam.result]);
-      const examWasCompleted = status === "تم" || Boolean(actualDate) || Boolean(result);
-      const completedBeforeExit = !actualDate || !statusDateObject || actualDate.getTime() <= statusDateObject.getTime();
-      return examWasCompleted && completedBeforeExit ? sum + parseAmount(trainee[exam.fee]) : sum;
-    }, 0);
-    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, statusDateObject);
-    // للانسحاب والانقطاع والفصل: لا تستحق رسوم امتحان غير منفذ ما لم يثبت توريد رسمه.
-    // للخريج/المتدرب المستمر يبقى احتساب الرسوم وفق جدول الاستحقاق المعتمد.
-    const isExitCase = isWithdrawn || isUnexcusedInterruption || isDismissed;
-    const examDue = shortStudyWithdrawal
-      ? 0
-      : isGraduate
-        ? examFeeRule.amount
-        : isExitCase
-          ? Math.max(completedExamDue, feeSummary.examsPaid)
-          : examFeeRule.amount;
-    const excludedUncompletedExams = isExitCase
-      ? examEvidenceRules.filter((exam) => {
-          const status = normalizeAcademicStatus(trainee[exam.status]);
-          return status !== "تم" && !parseTrainingDate(trainee[exam.actualDate]) && !normalize(trainee[exam.result]);
-        }).map((exam) => exam.label)
-      : examFeeRule.excluded;
-
+    const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
+    const isExitCase = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus);
+    const examDue = examFeeRule.amount;
+    const excludedUncompletedExams = examFeeRule.excluded;
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
     const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
@@ -1029,13 +1000,9 @@ export default function TraineeFinancialDataTab() {
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة؛ يخصم المسدد المثبت";
-    const examNote = shortStudyWithdrawal
-      ? "إعفاء رسوم الامتحانات عند الانسحاب قبل إكمال سنة من بدء الدراسة"
-      : isExitCase
-        ? "احتسب ما ثبت أداؤه أو توريده؛ واستبعد غير المنفذ: " + (excludedUncompletedExams.join("، ") || "لا يوجد")
-        : examFeeRule.excluded.length
-          ? "استبعاد الامتحانات المستقبلية: " + examFeeRule.excluded.join("، ")
-          : "الرسوم التي حل موعدها حتى تاريخ الحالة";
+    const examNote = examFeeRule.excluded.length
+      ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب الفعلية حتى تاريخ الحالة؛ واستُبعد: " + examFeeRule.excluded.join("، ")
+      : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة";
     const totalDueNote = shortTrainingPeriod
       ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
       : firstBatch
