@@ -1099,7 +1099,12 @@ line-height:1.5; }
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
-    const female = isLikelyFemaleTrainee(name);
+    const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
+      .replace(/[إأآ]/g, "ا")
+      .toLocaleLowerCase("ar");
+    const female = ["انثى", "انثي", "female", "f"].includes(genderValue) ||
+      (!genderValue && isLikelyFemaleTrainee(name));
+    const traineeLabel = female ? "المتدربة" : "المتدرب";
     const traineeNoun = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
     const withdrawalPhrase = female ? "بانسحابها" : "بانسحابه";
     const trainingPhrase = female ? "قضتها المتدربة مقيدةً" : "قضاها المتدرب مقيداً";
@@ -1301,7 +1306,7 @@ line-height:1.5; }
       { cells: ["6", "رسوم الامتحانات", examNote], amount: isWithdrawn ? regularExamPaid : feeSummary.examsPaid > 0 ? feeSummary.examsPaid : -examFeeRule.amount },
       ...(isWithdrawn && retakeExamPaid > 0 ? [{ cells: ["7", "رسوم إعادة الامتحان", "الزيادة على إجمالي رسوم الامتحانات الأساسية؛ صُنفت رسوم إعادة امتحان وليست امتحاناً آخر"], amount: retakeExamPaid }] : []),
       { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
-      { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات المتدرب`], amount: -totalPaid },
+      { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`], amount: -totalPaid },
     ];
     const rowsHtml = financialRows.map(({ cells, amount }) => `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${amount < 0 ? "negative-amount" : ""}">${amount < 0 ? `(${money(Math.abs(amount))})` : money(amount)}</td></tr>`).join("");
     const unpaidItems = [
@@ -1316,19 +1321,18 @@ line-height:1.5; }
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
-    const traineeLabel = female ? "المتدربة" : "المتدرب";
     const statusLabel = value("الحالة الأكاديمية");
     const statusAction = isWithdrawn ? "الانسحاب" : isGraduate ? "التخرج" : isDismissed ? "الفصل/الرسوب" : isTemporarilySuspended ? "إيقاف القيد المؤقت" : isPausedOrPostponed ? "وقف/تأجيل القيد" : "الحالة الأكاديمية";
     const statusDateLabel = manualWithdrawalDate
       ? (isWithdrawn ? "تاريخ الانسحاب الفعلي المعتمد" : isGraduate ? "تاريخ انتهاء التدريب الفعلي المعتمد" : "التاريخ المرجعي المعتمد للحالة الأكاديمية")
       : lastPaidInstallment
         ? (isWithdrawn ? "تاريخ الانسحاب وفق آخر قسط مسدد" : "آخر تاريخ سداد مثبت (مرجع زمني)")
-        : "تاريخ الانسحاب/انتهاء التدريب غير مسجل";
+        : "التاريخ المرجعي للحالة الأكاديمية غير مسجل";
     const financialNotice = remaining === 0
       ? `وبعد المطابقة المالية، تبين عدم وجود مبالغ أو التزامات مالية متبقية على ${traineeLabel}، ويوصى باستكمال إجراءات إخلاء الطرف المالي وفق الاعتمادات المعمول بها.`
       : `وبعد المطابقة المالية، تبين وجود التزامات مالية متبقية على ${traineeLabel} بمبلغ (${money(remaining)} ريال يمني). وتوصي الإدارة بإشعار ${traineeLabel} بالمبلغ واستكمال إجراءات التحصيل والتوريد وإرفاق سندات السداد قبل اعتماد إخلاء الطرف المالي.`;
     const recommendationText = (() => {
-      if (isGraduate) return `بعد التحقق من السجل الأكاديمي، تبين أن ${traineeLabel} قد استكمل/استكملت متطلبات التخرج وفق البيانات المعتمدة. وتوصي الإدارة بإثبات حالة التخرج واستكمال إجراءات الوثائق، مع معالجة أي التزامات مالية متبقية بصورة مستقلة، دون المساس بثبوت الحالة الأكاديمية. ${financialNotice}`;
+      if (isGraduate) return `بعد التحقق من السجل الأكاديمي، تبين أن ${traineeLabel} قد ${female ? "استكملت" : "استكمل"} متطلبات التخرج وفق البيانات المعتمدة. وتوصي الإدارة بإثبات حالة التخرج واستكمال إجراءات الوثائق، مع معالجة أي التزامات مالية متبقية بصورة مستقلة، دون المساس بثبوت الحالة الأكاديمية. ${financialNotice}`;
       if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${shortStudyWithdrawal ? "كما يُطبق الإعفاء من رسوم الامتحانات عند الانسحاب قبل إكمال سنة من تاريخ بدء الدراسة وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
       if (isDismissed) return `بشأن حالة ${statusLabel} المثبتة في ملف ${traineeLabel}، توصي الإدارة بإحاطة رئيس الفرع بالموقف الأكاديمي وإثبات الحالة وفق القرار المعتمد، واستكمال الإجراءات الإدارية والمالية المترتبة عليها بحسب اللوائح، دون اعتبارها طلب انسحاب أو تخرج ما لم يصدر قرار بذلك. ${financialNotice}`;
       if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف قيد ${traineeLabel} المؤقت لمدة سنة وفق القرار المعتمد، ومتابعة شروط وموعد استئناف التدريب، مع بقاء الحالة منفصلة عن حالتي الانسحاب والتخرج. ${financialNotice}`;
