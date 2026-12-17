@@ -537,6 +537,13 @@ export default function InstallmentsTab() {
       .replace(/\s+/g, " ")
       .toLocaleLowerCase("ar");
 
+  const isTemporarySuspensionStatus = (value: unknown) => {
+    const status = normalizeNotesStatus(value);
+    const hasTemporaryMarker = ["موقت", "مؤقت", "موقتا", "مؤقتا"].some((word) => status.includes(word));
+    const hasSuspensionMarker = ["ايقاف", "وقف", "موقوف"].some((word) => status.includes(word));
+    return status.includes("قيد") && hasTemporaryMarker && hasSuspensionMarker;
+  };
+
   type NotesStatusTone = "red" | "yellow" | "green" | "orange" | "blue" | "emerald" | "violet";
 
   const getNotesStatusTone = (value: unknown): NotesStatusTone | null => {
@@ -555,7 +562,7 @@ export default function InstallmentsTab() {
       return "yellow";
     if (containsAny(["متخرج", "متخرجه", "خريج", "خريجه"]))
       return "green";
-    if (containsAny(["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"]))
+    if (isTemporarySuspensionStatus(status))
       return "violet";
     if (containsAny(["موقوف", "موقوفه", "معتذر", "معتذره"]))
       return "orange";
