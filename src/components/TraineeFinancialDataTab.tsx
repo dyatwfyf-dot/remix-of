@@ -1313,14 +1313,11 @@ export default function TraineeFinancialDataTab() {
     const tuitionExempt = firstBatch || shortTrainingPeriod;
     const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
-    const scheduledExamDue = parseAmount(trainee["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"]
-      .reduce((sum, header) => sum + parseAmount(trainee[header]), 0);
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, withdrawalDateObject);
     const registrationDue = firstBatch ? 0 : startDateObject && withdrawalDateObject
       ? (withdrawalDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
       : isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
     const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
-    const retakeExamPaid = 0;
     const examDue = examFeeRule.amount;
     const totalDue = registrationDue + tuitionDue + examDue;
     const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
