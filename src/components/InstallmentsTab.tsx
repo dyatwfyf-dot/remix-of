@@ -511,7 +511,7 @@ export default function InstallmentsTab() {
       return term.length > 0 && searchableValues.some((value) => value.includes(term));
     });
     const notesTone = getNotesStatusTone(row.notes);
-    const notesPrintColors: Record<NotesStatusTone, string> = { red: "#fecaca", yellow: "#fef08a", green: "#bbf7d0", orange: "#fed7aa", blue: "#e0f2fe", emerald: "#ecfdf5" };
+    const notesPrintColors: Record<NotesStatusTone, string> = { red: "#fecaca", yellow: "#fef08a", green: "#bbf7d0", orange: "#fed7aa", blue: "#e0f2fe", emerald: "#ecfdf5", violet: "#ddd6fe" };
     if (notesTone) return `background-color: ${notesPrintColors[notesTone]} !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;`;
     const colorMap: Record<string, string> = {
       "bg-sky-100": "#e0f2fe", "bg-blue-100": "#dbeafe", "bg-indigo-100": "#e0e7ff",
@@ -537,7 +537,7 @@ export default function InstallmentsTab() {
       .replace(/\s+/g, " ")
       .toLocaleLowerCase("ar");
 
-  type NotesStatusTone = "red" | "yellow" | "green" | "orange" | "blue" | "emerald";
+  type NotesStatusTone = "red" | "yellow" | "green" | "orange" | "blue" | "emerald" | "violet";
 
   const getNotesStatusTone = (value: unknown): NotesStatusTone | null => {
     const status = normalizeNotesStatus(value);
@@ -555,6 +555,8 @@ export default function InstallmentsTab() {
       return "yellow";
     if (containsAny(["متخرج", "متخرجه", "خريج", "خريجه"]))
       return "green";
+    if (containsAny(["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"]))
+      return "violet";
     if (containsAny(["موقوف", "موقوفه", "معتذر", "معتذره"]))
       return "orange";
     if (containsAny(["مؤجل", "مؤجله"]))
@@ -1378,6 +1380,7 @@ export default function InstallmentsTab() {
             orange: "#fed7aa",
             blue: "#e0f2fe",
             emerald: "#ecfdf5",
+            violet: "#ddd6fe",
           };
           const notesStatusPrintColor = notesTone ? notesStatusPrintColors[notesTone] : undefined;
           const tds = cols
@@ -1749,6 +1752,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
        table.installments-report-table tbody tr.notes-status-green > td {
          background: #bbf7d0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
        }
+        table.installments-report-table tbody tr.notes-status-violet > td { background: #ddd6fe !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
        table.installments-report-table tbody tr.notes-status-orange > td {
          background: #fed7aa !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
        }
@@ -1781,12 +1785,14 @@ td.t-fees { background: ${colorTokens.fees} !important; }
        table.installments-screen-parity tbody tr.notes-status-red > td { background: #fecaca !important; }
        table.installments-screen-parity tbody tr.notes-status-yellow > td { background: #fef08a !important; }
        table.installments-screen-parity tbody tr.notes-status-green > td { background: #bbf7d0 !important; }
+        table.installments-screen-parity tbody tr.notes-status-violet > td { background: #ddd6fe !important; }
        table.installments-screen-parity tbody tr.notes-status-orange > td { background: #fed7aa !important; }
        table.installments-screen-parity tbody tr.notes-status-blue > td { background: #e0f2fe !important; }
        table.installments-screen-parity tbody tr.notes-status-emerald > td { background: #ecfdf5 !important; }
        table.installments-screen-parity tbody tr.notes-status-red > td, table.installments-screen-parity tbody tr.notes-status-yellow > td,
        table.installments-screen-parity tbody tr.notes-status-green > td, table.installments-screen-parity tbody tr.notes-status-orange > td,
-       table.installments-screen-parity tbody tr.notes-status-blue > td, table.installments-screen-parity tbody tr.notes-status-emerald > td {
+       table.installments-screen-parity tbody tr.notes-status-blue > td, table.installments-screen-parity tbody tr.notes-status-emerald > td,
+        table.installments-screen-parity tbody tr.notes-status-violet > td {
          -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
        }
        /* Detailed installments report: enforce black cell borders and black text
@@ -4235,12 +4241,13 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
                       const originalIndex = originalIndex2026.get(r) ?? -1;
                       const rowBgClass = getConditionalRowClass(r);
                       const notesStatusTone = getNotesStatusTone(r.notes);
+                      const suspensionRowClass = notesStatusTone === "violet" ? "[&>td]:!bg-violet-200" : "";
 
                       return (
                         <tr
                           key={i}
                           data-notes-tone={notesStatusTone || undefined}
-                          className={`border-t border-slate-200 transition-colors ${rowBgClass}`}
+                          className={`border-t border-slate-200 transition-colors ${rowBgClass} ${suspensionRowClass}`}
                         >
 <td className="text-center text-black font-mono whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
                             {(currentPage2026 - 1) * INSTALLMENT_PAGE_SIZE + i + 1}
