@@ -170,6 +170,50 @@ const addTrainingYears = (date: Date, years: number): Date => {
   const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
   return new Date(year, month, day);
 };
+const addTrainingMonths = (date: Date, months: number): Date => {
+  const totalMonth = date.getMonth() + months;
+  const year = date.getFullYear() + Math.floor(totalMonth / 12);
+  const month = ((totalMonth % 12) + 12) % 12;
+  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
+  return new Date(year, month, day);
+};
+const formatTrainingDurationPart = (
+  count: number,
+  singular: string,
+  dual: string,
+  plural: string,
+  many: string,
+): string => {
+  if (count === 1) return singular;
+  if (count === 2) return dual;
+  return count <= 10 ? `${count} ${plural}` : `${count} ${many}`;
+};
+const formatTrainingDuration = (startDate: Date | null, endDate: Date | null): string => {
+  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return "غير محددة";
+
+  let totalMonths =
+    (endDate.getFullYear() - startDate.getFullYear()) * 12 +
+    endDate.getMonth() - startDate.getMonth();
+  if (addTrainingMonths(startDate, totalMonths).getTime() > endDate.getTime()) {
+    totalMonths -= 1;
+  }
+
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  const monthAnchor = addTrainingMonths(startDate, totalMonths);
+  const days = Math.max(0, Math.floor(
+    (Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()) -
+      Date.UTC(monthAnchor.getFullYear(), monthAnchor.getMonth(), monthAnchor.getDate())) /
+      86400000,
+  ));
+
+  const parts: string[] = [];
+  if (years > 0) parts.push(formatTrainingDurationPart(years, "سنة واحدة", "سنتان", "سنوات", "سنة"));
+  if (months > 0) parts.push(formatTrainingDurationPart(months, "شهر واحد", "شهران", "أشهر", "شهراً"));
+  if (days > 0) parts.push(formatTrainingDurationPart(days, "يوم واحد", "يومان", "أيام", "يوماً"));
+
+  return parts.length ? parts.join(" و") : "يوم واحد";
+};
 const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null): boolean => {
   if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
   // أقل من سنة يعني قبل حلول الذكرى السنوية الأولى، ويشمل ذلك أقل من ستة أشهر.
@@ -830,6 +874,7 @@ export default function TraineeFinancialDataTab() {
     const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+    const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ? Math.max(1, Math.ceil(actualStudyMonths / 12)) : Math.max(1, levelYear || 1);
     const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
@@ -882,7 +927,7 @@ export default function TraineeFinancialDataTab() {
 <span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span>
 </div>
 <div>
-<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${studyDurationLabel} (${actualStudyMonths} شهراً)`)} </span></div></div></section><section class="memo-section">
+<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${actualStudyDurationLabel}`)} </span></div></div></section><section class="memo-section">
 <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
 <div class="memo-signatures">
 <div>
@@ -1080,6 +1125,7 @@ line-height:1.5; }
     const actualStudyMonths = hasValidStudyDateRange ?
       calendarMonthDifference :
       0;
+    const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ?
       Math.max(1, Math.ceil(actualStudyMonths / 12)) :
       Math.max(1, levelYear || 1);
@@ -2347,7 +2393,7 @@ line-height:1.2; }
         `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` :
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
-      const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
+      const studyDuration = `${actualStudyDurationLabel}`;
       return `<tr>
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
