@@ -258,10 +258,18 @@ const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null)
   // أقل من سنة يعني قبل حلول الذكرى السنوية الأولى، ويشمل ذلك أقل من ستة أشهر.
   return endDate.getTime() < addTrainingYears(startDate, 1).getTime();
 };
+const getTrainingDurationDays = (startDate: Date | null, endDate: Date | null): number | null => {
+  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return null;
+  return Math.floor(
+    (Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()) -
+      Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
+      86400000,
+  );
+};
 const isStudyPeriodUnderOneMonth = (startDate: Date | null, endDate: Date | null): boolean => {
-  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
-  // لا تُعفى الرسوم الدراسية السنوية إلا إذا لم يكتمل شهر تقويمي كامل.
-  return endDate.getTime() < addTrainingMonths(startDate, 1).getTime();
+  const durationDays = getTrainingDurationDays(startDate, endDate);
+  // الشهر التدريبي المعتمد 30 يوماً؛ لا تستحق الرسوم السنوية قبل إكماله.
+  return durationDays !== null && durationDays < 30;
 };
 const formatTrainingDate = (value: unknown): string => {
   const date = parseTrainingDate(value);
@@ -919,7 +927,8 @@ export default function TraineeFinancialDataTab() {
       isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-    const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+    const trainingDurationDays = hasValidStudyDateRange ? getTrainingDurationDays(startDateObject, withdrawalDateObject) : null;
+    const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ? Math.max(1, Math.ceil(actualStudyMonths / 12)) : Math.max(1, levelYear || 1);
     const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
@@ -1185,9 +1194,12 @@ line-height:1.5; }
     const shortTrainingPeriod = hasValidStudyDateRange &&
       isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
     // تُحسب المدة بالشهر والسنة فقط؛ اليوم داخل الشهر لا يزيد عدد الأشهر.
-    const actualStudyMonths = hasValidStudyDateRange ?
-      calendarMonthDifference :
-      0;
+    const trainingDurationDays = hasValidStudyDateRange ?
+      getTrainingDurationDays(startDateObject, withdrawalDateObject) :
+      null;
+    const actualStudyMonths = trainingDurationDays === null ?
+      0 :
+      Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
     const studyYears = hasValidStudyDateRange ?
       Math.max(1, Math.ceil(actualStudyMonths / 12)) :
@@ -1295,23 +1307,23 @@ line-height:1.5; }
     const isTemporarilySuspended = ["ايقاف قيد موقت (سنه)", "موقوف قيد موقت (سنه)", "وقف قيد موقت"].includes(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
     const recommendationText = (() => {
-      const balanceText = remaining === 0
-        ? "وقد ثبت خلو الذمة من أي مبالغ مستحقة بعد المطابقة، وتوصي الإدارة بإقفال الحساب وإصدار الإفادة المالية بعد استكمال الاعتمادات."
-        : `وقد ثبت وجود رصيد مستحق قدره (${money(remaining)} ريال يمني)، وتوصي الإدارة بإشعار صاحب الشأن بالسداد وعدم إصدار إخلاء الطرف المالي النهائي قبل التسوية.`;
-      if (isGraduate) return `توصي الإدارة باعتماد حالة التخرج وإثبات استكمال المتطلبات الأكاديمية في السجلات الرسمية، واستكمال إجراءات تسليم وثائق التخرج وفق الصلاحيات المعتمدة. ${balanceText} ولا تؤثر المديونية، إن وجدت، في ثبوت الحالة الأكاديمية.`;
-      if (isWithdrawn) return `توصي الإدارة باعتماد طلب الانسحاب وتوثيق تاريخه وتحديث السجل الأكاديمي وفق اللوائح المعتمدة. ${shortTrainingPeriod ? "كما لا تُحتسب رسوم دراسية سنوية لعدم اكتمال شهر من التدريب، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : shortStudyWithdrawal ? "كما تُحتسب رسوم سنة دراسية كاملة وفق القاعدة المعتمدة، مع إعفاء رسوم الامتحانات بسبب مدة الانسحاب." : ""} ${balanceText}`;
-      if (isDismissed) return `توصي الإدارة بإثبات حالة الفصل/الرسوب وفق القرار الأكاديمي المعتمد، واستكمال إجراءات التوثيق والإبلاغ دون تغيير الحالة إلا بقرار رسمي. ${balanceText}`;
-      if (isTemporarilySuspended) return `توصي الإدارة بإثبات إيقاف القيد المؤقت لمدة سنة وفق القرار المعتمد، وعدم تصنيف الحالة على أنها انسحاب أو تخرج، ومتابعة تاريخ انتهاء الإيقاف ومتطلبات استئناف التدريب. ${balanceText}`;
-      if (isPausedOrPostponed) return `توصي الإدارة بإبقاء حالة (${value("الحالة الأكاديمية")}) وفق قرار الإيقاف أو التأجيل المعتمد، ومتابعة شروط استئناف التدريب وتحديث الملف الأكاديمي عند صدور قرار جديد. ${balanceText}`;
-      return `توصي الإدارة بإبقاء الحالة الأكاديمية المسجلة كما هي، واستكمال الإجراءات الإدارية والمالية وفق اللوائح والقرارات المعتمدة، وعدم إصدار مستند يغيّر الوضع الأكاديمي إلا بناءً على مستند رسمي. ${balanceText}`;
+      const traineeAddress = female ? "المتدربة" : "المتدرب";
+      const financialNotice = remaining === 0
+        ? "وقد أظهرت المطابقة المالية أن صافي الرصيد صفر ريال؛ لا توجد أي مبالغ مالية مستحقة. وبناءً عليه يمكن استكمال إجراءات إخلاء الطرف المالي بعد اعتمادها من الجهة المختصة."
+        : `وقد أظهرت المطابقة المالية وجود رصيد مستحق بذمتكم قدره (${money(remaining)} ريال يمني). لذا يرجى مراجعة الإدارة المالية والحسابات بالفرع وسداد المبلغ وتقديم سند التوريد؛ لاستكمال إجراءات إخلاء الطرف المالي، ولا يُعد هذا الإجراء إلغاءً لحالتكم الأكاديمية.`;
+      if (isGraduate) return `تُحيطكم الإدارة المالية والحسابات بفرع المجلس اليمني للاختصاصات الطبية علماً بأنه قد تم إثبات حالة التخرج وفق السجل الأكاديمي والبيانات المعتمدة، مع ضرورة استكمال إجراءات استلام الوثائق لدى الجهة المختصة. ${financialNotice} وفي حال وجود أي التزام مالي، فإنه يُعالج بصورة مستقلة ولا يمس ثبوت الحالة الأكاديمية أو استحقاق إثبات التخرج.`;
+      if (isWithdrawn) return `تُحيطكم الإدارة المالية والحسابات بفرع المجلس اليمني للاختصاصات الطبية علماً بأنه تم احتساب الموقف المالي وفق تاريخ بدء الدراسة وتاريخ الانسحاب الفعلي المعتمد، وبحسب الأحكام المالية النافذة بالمجلس. ${shortTrainingPeriod ? "ونظراً لأن مدة التدريب الفعلية أقل من ثلاثين يوماً، فلا تُحتسب عليكم رسوم دراسية سنوية." : `ونظراً لاكتمال ثلاثين يوماً أو أكثر، فقد احتُسبت رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة، وفق مدة التدريب، مع توضيح ذلك في البيان المالي.`} ${shortStudyWithdrawal ? "كما طُبقت قاعدة الإعفاء من رسوم الامتحانات للانسحاب قبل إكمال سنة دراسية، وفق الضوابط المعتمدة." : ""} ${financialNotice}`;
+      if (isDismissed) return `تُفيدكم الإدارة بأن الحالة الأكاديمية المثبتة في سجلات المجلس هي (${value("الحالة الأكاديمية")})، وأن أي إجراء لاحق يخضع للقرار الأكاديمي المعتمد واللوائح المنظمة. ${financialNotice}`;
+      if (isTemporarilySuspended) return `تُفيدكم الإدارة بأن حالة إيقاف القيد المؤقت لمدة سنة مثبتة في سجلات المجلس وفق القرار المعتمد، ولا تُعد هذه الحالة انسحاباً أو تخرجاً. ويلزم الالتزام بمدة الإيقاف ومراجعة الشؤون الأكاديمية بشأن متطلبات استئناف التدريب. ${financialNotice}`;
+      if (isPausedOrPostponed) return `تُفيدكم الإدارة بأن حالتكم الأكاديمية (${value("الحالة الأكاديمية")}) قائمة وفق القرار المعتمد، ويرجى الالتزام بما ورد فيه ومراجعة الشؤون الأكاديمية عند طلب استئناف التدريب أو تعديل الحالة. ${financialNotice}`;
+      return `تُفيدكم الإدارة بأن حالتكم الأكاديمية المسجلة لدى المجلس تبقى معتمدة إلى حين صدور قرار رسمي بتعديلها، ويرجى استكمال المتطلبات الأكاديمية والمالية وفق اللوائح والإجراءات المعتمدة بالمجلس. ${financialNotice}`;
     })();
     const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
     <h1>مذكرة رفع مالية بشأن:</h1>
     <h2>طلب انسحاب ${traineeNoun} واحتساب
     المستحقات المالية النهائية</h2>
     <div class="recipient-row">
-<span>        الأخ 
-${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
+<span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
 </p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortTrainingPeriod
       ? "لأن مدة التدريب أقل من شهر، فلا تُسجل رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات"
       : shortStudyWithdrawal
@@ -2462,13 +2474,16 @@ line-height:1.2; }
       const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
       const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
         isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
-      const actualStudyMonths = hasValidStudyDateRange ? calendarMonthDifference : 0;
+      const shortTrainingPeriod = hasValidStudyDateRange &&
+        isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
+      const trainingDurationDays = hasValidStudyDateRange ? getTrainingDurationDays(startDateObject, withdrawalDateObject) : null;
+      const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
       const studyYears = hasValidStudyDateRange ?
         Math.max(1, Math.ceil(actualStudyMonths / 12)) :
         Math.max(1, levelYear || 1);
       const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
       const firstBatch = isRegistrationFeeExemptBatch(batch);
-      const tuitionExempt = firstBatch || shortStudyWithdrawal;
+      const tuitionExempt = firstBatch || shortTrainingPeriod;
       const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]);
       const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
       const scheduledExamDue = parseAmount(row["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(row[header]), 0);
