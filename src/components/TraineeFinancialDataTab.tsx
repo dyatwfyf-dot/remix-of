@@ -886,9 +886,9 @@ export default function TraineeFinancialDataTab() {
     const nameKey = normalizeTraineeName(name);
     const academicStatus = normalizeAcademicStatus(trainee["الحالة الأكاديمية"]);
     const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
-    const isUnexcusedInterruption = ["منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => academicStatus.includes(status));
+    const isUnexcusedInterruption = ["مفصول", "مفصوله", "مفصولين", "مفصولون", "منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => academicStatus.includes(status));
     const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => academicStatus.includes(status));
-    const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
+    const isDismissed = ["فصل", "راسب", "راسبه"].includes(academicStatus);
     const statusLabel = value("الحالة الأكاديمية", "غير محددة");
     const traineeNameLabel = female ? "اسم الطبيبة المتدربة" : "اسم الطبيب المتدرب";
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
@@ -3306,11 +3306,11 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   </button>
                   <button
                     type="button"
-                    title={`طباعة ${["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : "مذكرة طلب الانسحاب"} والموقف المالي`}
+                    title={`طباعة ${["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : ["مفصول", "مفصوله", "مفصولين", "مفصولون", "منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طي قيد وجوبي" : ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طلب انسحاب" : "مذكرة الحالة الأكاديمية"} والموقف المالي`}
                     onClick={() => printWithdrawalMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> {["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : ["منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طي قيد وجوبي" : ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة فصل/إنهاء قيد" : ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طلب انسحاب" : "مذكرة الحالة الأكاديمية"}
+                    <FileText className="h-4 w-4" /> {["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة تخرج" : ["مفصول", "مفصوله", "مفصولين", "مفصولون", "منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طي قيد وجوبي" : ["فصل", "راسب", "راسبه"].includes(normalizeAcademicStatus(row["الحالة الأكاديمية"])) ? "مذكرة فصل/إنهاء قيد" : ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => normalizeAcademicStatus(row["الحالة الأكاديمية"]).includes(status)) ? "مذكرة طلب انسحاب" : "مذكرة الحالة الأكاديمية"}
                   </button>
                 </td>
               </tr>
