@@ -106,6 +106,7 @@ function mountNativeReportFrame(html: string): HTMLIFrameElement {
 
 function waitForElementLoad(
   element: HTMLLinkElement | HTMLImageElement,
+  timeoutMs = 10_000,
 ): Promise<void> {
   return new Promise((resolve) => {
     let finished = false;
@@ -118,7 +119,7 @@ function waitForElementLoad(
       element.removeEventListener("error", finish);
       resolve();
     };
-    timeoutId = window.setTimeout(finish, 1500);
+    timeoutId = window.setTimeout(finish, timeoutMs);
     element.addEventListener("load", finish, { once: true });
     element.addEventListener("error", finish, { once: true });
     // Recheck after registering listeners to avoid missing a fast resource event.
@@ -130,19 +131,40 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
   const doc = frame.contentDocument;
   if (!doc) throw new Error("تعذر قراءة محتوى التقرير");
 
+  const images = Array.from(doc.images);
+  images.forEach((image) => image.setAttribute("loading", "eager"));
+
   const resources: Promise<unknown>[] = [];
   if (doc.fonts?.ready) resources.push(doc.fonts.ready.catch(() => undefined));
   Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).forEach((link) => {
-    if (!link.sheet) resources.push(waitForElementLoad(link));
+    if (!link.sheet) resources.push(waitForElementLoad(link, 10_000));
   });
-  Array.from(doc.images).forEach((image) => {
-    if (!image.complete) resources.push(waitForElementLoad(image));
+  images.forEach((image) => {
+    const loadAndDecode = async () => {
+      if (!image.complete) await waitForElementLoad(image, 10_000);
+      if (typeof image.decode === "function") {
+        await Promise.race([
+          image.decode().catch(() => undefined),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 1_500)),
+        ]);
+      }
+    };
+    resources.push(loadAndDecode());
   });
+
+  // Scale preparation time to the report size: quick for short reports and
+  // long enough for fonts/images in large reports, without waiting indefinitely.
+  const rowCount = doc.querySelectorAll("table tbody tr").length;
+  const imageCount = images.length;
+  const resourceDeadlineMs = Math.min(
+    30_000,
+    Math.max(8_000, 5_000 + Math.min(rowCount, 3_000) * 4 + Math.min(imageCount, 80) * 100),
+  );
 
   // لا نعلق الطباعة بسبب مورد خارجي لا يستجيب.
   await Promise.race([
     Promise.all(resources),
-    new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
+    new Promise<void>((resolve) => window.setTimeout(resolve, resourceDeadlineMs)),
   ]);
   await new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
