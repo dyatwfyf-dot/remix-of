@@ -927,7 +927,7 @@ export default function TraineeFinancialDataTab() {
 <span>الرقم: ${escapeHtml(value(REGISTRY_HEADER))} | التخصص: ${escapeHtml(value(HEADERS[5]))}</span>
 </div>
 <div>
-<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(`${actualStudyDurationLabel}`)} </span></div></div></section><section class="memo-section">
+<b>المساق ونظام القبول</b><span>التخصص: ${escapeHtml(value(HEADERS[5]))} | النظام: موازي / خاص</span></div><div><b>تاريخ بدء الدراسة والانتظام</b><span>${escapeHtml(startDate)} (بداية المستوى: ${escapeHtml(academicLevel)})</span></div><div><b>${memoDateLabel}</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية بالفرع</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="memo-section">
 <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات (تُعبأ مبالغها بالريال اليمني)</h3><table class="memo-financial-table"><thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody></table><p class="memo-paid-note">إجمالي ما تم توريده وتثبيته من الأقساط والحوافظ والامتحانات: <b>${escapeHtml(paidStatement)}</b></p></section><section class="memo-section recommendation"><h3>رابعاً: التوصية والإجراءات المطلوبة</h3><p>${escapeHtml(recommendation)}</p></section><p class="memo-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
 <div class="memo-signatures">
 <div>
@@ -1232,7 +1232,7 @@ line-height:1.5; }
 ${traineeTitle} / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
 </p></header><p class="intro">تتقدم الإدارة المالية والحسابات بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم؛ بناءً على طلب ${traineeNoun} الحصول على إفادة رسمية بانسحابه من البرنامج التدريبي، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في طلب الانسحاب وإصدار إخلاء الطرف، ${shortStudyWithdrawal
       ? "مع تطبيق الإعفاء من الأقساط الدراسية ورسوم الامتحانات لعدم إكمال سنة دراسية"
-      : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(`${studyDurationLabel}${actualStudyMonths ? ` (${actualStudyMonths} شهراً)` : ""} — المستوى ${academicLevel}`)}</span></div></div></section><section class="section">
+      : "وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس"}.</p><section class="section"><h3>أولاً: البيانات التفصيلية لـ${traineeNoun} ومدة التدريب بالفرع</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${manualWithdrawalDate ? "تاريخ الانسحاب الفعلي المعتمد" : "تاريخ الانسحاب وفق آخر قسط مسدد"}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
       
   <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
   <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي المبلغ المتبقي المستحق بذمة المتدرب لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
@@ -2393,7 +2393,7 @@ line-height:1.2; }
         `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` :
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
-      const studyDuration = `${actualStudyDurationLabel}`;
+      const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
       return `<tr>
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
