@@ -544,6 +544,14 @@ export default function InstallmentsTab() {
     return status.includes("قيد") && hasTemporaryMarker && hasSuspensionMarker;
   };
 
+  // اقرأ الحالة الأكاديمية من العمود المخصص إن وجد، ولا تعتمد على الملاحظات وحدها.
+  const getInstallmentAcademicStatus = (row: any) => {
+    const statusEntry = Object.entries(row?.customData || {}).find(
+      ([key]) => normalizeNotesStatus(key).includes(normalizeNotesStatus("الحالة الأكاديمية")),
+    );
+    return statusEntry?.[1] ?? row?.academicStatus ?? row?.academic_status ?? row?.notes;
+  };
+
   type NotesStatusTone = "red" | "yellow" | "green" | "orange" | "blue" | "emerald" | "violet";
 
   const getNotesStatusTone = (value: unknown): NotesStatusTone | null => {
@@ -1376,10 +1384,13 @@ export default function InstallmentsTab() {
       const tbody = (rows || [])
         .map((r: any, i:
         number) => {
+          const academicStatusValue = getInstallmentAcademicStatus(r);
           const notesStatusPrintClass = year === 2026
-            ? getNotesStatusPrintClass(r.notes)
+            ? getNotesStatusPrintClass(academicStatusValue) || getNotesStatusPrintClass(r.notes)
             : "";
-          const notesTone = year === 2026 ? getNotesStatusTone(r.notes) : null;
+          const notesTone = year === 2026
+            ? getNotesStatusTone(academicStatusValue) || getNotesStatusTone(r.notes)
+            : null;
           const notesStatusPrintColors: Record<NotesStatusTone, string> = {
             red: "#fecaca",
             yellow: "#fef08a",
@@ -4247,7 +4258,8 @@ className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transit
                       const status = getStatusText(r.remaining);
                       const originalIndex = originalIndex2026.get(r) ?? -1;
                       const rowBgClass = getConditionalRowClass(r);
-                      const notesStatusTone = getNotesStatusTone(r.notes);
+                      const academicStatusValue = getInstallmentAcademicStatus(r);
+                      const notesStatusTone = getNotesStatusTone(academicStatusValue) || getNotesStatusTone(r.notes);
                       const suspensionRowClass = notesStatusTone === "violet" ? "[&>td]:!bg-violet-200" : "";
 
                       return (
