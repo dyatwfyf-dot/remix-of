@@ -1198,8 +1198,10 @@ export default function TraineeFinancialDataTab() {
       ].join("\n"),
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 6,
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
       defaultFontSize: "8",
+      fitToContent: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة المذكرة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
