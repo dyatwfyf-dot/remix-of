@@ -922,7 +922,9 @@ export default function TraineeFinancialDataTab() {
           <span><b>كتابتاً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
         </p>
   <p class="receipt-reason">
-  <b> وذلك مقابل سداد:</b> <strong>${escapeHtml(selectedFee.label)}</strong>
+  <b> وذلك مقابل سداد:</b>
+<h3>التوقيعات والاعتمادات الرسمية</h3>  
+  <strong>${escapeHtml(selectedFee.label)}</strong>
   </p>
 <div class="signatures">
           <div>
@@ -937,7 +939,6 @@ export default function TraineeFinancialDataTab() {
 <p>التوقيع:..........</p>
 </div>
           </div>
-        </div>
 <aside class="legal-note">
 <b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
 يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً
@@ -981,7 +982,7 @@ font-size:var(--print-cell-font-size,16px);
       .trainee-details b { color:#17324d; }
       .detail-separator,.amount-separator { color:#9a6b24; font-weight:900; }
       .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3.5mm; border:1px solid #8ea6ba; border-right:4px solid #17324d; background:#edf4f8; white-space:nowrap; 
-font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"cairo); 
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
 font-size:calc(var(--print-cell-font-size,16px) + 2px); line-height:1.5; 
 font-weight:850; }
       .receipt-amount-line b { font-size:var(--print-cell-font-size,14px); color:#17324d; font-weight:900; }
