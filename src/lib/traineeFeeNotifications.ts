@@ -32,7 +32,7 @@ const parseDate = (value: unknown): Date | null => {
 
 export const isInactiveTraineeStatus = (value: unknown) => {
   const status = normalize(value);
-  return /(منسحب|انسحب|مفصول|متخرج|خريج)/.test(status);
+  return /(انسحاب\s*اختياري|انقطاع\s*عن\s*التدريب|انقطاع|منسحب|منقطع|انسحب|مستقيل|مفصول|متخرج|خريج)/.test(status);
 };
 
 const feeCategory = (value: unknown): number => {
