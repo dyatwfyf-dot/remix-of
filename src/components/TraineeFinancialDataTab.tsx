@@ -1393,52 +1393,46 @@ export default function TraineeFinancialDataTab() {
       if (isPausedOrPostponed) return `توصي الإدارة بإثبات حالة ${statusLabel} الخاصة بـ${traineeLabel} وفق القرار المعتمد، وإحالة المتابعة إلى الشؤون الأكاديمية، مع استكمال المطابقة المالية وفق اللوائح. ${financialNotice}`;
       return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين لـ${traineeLabel}، ومتابعة استكمال متطلبات البرنامج التدريبي والالتزامات المالية وفق لوائح المجلس اليمني للاختصاصات الطبية. ${financialNotice}`;
     })();
-    const body = `<div class="clearance-sheet" dir="rtl">${reportLetterheadHtml()}<header class="clearance-title">
-    <h1>مذكرة رفع مالية وإدارية</h1>
-    <h2>بيان الموقف الأكاديمي والمالي لـ${traineeNoun} — ${escapeHtml(statusAction)}</h2>
-    <div class="recipient-row">
-<span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم،،</b></div><p class="greeting">تحية طيبة وبعد،،
-</p></header><p class="intro">بالإشارة إلى الطلب الخطي المقدم من ${traineeNoun} إلى سيادتكم بشأن الحصول على إفادة إخلاء الطرف المالي، والمحَال من سيادتكم إلى الإدارة المالية والحسابات بالفرع؛ نرفع لسيادتكم هذه المذكرة الرسمية بعد مراجعة الملف الأكاديمي والمالي، لتحديد التكييف اللائحي والحساب المالي للالتزامات المستحقة والمتبقية بذمة ${traineeLabel} لصالح الفرع، وبيان الرسوم المقررة والمبالغ المسددة فعلاً والإعفاءات وصافي المبلغ المتبقي، وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس، مع رفع التوصية المناسبة لاتخاذ القرار من قبلكم.</p><section class="section"><h3>أولاً: البيانات الشخصية والتدريبية لـ${traineeNoun}</h3><div class="details"><div><b>اسم ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"}:</b><span>${escapeHtml(name)}</span></div><div><b>الحالة الأكاديمية:</b><span>${escapeHtml(statusLabel)}</span></div><div><b>التخصص والمساق الطبي:</b><span>${escapeHtml(specialty)}</span></div><div><b>نظام التسجيل والقبول:</b><span>النظام الموازي (على النفقة الخاصة)</span></div><div><b>رقم الدفعة:</b><span>${escapeHtml(batch)}</span></div><div><b>المستوى الحالي:</b><span>${escapeHtml(academicLevel)}</span></div><div><b>تاريخ بدء الانتظام الفعلي بالتدريب:</b><span>${escapeHtml(startDate)}</span></div><div><b>${statusDateLabel}:</b><span>${escapeHtml(withdrawalDate)}</span></div><div><b>مدة التدريب الفعلية المقضية بالفرع:</b><span>${escapeHtml(actualStudyDurationLabel)}</span></div></div></section><section class="section">
-      
-  <h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3>
-  <table class="financial-table"><thead><tr><th>م</th><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr><td colspan="3">صافي الالتزامات المالية المتبقية على ${traineeLabel} لصالح الفرع</td><td>${money(remaining)} ريال</td></tr></tfoot></table><p class="financial-note">${escapeHtml(unpaidStatement)}</p></section><section class="section legal">
-  <h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3>
-  <p>${shortTrainingPeriod
-      ? "1. <b>الإعفاء بسبب قِصر مدة التدريب:</b> إذا كانت مدة التدريب الفعلية أقل من شهر كامل، فلا تُسجل أي رسوم دراسية سنوية."
-      : firstBatch
-        ? "1. <b>إعفاء الدفعة الأولى:</b> تُطبق قاعدة الإعفاء المعتمدة للدفعة الأولى من الرسوم الدراسية."
-        : "1. <b>الرسوم الدراسية السنوية:</b> إذا بلغت مدة التدريب الفعلية شهراً كاملاً أو أكثر، تُحتسب رسوم سنة دراسية كاملة بواقع 300,000 ريال عن كل سنة مستحقة وفق المدة، ويُوضح ذلك في البيان المالي (رسوم سنة دراسية كاملة)."}</p>
-      <p>2. <b>ضوابط السداد:</b> تم خصم جميع المبالغ المثبتة في جداول الأقساط لعامي 2025 و2026، كما تم فصل مدفوعات القيد والتسجيل والامتحانات عن الأقساط.</p>
-      </section><section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية والحسابات</h3><p>${recommendationText}</p></section>
-      <p class="closing">وتقبلوا سيادتكم خالص الشكر والتقدير ،،،</p>
-<footer class="signatures">
-<div>مدير الشؤون المالية 
-والحسابات بالفرع
-<br>
-صالح الشعبي
-<br>
-التوقيع:...............
-</div>
-<div>يعتمد/ الأستاذ الدكتور رئيس فرع المجلس
-<br>
- أ.د/كمال الحوثي
-<br>التوقيع والختم: ............................</div></footer></div>`;
-    const genderedBody = body
-      .replace("بانسحابه من البرنامج التدريبي", `${withdrawalPhrase} من البرنامج التدريبي`)
-      .replace("قضاها المتدرب مقيداً بالبرنامج", `${trainingPhrase} بالبرنامج`)
-      .replace("مطالبة المتدرب باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، وبناءً عليه يسقط حق المتدرب لائحياً", refundPhrase)
-      .replace("طالما لم يتقدم المتدرب لاختبار الجزء الأول (Part 1) أو الامتحان الترفيعي ولم يُسجل اسمه في كشوفات القاعات الامتحانية، فإنه يُعفى", examPhrase)
-      .replace("1. <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية قضاها المتدرب مقيداً بالبرنامج (24 شهراً)، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات.", tuitionRule)
-      .replace("بذمته وقدره", `${duePronoun} وقدره`)
-      .replaceAll("المتدرب/المتدربة", traineeLabel)
-      .replaceAll("المذكور/ة", female ? "المذكورة" : "المذكور")
-      .replaceAll("بياناته/بياناتها", female ? "بياناتها" : "بياناته")
-      .replaceAll("حالته/حالتها", female ? "حالتها" : "حالته")
-      .replaceAll("على المتدرب لصالح الفرع", `على ${traineeLabel} لصالح الفرع`)
-      .replaceAll("من بيانات المتدرب", `من بيانات ${traineeLabel}`)
-      .replaceAll("على المتدرب أي رسوم", `على ${traineeLabel} أي رسوم`)
-      .replaceAll("يلتزم المتدرب", female ? "تلتزم المتدربة" : "يلتزم المتدرب")
-      .replaceAll("المسجل للمتدرب", `المسجل لـ${traineeLabel}`);
+    const systemLabel = value("نظام التسجيل والقبول", "النظام الموازي (على النفقة الخاصة)");
+    const annualFinancialRows = Array.from({ length: studyYears }, (_, index) => ({
+      label: `القسط الدراسي السنوي - السنة ${["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"][index] || (index + 1)}` ,
+      note: firstBatch ? "إعفاء تام للدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة" : shortTrainingPeriod ? "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر" : `مستحق لائحياً عن قيد وتدريب السنة الدراسية رقم (${index + 1}) بالكامل بمبلغ 300,000 ريال` ,
+      amount: tuitionExempt ? 0 : 300000,
+    }));
+    const memoFinancialRows = [
+      ...annualFinancialRows,
+      { label: "رسوم القيد والتسجيل الأولية (مرة واحدة)", note: firstBatch ? "إعفاء الدفعة الأولى وفق الضابط المعتمد" : "رسوم القيد المعتمدة لائحياً بالفرع عند الالتحاق؛ ويخصم المسدد المثبت", amount: registrationDue },
+      { label: "رسوم الامتحانات", note: examDue > 0 ? "ثبتت نتيجة الامتحان وتاريخه الفعلي خلال مدة التدريب؛ وتحتسب الرسوم عن الامتحانات المنفذة فقط" : "لا تستحق رسوم امتحانية لعدم ثبوت نتيجة وتاريخ فعلي لإجراء امتحان خلال مدة التدريب", amount: examDue },
+      { label: "إجمالي الرسوم المستحقة", note: "إجمالي الرسوم والأقساط المقررة وفق مدة التدريب والضوابط المعتمدة", amount: totalDue },
+      { label: "إجمالي الرسوم المسددة بالفعل من " + traineeLabel, note: "إجمالي المبالغ الموردة لحساب الفرع بموجب السندات وجداول السداد المثبتة", amount: totalPaid },
+    ];
+    const memoRowsHtml = memoFinancialRows.map((item) => "<tr><td>" + escapeHtml(item.label) + "</td><td>" + escapeHtml(item.note) + "</td><td>" + money(item.amount) + "</td></tr>").join("");
+    const remainingText = remaining.toLocaleString("en-US") + " ريال يمني";
+    const academicStatusDescription = statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
+    const introText = "تتقدم الإدارة المالية بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم بناءً على طلب " + traineeLabel + " الحصول على إفادة رسمية بشأن " + statusAction + "، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في الطلب، وذلك وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.";
+    const recommendationMemoText = remaining > 0
+      ? "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الإخلاء المالي أو تسليم وثائق إخلاء الطرف لـ" + traineeNoun + " إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمة " + traineeLabel + " وقدره (" + remainingText + ") لحساب الفرع، وذلك قيداً للقوانين المعتمدة وحفاظاً على حقوق المجلس المالية."
+      : "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية باستكمال إجراءات إصدار إفادة الإخلاء المالي لـ" + traineeNoun + "، حيث تبين عدم وجود صافي مبالغ مالية متبقية بذمة " + traineeLabel + " بعد مطابقة الرسوم المقررة بالمبالغ المسددة فعلاً، وذلك وفقاً للضوابط والاعتمادات المعتمدة بالمجلس.";
+    const body = '<div class="clearance-sheet" dir="rtl">' + reportLetterheadHtml() +
+      '<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' + escapeHtml(statusAction) + ' ' + escapeHtml(traineeNoun) + ' واحتساب المستحقات النهائية</h2><div class="memo-date">التاريخ: ..... / ..... / ' + new Date().getFullYear() + 'م</div></header>' +
+      '<div class="recipient-row"><span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم</b></div><p class="greeting">تحية طيبة وبعد ،،،</p>' +
+      '<p class="intro">' + escapeHtml(introText) + '</p>' +
+      '<section class="section"><h3>أولاً: البيانات التفصيلية لـ' + escapeHtml(traineeNoun) + ' ومدة التدريب بالفرع</h3><table class="details-table"><tbody>' +
+      '<tr><th>اسم ' + (female ? "الطبيبة المتدربة" : "الطبيب المتدرب") + ':</th><td>' + escapeHtml(name) + '</td><th>التخصص والمساق الطبي:</th><td>' + escapeHtml(specialty) + '</td></tr>' +
+      '<tr><th>نظام التسجيل والقبول:</th><td>' + escapeHtml(systemLabel) + '</td><th>رقم الدفعة:</th><td>' + escapeHtml(batch) + '</td></tr>' +
+      '<tr><th>المستوى التدريبي:</th><td>' + escapeHtml(academicLevel) + '</td><th>الحالة الأكاديمية:</th><td>' + escapeHtml(academicStatusDescription) + '</td></tr>' +
+      '<tr><th>تاريخ بدء الانتظام الفعلي بالتدريب:</th><td>' + escapeHtml(startDate) + '</td><th>' + escapeHtml(statusDateLabel) + ':</th><td>' + escapeHtml(withdrawalDate) + '</td></tr>' +
+      '<tr><th>مدة التدريب الفعلية التي قضاها بالفرع:</th><td colspan="3">' + escapeHtml(actualStudyDurationLabel) + '</td></tr>' +
+      '</tbody></table></section>' +
+      '<section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>' + memoRowsHtml + '</tbody></table>' +
+      '<p class="balance-line">💰 صافي المبلغ المتبقي المستحق بذمة ' + escapeHtml(traineeLabel) + ' لصالح الفرع: (' + escapeHtml(remainingText) + ')</p></section>' +
+      '<section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3>' +
+      '<p>• <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية مستحقة قضاها ' + escapeHtml(traineeLabel) + ' مقيداً بالبرنامج، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات، مع مراعاة الإعفاءات والاستثناءات المعتمدة.</p>' +
+      '<p>• <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة ' + escapeHtml(traineeLabel) + ' باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>' +
+      '<p>• <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> لا تستحق رسوم الامتحانات إلا عند ثبوت التقدم الفعلي للاختبار، بوجود نتيجة مسجلة وتاريخ فعلي لإجرائه خلال مدة التدريب؛ ولا تُحتسب رسوم عن امتحان لم يختبره ' + escapeHtml(traineeLabel) + ' أو كانت نتيجته فارغة أو لم يثبت تاريخ إجرائه.</p></section>' +
+      '<section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية</h3><p>' + escapeHtml(recommendationMemoText) + '</p></section>' +
+      '<p class="closing">وتقبلوا خالص الشكر والتقدير ،،،</p><footer class="memo-signature"><div>مُرفع لسيادتكم من / مسؤول الإدارة المالية والحسابات بالفرع</div><div>التاريخ: ..... / ..... / ' + new Date().getFullYear() + 'م</div><div>التوقيع: .....................................................</div></footer></div>';
+    const genderedBody = body;
     const contentCss = `
       * { box-sizing:border-box; }
       .clearance-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.3px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
@@ -1466,23 +1460,21 @@ export default function TraineeFinancialDataTab() {
       .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
       .details b { color:#17324d; white-space:nowrap; font-size:8.6px; }
       .details span { font-weight:800; }
-      .financial-table { 
-width:100%;
-border-collapse:collapse; table-layout:fixed;
-font-size:13px; line-height:1.2; }
-      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; 
-      text-align:center;
-vertical-align:middle;
-white-space:nowrap; overflow-wrap:normal; word-break:keep-all;
-line-height:1.2; }
+      .details-table,.financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9px; line-height:1.25; }
+      .details-table th,.details-table td,.financial-table th,.financial-table td { border:1px solid #334155; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+      .details-table th { width:18%; background:#eef3f7; color:#17324d; font-weight:900; }
+      .details-table td { width:32%; font-weight:800; }
+      .financial-table th,.financial-table td { border:1px solid #334155; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
       .financial-table th { background:#17324d; color:#fff; font-weight:900; }
-      .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:6%; }
-      .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:32%; }
-      .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:45%; }
-      .financial-table th:nth-child(4),.financial-table td:nth-child(4) { width:17%; }
+      .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:30%; }
+      .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:50%; }
+      .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:20%; }
       .financial-table tbody tr:nth-child(even) { background:#f8fafc; }
       .financial-table .negative-amount { color:#b91c1c; font-weight:900; direction:ltr; }
-      .financial-table tfoot td { background:#d9f99d; color:#0f172a; font-size:9.2px; font-weight:900; }
+      .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:10px; font-weight:900; }
+      .memo-date { margin-top:1mm; font-size:9px; font-weight:800; }
+      .memo-signature { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm; margin-top:2mm; padding-top:2mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; }
+      .memo-signature div:first-child { width:100%; text-align:center; }
       .financial-note { margin:1.3mm 0 0; padding:1.2mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; font-size:8.8px; line-height:1.25; font-weight:900; text-align:justify; }
       .legal p { margin:1.1mm 0; text-align:justify; font-size:8.6px; line-height:1.3; font-weight:700; }
       .recommendation p { margin:1.2mm 0; padding:1.5mm 1.8mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:9px; line-height:1.3; font-weight:700; }
@@ -1493,7 +1485,7 @@ line-height:1.2; }
     `;
     const opened = openBrowserPrintPreview({
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
-      tableHtml: genderedBody,
+      tableHtml: body,
       contentCss,
       finalCss: `
         #paperContainer #tableContainer .clearance-sheet {
