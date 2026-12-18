@@ -923,10 +923,7 @@ export default function TraineeFinancialDataTab() {
         </p>
   <p class="receipt-reason">
           <b>وذلك مقابل سداد:</b> <strong>${escapeHtml(selectedFee.label)}</strong>
-        </p> <
-h3> التوقيعات والاعتمادات الرسمية </h3>
-  <strong>${escapeHtml(selectedFee.label)}</strong>
-  </p>
+        </p> 
 <div class="signatures">
           <div>
 <b>المستلم / أمين صندوق الفرع</b>
@@ -988,14 +985,16 @@ font-weight:850; }
       .receipt-amount-line b { font-size:var(--print-cell-font-size,14px); color:#17324d; font-weight:900; }
       .receipt-amount-line strong,.receipt-reason strong { color:#102a43; font-weight:950; }
       .receipt-reason {
-margin:3mm 0; padding:3mm 3.5mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
+margin:3mm 0; padding:3mm 3.5mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; 
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
 font-size:calc(var(--print-cell-font-size,18px) + 1px); line-height:1.5; font-weight:1000; }
       .receipt-reason b { 
-font-size:var(--print-cell-font-size,16px); color:#17324d; font-weight:900; 
-font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
+font-size:var(--print-cell-font-size,16px); color:#17324d; 
+font-weight:900; 
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); 
 
       }
-      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2.5mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.3; font-weight:900; }
+.temporary-receipt h3 { margin:5mm 0 2mm; padding:2.5mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.3; font-weight:900; }
       .signatures {
 display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
       .signatures > div { 
@@ -1009,7 +1008,7 @@ font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabi
 margin:2.5mm 0; 
 text-align:center; 
 font-size:var(--print-cell-font-size,13px); 
-font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo");
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif);
       }
 .legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:calc(var(--print-cell-font-size,13px) - 2px); line-height:1.5;
 font-weight:700; }
