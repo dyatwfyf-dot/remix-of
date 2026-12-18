@@ -1221,14 +1221,14 @@ export default function TraineeFinancialDataTab() {
     ];
     const interruptionRecommendations = [
       "[ ] الإجراء الأول: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
-      "[ ] الإجراء الثاني: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاقه به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
+      "[ ] الإجراء الثاني: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاق" + (female ? "ها" : "ه") + " به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
     ];
     const interruptionDateLabel = manualWithdrawalDate
       ? "تاريخ الانقطاع والترك المفاجئ"
       : "التاريخ المرجعي وفق آخر قسط مسدد";
     const interruptionIntro =
       "نرفع لسيادتكم هذه المذكرة الرسمية للإبلاغ والإحاطة بانقطاع " + traineeNoun +
-      " عن التدريب وانسحابه دون إشعار رسمي، حيث " + (female ? "تركت" : "ترك") +
+      " عن التدريب وانسحاب" + (female ? "ها" : "ه") + " دون إشعار رسمي، حيث " + (female ? "تركت" : "ترك") +
       " التدريب السريري بالمركز و" + (female ? "انقطعت" : "انقطع") +
       " عن الحضور دون تقديم طلب انسحاب خطي أو إشعار رسمي للإدارة الأكاديمية أو المالية بالفرع، مع بيان الالتزامات والمستحقات المالية وفق اللوائح والأحكام المعتمدة بالمجلس.";
     const interruptionDetails = [
@@ -1256,7 +1256,7 @@ export default function TraineeFinancialDataTab() {
         </div>
         <p class="interruption-intro">${escapeHtml(interruptionIntro)}</p>
         <section class="interruption-section">
-          <h2>أولاً: البيانات الشخصية والتدريبية للمتدرب (تُعبأ دفترياً)</h2>
+          <h2>أولاً: البيانات الشخصية والتدريبية لـ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} (تُعبأ دفترياً)</h2>
           <div class="interruption-details">
             ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
           </div>
@@ -2819,7 +2819,7 @@ export default function TraineeFinancialDataTab() {
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
       const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
-      const reportRowClass = isTemporarySuspensionStatus(normalizedStatus) ? "academic-status-suspended-year" : "";
+      const reportRowClass = getAcademicStatusRowClass(normalizedStatus).split(" ")[0] || "";
       return `<tr class="${reportRowClass}">
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
