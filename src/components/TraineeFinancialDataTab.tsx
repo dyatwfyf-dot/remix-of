@@ -933,22 +933,26 @@ export default function TraineeFinancialDataTab() {
       * { box-sizing:border-box; }
       .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:var(--print-cell-font-size,13px); font-weight:var(--print-data-font-weight,800); font-style:var(--print-table-font-style,normal); line-height:var(--print-cell-line-height,1.5); }
       .report-letterhead-block { margin-bottom:3mm!important; }
-      .temporary-receipt h1 { margin:1mm 0 1mm; padding:2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) * 1.3); font-weight:var(--print-header-font-weight,900); }
-      .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-size:14px; font-weight:900; }
-      .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-weight:900; }
-      .receipt-intro { margin:4mm 0 2mm; padding:2.5mm 3mm; border-right:3px solid #17324d; background:#f3f7fa; font-weight:var(--print-data-font-weight,800); }
-      .trainee-details { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:1.5mm; margin:2mm 0 3mm; padding:2.5mm 3mm; border:1px solid #8ea6ba; background:#f8fafc; white-space:nowrap; font-size:var(--print-cell-font-size,13px); }
+      .temporary-receipt h1 { margin:1mm 0 1mm; padding:2.5mm 2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 6px); line-height:1.2; font-weight:var(--print-header-font-weight,900); }
+      .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) - 2px); line-height:1.35; font-weight:var(--print-header-font-weight,900); }
+      .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-size:calc(var(--print-cell-font-size,13px) - 1px); line-height:1.4; font-weight:900; }
+      .receipt-intro { margin:4mm 0 2mm; padding:2.5mm 3mm; border-right:3px solid #17324d; background:#f3f7fa; font-size:var(--print-cell-font-size,13px); line-height:1.45; font-weight:var(--print-data-font-weight,800); }
+      .receipt-intro strong { color:#17324d; font-size:calc(var(--print-cell-font-size,13px) + 1px); font-weight:900; }
+      .trainee-details { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:1.5mm; margin:2mm 0 3mm; padding:2.5mm 3mm; border:1px solid #8ea6ba; background:#f8fafc; white-space:nowrap; font-size:calc(var(--print-cell-font-size,13px) - 1px); line-height:1.4; }
       .trainee-details > span { min-width:0; }
       .trainee-details b { color:#17324d; }
       .detail-separator,.amount-separator { color:#9a6b24; font-weight:900; }
-      .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3mm; border:1px solid #8ea6ba; border-right:3px solid #17324d; background:#edf4f8; white-space:nowrap; font-size:var(--print-cell-font-size,13px); font-weight:800; }
+      .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3mm; border:1px solid #8ea6ba; border-right:3px solid #17324d; background:#edf4f8; white-space:nowrap; font-size:var(--print-cell-font-size,13px); line-height:1.45; font-weight:800; }
+      .receipt-amount-line b { font-size:calc(var(--print-cell-font-size,13px) - 1px); color:#17324d; }
       .receipt-amount-line strong,.receipt-reason strong { color:#17324d; font-weight:900; }
-      .receipt-reason { margin:3mm 0; padding:2.5mm 3mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; }
-      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,16px); font-weight:var(--print-header-font-weight,900); }
+      .receipt-reason { margin:3mm 0; padding:2.5mm 3mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; font-size:var(--print-cell-font-size,13px); line-height:1.45; }
+      .receipt-reason b { font-size:calc(var(--print-cell-font-size,13px) - 1px); color:#17324d; }
+      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) - 1px); line-height:1.3; font-weight:var(--print-header-font-weight,900); }
       .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
-      .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; }
-      .signatures p { margin:2.5mm 0; text-align:right; }
-      .legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:var(--print-cell-font-size,10px); line-height:var(--print-cell-line-height,1.55); font-weight:700; }
+      .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; font-size:calc(var(--print-cell-font-size,13px) - 1px); line-height:1.45; }
+      .signatures > div > b { display:block; margin-bottom:2mm; color:#17324d; font-size:var(--print-cell-font-size,13px); font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-weight:900; }
+      .signatures p { margin:2.5mm 0; text-align:right; font-size:calc(var(--print-cell-font-size,13px) - 1px); }
+      .legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:calc(var(--print-cell-font-size,13px) - 2px); line-height:1.5; font-weight:700; }
       .legal-note b { color:#92400e; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
