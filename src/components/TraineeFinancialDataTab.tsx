@@ -1261,7 +1261,7 @@ export default function TraineeFinancialDataTab() {
             ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
           </div>
         </section>
-        <section class="interruption-section">
+        <section class="memo-section interruption-section">
           <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h3>
           <table class="memo-financial-table interruption-financial-table">
             <thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead>
