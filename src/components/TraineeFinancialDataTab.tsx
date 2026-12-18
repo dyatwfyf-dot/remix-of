@@ -906,14 +906,19 @@ export default function TraineeFinancialDataTab() {
           <div><b>رقم السند المؤقت:</b> ${escapeHtml(receiptNumber)}</div>
           <div><b>التاريخ:</b> ${escapeHtml(formattedDate)}</div>
         </div>
-        <p class="receipt-intro">استلمنا من الأخ / الأخت <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
+        <p class="receipt-intro">استلمنا من <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
         <div class="trainee-details">
-          <div><b>الدفعة التدريبية:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[3]]) || "................................")}</div>
-          <div><b>التخصص الطبي:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[5]]) || "................................")}</div>
-          <div><b>المستوى التدريبي المقيد به:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[4]]) || "................................")}</div>
+          <span><b>الدفعة:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[3]]) || "................................")}</span>
+          <span class="detail-separator">،</span>
+          <span><b>التخصص:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[5]]) || "................................")}</span>
+          <span class="detail-separator">،</span>
+          <span><b>المستوى التدريبي:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[4]]) || "................................")}</span>
         </div>
-        <p class="receipt-amount"><b>مبلغاً وقدره (رقماً):</b> <strong>( ${escapeHtml(amount.toLocaleString("en-US"))} ريال يمني )</strong></p>
-        <p class="receipt-words"><b>مبلغاً وقدر (كتابةً):</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</p>
+        <p class="receipt-amount-line">
+          <span><b>المبلغ رقماً:</b> <strong>( ${escapeHtml(amount.toLocaleString("en-US"))} ريال يمني )</strong></span>
+          <span class="amount-separator">،</span>
+          <span><b>وكتابةً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
+        </p>
         <p class="receipt-reason"><b>وذلك مقابل:</b> <strong>${escapeHtml(selectedFee.label)}</strong></p>
         <h3>التوقيعات والاعتمادات الرسمية</h3>
         <div class="signatures">
@@ -926,23 +931,24 @@ export default function TraineeFinancialDataTab() {
       </section>`;
     const contentCss = `
       * { box-sizing:border-box; }
-      .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:13px; line-height:1.5; }
+      .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:var(--print-cell-font-size,13px); font-weight:var(--print-data-font-weight,800); font-style:var(--print-table-font-style,normal); line-height:var(--print-cell-line-height,1.5); }
       .report-letterhead-block { margin-bottom:3mm!important; }
-      .temporary-receipt h1 { margin:1mm 0 1mm; padding:2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-size:21px; font-weight:900; }
+      .temporary-receipt h1 { margin:1mm 0 1mm; padding:2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) * 1.3); font-weight:var(--print-header-font-weight,900); }
       .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-size:14px; font-weight:900; }
       .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-weight:900; }
-      .receipt-intro { margin:5mm 0 3mm; padding:3mm; border-right:3px solid #17324d; background:#f3f7fa; font-weight:800; }
-      .trainee-details { display:grid; grid-template-columns:1fr 1fr; gap:2mm 4mm; margin:2mm 0 4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
-      .trainee-details > div { padding:1.5mm; border-bottom:1px dotted #aab9c7; }
-      .receipt-amount,.receipt-words,.receipt-reason { margin:3mm 0; padding:2.5mm 3mm; border:1px solid #c8d4de; background:#fbfdff; }
-      .receipt-amount strong,.receipt-words strong,.receipt-reason strong { color:#17324d; font-weight:900; }
-      .receipt-amount { background:#edf4f8; border-right:3px solid #17324d; }
-      .receipt-reason { border-right:3px solid #c39a4a; }
-      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-size:15px; font-weight:900; }
-      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+      .receipt-intro { margin:4mm 0 2mm; padding:2.5mm 3mm; border-right:3px solid #17324d; background:#f3f7fa; font-weight:var(--print-data-font-weight,800); }
+      .trainee-details { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:1.5mm; margin:2mm 0 3mm; padding:2.5mm 3mm; border:1px solid #8ea6ba; background:#f8fafc; white-space:nowrap; font-size:var(--print-cell-font-size,13px); }
+      .trainee-details > span { min-width:0; }
+      .trainee-details b { color:#17324d; }
+      .detail-separator,.amount-separator { color:#9a6b24; font-weight:900; }
+      .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3mm; border:1px solid #8ea6ba; border-right:3px solid #17324d; background:#edf4f8; white-space:nowrap; font-size:var(--print-cell-font-size,13px); font-weight:800; }
+      .receipt-amount-line strong,.receipt-reason strong { color:#17324d; font-weight:900; }
+      .receipt-reason { margin:3mm 0; padding:2.5mm 3mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; }
+      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,16px); font-weight:var(--print-header-font-weight,900); }
+      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
       .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; }
       .signatures p { margin:2.5mm 0; text-align:right; }
-      .legal-note { margin-top:4mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:10px; line-height:1.55; font-weight:700; }
+      .legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:var(--print-cell-font-size,10px); line-height:var(--print-cell-line-height,1.55); font-weight:700; }
       .legal-note b { color:#92400e; }
       @media print {
         @page { size:A4 portrait; margin:8mm; }
@@ -957,6 +963,7 @@ export default function TraineeFinancialDataTab() {
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
       defaultMarginMm: 8,
+      defaultFontSize: "13",
     });
     if (!opened) toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة في المتصفح.");
   };
