@@ -906,7 +906,7 @@ export default function TraineeFinancialDataTab() {
           <div><b>رقم السند المؤقت:</b> ${escapeHtml(receiptNumber)}</div>
           <div><b>التاريخ:</b> ${escapeHtml(formattedDate)}</div>
         </div>
-        <p class="receipt-intro">استلمنا من <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
+        <p class="receipt-intro">استلمنا من الاخ :- <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
         <div class="trainee-details">
           <span><b>الدفعة:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[3]]) || "................................")}</span>
           <span class="detail-separator">،</span>
@@ -915,40 +915,46 @@ export default function TraineeFinancialDataTab() {
           <span><b>المستوى التدريبي:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[4]]) || "................................")}</span>
         </div>
         <p class="receipt-amount-line">
-          <span><b>المبلغ رقماً:</b> <strong>( ${escapeHtml(amount.toLocaleString("en-US"))} ريال يمني )</strong></span>
+          <span>
+          
+  <b>مبلغ وقدرة(رقماً):</b> <strong>( ${escapeHtml(amount.toLocaleString("en-US"))} ريال يمني )</strong></span>
           <span class="amount-separator">،</span>
-          <span><b>وكتابةً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
+          <span><b>كتابتاً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
         </p>
         <p class="receipt-reason"><b>وذلك مقابل:</b> <strong>${escapeHtml(selectedFee.label)}</strong></p>
-        <h3>التوقيعات والاعتمادات الرسمية</h3>
         <div class="signatures">
-          <div><b>المستلم / أمين صندوق الفرع</b><p>الاسم: ...................................</p><p>التوقيع: .................................</p><p>التاريخ: ..... / ..... / ${escapeHtml(year)}م</p></div>
-          <div><b>الاعتماد / مدير الشؤون المالية</b><p>الاسم: ...................................</p><p>التوقيع: .................................</p><p>التاريخ: ..... / ..... / ${escapeHtml(year)}م</p></div>
+          <div><b>المستلم / أمين صندوق الفرع</b><p>توفيق الداعي ...................................</p><p>التوقيع: .................................</p> ${escapeHtml(year)}م</p></div>
+          <div><b>الاعتماد / مدير الشؤون المالية</b>
+          <p>صالح الشعبي  ...................................</p><p>التوقيع: .................. ${escapeHtml(year)}م</p></div>
         </div>
-        <aside class="legal-note"><b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
-          يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً تمهيداً لإدخالها آلياً عبر التطبيق الهاتفي وتوريدها لحساب المجلس بالبنك المركزي اليمني. ولا يُعد هذا السند سنداً رسمياً نهائياً ولا تُبرأ به ذمة المتدرب لائحياً إلا بعد التوريد للبنك المركزي اليمني واستبداله بسند التوريد الرسمي المعتمد الصادر عن الإدارة المالية بالفرع.
+
+<aside class="legal-note"><b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
+يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً
+تمهيدا
+لتوريدها لحساب المجلس بالبنك
+المركزي اليمني. ولا يُعد هذا السند سنداً رسمياً نهائياً ولا تُبرأ به ذمة المتدرب لائحياً إلا بعد التوريد للبنك المركزي اليمني واستبداله بسند التوريد الرسمي المعتمد الصادر عن الإدارة المالية بالفرع.
         </aside>
       </section>`;
     const contentCss = `
       * { box-sizing:border-box; }
-      .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); font-weight:var(--print-data-font-weight,800); font-style:var(--print-table-font-style,normal); line-height:var(--print-cell-line-height,1.5); }
+      .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size)); font-weight:var(--print-data-font-weight,1000); font-style:var(--print-table-font-style,normal); line-height:var(--print-cell-line-height,1.5); }
       .report-letterhead-block { margin-bottom:3mm!important; }
       /* العنوان الرئيسي: Cairo، أكبر وأثقل من جميع العناوين التابعة. */
       .temporary-receipt h1 { margin:1mm 0 1mm; padding:2.5mm 2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#102a43; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 8px); line-height:1.2; font-weight:950; }
       /* العناوين الفرعية: IBM Plex Sans Arabic بحجم أقل ووزن واضح. */
       .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.35; font-weight:850; }
-      .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-size:var(--print-cell-font-size,13px); line-height:1.45; font-weight:850; }
+      .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-size:var(--print-cell-font-size,15px); line-height:1.45; font-weight:850; }
       .receipt-intro { margin:4mm 0 2mm; padding:2.5mm 3mm; border-right:3px solid #17324d; background:#f3f7fa; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); line-height:1.45; font-weight:900; }
-      .receipt-intro strong { color:#17324d; font-size:calc(var(--print-cell-font-size,13px) + 2px); font-weight:950; }
+      .receipt-intro strong { color:#17324d; font-size:calc(var(--print-cell-font-size,14px) + 2px); font-weight:950; }
       .trainee-details { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:1.5mm; margin:2mm 0 3mm; padding:3mm 3.5mm; border:1px solid #8ea6ba; background:#f8fafc; white-space:nowrap; font-size:var(--print-cell-font-size,13px); line-height:1.5; font-weight:800; }
       .trainee-details > span { min-width:0; }
       .trainee-details b { color:#17324d; }
       .detail-separator,.amount-separator { color:#9a6b24; font-weight:900; }
-      .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3.5mm; border:1px solid #8ea6ba; border-right:4px solid #17324d; background:#edf4f8; white-space:nowrap; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 2px); line-height:1.5; font-weight:850; }
-      .receipt-amount-line b { font-size:var(--print-cell-font-size,13px); color:#17324d; font-weight:900; }
+      .receipt-amount-line { display:flex; flex-wrap:nowrap; align-items:center; justify-content:center; gap:2mm; margin:3mm 0; padding:3.5mm; border:1px solid #8ea6ba; border-right:4px solid #17324d; background:#edf4f8; white-space:nowrap; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,14px) + 2px); line-height:1.5; font-weight:850; }
+      .receipt-amount-line b { font-size:var(--print-cell-font-size,14px); color:#17324d; font-weight:900; }
       .receipt-amount-line strong,.receipt-reason strong { color:#102a43; font-weight:950; }
       .receipt-reason { margin:3mm 0; padding:3mm 3.5mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); line-height:1.5; font-weight:800; }
-      .receipt-reason b { font-size:var(--print-cell-font-size,13px); color:#17324d; font-weight:900; }
+      .receipt-reason b { font-size:var(--print-cell-font-size,14px); color:#17324d; font-weight:900; }
       .temporary-receipt h3 { margin:5mm 0 2mm; padding:2.5mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.3; font-weight:900; }
       .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
       .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; font-size:var(--print-cell-font-size,13px); line-height:1.5; font-weight:800; }
