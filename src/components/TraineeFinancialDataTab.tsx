@@ -1278,10 +1278,10 @@ export default function TraineeFinancialDataTab() {
           <ol>${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
         <p class="interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
-        <div class="interruption-signatures">
-          <div><b>مُرفِع المذكرة / الشؤون المالية</b><span>الاسم: ................................</span><span>التوقيع: ..............................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
-          <div><b>مراجعة / الشؤون الأكاديمية</b><span>الاسم: ................................</span><span>التوقيع: ..............................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
-          <div><b>اعتماد رئيس فرع المجلس</b><span>الاسم: ................................</span><span>التوقيع والختم: .......................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
+        <div class="memo-signatures">
+          <div><b>الشؤون المالية والحسابات</b><br>صالح الشعبي<br>التوقيع: .........................</div>
+          <div><b>الشؤون الأكاديمية</b><br>أ.د/عبدالرب المروني<br>التوقيع: .........................</div>
+          <div><b>يعتمد/رئيس فرع المجلس</b><br>أ.د/كمال الحوثي<br>التوقيع والختم: ......................</div>
         </div>
       </div>
     `;
@@ -1319,22 +1319,22 @@ export default function TraineeFinancialDataTab() {
       '.memo-signatures > div { min-height:25mm; text-align:center; padding:1.5mm; background:#f7fafc; }',
       '.memo-signatures b { color:#000; text-align:center; font-size:12.5px; }',
       '@media print { @page { size:A4 portrait; margin:6mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .memo-section,.memo-financial-table tr,.memo-signatures { break-inside:avoid; page-break-inside:avoid; } }',
-      '.abrupt-interruption-sheet { width:100%; border:1.3px solid #17324d; padding:1mm 1.4mm; color:#111827; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:6.5px; line-height:1.08; }',
+      '.abrupt-interruption-sheet { width:100%; min-height:0; height:auto; max-height:none; border:1.5px solid #17324d; padding:1.4mm 2.2mm; color:#111827; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:8px; line-height:1.12; page-break-inside:avoid; break-inside:avoid; }',
       '.abrupt-interruption-sheet .report-letterhead-block { margin-bottom:0.6mm!important; }',
-      '.interruption-title { margin:0 0 0.7mm; padding:0.8mm; border:1px solid #17324d; background:#f3f7fa; color:#17324d; text-align:center; font-size:9px; line-height:1.1; font-weight:900; }',
-      '.interruption-meta,.interruption-recipient { display:flex; justify-content:space-between; gap:1.5mm; padding:0.5mm 0.4mm 0; font-size:6.5px; line-height:1.08; font-weight:800; }',
+      '.interruption-title { margin:0 0 0.7mm; padding:0.9mm 1.2mm; border:1px solid #17324d; background:#f3f7fa; color:#17324d; text-align:center; font-size:11px; line-height:1.1; font-weight:900; }',
+      '.interruption-meta,.interruption-recipient { display:flex; justify-content:space-between; gap:1.5mm; padding:0.8mm 0.6mm 0; font-size:7.5px; line-height:1.1; font-weight:800; }',
       '.interruption-recipient { display:grid; grid-template-columns:1fr auto; padding-top:0.7mm; }',
-      '.interruption-recipient p { grid-column:1/-1; margin:0.3mm 0; text-align:center; font-weight:900; }',
-      '.interruption-intro { margin:0.5mm 0; padding:0.65mm 0.8mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:6.4px; line-height:1.08; }',
+      '.interruption-recipient p { grid-column:1/-1; margin:0.5mm 0 0; text-align:center; font-size:7.5px; font-weight:900; }',
+      '.interruption-intro { margin:0.8mm 0; padding:0.8mm 1.2mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:7.4px; line-height:1.12; font-weight:700; }',
       '.interruption-section { margin:0.55mm 0; break-inside:avoid; page-break-inside:avoid; }',
-      '.interruption-section h2 { margin:0; padding:0.5mm 0.7mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:6.8px; line-height:1.05; font-weight:900; }',
+      '.interruption-section h2 { margin:0; padding:0.6mm 0.9mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:7.8px; line-height:1.1; font-weight:900; }',
       '.interruption-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #9aaebe; border-top:0; }',
-      '.interruption-details > div { display:flex; gap:0.6mm; justify-content:space-between; min-height:4.4mm; padding:0.4mm 0.6mm; border-bottom:1px solid #d3dce4; font-size:6.3px; line-height:1.08; }',
+      '.interruption-details > div { display:flex; gap:0.6mm; justify-content:space-between; min-height:5.2mm; padding:0.5mm 0.8mm; border-bottom:1px solid #d3dce4; font-size:7.4px; line-height:1.1; }',
       '.interruption-details > div:nth-child(odd) { border-left:1px solid #d3dce4; }',
-      '.interruption-details b { color:#17324d; white-space:nowrap; }',
+      '.interruption-details b { color:#17324d; font-size:7px; white-space:nowrap; }',
       '.interruption-details span { text-align:left; font-weight:800; }',
-      '.interruption-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:6.2px; }',
-      '.interruption-financial-table th,.interruption-financial-table td { border:1px solid #334155; padding:0.38mm 0.45mm; vertical-align:middle; text-align:center; line-height:1.03; }',
+      '.interruption-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:7.5px; }',
+      '.interruption-financial-table th,.interruption-financial-table td { border:1px solid #334155; padding:0.45mm 0.55mm; vertical-align:middle; text-align:center; line-height:1.08; }',
       '.interruption-financial-table th { background:#17324d; color:#fff; font-weight:900; }',
       '.interruption-financial-table th:nth-child(1),.interruption-financial-table td:nth-child(1) { width:34%; }',
       '.interruption-financial-table th:nth-child(2),.interruption-financial-table td:nth-child(2) { width:48%; }',
@@ -1342,13 +1342,10 @@ export default function TraineeFinancialDataTab() {
       '.interruption-financial-table .interruption-amount { font-weight:900; }',
       '.interruption-financial-table .interruption-total-row td { background:#fce9d8; color:#78350f; font-weight:900; }',
       '.interruption-legal ol,.interruption-recommendation ol { margin:0; padding:0 4mm 0 0; }',
-      '.interruption-legal li,.interruption-recommendation li { margin:0.35mm 0; padding:0; font-size:6.1px; line-height:1.06; text-align:justify; }',
-      '.interruption-recommendation p { margin:0.3mm 0; font-size:6.2px; font-weight:800; }',
-      '.interruption-closing { margin:0.45mm 0; text-align:center; font-size:6.4px; font-weight:900; }',
-      '.interruption-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.2mm; padding-top:0.7mm; border-top:1px solid #8ea6ba; }',
-      '.interruption-signatures > div { display:flex; flex-direction:column; gap:0.7mm; padding:0.65mm; border:1px solid #cbd5e1; text-align:center; font-size:5.8px; line-height:1.05; }',
-      '.interruption-signatures b { color:#17324d; font-size:6.2px; font-weight:900; }',
-      '@media print { .abrupt-interruption-sheet,.abrupt-interruption-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .abrupt-interruption-sheet .interruption-section,.abrupt-interruption-sheet tr,.abrupt-interruption-sheet .interruption-signatures { break-inside:avoid; page-break-inside:avoid; } }',
+      '.interruption-legal li,.interruption-recommendation li { margin:0.35mm 0; padding:0; font-size:7.2px; line-height:1.1; text-align:justify; }',
+      '.interruption-recommendation p { margin:0.3mm 0; font-size:7.4px; line-height:1.1; font-weight:800; }',
+      '.interruption-closing { margin:0.6mm 0; text-align:center; font-size:7.2px; line-height:1.05; font-weight:900; }',
+      '@media print { .abrupt-interruption-sheet,.abrupt-interruption-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .abrupt-interruption-sheet,.abrupt-interruption-sheet .interruption-section,.abrupt-interruption-sheet tr,.abrupt-interruption-sheet .memo-signatures { break-inside:avoid; page-break-inside:avoid; } }',
     ].join("\n");
 
     const opened = openBrowserPrintPreview({
@@ -1368,10 +1365,18 @@ export default function TraineeFinancialDataTab() {
         '#paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; padding:var(--print-cell-padding,0.45mm 0.55mm) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-signatures b { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,8px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }',
         '@media print { #paperContainer #tableContainer .withdrawal-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; page-break-inside:avoid !important; break-inside:avoid !important; } }',
-        '#paperContainer #tableContainer .abrupt-interruption-sheet { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,7px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.02,var(--print-cell-line-height,1.08),1.3) !important; }',
-        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.interruption-title,.interruption-section h2,.interruption-details b,.interruption-financial-table th,.interruption-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
-        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,7px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; padding:var(--print-cell-padding,0.38mm 0.45mm) !important; }',
-        '@media print { #paperContainer #tableContainer .abrupt-interruption-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; break-inside:avoid !important; page-break-inside:avoid !important; } }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.3) !important; min-height:0 !important; height:auto !important; max-height:none !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.interruption-meta,.interruption-recipient,.interruption-recipient p,.interruption-intro,.interruption-details > div,.interruption-details span,.interruption-legal li,.interruption-recommendation li,.interruption-recommendation p,.interruption-closing,.memo-signatures) { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.3) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.interruption-title,.interruption-section h2,.interruption-details b,.interruption-financial-table th,.memo-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * .98) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-title { font-size:calc(var(--print-header-font-size,9px) * 1.35) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-details b { font-size:calc(var(--print-header-font-size,9px) * .88) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table { font-size:min(var(--print-cell-font-size,8px),7.5px) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table th { font-size:min(calc(var(--print-header-font-size,9px) * .92),7.5px) !important; padding:var(--print-header-padding,var(--print-cell-padding,0.45mm 0.55mm)) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:min(var(--print-cell-font-size,8px),7.5px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; padding:var(--print-cell-padding,0.45mm 0.55mm) !important; line-height:1.08 !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; padding-top:2mm !important; border-top:1px solid #8ea6ba !important; text-align:center !important; font-size:var(--print-cell-font-size,8px) !important; line-height:1.5 !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures > div { min-height:20mm !important; text-align:center !important; padding:1.5mm !important; background:#f7fafc !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures b { font-size:calc(var(--print-header-font-size,9px) * .98) !important; }',
+        '@media print { #paperContainer #tableContainer .abrupt-interruption-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; box-sizing:border-box !important; break-inside:avoid !important; page-break-inside:avoid !important; } #paperContainer #tableContainer .abrupt-interruption-sheet .interruption-section,#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table tr,#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures { break-inside:avoid !important; page-break-inside:avoid !important; } }',
       ].join("\n"),
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
