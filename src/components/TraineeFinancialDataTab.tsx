@@ -1409,7 +1409,7 @@ export default function TraineeFinancialDataTab() {
     const memoRowsHtml = memoFinancialRows.map((item) => "<tr><td>" + escapeHtml(item.label) + "</td><td>" + escapeHtml(item.note) + "</td><td>" + money(item.amount) + "</td></tr>").join("");
     const remainingText = remaining.toLocaleString("en-US") + " ريال يمني";
     const academicStatusDescription = statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
-    const introText = "تتقدم الإدارة المالية بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم بناءً على طلب " + traineeLabel + " الحصول على إفادة رسمية بشأن " + statusAction + "، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في الطلب، وذلك وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.";
+    const introText = "تتقدم الإدارة المالية بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم بناءً على طلب " + traineeLabel + " للحصول على إفادة رسمية بشأن " + statusAction + "، ولتحديد كافة المستحقات والالتزامات المالية الواجبة السداد قبل البت في الطلب، وذلك وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.";
     const recommendationMemoText = remaining > 0
       ? "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الإخلاء المالي أو تسليم وثائق إخلاء الطرف لـ" + traineeNoun + " إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمة " + traineeLabel + " وقدره (" + remainingText + ") لحساب الفرع، وذلك قيداً للقوانين المعتمدة وحفاظاً على حقوق المجلس المالية."
       : "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية باستكمال إجراءات إصدار إفادة الإخلاء المالي لـ" + traineeNoun + "، حيث تبين عدم وجود صافي مبالغ مالية متبقية بذمة " + traineeLabel + " بعد مطابقة الرسوم المقررة بالمبالغ المسددة فعلاً، وذلك وفقاً للضوابط والاعتمادات المعتمدة بالمجلس.";
@@ -1427,7 +1427,7 @@ export default function TraineeFinancialDataTab() {
       '<section class="section"><h3>ثانياً: التقييم والموقف المالي التفصيلي (النظام الموازي)</h3><table class="financial-table"><thead><tr><th>البيان وبنود التكاليف المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead><tbody>' + memoRowsHtml + '</tbody></table>' +
       '<p class="balance-line">💰 صافي المبلغ المتبقي المستحق بذمة ' + escapeHtml(traineeLabel) + ' لصالح الفرع: (' + escapeHtml(remainingText) + ')</p></section>' +
       '<section class="section legal"><h3>ثالثاً: الأحكام والقوانين المعتمدة المنظمة لهذه الحالة</h3>' +
-      '<p>• <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية مستحقة قضاها ' + escapeHtml(traineeLabel) + ' مقيداً بالبرنامج، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات، مع مراعاة الإعفاءات والاستثناءات المعتمدة.</p>' +
+      '<p>• <b>إلزامية سداد الأقساط عن فترات القيد (المادتان 2 و9 من الأحكام المالية):</b> تُحصل الأقساط الدراسية السنوية بصورة كاملة عن كل سنة تدريبية مستحقة قضاها ' + escapeHtml(traineeLabel) + (female ? " مقيدةً" : " مقيداً") + ' بالبرنامج، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات، مع مراعاة الإعفاءات والاستثناءات المعتمدة.</p>' +
       '<p>• <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة ' + escapeHtml(traineeLabel) + ' باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>' +
       '<p>• <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> لا تستحق رسوم الامتحانات إلا عند ثبوت التقدم الفعلي للاختبار، بوجود نتيجة مسجلة وتاريخ فعلي لإجرائه خلال مدة التدريب؛ ولا تُحتسب رسوم عن امتحان لم يختبره ' + escapeHtml(traineeLabel) + ' أو كانت نتيجته فارغة أو لم يثبت تاريخ إجرائه.</p></section>' +
       '<section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية</h3><p>' + escapeHtml(recommendationMemoText) + '</p></section>' +
@@ -1530,13 +1530,14 @@ export default function TraineeFinancialDataTab() {
         #paperContainer #tableContainer .clearance-sheet .signatures,
         #paperContainer #tableContainer .clearance-sheet .signatures > div { text-align:center !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(1),
-        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:6% !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:30% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(2),
-        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(2) { width:32% !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(2) { width:50% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(3),
-        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(3) { width:45% !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(4),
-        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(4) { width:17% !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(3) { width:20% !important; }
+        #paperContainer #tableContainer .clearance-sheet .details-table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
+        #paperContainer #tableContainer .clearance-sheet .details-table th,
+        #paperContainer #tableContainer .clearance-sheet .details-table td { white-space:normal !important; overflow-wrap:anywhere !important; }
         @media print { #paperContainer #tableContainer .clearance-sheet { min-height:calc(var(--print-page-content-height,285mm) - 5mm) !important; height:auto !important; max-height:none !important; overflow:visible !important; page-break-inside:avoid !important; break-inside:avoid !important; box-sizing:border-box !important; } }
       `,
       defaultOrientation: "portrait",
