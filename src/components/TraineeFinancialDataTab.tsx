@@ -131,6 +131,18 @@ const canonicalAcademicStatusLabel = (value: unknown) => {
   return raw;
 };
 
+const ACADEMIC_STATUS_OPTIONS = [
+  { value: "مستمر", label: "مستمر" },
+  { value: "انسحاب اختياري", label: "انسحاب اختياري" },
+  { value: "انقطاع عن التدريب/انسحاب", label: "انقطاع عن التدريب/انسحاب" },
+  { value: "مفصول", label: "مفصول" },
+  { value: "متخرج", label: "متخرج" },
+  { value: "موقوف", label: "موقوف" },
+  { value: "مؤجل", label: "مؤجل" },
+  { value: "إيقاف قيد مؤقت (سنة)", label: "إيقاف قيد مؤقت (سنة)" },
+] as const;
+
+
 const isTemporarySuspensionStatus = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   const hasTemporaryMarker = ["موقت", "مؤقت", "موقتا", "مؤقتا"].some((word) => status.includes(word));
@@ -141,8 +153,10 @@ const isTemporarySuspensionStatus = (value: unknown) => {
 const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
-  if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status))
+  if (isOptionalWithdrawalStatus(status))
     return "academic-status-withdrawn bg-red-200 [&>td]:!bg-red-200";
+  if (isTrainingInterruptionStatus(status))
+    return "academic-status-interruption bg-pink-200 [&>td]:!bg-pink-200";
   if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
     return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
@@ -155,7 +169,7 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "academic-status-postponed bg-sky-100 [&>td]:!bg-sky-100";
   if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
     return "academic-status-active bg-emerald-50 [&>td]:!bg-emerald-50";
-  return "";
+  return "academic-status-other bg-slate-100 [&>td]:!bg-slate-100";
 };
 
 const isExcludedFromExamSchedule = (value: unknown) => {
@@ -2259,14 +2273,15 @@ export default function TraineeFinancialDataTab() {
     const tableHead = `<tr>${metaHeaders}${feeGroupHeaders}${summaryGroupHeader}${customGroupHeader}</tr><tr>${feeSubHeaders}${summarySubHeaders}${customSubHeaders}</tr>`;
     const getPrintStatusClass = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status)) return "status-withdrawn";
+      if (isOptionalWithdrawalStatus(status)) return "status-withdrawn";
+      if (isTrainingInterruptionStatus(status)) return "status-interruption";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
       if (isTemporarySuspensionStatus(status)) return "status-suspended-year";
       if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status)) return "status-paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "status-postponed";
       if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "status-active";
-      return "";
+      return status ? "status-other" : "";
     };
     const tableBody = visibleRows.map(({ row, index }) =>
       `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${printColumns.map((header) => {
@@ -2577,6 +2592,10 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
       .trainee-data-print-table tbody tr.status-active > td,
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+      .trainee-data-print-table tbody tr.status-interruption > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-interruption > td { background:#fbcfe8 !important; }
+      .trainee-data-print-table tbody tr.status-other > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-other > td { background:#e2e8f0 !important; }
       @media print {
         @page { size:A3 landscape; margin:6mm; }
         .trainee-data-print-table th,
@@ -3138,16 +3157,11 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onChange={(event) => setDraft((current) => ({ ...current, [header]: event.target.value }))}
                     className="min-w-0 rounded-md border border-violet-300 bg-white px-2 py-2 text-sm font-semibold text-black outline-none focus:border-violet-600"
                   >
-                    {String(draft[header] ?? "").trim() && !["مستمر", "انسحاب اختياري", "انقطاع عن التدريب/انسحاب", "مفصول", "متخرج", "موقوف", "مؤجل", "إيقاف قيد مؤقت (سنة)"].includes(String(draft[header]).trim()) && <option value={String(draft[header])}>{String(draft[header])}</option>}
+                    {String(draft[header] ?? "").trim() && !ACADEMIC_STATUS_OPTIONS.some((option) => option.value === String(draft[header]).trim()) && <option value={String(draft[header])}>{String(draft[header])}</option>}
                     <option value="">غير محدد</option>
-                    <option value="مستمر">مستمر</option>
-                    <option value="انسحاب اختياري">انسحاب اختياري</option>
-                    <option value="انقطاع عن التدريب/انسحاب">انقطاع عن التدريب/انسحاب</option>
-                    <option value="مفصول">مفصول</option>
-                    <option value="متخرج">متخرج</option>
-                    <option value="موقوف">موقوف</option>
-                    <option value="مؤجل">مؤجل</option>
-                    <option value="إيقاف قيد مؤقت (سنة)">إيقاف قيد مؤقت (سنة)</option>
+                    {ACADEMIC_STATUS_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
                   </select>
                 ) : EXAM_RESULT_HEADER_SET.has(header) ? (
                   <select
@@ -3317,7 +3331,25 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     key={header}
                     className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[0] ? "trainee-serial-cell" : ""} ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
-                    {EXAM_RESULT_HEADER_SET.has(header) ? (
+                    {header === "الحالة الأكاديمية" ? (() => {
+                      const currentStatus = canonicalAcademicStatusLabel(row[header]);
+                      const isKnownStatus = ACADEMIC_STATUS_OPTIONS.some((option) => option.value === currentStatus);
+                      return (
+                        <select
+                          aria-label={`الحالة الأكاديمية للمتدرب ${normalize(row[HEADERS[2]])}`}
+                          title="اختر الحالة الأكاديمية لهذا المتدرب؛ يتغير لون الصف تلقائياً بحسب الحالة"
+                          value={currentStatus}
+                          onChange={(event) => updateExamField(index, header, event.target.value)}
+                          className="min-w-[142px] max-w-[190px] rounded-md border border-slate-400 bg-white/70 px-2 py-1 text-xs font-black text-slate-900 shadow-sm outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-300 sm:text-sm"
+                        >
+                          {currentStatus && !isKnownStatus && <option value={currentStatus}>{currentStatus}</option>}
+                          <option value="">غير محدد</option>
+                          {ACADEMIC_STATUS_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
+                      );
+                    })() : EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
                         aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
                         value={String(row[header] ?? "")}
