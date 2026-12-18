@@ -936,9 +936,8 @@ export default function TraineeFinancialDataTab() {
           
 <p>التوقيع:..........</p>
 </div>
-</p>
+          </div>
         </div>
-
 <aside class="legal-note">
 <b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
 يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً
