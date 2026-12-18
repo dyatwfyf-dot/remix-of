@@ -1220,8 +1220,8 @@ export default function TraineeFinancialDataTab() {
       "إخلاء الطرف وسنة الانتظار (المادتان 8 و12): لا تسلم وثيقة إخلاء الطرف قبل تسوية المتأخرات، وعند الالتحاق بفرع آخر تتم مخاطبة الجهة المركزية والفرع الجديد بشأن تجميد البطاقة والقيد حتى تسوية مستحقات الفرع، مع مراعاة أحكام التحويل والانتظار الواردة باللائحة.",
     ];
     const interruptionRecommendations = [
-      "[ ] الإجراء الأول: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
-      "[ ] الإجراء الثاني: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاق" + (female ? "ها" : "ه") + " به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
+      "الإجراء الإداري الأول – طي القيد الوجوبي: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
+      "الإجراء الإداري والمالي الثاني – المخاطبات وتجميد القيد: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاق" + (female ? "ها" : "ه") + " به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
     ];
     const interruptionDateLabel = manualWithdrawalDate
       ? "تاريخ الانقطاع والترك المفاجئ"
@@ -1274,8 +1274,8 @@ export default function TraineeFinancialDataTab() {
         </section>
         <section class="interruption-section interruption-recommendation">
           <h2>رابعاً: التوصيات والقرار المقترح للاعتماد</h2>
-          <p>بناءً على التقرير اللائحي والمالي أعلاه، نوصي بالتوجيه بما يلي (توضع علامة أمام التوجيه المعتمد):</p>
-          <ol>${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
+          <p>وبناءً على ما تقدم من وقائع وأسانيد لائحية وبيان مالي، نوصي بالتكرم بالتوجيه باتخاذ الإجراءات الإدارية والمالية الآتية، كلٌّ في نطاق اختصاصه، واستكمال ما يلزم بشأنها وفق اللوائح والأحكام المعتمدة بالمجلس:</p>
+          <ol class="interruption-actions">${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
         <p class="interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
         <div class="memo-signatures">
@@ -1342,7 +1342,9 @@ export default function TraineeFinancialDataTab() {
       '.interruption-financial-table .interruption-amount { font-weight:900; }',
       '.interruption-financial-table .interruption-total-row td { background:#fce9d8; color:#78350f; font-weight:900; }',
       '.interruption-legal ol,.interruption-recommendation ol { margin:0; padding:0 4mm 0 0; }',
-      '.interruption-legal li,.interruption-recommendation li { margin:0.35mm 0; padding:0; font-size:7.2px; line-height:1.1; text-align:justify; }',
+      '.interruption-legal li { margin:0.35mm 0; padding:0; font-size:7.2px; line-height:1.1; text-align:justify; }',
+      '.interruption-recommendation .interruption-actions { margin:0.7mm 0 0; padding:0 5mm 0 0; list-style-type:decimal; }',
+      '.interruption-recommendation .interruption-actions li { margin:0.7mm 0; padding:0.7mm 1.2mm; border-right:2px solid #17324d; background:#f5f8fb; font-size:7.4px; line-height:1.15; text-align:justify; break-inside:avoid; page-break-inside:avoid; }',
       '.interruption-recommendation p { margin:0.3mm 0; font-size:7.4px; line-height:1.1; font-weight:800; }',
       '.interruption-closing { margin:0.6mm 0; text-align:center; font-size:7.2px; line-height:1.05; font-weight:900; }',
       '@media print { .abrupt-interruption-sheet,.abrupt-interruption-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .abrupt-interruption-sheet,.abrupt-interruption-sheet .interruption-section,.abrupt-interruption-sheet tr,.abrupt-interruption-sheet .memo-signatures { break-inside:avoid; page-break-inside:avoid; } }',
