@@ -1242,42 +1242,42 @@ export default function TraineeFinancialDataTab() {
       ["مدة التدريب الفعلية السابقة بالفرع", actualStudyDurationLabel],
     ];
     const interruptionBody = `
-      <div class="abrupt-interruption-sheet" dir="rtl">
+      <div class="withdrawal-sheet abrupt-interruption-sheet" dir="rtl">
         ${reportLetterheadHtml()}
-        <h1 class="interruption-title">${escapeHtml(interruptionMemoTitle)}</h1>
-        <div class="interruption-meta">
+        <div class="memo-title interruption-title">${escapeHtml(interruptionMemoTitle)}</div>
+        <div class="memo-meta interruption-meta">
           <span>الرقم المرجعي: ص/م/م/...................../${new Date().getFullYear()}</span>
           <span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span>
         </div>
-        <div class="interruption-recipient">
+        <div class="memo-recipient interruption-recipient">
           <b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b>
           <strong>المحترم</strong>
-          <p>تحية طيبة وبعد ،،،</p>
+          <p class="memo-greeting">تحية طيبة وبعد ،،،</p>
         </div>
-        <p class="interruption-intro">${escapeHtml(interruptionIntro)}</p>
-        <section class="interruption-section">
-          <h2>أولاً: البيانات الشخصية والتدريبية لـ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} (تُعبأ دفترياً)</h2>
-          <div class="interruption-details">
+        <p class="memo-intro interruption-intro">${escapeHtml(interruptionIntro)}</p>
+        <section class="memo-section interruption-section">
+          <h3>أولاً: البيانات الشخصية والتدريبية لـ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} (تُعبأ دفترياً)</h3>
+          <div class="memo-details interruption-details">
             ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
           </div>
         </section>
-        <section class="interruption-section">
-          <h2>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h2>
-          <table class="interruption-financial-table">
+        <section class="memo-section interruption-section">
+          <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h3>
+          <table class="memo-financial-table interruption-financial-table">
             <thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead>
             <tbody>${interruptionFinancialRowsHtml}</tbody>
           </table>
         </section>
-        <section class="interruption-section interruption-legal">
-          <h2>ثالثاً: القواعد والأسانيد اللائحية المنظمة لحالة الانقطاع والانسحاب المفاجئ</h2>
+        <section class="memo-section memo-legal interruption-section interruption-legal">
+          <h3>ثالثاً: القواعد والأسانيد اللائحية المنظمة لحالة الانقطاع والانسحاب المفاجئ</h3>
           <ol>${interruptionLegalItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
-        <section class="interruption-section interruption-recommendation">
-          <h2>رابعاً: التوصيات والقرار المقترح للاعتماد</h2>
+        <section class="memo-section recommendation interruption-section interruption-recommendation">
+          <h3>رابعاً: التوصيات والقرار المقترح للاعتماد</h3>
           <p>وبناءً على ما تقدم من وقائع وأسانيد لائحية وبيان مالي، نوصي بالتكرم بالتوجيه باتخاذ الإجراءات الإدارية والمالية الآتية، كلٌّ في نطاق اختصاصه، واستكمال ما يلزم بشأنها وفق اللوائح والأحكام المعتمدة بالمجلس:</p>
           <ol class="interruption-actions">${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
-        <p class="interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
+        <p class="memo-closing interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
         <div class="memo-signatures">
           <div><b>الشؤون المالية والحسابات</b><br>صالح الشعبي<br>التوقيع: .........................</div>
           <div><b>الشؤون الأكاديمية</b><br>أ.د/عبدالرب المروني<br>التوقيع: .........................</div>
@@ -1347,6 +1347,29 @@ export default function TraineeFinancialDataTab() {
       '.interruption-recommendation .interruption-actions li { margin:0.7mm 0; padding:0.7mm 1.2mm; border-right:2px solid #17324d; background:#f5f8fb; font-size:7.4px; line-height:1.15; text-align:justify; break-inside:avoid; page-break-inside:avoid; }',
       '.interruption-recommendation p { margin:0.3mm 0; font-size:7.4px; line-height:1.1; font-weight:800; }',
       '.interruption-closing { margin:0.6mm 0; text-align:center; font-size:7.2px; line-height:1.05; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-title { margin:0 0 0.7mm; padding:0.9mm 1.2mm; border:1px solid #17324d; background:#f3f7fa; color:#17324d; text-align:center; font-size:11px; line-height:1.1; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-section { margin:0.7mm 0; break-inside:avoid; page-break-inside:avoid; }',
+      '.abrupt-interruption-sheet .memo-section h3 { margin:0; padding:0.6mm 0.9mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:7.8px; line-height:1.1; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }',
+      '.abrupt-interruption-sheet .memo-details div { display:flex; flex-direction:column; gap:0.25mm; min-height:6mm; padding:0.5mm 0.8mm; border-bottom:1px solid #c8d4de; font-size:7.4px; line-height:1.1; }',
+      '.abrupt-interruption-sheet .memo-details div:nth-child(odd) { border-left:1px solid #c8d4de; }',
+      '.abrupt-interruption-sheet .memo-details b { color:#17324d; font-size:7px; }',
+      '.abrupt-interruption-sheet .memo-details span { font-weight:800; text-align:right; }',
+      '.abrupt-interruption-sheet .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size,8px); }',
+      '.abrupt-interruption-sheet .memo-financial-table th,.abrupt-interruption-sheet .memo-financial-table td { border:1px solid #334155; padding:0.55mm 0.7mm; text-align:center; vertical-align:middle; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; line-height:1.16; font-size:var(--print-cell-font-size,8px) !important; }',
+      '.abrupt-interruption-sheet .memo-financial-table th { background:#17324d; color:#fff; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-financial-table th:nth-child(1),.abrupt-interruption-sheet .memo-financial-table td:nth-child(1) { width:34%; }',
+      '.abrupt-interruption-sheet .memo-financial-table th:nth-child(2),.abrupt-interruption-sheet .memo-financial-table td:nth-child(2) { width:48%; }',
+      '.abrupt-interruption-sheet .memo-financial-table th:nth-child(3),.abrupt-interruption-sheet .memo-financial-table td:nth-child(3) { width:18%; direction:ltr; }',
+      '.abrupt-interruption-sheet .memo-financial-table .interruption-total-row td { background:#fde7d7; color:#9a3412; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-legal ol { margin:0; padding:0 4mm 0 0; }',
+      '.abrupt-interruption-sheet .memo-legal li { margin:0.35mm 0; padding:0; font-size:7.2px; line-height:1.1; text-align:justify; }',
+      '.abrupt-interruption-sheet .recommendation > p { margin:0; padding:0.8mm 1mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:7.2px; line-height:1.08; font-weight:700; }',
+      '.abrupt-interruption-sheet .recommendation .interruption-actions li { margin:0.7mm 0; padding:0.7mm 1.2mm; border-right:2px solid #17324d; background:#f5f8fb; font-size:7.4px; line-height:1.15; text-align:justify; break-inside:avoid; page-break-inside:avoid; }',
+      '.abrupt-interruption-sheet .memo-closing { margin:0.6mm 0; text-align:center; font-size:7.2px; line-height:1.05; font-weight:900; }',
+      '.abrupt-interruption-sheet .memo-signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:2.5mm; padding-top:2mm; border-top:1px solid #8ea6ba; text-align:center; font-size:12.5px; line-height:1.5; }',
+      '.abrupt-interruption-sheet .memo-signatures > div { min-height:25mm; text-align:center; padding:1.5mm; background:#f7fafc; }',
+      '.abrupt-interruption-sheet .memo-signatures b { color:#000; text-align:center; font-size:12.5px; }',
       '@media print { .abrupt-interruption-sheet,.abrupt-interruption-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .abrupt-interruption-sheet,.abrupt-interruption-sheet .interruption-section,.abrupt-interruption-sheet tr,.abrupt-interruption-sheet .memo-signatures { break-inside:avoid; page-break-inside:avoid; } }',
     ].join("\n");
 
@@ -1382,6 +1405,16 @@ export default function TraineeFinancialDataTab() {
         '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures > div { min-height:20mm !important; text-align:center !important; padding:1.5mm !important; background:#f7fafc !important; }',
         '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures b { font-size:calc(var(--print-header-font-size,9px) * .98) !important; }',
         '@media print { #paperContainer #tableContainer .abrupt-interruption-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; box-sizing:border-box !important; break-inside:avoid !important; page-break-inside:avoid !important; } #paperContainer #tableContainer .abrupt-interruption-sheet .interruption-section,#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table tr,#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures { break-inside:avoid !important; page-break-inside:avoid !important; } }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-title { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,8px) * 1.18) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.memo-meta,.memo-recipient,.memo-greeting,.memo-intro,.memo-details div,.memo-details span,.memo-legal li,.recommendation p,.interruption-actions li,.memo-closing,.memo-signatures) { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.memo-section h3,.memo-details b,.memo-financial-table th,.memo-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-section h3 { font-size:calc(var(--print-header-font-size,8px) * .88) !important; line-height:1.15 !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-financial-table { width:100% !important; table-layout:fixed !important; font-size:var(--print-cell-font-size,8px) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-financial-table th { font-size:var(--print-cell-font-size,8px) !important; padding:var(--print-header-padding,var(--print-cell-padding,0.45mm 0.55mm)) !important; white-space:normal !important; overflow-wrap:anywhere !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; padding:var(--print-cell-padding,0.45mm 0.55mm) !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; padding-top:2mm !important; border-top:1px solid #8ea6ba !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures > div { min-height:25mm !important; padding:1.5mm !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .memo-signatures b { font-size:calc(var(--print-header-font-size,8px) * 1.05) !important; }',
       ].join("\n"),
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
