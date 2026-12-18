@@ -934,10 +934,9 @@ export default function TraineeFinancialDataTab() {
 <b>الاعتماد / مدير الشؤون المالية</b>
     <p>صالح الشعبي</p>
           
-<p>التوقيع:..........
-</p>
-</p>
+<p>التوقيع:..........</p>
 </div>
+</p>
         </div>
 
 <aside class="legal-note">
@@ -962,7 +961,7 @@ margin:4mm 0 2mm;
 padding:2.5mm 3mm; 
 border-right:3px solid #17324d; 
 background:#f3f7fa;
-font-family:var(--print-data-font-family,"cairo");
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo");
       font-size:calc(var(--print-cell-font-size,18px) + 1px); line-height:1.45; font-weight:1000; }
       .receipt-intro strong { color:#17324d; 
 font-size:calc(var(--print-cell-font-size,16px) + 2px); font-weight:950; 
