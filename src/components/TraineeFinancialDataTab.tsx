@@ -10,6 +10,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  Receipt,
   RotateCcw,
   Save,
   Search,
@@ -69,6 +70,58 @@ const normalize = (value: unknown) =>
   String(value ?? "")
   .trim()
   .replace(/\s+/g, " ");
+
+const arabicIntegerToWords = (input: number): string => {
+  const value = Math.floor(Math.abs(input));
+  if (!Number.isFinite(value) || value > 999_999_999_999) return String(value);
+  if (value === 0) return "صفر";
+  const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+  const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+  const tens = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+  const hundreds = ["", "مائة", "مائتان", "ثلاثمائة", "أربعمائة", "خمسمائة", "ستمائة", "سبعمائة", "ثمانمائة", "تسعمائة"];
+  const underThousand = (n: number) => {
+    const parts: string[] = [];
+    const h = Math.floor(n / 100);
+    const rest = n % 100;
+    if (h) parts.push(hundreds[h]);
+    if (rest >= 10 && rest <= 19) parts.push(teens[rest - 10]);
+    else if (rest >= 20) {
+      const unit = rest % 10;
+      if (unit) parts.push(ones[unit]);
+      parts.push(tens[Math.floor(rest / 10)]);
+    } else if (rest > 0) parts.push(ones[rest]);
+    return parts.join(" و");
+  };
+  const scales = [
+    { value: 1_000_000_000, one: "مليار", two: "ملياران", many: "مليارات", plural: "مليارًا" },
+    { value: 1_000_000, one: "مليون", two: "مليونان", many: "ملايين", plural: "مليونًا" },
+    { value: 1_000, one: "ألف", two: "ألفان", many: "آلاف", plural: "ألفًا" },
+    { value: 1, one: "", two: "", many: "", plural: "" },
+  ];
+  let remainder = value;
+  const parts: string[] = [];
+  for (const scale of scales) {
+    const group = Math.floor(remainder / scale.value);
+    remainder %= scale.value;
+    if (!group) continue;
+    if (scale.value === 1) {
+      parts.push(underThousand(group));
+    } else if (group === 1) {
+      parts.push(scale.one);
+    } else if (group === 2) {
+      parts.push(scale.two);
+    } else if (group <= 10) {
+      parts.push(`${underThousand(group)} ${scale.many}`);
+    } else {
+      parts.push(`${underThousand(group)} ${scale.plural}`);
+    }
+  }
+  return parts.join(" و");
+};
+
+const amountInArabicWords = (amount: number) =>
+  `${arabicIntegerToWords(amount)} ريال يمني`;
+
 const isLikelyFemaleTrainee = (value: unknown) => {
   const normalized = normalize(value)
     .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -540,6 +593,15 @@ export default function TraineeFinancialDataTab() {
   const [draft, setDraft] = useState < TraineeFinancialRecord > ({});
   const [sort, setSort] = useState < { key: string;desc: boolean } | null > (null);
   const [cardTrainee, setCardTrainee] = useState < TraineeFinancialRecord | null > (null);
+  const [receiptTrainee, setReceiptTrainee] = useState<TraineeFinancialRecord | null>(null);
+  const [receiptFeeOptions, setReceiptFeeOptions] = useState<Array<{ key: string; label: string; amount: number }>>([]);
+  const [receiptFeeKey, setReceiptFeeKey] = useState("");
+  const [receiptSerial, setReceiptSerial] = useState("");
+  const [receiptDate, setReceiptDate] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  });
+  const [receiptAmount, setReceiptAmount] = useState("");
   const [showExamScheduleReport, setShowExamScheduleReport] = useState(false);
   const [examScheduleYear, setExamScheduleYear] = useState(new Date().getFullYear());
   const [showAcademicStatusReport, setShowAcademicStatusReport] = useState(false);
@@ -796,6 +858,109 @@ export default function TraineeFinancialDataTab() {
       );
   }, [cardTrainee, hafiza, records]);
   
+  const openTemporaryReceipt = (trainee: TraineeFinancialRecord) => {
+    const candidates = [
+      { key: "registration", label: "رسوم القيد والتسجيل", amount: parseAmount(trainee["رسوم القيد والتسجيل"]) },
+      { key: "tuition", label: "الأقساط الدراسية المستحقة", amount: parseAmount(trainee["الأقساط الدراسية المستحقة"]) },
+      { key: "first-written", label: "رسوم الامتحان الكتابي الأول", amount: parseAmount(trainee["رسم الكتابي الأول"]) },
+      { key: "final-written", label: "رسوم الامتحان الكتابي النهائي", amount: parseAmount(trainee["رسم الكتابي النهائي"]) },
+      { key: "clinical", label: "رسوم الامتحان السريري الشفوي", amount: parseAmount(trainee["رسم السريري الشفوي"]) },
+    ].filter((item) => item.amount > 0);
+    if (!candidates.length) {
+      toast.error("لا توجد رسوم موجبة مسجلة لهذا المتدرب في جدول البيانات المالية.");
+      return;
+    }
+    const today = new Date();
+    setReceiptTrainee(trainee);
+    setReceiptFeeOptions(candidates);
+    setReceiptFeeKey(candidates[0].key);
+    setReceiptAmount(String(candidates[0].amount));
+    setReceiptSerial("");
+    setReceiptDate(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`);
+  };
+
+  const printTemporaryReceipt = () => {
+    if (!receiptTrainee) return;
+    const selectedFee = receiptFeeOptions.find((item) => item.key === receiptFeeKey);
+    const amount = parseAmount(receiptAmount);
+    if (!selectedFee || amount <= 0) {
+      toast.error("حدد نوع الرسم وأدخل مبلغاً صحيحاً أكبر من صفر.");
+      return;
+    }
+    const name = normalize(receiptTrainee[HEADERS[2]]) || "................................";
+    const genderValue = normalize(receiptTrainee["الجنس"] ?? receiptTrainee["النوع"] ?? receiptTrainee["نوع الجنس"] ?? receiptTrainee["Gender"])
+      .replace(/[إأآ]/g, "ا").toLocaleLowerCase("ar");
+    const female = ["انثى", "انثي", "female", "f"].includes(genderValue) || (!genderValue && isLikelyFemaleTrainee(name));
+    const dateParts = receiptDate.split("-");
+    const formattedDate = dateParts.length === 3 ? `${dateParts[2]} / ${dateParts[1]} / ${dateParts[0]}م` : "..... / ..... / ........م";
+    const year = dateParts[0] || String(new Date().getFullYear());
+    const receiptNumber = `ص / ص / ${year} / ${normalize(receiptSerial) || "................................"}`;
+    const amountText = amountInArabicWords(amount);
+    const traineeTitle = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
+    const body = `
+      <section class="temporary-receipt" dir="rtl">
+        ${reportLetterheadHtml()}
+        <h1>سنـد قـبـض مؤقـت</h1>
+        <h2>(مبالغ أمانات تحت التوريد للبنك المركزي)</h2>
+        <div class="receipt-meta">
+          <div><b>رقم السند المؤقت:</b> ${escapeHtml(receiptNumber)}</div>
+          <div><b>التاريخ:</b> ${escapeHtml(formattedDate)}</div>
+        </div>
+        <p class="receipt-intro">استلمنا من الأخ / الأخت <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
+        <div class="trainee-details">
+          <div><b>الدفعة التدريبية:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[3]]) || "................................")}</div>
+          <div><b>التخصص الطبي:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[5]]) || "................................")}</div>
+          <div><b>المستوى التدريبي المقيد به:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[4]]) || "................................")}</div>
+        </div>
+        <p class="receipt-amount"><b>مبلغاً وقدره (رقماً):</b> <strong>( ${escapeHtml(amount.toLocaleString("en-US"))} ريال يمني )</strong></p>
+        <p class="receipt-words"><b>مبلغاً وقدر (كتابةً):</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</p>
+        <p class="receipt-reason"><b>وذلك مقابل:</b> <strong>${escapeHtml(selectedFee.label)}</strong></p>
+        <h3>التوقيعات والاعتمادات الرسمية</h3>
+        <div class="signatures">
+          <div><b>المستلم / أمين صندوق الفرع</b><p>الاسم: ...................................</p><p>التوقيع: .................................</p><p>التاريخ: ..... / ..... / ${escapeHtml(year)}م</p></div>
+          <div><b>الاعتماد / مدير الشؤون المالية</b><p>الاسم: ...................................</p><p>التوقيع: .................................</p><p>التاريخ: ..... / ..... / ${escapeHtml(year)}م</p></div>
+        </div>
+        <aside class="legal-note"><b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
+          يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً تمهيداً لإدخالها آلياً عبر التطبيق الهاتفي وتوريدها لحساب المجلس بالبنك المركزي اليمني. ولا يُعد هذا السند سنداً رسمياً نهائياً ولا تُبرأ به ذمة المتدرب لائحياً إلا بعد التوريد للبنك المركزي اليمني واستبداله بسند التوريد الرسمي المعتمد الصادر عن الإدارة المالية بالفرع.
+        </aside>
+      </section>`;
+    const contentCss = `
+      * { box-sizing:border-box; }
+      .temporary-receipt { border:1.5px solid #17324d; padding:4mm 5mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:13px; line-height:1.5; }
+      .report-letterhead-block { margin-bottom:3mm!important; }
+      .temporary-receipt h1 { margin:1mm 0 1mm; padding:2mm; border-top:3px double #17324d; border-bottom:3px double #17324d; color:#17324d; text-align:center; font-size:21px; font-weight:900; }
+      .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-size:14px; font-weight:900; }
+      .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-weight:900; }
+      .receipt-intro { margin:5mm 0 3mm; padding:3mm; border-right:3px solid #17324d; background:#f3f7fa; font-weight:800; }
+      .trainee-details { display:grid; grid-template-columns:1fr 1fr; gap:2mm 4mm; margin:2mm 0 4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
+      .trainee-details > div { padding:1.5mm; border-bottom:1px dotted #aab9c7; }
+      .receipt-amount,.receipt-words,.receipt-reason { margin:3mm 0; padding:2.5mm 3mm; border:1px solid #c8d4de; background:#fbfdff; }
+      .receipt-amount strong,.receipt-words strong,.receipt-reason strong { color:#17324d; font-weight:900; }
+      .receipt-amount { background:#edf4f8; border-right:3px solid #17324d; }
+      .receipt-reason { border-right:3px solid #c39a4a; }
+      .temporary-receipt h3 { margin:5mm 0 2mm; padding:2mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-size:15px; font-weight:900; }
+      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+      .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; }
+      .signatures p { margin:2.5mm 0; text-align:right; }
+      .legal-note { margin-top:4mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:10px; line-height:1.55; font-weight:700; }
+      .legal-note b { color:#92400e; }
+      @media print {
+        @page { size:A4 portrait; margin:8mm; }
+        .temporary-receipt,.temporary-receipt * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+        .temporary-receipt { break-inside:avoid; page-break-inside:avoid; }
+      }
+    `;
+    const opened = openBrowserPrintPreview({
+      title: `سند قبض مؤقت - ${escapeHtml(name)}`,
+      tableHtml: body,
+      contentCss,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 8,
+    });
+    if (!opened) toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة في المتصفح.");
+  };
+
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
     const value = (key: string) => normalize(trainee[key]);
     const course = value("المساق") || value("مساق") || value("المساق الطبي");
@@ -3479,6 +3644,14 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   </button>
                   <button
                     type="button"
+                    title="إصدار سند قبض مؤقت للمتدرب"
+                    onClick={() => openTemporaryReceipt(row)}
+                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-sky-700 px-2 py-1.5 font-extrabold !text-white"
+                  >
+                    <Receipt className="h-4 w-4" /> سند قبض
+                  </button>
+                  <button
+                    type="button"
                     title="طباعة إقرار وتفويض بالخصم من المرتب"
                     onClick={() => printFinancialAuthorization(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#17324d] px-2 py-1.5 font-extrabold !text-white"
@@ -3531,6 +3704,53 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
           <p className="p-8 text-center font-bold text-slate-500">لا توجد صفوف مطابقة للبحث.</p>
         )}
       </div>
+      {receiptTrainee && (
+        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-slate-950/65 p-3" role="dialog" aria-modal="true" aria-label="إعداد سند قبض مؤقت">
+          <section className="max-h-[94dvh] w-full max-w-2xl overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-2xl">
+            <header className="flex items-center justify-between gap-3 bg-gradient-to-l from-[#17324d] to-[#315c78] px-4 py-3 text-white">
+              <div className="flex items-center gap-2"><Receipt className="h-6 w-6" /><div><h2 className="font-black">إعداد سند قبض مؤقت</h2><p className="text-xs font-bold text-white/80">{normalize(receiptTrainee[HEADERS[2]])}</p></div></div>
+              <button type="button" onClick={() => setReceiptTrainee(null)} aria-label="إغلاق" className="rounded-lg bg-white/15 p-2"><X className="h-5 w-5" /></button>
+            </header>
+            <div className="max-h-[calc(94dvh-68px)] space-y-4 overflow-y-auto p-4" dir="rtl">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-sm font-black text-slate-700">رقم السند / التسلسل
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="whitespace-nowrap rounded-lg bg-slate-100 px-2 py-3 text-xs font-black text-slate-700">ص / ص / {receiptDate.slice(0,4) || new Date().getFullYear()} /</span>
+                    <input value={receiptSerial} onChange={(event) => setReceiptSerial(event.target.value)} placeholder="رقم السند" className="min-w-0 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base font-bold text-slate-900" />
+                  </div>
+                </label>
+                <label className="block text-sm font-black text-slate-700">تاريخ السند
+                  <input type="date" value={receiptDate} onChange={(event) => setReceiptDate(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900" />
+                </label>
+                <label className="block text-sm font-black text-slate-700 sm:col-span-2">نوع الرسم المستلم
+                  <select value={receiptFeeKey} onChange={(event) => {
+                    const option = receiptFeeOptions.find((item) => item.key === event.target.value);
+                    setReceiptFeeKey(event.target.value);
+                    if (option) setReceiptAmount(String(option.amount));
+                  }} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900">
+                    {receiptFeeOptions.map((option) => <option key={option.key} value={option.key}>{option.label} — {option.amount.toLocaleString("en-US")} ريال</option>)}
+                  </select>
+                </label>
+                <label className="block text-sm font-black text-slate-700 sm:col-span-2">مبلغ السند (ريال يمني)
+                  <input type="number" min="1" step="1" value={receiptAmount} onChange={(event) => setReceiptAmount(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-black text-slate-900" />
+                  <span className="mt-1 block text-xs font-bold text-slate-500">القيمة الافتراضية هي كامل الرسم المحدد من جدول المتدرب، ويمكن تعديلها عند استلام جزء من المبلغ.</span>
+                </label>
+              </div>
+              <div className="rounded-xl border border-sky-100 bg-sky-50 p-3 text-sm font-bold text-sky-950">
+                <p>اسم المتدرب: {normalize(receiptTrainee[HEADERS[2]])}</p>
+                <p>الدفعة: {normalize(receiptTrainee[HEADERS[3]]) || "غير محدد"} — التخصص: {normalize(receiptTrainee[HEADERS[5]]) || "غير محدد"}</p>
+                <p>المستوى: {normalize(receiptTrainee[HEADERS[4]]) || "غير محدد"}</p>
+                <p className="mt-2 border-t border-sky-200 pt-2">المبلغ كتابةً: {receiptAmount && parseAmount(receiptAmount) > 0 ? amountInArabicWords(parseAmount(receiptAmount)) : "—"}</p>
+              </div>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-bold leading-6 text-amber-900">هذا سند قبض مؤقت للأمانات، ولا يُعد سند توريد نهائياً، ولا يثبت إبراء ذمة المتدرب إلا بعد التوريد للبنك المركزي واستبداله بسند التوريد الرسمي المعتمد.</p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setReceiptTrainee(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-extrabold text-slate-700">إلغاء</button>
+                <button type="button" onClick={printTemporaryReceipt} disabled={!receiptFeeKey || parseAmount(receiptAmount) <= 0} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"><Printer className="h-4 w-4" /> معاينة وطباعة السند</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
       {showExamScheduleReport && (
         <div className="fixed inset-0 z-[125] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="كشف مواعيد الامتحانات">
  <section className="w-full max-w-auto overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl">
