@@ -113,6 +113,36 @@ const normalizeAcademicStatus = (value: unknown) =>
   .replace(/\s+/g, " ")
   .toLocaleLowerCase("ar");
 
+const OPTIONAL_WITHDRAWAL_STATUSES = new Set([
+  "انسحاب اختياري", "منسحب", "منسحبه", "انسحاب", "انسحب", "انسحبت", "مستقيل", "مستقيله",
+]);
+const TRAINING_INTERRUPTION_STATUSES = new Set([
+  "انقطاع عن التدريب/انسحاب", "انقطاع عن التدريب / انسحاب", "انقطاع عن التدريب", "انقطاع",
+  "منقطع", "منقطعه", "طي قيد وجوبي",
+]);
+const isOptionalWithdrawalStatus = (value: unknown) =>
+  OPTIONAL_WITHDRAWAL_STATUSES.has(normalizeAcademicStatus(value));
+const isTrainingInterruptionStatus = (value: unknown) =>
+  TRAINING_INTERRUPTION_STATUSES.has(normalizeAcademicStatus(value));
+const canonicalAcademicStatusLabel = (value: unknown) => {
+  const raw = normalize(value);
+  if (isOptionalWithdrawalStatus(raw)) return "انسحاب اختياري";
+  if (isTrainingInterruptionStatus(raw)) return "انقطاع عن التدريب/انسحاب";
+  return raw;
+};
+
+const ACADEMIC_STATUS_OPTIONS = [
+  { value: "مستمر", label: "مستمر" },
+  { value: "انسحاب اختياري", label: "انسحاب اختياري" },
+  { value: "انقطاع عن التدريب/انسحاب", label: "انقطاع عن التدريب/انسحاب" },
+  { value: "مفصول", label: "مفصول" },
+  { value: "متخرج", label: "متخرج" },
+  { value: "موقوف", label: "موقوف" },
+  { value: "مؤجل", label: "مؤجل" },
+  { value: "إيقاف قيد مؤقت (سنة)", label: "إيقاف قيد مؤقت (سنة)" },
+] as const;
+
+
 const isTemporarySuspensionStatus = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   const hasTemporaryMarker = ["موقت", "مؤقت", "موقتا", "مؤقتا"].some((word) => status.includes(word));
@@ -123,8 +153,10 @@ const isTemporarySuspensionStatus = (value: unknown) => {
 const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
-  if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status))
+  if (isOptionalWithdrawalStatus(status))
     return "academic-status-withdrawn bg-red-200 [&>td]:!bg-red-200";
+  if (isTrainingInterruptionStatus(status))
+    return "academic-status-interruption bg-pink-200 [&>td]:!bg-pink-200";
   if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
     return "academic-status-dismissed bg-yellow-200 [&>td]:!bg-yellow-200";
   if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
@@ -137,7 +169,7 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "academic-status-postponed bg-sky-100 [&>td]:!bg-sky-100";
   if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
     return "academic-status-active bg-emerald-50 [&>td]:!bg-emerald-50";
-  return "";
+  return "academic-status-other bg-slate-100 [&>td]:!bg-slate-100";
 };
 
 const isExcludedFromExamSchedule = (value: unknown) => {
@@ -145,7 +177,7 @@ const isExcludedFromExamSchedule = (value: unknown) => {
   return [
     "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل",
     "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
-    "منسحب", "منسحبه", "منسحبين", "منسحبون", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
+    "انسحاب اختياري", "انقطاع عن التدريب/انسحاب", "منسحب", "منسحبه", "منسحبين", "منسحبون", "انسحاب", "انسحب", "انسحبت", "انقطاع عن التدريب", "انقطاع", "منقطع", "منقطعه", "مستقيل", "مستقيله",
     "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره", "ايقاف قيد موقت (سنه)",
   ].includes(status);
 };
@@ -174,7 +206,8 @@ const parseTrainingDate = (value: unknown): Date | null => {
     new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 };
 const ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES = new Set([
-  "منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
+  "انسحاب اختياري", "انقطاع عن التدريب/انسحاب", "انقطاع عن التدريب", "انقطاع",
+  "منسحب", "منسحبه", "انسحاب", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله",
   "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
   "موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره", "معتذرين", "معتذرون",
   "موقوف قيد مؤقت (سنه)", "ايقاف قيد موقت (سنه)", "ايقاف القيد", "ايقاف القيد المؤقت", "ايقاف قيد مؤقت", "وقف القيد",
@@ -866,7 +899,7 @@ export default function TraineeFinancialDataTab() {
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
   
-  const printWithdrawalMemo = (trainee: TraineeFinancialRecord) => {
+  const printWithdrawalMemo = (trainee: TraineeFinancialRecord, useInterruptionTemplate = false) => {
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
     const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
@@ -881,10 +914,10 @@ export default function TraineeFinancialDataTab() {
     const nameKey = normalizeTraineeName(name);
     const academicStatus = normalizeAcademicStatus(trainee["الحالة الأكاديمية"]);
     const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
-    const isUnexcusedInterruption = ["مفصول", "مفصوله", "مفصولين", "مفصولون", "منقطع", "منقطعه", "انقطاع", "طي قيد وجوبي"].some((status) => academicStatus.includes(status));
-    const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "مستقيل", "مستقيله"].some((status) => academicStatus.includes(status));
-    const isDismissed = ["فصل", "راسب", "راسبه"].includes(academicStatus);
-    const statusLabel = value("الحالة الأكاديمية", "غير محددة");
+    const isUnexcusedInterruption = isTrainingInterruptionStatus(academicStatus);
+    const isWithdrawn = isOptionalWithdrawalStatus(academicStatus);
+    const isDismissed = ["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(academicStatus);
+    const statusLabel = canonicalAcademicStatusLabel(value("الحالة الأكاديمية", "غير محددة"));
     const traineeNameLabel = female ? "اسم الطبيبة المتدربة" : "اسم الطبيب المتدرب";
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
     const memoDateLabel = manualWithdrawalDate
@@ -1084,7 +1117,7 @@ export default function TraineeFinancialDataTab() {
             ? "نرفع لسيادتكم هذه المذكرة الرسمية بشأن حالة انسحاب " + traineeNoun + " المثبتة في الملف الأكاديمي، لتحديد التكييف اللائحي والحساب المالي للالتزامات المستحقة والمتبقية بذمة " + traineeLabel + " لصالح الفرع، وبيان المبالغ المسددة فعلاً والتوصية بالإجراء الإداري والمالي المناسب وفقاً للوائح التدريب والأحكام المالية المعتمدة بالمجلس."
             : "ترفع الإدارة المالية والحسابات هذه المذكرة للإحاطة بالحالة الأكاديمية المسجلة (" + statusLabel + ") وبيان الموقف المالي والإجراء الإداري المطلوب وفق اللوائح.";
     const statusTrainingSummary = "وتوضح بيانات الملف أن الحالة الأكاديمية (" + statusLabel + ") قد ثبتت بتاريخ (" + withdrawalDate + ")، وأن المستوى التدريبي عند " + (isGraduate ? "التخرج" : "انتهاء التدريب") + " كان (" + academicLevel + ")، وأن مدة التدريب الفعلية بالفرع بلغت (" + actualStudyDurationLabel + ").";
-    const body = '<div class="withdrawal-sheet" dir="rtl" style="--memo-table-font-size:' + memoTableFontSize + 'px">' +
+    const regularBody = '<div class="withdrawal-sheet" dir="rtl" style="--memo-table-font-size:' + memoTableFontSize + 'px">' +
       reportLetterheadHtml() +
       '<div class="memo-title">' + memoTitle + escapeHtml(female ? "المتدربة" : "المتدرب") + '</div>' +
       '<div class="memo-meta"><span>الرقم المرجعي: ص/م/ت/...................../ 2026</span><span>التاريخ: ..... / ..... / 2026م</span></div>' +
@@ -1110,6 +1143,149 @@ export default function TraineeFinancialDataTab() {
       '<div>\n <b>يعتمد/رئيس فرع المجلس</b>\n <br>أ.د/كمال الحوثي\n <br>التوقيع والختم: ......................\n <br>\n </div>' +
       '</div></div>';
 
+
+
+    const examFeeDueForMemoNote = (rule: typeof examFeeRule, amount: number) =>
+      amount > 0
+        ? "احتسبت رسوم الامتحانات التي ثبت تنفيذها بنتيجة وتاريخ فعلي خلال مدة التدريب"
+        : rule.excluded.length > 0
+          ? "لا رسوم مستحقة؛ لم يثبت تنفيذ الامتحان بنتيجة وتاريخ فعلي خلال مدة التدريب"
+          : "لا توجد رسوم امتحانات مستحقة مثبتة خلال مدة التدريب";
+    const isAbruptInterruptionMemo = useInterruptionTemplate && isUnexcusedInterruption;
+    const interruptionMemoTitle = "مذكرة إبلاغ وتحديد موقف مالي بشأن انسحاب " +
+      (female ? "طبيبة متدربة" : "طبيب متدرب") +
+      " بشكل مفاجئ وانقطاع" + (female ? "ها" : "ه") + " دون إشعار رسمي";
+    const interruptionAnnualRows = tuitionDue > 0
+      ? Array.from({ length: Math.max(1, Math.round(tuitionDue / 300000)) }, (_, index) => {
+          const yearNames = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+          const yearName = yearNames[index] || String(index + 1);
+          return {
+            label: "الأقساط الدراسية السنوية (السنة " + yearName + ")",
+            note: "300,000 ريال عن سنة تدريبية مستحقة وفق مدة التدريب الفعلية",
+            amount: 300000,
+          };
+        })
+      : [{
+          label: "الأقساط الدراسية السنوية",
+          note: shortTrainingPeriod
+            ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً"
+            : firstBatch
+              ? "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
+              : "لا يوجد قسط سنوي مستحق وفق بيانات الحالة",
+          amount: 0,
+        }];
+    const interruptionFinancialRows = [
+      ...interruptionAnnualRows,
+      {
+        label: "رسوم القيد والتسجيل الأولية (مرة واحدة)",
+        note: firstBatch ? "إعفاء الدفعة الأولى من رسوم القيد والتسجيل" : "10,000 ريال عند بدء الدراسة؛ يخصم المسدد المثبت",
+        amount: registrationDue,
+      },
+      {
+        label: "رسوم الامتحانات المنفذة فعلياً",
+        note: examFeeDueForMemoNote(examFeeRule, examDue),
+        amount: examDue,
+      },
+      {
+        label: "إجمالي الالتزامات المستحقة لائحياً (أ)",
+        note: "مجموع الأقساط ورسوم القيد والامتحانات المستحقة وفق الضوابط",
+        amount: totalDue,
+        total: true,
+      },
+      {
+        label: "إجمالي المبالغ المسددة بالفعل (ب)",
+        note: "المبالغ الموردة والمثبتة بسندات القبض ومطابقتها على بنودها",
+        amount: totalPaid,
+        total: true,
+      },
+      {
+        label: "صافي المبلغ المتبقي بعد المطابقة",
+        note: "المتبقي المستحق بعد خصم المسدد من البند المقابل دون نقل الزيادة بين البنود",
+        amount: remaining,
+        total: true,
+      },
+    ];
+    const interruptionFinancialRowsHtml = interruptionFinancialRows.map((row) =>
+      '<tr class="' + (("total" in row && row.total) ? "interruption-total-row" : "") + '">' +
+      '<td>' + escapeHtml(row.label) + '</td>' +
+      '<td>' + escapeHtml(row.note) + '</td>' +
+      '<td class="interruption-amount">' + escapeHtml(money(row.amount)) + '</td>' +
+      '</tr>'
+    ).join("");
+    const interruptionLegalItems = [
+      "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يستوجب الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب وقف قيد/انسحاب رسمي، رفع الحالة للنظر في طي القيد الوجوبي.",
+      "استحقاق الأقساط الدراسية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة بحسب مدة التدريب الفعلية؛ ولا تسجل رسوم سنوية إذا كانت المدة أقل من 30 يوماً، وتظل الدفعة الأولى معفاة من الأقساط السنوية طوال مدة الدراسة.",
+      "استرداد الرسوم (المادة 7 من الأحكام المالية): يقتصر حق استرداد الرسوم على طلب الانسحاب المقدم خلال الثلاثين يوماً الأولى من تاريخ القبول، وفق الضوابط اللائحية.",
+      "رسوم الامتحانات: لا تحتسب رسوم أي امتحان غير منعقد؛ ولا يثبت الاستحقاق إلا بوجود نتيجة مسجلة وتاريخ فعلي للامتحان خلال مدة التدريب.",
+      "إخلاء الطرف وسنة الانتظار (المادتان 8 و12): لا تسلم وثيقة إخلاء الطرف قبل تسوية المتأخرات، وعند الالتحاق بفرع آخر تتم مخاطبة الجهة المركزية والفرع الجديد بشأن تجميد البطاقة والقيد حتى تسوية مستحقات الفرع، مع مراعاة أحكام التحويل والانتظار الواردة باللائحة.",
+    ];
+    const interruptionRecommendations = [
+      "[ ] الإجراء الأول: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
+      "[ ] الإجراء الثاني: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاق" + (female ? "ها" : "ه") + " به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
+    ];
+    const interruptionDateLabel = manualWithdrawalDate
+      ? "تاريخ الانقطاع والترك المفاجئ"
+      : "التاريخ المرجعي وفق آخر قسط مسدد";
+    const interruptionIntro =
+      "نرفع لسيادتكم هذه المذكرة الرسمية للإبلاغ والإحاطة بانقطاع " + traineeNoun +
+      " عن التدريب وانسحاب" + (female ? "ها" : "ه") + " دون إشعار رسمي، حيث " + (female ? "تركت" : "ترك") +
+      " التدريب السريري بالمركز و" + (female ? "انقطعت" : "انقطع") +
+      " عن الحضور دون تقديم طلب انسحاب خطي أو إشعار رسمي للإدارة الأكاديمية أو المالية بالفرع، مع بيان الالتزامات والمستحقات المالية وفق اللوائح والأحكام المعتمدة بالمجلس.";
+    const interruptionDetails = [
+      [traineeNameLabel, name],
+      ["الرقم التدريبي", value(REGISTRY_HEADER)],
+      ["المساق الطبي / التخصص", value(HEADERS[5])],
+      ["نظام القبول", value("نظام القبول", value("النظام", "غير محدد"))],
+      ["رقم الدفعة والمستوى التدريبي عند الانقطاع", batch + " — " + academicLevel],
+      ["تاريخ بدء الانتظام الفعلي بالتدريب", formatTrainingDate(startDate)],
+      [interruptionDateLabel, withdrawalDate],
+      ["مدة التدريب الفعلية السابقة بالفرع", actualStudyDurationLabel],
+    ];
+    const interruptionBody = `
+      <div class="abrupt-interruption-sheet" dir="rtl">
+        ${reportLetterheadHtml()}
+        <h1 class="interruption-title">${escapeHtml(interruptionMemoTitle)}</h1>
+        <div class="interruption-meta">
+          <span>الرقم المرجعي: ص/م/م/...................../${new Date().getFullYear()}</span>
+          <span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span>
+        </div>
+        <div class="interruption-recipient">
+          <b>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</b>
+          <strong>المحترم</strong>
+          <p>تحية طيبة وبعد ،،،</p>
+        </div>
+        <p class="interruption-intro">${escapeHtml(interruptionIntro)}</p>
+        <section class="interruption-section">
+          <h2>أولاً: البيانات الشخصية والتدريبية لـ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} (تُعبأ دفترياً)</h2>
+          <div class="interruption-details">
+            ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
+          </div>
+        </section>
+        <section class="interruption-section">
+          <h2>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h2>
+          <table class="interruption-financial-table">
+            <thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead>
+            <tbody>${interruptionFinancialRowsHtml}</tbody>
+          </table>
+        </section>
+        <section class="interruption-section interruption-legal">
+          <h2>ثالثاً: القواعد والأسانيد اللائحية المنظمة لحالة الانقطاع والانسحاب المفاجئ</h2>
+          <ol>${interruptionLegalItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
+        </section>
+        <section class="interruption-section interruption-recommendation">
+          <h2>رابعاً: التوصيات والقرار المقترح للاعتماد</h2>
+          <p>بناءً على التقرير اللائحي والمالي أعلاه، نوصي بالتوجيه بما يلي (توضع علامة أمام التوجيه المعتمد):</p>
+          <ol>${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
+        </section>
+        <p class="interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
+        <div class="interruption-signatures">
+          <div><b>مُرفِع المذكرة / الشؤون المالية</b><span>الاسم: ................................</span><span>التوقيع: ..............................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
+          <div><b>مراجعة / الشؤون الأكاديمية</b><span>الاسم: ................................</span><span>التوقيع: ..............................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
+          <div><b>اعتماد رئيس فرع المجلس</b><span>الاسم: ................................</span><span>التوقيع والختم: .......................</span><span>التاريخ: ..... / ..... / ${new Date().getFullYear()}م</span></div>
+        </div>
+      </div>
+    `;
+    const body = isAbruptInterruptionMemo ? interruptionBody : regularBody;
     const contentCss = [
       '* { box-sizing:border-box; }',
       '.withdrawal-sheet { width:100%; min-height:0; border:1.5px solid #17324d; padding:1.4mm 2.2mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:8px; line-height:1.12; page-break-inside:avoid; break-inside:avoid; }',
@@ -1143,10 +1319,40 @@ export default function TraineeFinancialDataTab() {
       '.memo-signatures > div { min-height:25mm; text-align:center; padding:1.5mm; background:#f7fafc; }',
       '.memo-signatures b { color:#000; text-align:center; font-size:12.5px; }',
       '@media print { @page { size:A4 portrait; margin:6mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .memo-section,.memo-financial-table tr,.memo-signatures { break-inside:avoid; page-break-inside:avoid; } }',
+      '.abrupt-interruption-sheet { width:100%; border:1.3px solid #17324d; padding:1mm 1.4mm; color:#111827; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:6.5px; line-height:1.08; }',
+      '.abrupt-interruption-sheet .report-letterhead-block { margin-bottom:0.6mm!important; }',
+      '.interruption-title { margin:0 0 0.7mm; padding:0.8mm; border:1px solid #17324d; background:#f3f7fa; color:#17324d; text-align:center; font-size:9px; line-height:1.1; font-weight:900; }',
+      '.interruption-meta,.interruption-recipient { display:flex; justify-content:space-between; gap:1.5mm; padding:0.5mm 0.4mm 0; font-size:6.5px; line-height:1.08; font-weight:800; }',
+      '.interruption-recipient { display:grid; grid-template-columns:1fr auto; padding-top:0.7mm; }',
+      '.interruption-recipient p { grid-column:1/-1; margin:0.3mm 0; text-align:center; font-weight:900; }',
+      '.interruption-intro { margin:0.5mm 0; padding:0.65mm 0.8mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:6.4px; line-height:1.08; }',
+      '.interruption-section { margin:0.55mm 0; break-inside:avoid; page-break-inside:avoid; }',
+      '.interruption-section h2 { margin:0; padding:0.5mm 0.7mm; border-top:1px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:6.8px; line-height:1.05; font-weight:900; }',
+      '.interruption-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #9aaebe; border-top:0; }',
+      '.interruption-details > div { display:flex; gap:0.6mm; justify-content:space-between; min-height:4.4mm; padding:0.4mm 0.6mm; border-bottom:1px solid #d3dce4; font-size:6.3px; line-height:1.08; }',
+      '.interruption-details > div:nth-child(odd) { border-left:1px solid #d3dce4; }',
+      '.interruption-details b { color:#17324d; white-space:nowrap; }',
+      '.interruption-details span { text-align:left; font-weight:800; }',
+      '.interruption-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:6.2px; }',
+      '.interruption-financial-table th,.interruption-financial-table td { border:1px solid #334155; padding:0.38mm 0.45mm; vertical-align:middle; text-align:center; line-height:1.03; }',
+      '.interruption-financial-table th { background:#17324d; color:#fff; font-weight:900; }',
+      '.interruption-financial-table th:nth-child(1),.interruption-financial-table td:nth-child(1) { width:34%; }',
+      '.interruption-financial-table th:nth-child(2),.interruption-financial-table td:nth-child(2) { width:48%; }',
+      '.interruption-financial-table th:nth-child(3),.interruption-financial-table td:nth-child(3) { width:18%; direction:ltr; white-space:nowrap; }',
+      '.interruption-financial-table .interruption-amount { font-weight:900; }',
+      '.interruption-financial-table .interruption-total-row td { background:#fce9d8; color:#78350f; font-weight:900; }',
+      '.interruption-legal ol,.interruption-recommendation ol { margin:0; padding:0 4mm 0 0; }',
+      '.interruption-legal li,.interruption-recommendation li { margin:0.35mm 0; padding:0; font-size:6.1px; line-height:1.06; text-align:justify; }',
+      '.interruption-recommendation p { margin:0.3mm 0; font-size:6.2px; font-weight:800; }',
+      '.interruption-closing { margin:0.45mm 0; text-align:center; font-size:6.4px; font-weight:900; }',
+      '.interruption-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.2mm; padding-top:0.7mm; border-top:1px solid #8ea6ba; }',
+      '.interruption-signatures > div { display:flex; flex-direction:column; gap:0.7mm; padding:0.65mm; border:1px solid #cbd5e1; text-align:center; font-size:5.8px; line-height:1.05; }',
+      '.interruption-signatures b { color:#17324d; font-size:6.2px; font-weight:900; }',
+      '@media print { .abrupt-interruption-sheet,.abrupt-interruption-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .abrupt-interruption-sheet .interruption-section,.abrupt-interruption-sheet tr,.abrupt-interruption-sheet .interruption-signatures { break-inside:avoid; page-break-inside:avoid; } }',
     ].join("\n");
 
     const opened = openBrowserPrintPreview({
-      title: memoTitle + " — " + escapeHtml(name),
+      title: isAbruptInterruptionMemo ? interruptionMemoTitle + " — " + escapeHtml(name) : memoTitle + " — " + escapeHtml(name),
       tableHtml: body,
       contentCss,
       finalCss: [
@@ -1162,6 +1368,10 @@ export default function TraineeFinancialDataTab() {
         '#paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,8px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.05,var(--print-cell-line-height,1.12),1.4) !important; padding:var(--print-cell-padding,0.45mm 0.55mm) !important; }',
         '#paperContainer #tableContainer .withdrawal-sheet .memo-signatures b { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,8px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }',
         '@media print { #paperContainer #tableContainer .withdrawal-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; page-break-inside:avoid !important; break-inside:avoid !important; } }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,7px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; line-height:clamp(1.02,var(--print-cell-line-height,1.08),1.3) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet :is(.interruption-title,.interruption-section h2,.interruption-details b,.interruption-financial-table th,.interruption-signatures b) { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }',
+        '#paperContainer #tableContainer .abrupt-interruption-sheet .interruption-financial-table td { font-family:var(--print-data-font-family,"IBM Plex Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,7px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; padding:var(--print-cell-padding,0.38mm 0.45mm) !important; }',
+        '@media print { #paperContainer #tableContainer .abrupt-interruption-sheet { min-height:0 !important; height:auto !important; max-height:none !important; overflow:visible !important; break-inside:avoid !important; page-break-inside:avoid !important; } }',
       ].join("\n"),
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
@@ -1195,8 +1405,7 @@ export default function TraineeFinancialDataTab() {
     const batchKey = normalizeBatchKey(batch) || "__missing__";
     const nameKey = normalizeTraineeName(name);
     const academicStatus = normalizeAcademicStatus(trainee["الحالة الأكاديمية"]);
-    const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]
-      .includes(academicStatus);
+    const isWithdrawn = isOptionalWithdrawalStatus(academicStatus);
     const installmentYears = [
     {
       year: 2025,
@@ -1566,6 +1775,14 @@ export default function TraineeFinancialDataTab() {
     if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
   
+  const printAcademicFinancialMemo = (trainee: TraineeFinancialRecord) => {
+    if (isTrainingInterruptionStatus(trainee["الحالة الأكاديمية"])) {
+      printWithdrawalMemo(trainee, true);
+      return;
+    }
+    printClearanceStatement(trainee);
+  };
+
   const printTraineeAccountCard = () => {
     if (!cardTrainee) return;
     const value = (key: string, fallback = "—") =>
@@ -1751,6 +1968,7 @@ export default function TraineeFinancialDataTab() {
   );
   
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
+    if (header === "الحالة الأكاديمية") return canonicalAcademicStatusLabel(row[header]);
     if (header === WITHDRAWAL_DATE_HEADER) return formatTrainingDate(row[header]);
     const retakeColumn = EXAM_RESULT_COLUMNS.find((column) => column.retake === header);
     if (retakeColumn) return getRetakeDate(row, retakeColumn);
@@ -1930,7 +2148,11 @@ export default function TraineeFinancialDataTab() {
   
   const startEdit = (index: number) => {
     setEditingIndex(index);
-    setDraft({ ...(records[index] || {}) });
+    const row = { ...(records[index] || {}) };
+    if (row["الحالة الأكاديمية"] !== undefined) {
+      row["الحالة الأكاديمية"] = canonicalAcademicStatusLabel(row["الحالة الأكاديمية"]);
+    }
+    setDraft(row);
   };
   const saveEdit = () => {
     if (editingIndex === null) return;
@@ -2051,14 +2273,15 @@ export default function TraineeFinancialDataTab() {
     const tableHead = `<tr>${metaHeaders}${feeGroupHeaders}${summaryGroupHeader}${customGroupHeader}</tr><tr>${feeSubHeaders}${summarySubHeaders}${customSubHeaders}</tr>`;
     const getPrintStatusClass = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "status-withdrawn";
+      if (isOptionalWithdrawalStatus(status)) return "status-withdrawn";
+      if (isTrainingInterruptionStatus(status)) return "status-interruption";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
       if (isTemporarySuspensionStatus(status)) return "status-suspended-year";
       if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status)) return "status-paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "status-postponed";
       if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "status-active";
-      return "";
+      return status ? "status-other" : "";
     };
     const tableBody = visibleRows.map(({ row, index }) =>
       `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${printColumns.map((header) => {
@@ -2369,6 +2592,10 @@ export default function TraineeFinancialDataTab() {
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
       .trainee-data-print-table tbody tr.status-active > td,
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+      .trainee-data-print-table tbody tr.status-interruption > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-interruption > td { background:#fbcfe8 !important; }
+      .trainee-data-print-table tbody tr.status-other > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-other > td { background:#e2e8f0 !important; }
       @media print {
         @page { size:A3 landscape; margin:6mm; }
         .trainee-data-print-table th,
@@ -2377,7 +2604,7 @@ export default function TraineeFinancialDataTab() {
           -webkit-print-color-adjust:exact !important;
           print-color-adjust:exact !important;
         }
-        .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
+        .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-interruption):not(.status-other):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
           background:#fff !important;
         }
       }
@@ -2489,7 +2716,8 @@ export default function TraineeFinancialDataTab() {
   const printAcademicStatusReport = () => {
     const statusLabels: Record < string, string > = {
       all: "جميع الحالات الأكاديمية",
-      withdrawn: "منسحب",
+      withdrawn: "انسحاب اختياري",
+      interruption: "انقطاع عن التدريب/انسحاب",
       dismissed: "مفصول",
       graduate: "متخرج",
       active: "مستمر",
@@ -2500,7 +2728,8 @@ export default function TraineeFinancialDataTab() {
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "withdrawn";
+      if (isOptionalWithdrawalStatus(status)) return "withdrawn";
+      if (isTrainingInterruptionStatus(status)) return "interruption";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status)) return "dismissed";
       if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(status)) return "graduate";
       if (isTemporarySuspensionStatus(status)) return "suspendedYear";
@@ -2517,9 +2746,10 @@ export default function TraineeFinancialDataTab() {
       return;
     }
     const bodyRows = rows.map((row, index) => {
-      const academicStatus = normalize(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) || "غير محدد";
+      const rawAcademicStatus = row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
+      const academicStatus = canonicalAcademicStatusLabel(rawAcademicStatus) || "غير محدد";
       const normalizedStatus = normalizeAcademicStatus(academicStatus);
-      const isWithdrawn = ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(normalizedStatus);
+      const isWithdrawn = isOptionalWithdrawalStatus(normalizedStatus) || isTrainingInterruptionStatus(normalizedStatus);
       const batch = normalize(row[HEADERS[3]]);
       const batchKey = normalizeBatchKey(batch) || "__missing__";
       const traineeNameKey = normalizeTraineeName(row[HEADERS[2]]);
@@ -2589,7 +2819,7 @@ export default function TraineeFinancialDataTab() {
         "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
       const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
-      const reportRowClass = isTemporarySuspensionStatus(normalizedStatus) ? "academic-status-suspended-year" : "";
+      const reportRowClass = getAcademicStatusRowClass(normalizedStatus).split(" ")[0] || "";
       return `<tr class="${reportRowClass}">
         <td class="serial">${index + 1}</td>
         <td class="name">${escapeHtml(normalize(row[HEADERS[2]]) || "—")}</td>
@@ -2858,13 +3088,14 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
           <div className="trainee-batch-summary-grid grid grid-cols-3 gap-2">
             {batchOptions.map(([key, label], batchIndex) => {
               const batchRecords = (records || []).filter((record) => normalizeBatchKey(record[HEADERS[3]]) === key);
-              const counts = { withdrawn: 0, graduates: 0, dismissed: 0, active: 0 };
+              const counts = { optionalWithdrawals: 0, interruptions: 0, graduates: 0, dismissed: 0, active: 0 };
               batchRecords.forEach((record) => {
-                const status = normalizeAcademicStatus(record["الحالة الأكاديمية"]);
-                if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) counts.withdrawn += 1;
-                else if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) counts.graduates += 1;
-                else if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) counts.dismissed += 1;
-                else if (!status || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) counts.active += 1;
+                const status = record["الحالة الأكاديمية"];
+                if (isOptionalWithdrawalStatus(status)) counts.optionalWithdrawals += 1;
+                else if (isTrainingInterruptionStatus(status)) counts.interruptions += 1;
+                else if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(normalizeAcademicStatus(status))) counts.graduates += 1;
+                else if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(normalizeAcademicStatus(status))) counts.dismissed += 1;
+                else if (!normalizeAcademicStatus(status) || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(normalizeAcademicStatus(status))) counts.active += 1;
               });
               return (
                 <div key={key} className={"trainee-batch-summary-card trainee-batch-summary-card-" + (batchIndex % 6) + " min-w-0 rounded-xl border p-2"}>
@@ -2873,7 +3104,8 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     <span className="trainee-batch-summary-count rounded-lg px-2 py-1 text-[10px] font-black">{batchRecords.length} متدرب</span>
                   </div>
                   <div className="grid grid-cols-2 gap-1 text-[9px] font-extrabold leading-tight">
-                    <span className="min-w-0 break-words rounded-md bg-red-100 px-1 py-1.5 text-center text-red-800">منسحب: {counts.withdrawn}</span>
+                    <span className="min-w-0 break-words rounded-md bg-red-100 px-1 py-1.5 text-center text-red-800">انسحاب اختياري: {counts.optionalWithdrawals}</span>
+                    <span className="min-w-0 break-words rounded-md bg-rose-100 px-1 py-1.5 text-center text-rose-900">انقطاع عن التدريب: {counts.interruptions}</span>
                     <span className="min-w-0 break-words rounded-md bg-green-100 px-1 py-1.5 text-center text-green-800">متخرج: {counts.graduates}</span>
                     <span className="min-w-0 break-words rounded-md bg-yellow-100 px-1 py-1.5 text-center text-yellow-900">مفصول: {counts.dismissed}</span>
                     <span className="min-w-0 break-words rounded-md bg-emerald-100 px-1 py-1.5 text-center text-emerald-900">مستمر: {counts.active}</span>
@@ -2925,15 +3157,11 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onChange={(event) => setDraft((current) => ({ ...current, [header]: event.target.value }))}
                     className="min-w-0 rounded-md border border-violet-300 bg-white px-2 py-2 text-sm font-semibold text-black outline-none focus:border-violet-600"
                   >
-                    {String(draft[header] ?? "").trim() && !["مستمر", "منسحب", "مفصول", "متخرج", "موقوف", "مؤجل", "إيقاف قيد مؤقت (سنة)"].includes(String(draft[header]).trim()) && <option value={String(draft[header])}>{String(draft[header])}</option>}
+                    {String(draft[header] ?? "").trim() && !ACADEMIC_STATUS_OPTIONS.some((option) => option.value === String(draft[header]).trim()) && <option value={String(draft[header])}>{String(draft[header])}</option>}
                     <option value="">غير محدد</option>
-                    <option value="مستمر">مستمر</option>
-                    <option value="منسحب">منسحب</option>
-                    <option value="مفصول">مفصول</option>
-                    <option value="متخرج">متخرج</option>
-                    <option value="موقوف">موقوف</option>
-                    <option value="مؤجل">مؤجل</option>
-                    <option value="إيقاف قيد مؤقت (سنة)">إيقاف قيد مؤقت (سنة)</option>
+                    {ACADEMIC_STATUS_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
                   </select>
                 ) : EXAM_RESULT_HEADER_SET.has(header) ? (
                   <select
@@ -3103,7 +3331,25 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     key={header}
                     className={`max-w-[280px] border border-slate-300 px-2 py-1.5 text-[14px] font-bold leading-6 text-black ${header === HEADERS[0] ? "trainee-serial-cell" : ""} ${header === HEADERS[2] ? "trainee-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap [overflow-wrap:normal]" : "whitespace-normal [overflow-wrap:normal] [word-break:normal]"} ${EXAM_RESULT_HEADER_SET.has(header) || EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER ? "trainee-exam-cell" : ""} ${header === WITHDRAWAL_DATE_HEADER ? "trainee-withdrawal-date-cell" : ""} ${groupClass}-cell ${groupStart ? "fee-group-start" : ""}`}
                   >
-                    {EXAM_RESULT_HEADER_SET.has(header) ? (
+                    {header === "الحالة الأكاديمية" ? (() => {
+                      const currentStatus = canonicalAcademicStatusLabel(row[header]);
+                      const isKnownStatus = ACADEMIC_STATUS_OPTIONS.some((option) => option.value === currentStatus);
+                      return (
+                        <select
+                          aria-label={`الحالة الأكاديمية للمتدرب ${normalize(row[HEADERS[2]])}`}
+                          title="اختر الحالة الأكاديمية لهذا المتدرب؛ يتغير لون الصف تلقائياً بحسب الحالة"
+                          value={currentStatus}
+                          onChange={(event) => updateExamField(index, header, event.target.value)}
+                          className="min-w-[142px] max-w-[190px] rounded-md border border-slate-400 bg-white/70 px-2 py-1 text-xs font-black text-slate-900 shadow-sm outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-300 sm:text-sm"
+                        >
+                          {currentStatus && !isKnownStatus && <option value={currentStatus}>{currentStatus}</option>}
+                          <option value="">غير محدد</option>
+                          {ACADEMIC_STATUS_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
+                      );
+                    })() : EXAM_RESULT_HEADER_SET.has(header) ? (
                       <select
                         aria-label={`${displayColumnHeader(header)} للمتدرب ${normalize(row[HEADERS[2]])}`}
                         value={String(row[header] ?? "")}
@@ -3256,8 +3502,8 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   </button>
                   <button
                     type="button"
-                    title="طباعة مذكرة رفع مالية وإدارية إلى رئيس فرع المجلس"
-                    onClick={() => printClearanceStatement(row)}
+                    title="طباعة المذكرة المالية وفق نوع الحالة الأكاديمية"
+                    onClick={() => printAcademicFinancialMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
                     <FileText className="h-4 w-4" /> مذكرة مالية
@@ -3354,7 +3600,8 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
               <label className="block text-sm font-black text-slate-700">الحالة الأكاديمية
                 <select value={academicReportStatus} onChange={(event) => setAcademicReportStatus(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900 outline-none focus:border-rose-600">
                   <option value="all">جميع الحالات الأكاديمية</option>
-                  <option value="withdrawn">منسحب</option>
+                  <option value="withdrawn">انسحاب اختياري</option>
+                  <option value="interruption">انقطاع عن التدريب/انسحاب</option>
                   <option value="dismissed">مفصول</option>
                   <option value="graduate">متخرج</option>
                   <option value="active">مستمر</option>
@@ -3367,7 +3614,8 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
               <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm font-bold text-rose-950">
                 سيتم تضمين {records.filter((row) => {
                   const status = normalizeAcademicStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]);
-                  const category = ["منسحب","منسحبه","انسحب","انسحبت","منقطع","منقطعه","مستقيل","مستقيله"].includes(status) ? "withdrawn"
+                  const category = isOptionalWithdrawalStatus(status) ? "withdrawn"
+                    : isTrainingInterruptionStatus(status) ? "interruption"
                     : ["مفصول","مفصوله","مفصولين","مفصولون","فصل","راسب","راسبه"].includes(status) ? "dismissed"
                     : ["متخرج","متخرجه","متخرجين","متخرجون","خريج","خريجه","خريجين","خريجون"].includes(status) ? "graduate"
                     : isTemporarySuspensionStatus(status) ? "suspendedYear"

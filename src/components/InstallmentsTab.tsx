@@ -511,7 +511,7 @@ export default function InstallmentsTab() {
       return term.length > 0 && searchableValues.some((value) => value.includes(term));
     });
     const notesTone = getNotesStatusTone(row.notes);
-    const notesPrintColors: Record<NotesStatusTone, string> = { red: "#fecaca", yellow: "#fef08a", green: "#bbf7d0", orange: "#fed7aa", blue: "#e0f2fe", emerald: "#ecfdf5", violet: "#ddd6fe" };
+    const notesPrintColors: Record<NotesStatusTone, string> = { red: "#fecaca", pink: "#fbcfe8", yellow: "#fef08a", green: "#bbf7d0", orange: "#fed7aa", blue: "#e0f2fe", emerald: "#ecfdf5", violet: "#ddd6fe" };
     if (notesTone) return `background-color: ${notesPrintColors[notesTone]} !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;`;
     const colorMap: Record<string, string> = {
       "bg-sky-100": "#e0f2fe", "bg-blue-100": "#dbeafe", "bg-indigo-100": "#e0e7ff",
@@ -552,7 +552,7 @@ export default function InstallmentsTab() {
     return statusEntry?.[1] ?? row?.academicStatus ?? row?.academic_status ?? row?.notes;
   };
 
-  type NotesStatusTone = "red" | "yellow" | "green" | "orange" | "blue" | "emerald" | "violet";
+  type NotesStatusTone = "red" | "pink" | "yellow" | "green" | "orange" | "blue" | "emerald" | "violet";
 
   const getNotesStatusTone = (value: unknown): NotesStatusTone | null => {
     const status = normalizeNotesStatus(value);
@@ -564,7 +564,9 @@ export default function InstallmentsTab() {
     const containsAny = (keywords: string[]) =>
       keywords.some((keyword) => status.includes(normalizeNotesStatus(keyword)));
 
-    if (containsAny(["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]))
+    if (containsAny(["انقطاع عن التدريب/انسحاب", "انقطاع عن التدريب", "انقطاع", "منقطع", "منقطعه", "طي قيد وجوبي"]))
+      return "pink";
+    if (containsAny(["انسحاب اختياري", "منسحب", "منسحبه", "انسحاب", "انسحب", "انسحبت", "مستقيل", "مستقيله"]))
       return "red";
     if (containsAny(["مفصول", "مفصوله", "فصل", "راسب", "راسبه"]))
       return "yellow";
@@ -1761,6 +1763,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
          width: 1% !important; max-width: 10% !important; white-space: normal !important; overflow-wrap: anywhere !important;
        }
        /* 2026 notes-driven academic status row colors: same palette as trainee data tab. */
+       table.installments-report-table tbody tr.notes-status-pink > td { background:#fbcfe8 !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
        table.installments-report-table tbody tr.notes-status-red > td {
          background: #fecaca !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
        }
@@ -1800,6 +1803,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
        table.installments-screen-parity tbody td.screen-month-cell, table.installments-screen-parity tbody td.screen-extra-cell, table.installments-screen-parity tbody td.screen-status-cell, table.installments-screen-parity tbody td.screen-idx-cell { background: #ffffff !important; }
        table.installments-screen-parity tbody td.screen-notes-cell { background: #fffbeb !important; }
         table.installments-screen-parity tbody tr.total-row > td, table.installments-screen-parity tbody tr.total-row > td * { background: #e0f2fe !important; color: #000000 !important; border: 1px solid #000000 !important; border-color: #000000 !important; font-weight: 900 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+       table.installments-screen-parity tbody tr.notes-status-pink > td { background: #fbcfe8 !important; }
        table.installments-screen-parity tbody tr.notes-status-red > td { background: #fecaca !important; }
        table.installments-screen-parity tbody tr.notes-status-yellow > td { background: #fef08a !important; }
        table.installments-screen-parity tbody tr.notes-status-green > td { background: #bbf7d0 !important; }
@@ -1807,7 +1811,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
        table.installments-screen-parity tbody tr.notes-status-orange > td { background: #fed7aa !important; }
        table.installments-screen-parity tbody tr.notes-status-blue > td { background: #e0f2fe !important; }
        table.installments-screen-parity tbody tr.notes-status-emerald > td { background: #ecfdf5 !important; }
-       table.installments-screen-parity tbody tr.notes-status-red > td, table.installments-screen-parity tbody tr.notes-status-yellow > td,
+       table.installments-screen-parity tbody tr.notes-status-pink > td, table.installments-screen-parity tbody tr.notes-status-red > td, table.installments-screen-parity tbody tr.notes-status-yellow > td,
        table.installments-screen-parity tbody tr.notes-status-green > td, table.installments-screen-parity tbody tr.notes-status-orange > td,
        table.installments-screen-parity tbody tr.notes-status-blue > td, table.installments-screen-parity tbody tr.notes-status-emerald > td,
         table.installments-screen-parity tbody tr.notes-status-violet > td {
