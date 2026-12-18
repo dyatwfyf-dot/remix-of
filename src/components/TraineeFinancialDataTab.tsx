@@ -922,21 +922,26 @@ export default function TraineeFinancialDataTab() {
           <span><b>كتابتاً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
         </p>
   <p class="receipt-reason">
-  <b> وذلك مقابل سداد:</b> <strong>${escapeHtml(selectedFee.label)}</strong></p>
-        <div class="signatures">
-          <div><b>المستلم / أمين صندوق الفرع</b>
-          <p>توفيق الداعي</p>
-          <p>التوقيع: ..................</p>
+  <b> وذلك مقابل سداد:</b> <strong>${escapeHtml(selectedFee.label)}</strong>
+  </p>
+<div class="signatures">
+          <div>
+<b>المستلم / أمين صندوق الفرع</b>
+<p>توفيق الداعي</p>
+<p>التوقيع: .............</p>
           </div>
-          <div><b>الاعتماد / مدير الشؤون المالية</b>
+          <div>
+<b>الاعتماد / مدير الشؤون المالية</b>
     <p>صالح الشعبي</p>
           
-<p>التوقيع: ..................
+<p>التوقيع:..........
+</p>
 </p>
 </div>
         </div>
 
-<aside class="legal-note"><b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
+<aside class="legal-note">
+<b>⚠️ تنبيه وإقرار مالي وقانوني هام:</b>
 يُعد هذا السند «سند قبض مؤقت (أمانات)» صادر عن خزينة الفرع لاستلام الرسوم مؤقتاً
 تمهيدا
 لتوريدها لحساب المجلس بالبنك
@@ -992,13 +997,22 @@ font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabi
 
       }
       .temporary-receipt h3 { margin:5mm 0 2mm; padding:2.5mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.3; font-weight:900; }
-      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
-      .signatures > div { min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; font-size:var(--print-cell-font-size,13px); line-height:1.5; font-weight:800; }
-      .signatures > div > b { display:block; margin-bottom:2mm; color:#17324d; font-size:calc(var(--print-cell-font-size,15px) + 1px); font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,cairo); font-weight:1000; }
-      .signatures p { margin:2.5mm 0; text-align:center; font-size:var(--print-cell-font-size,13px); 
-  font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); 
+      .signatures {
+display:grid; grid-template-columns:1fr 1fr; gap:4mm; padding:3mm; border:1px solid #8ea6ba; background:#f8fafc; }
+      .signatures > div { 
+min-height:32mm; padding:3mm; border:1px solid #8ea6ba; border-top:3px solid #c39a4a; background:#fbfdff; text-align:center; font-size:var(--print-cell-font-size,13px); line-height:1.5; font-weight:800; }
+      .signatures > div > b { display:block; margin-bottom:2mm; color:#17324d; 
+font-size:calc(var(--print-cell-font-size,15px) + 1px);
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
+      font-weight:1000;
+    }
+      .signatures p { 
+margin:2.5mm 0; text-align:right; 
+font-size:var(--print-cell-font-size,13px); 
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo");
       }
-      .legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:calc(var(--print-cell-font-size,10px) - 2px); line-height:1.5; font-weight:700; }
+.legal-note { display:block; clear:both; margin-top:5mm; padding:3mm; border:1px solid #b7791f; border-right:4px solid #b7791f; background:#fff8e8; color:#422006; text-align:justify; font-size:calc(var(--print-cell-font-size,13px) - 2px); line-height:1.5;
+font-weight:700; }
       .legal-note b { color:#92400e; }
       @media print {
         @page { size:A4 portrait; margin:3mm; }
