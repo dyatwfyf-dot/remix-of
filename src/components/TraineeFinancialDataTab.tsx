@@ -2604,7 +2604,7 @@ export default function TraineeFinancialDataTab() {
           -webkit-print-color-adjust:exact !important;
           print-color-adjust:exact !important;
         }
-        .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
+        .trainee-data-print-table tbody tr:not(.status-withdrawn):not(.status-interruption):not(.status-other):not(.status-dismissed):not(.status-graduate):not(.status-paused):not(.status-postponed):not(.status-active) > td {
           background:#fff !important;
         }
       }
