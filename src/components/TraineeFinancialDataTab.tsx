@@ -2259,7 +2259,7 @@ export default function TraineeFinancialDataTab() {
     const tableHead = `<tr>${metaHeaders}${feeGroupHeaders}${summaryGroupHeader}${customGroupHeader}</tr><tr>${feeSubHeaders}${summarySubHeaders}${customSubHeaders}</tr>`;
     const getPrintStatusClass = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "status-withdrawn";
+      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status)) return "status-withdrawn";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
       if (isTemporarySuspensionStatus(status)) return "status-suspended-year";
@@ -2727,7 +2727,8 @@ export default function TraineeFinancialDataTab() {
       return;
     }
     const bodyRows = rows.map((row, index) => {
-      const academicStatus = normalize(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) || "غير محدد";
+      const rawAcademicStatus = row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
+      const academicStatus = canonicalAcademicStatusLabel(rawAcademicStatus) || "غير محدد";
       const normalizedStatus = normalizeAcademicStatus(academicStatus);
       const isWithdrawn = isOptionalWithdrawalStatus(normalizedStatus) || isTrainingInterruptionStatus(normalizedStatus);
       const batch = normalize(row[HEADERS[3]]);
