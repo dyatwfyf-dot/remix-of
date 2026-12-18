@@ -883,8 +883,8 @@ export default function TraineeFinancialDataTab() {
     if (!receiptTrainee) return;
     const selectedFee = receiptFeeOptions.find((item) => item.key === receiptFeeKey);
     const amount = parseAmount(receiptAmount);
-    if (!selectedFee || amount <= 0) {
-      toast.error("حدد نوع الرسم وأدخل مبلغاً صحيحاً أكبر من صفر.");
+    if (!selectedFee || amount <= 0 || amount > selectedFee.amount) {
+      toast.error("يجب أن يكون مبلغ السند أكبر من صفر وألا يتجاوز قيمة الرسم المحدد في الجدول.");
       return;
     }
     const name = normalize(receiptTrainee[HEADERS[2]]) || "................................";
@@ -3732,7 +3732,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   </select>
                 </label>
                 <label className="block text-sm font-black text-slate-700 sm:col-span-2">مبلغ السند (ريال يمني)
-                  <input type="number" min="1" step="1" value={receiptAmount} onChange={(event) => setReceiptAmount(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-black text-slate-900" />
+                  <input type="number" min="1" max={receiptFeeOptions.find((item) => item.key === receiptFeeKey)?.amount} step="1" value={receiptAmount} onChange={(event) => setReceiptAmount(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base font-black text-slate-900" />
                   <span className="mt-1 block text-xs font-bold text-slate-500">القيمة الافتراضية هي كامل الرسم المحدد من جدول المتدرب، ويمكن تعديلها عند استلام جزء من المبلغ.</span>
                 </label>
               </div>
@@ -3745,7 +3745,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
               <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-bold leading-6 text-amber-900">هذا سند قبض مؤقت للأمانات، ولا يُعد سند توريد نهائياً، ولا يثبت إبراء ذمة المتدرب إلا بعد التوريد للبنك المركزي واستبداله بسند التوريد الرسمي المعتمد.</p>
               <div className="flex flex-wrap justify-end gap-2">
                 <button type="button" onClick={() => setReceiptTrainee(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-extrabold text-slate-700">إلغاء</button>
-                <button type="button" onClick={printTemporaryReceipt} disabled={!receiptFeeKey || parseAmount(receiptAmount) <= 0} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"><Printer className="h-4 w-4" /> معاينة وطباعة السند</button>
+                <button type="button" onClick={printTemporaryReceipt} disabled={!receiptFeeKey || parseAmount(receiptAmount) <= 0 || parseAmount(receiptAmount) > (receiptFeeOptions.find((item) => item.key === receiptFeeKey)?.amount || 0)} className="inline-flex items-center gap-2 rounded-lg bg-[#17324d] px-4 py-2 text-sm font-extrabold text-white shadow disabled:cursor-not-allowed disabled:opacity-50"><Printer className="h-4 w-4" /> معاينة وطباعة السند</button>
               </div>
             </div>
           </section>
