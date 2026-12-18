@@ -1661,7 +1661,11 @@ export default function TraineeFinancialDataTab() {
       '<p>• <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة ' + escapeHtml(traineeLabel) + ' باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>' +
       '<p>• <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> لا تستحق رسوم الامتحانات إلا عند ثبوت التقدم الفعلي للاختبار، بوجود نتيجة مسجلة وتاريخ فعلي لإجرائه خلال مدة التدريب؛ ولا تُحتسب رسوم عن امتحان لم يختبره ' + escapeHtml(traineeLabel) + ' أو كانت نتيجته فارغة أو لم يثبت تاريخ إجرائه.</p></section>' +
       '<section class="section recommendation"><h3>رابعاً: توصية الإدارة المالية</h3><p>' + escapeHtml(recommendationMemoText) + '</p></section>' +
-      '<p class="closing">وتقبلوا خالص الشكر والتقدير ،،،</p><footer class="memo-signature"><div>مُرفع لسيادتكم من / مسؤول الإدارة المالية والحسابات بالفرع</div><div>التاريخ: ..... / ..... / ' + new Date().getFullYear() + 'م</div><div>التوقيع: .....................................................</div></footer></div>';
+      '<p class="closing">وتقبلوا خالص الشكر والتقدير ،،،</p><div class="signatures">' +
+      '<div><b>الشؤون المالية والحسابات</b><br>صالح الشعبي<br>التوقيع: .........................</div>' +
+      '<div><b>الشؤون الأكاديمية</b><br>أ.د/عبدالرب المروني<br>التوقيع: .........................</div>' +
+      '<div><b>يعتمد/رئيس فرع المجلس</b><br>أ.د/كمال الحوثي<br>التوقيع والختم: ......................</div>' +
+      '</div></div>';
     const genderedBody = body;
     const contentCss = `
       * { box-sizing:border-box; }
@@ -1709,8 +1713,9 @@ export default function TraineeFinancialDataTab() {
       .legal p { margin:1.1mm 0; text-align:justify; font-size:8.6px; line-height:1.3; font-weight:700; }
       .recommendation p { margin:1.2mm 0; padding:1.5mm 1.8mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:9px; line-height:1.3; font-weight:700; }
       .closing { margin:1.4mm 0; text-align:center; font-size:9.5px; line-height:1.25; font-weight:900; }
-      .signatures { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin-top:1.4mm; padding-top:1.4mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; line-height:1.5; }
-      .signatures > div { padding:0.8mm 1mm; text-align:center; }
+      .signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.5mm; margin-top:1.4mm; padding-top:1.4mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; line-height:1.35; text-align:center; }
+      .signatures > div { min-height:16mm; padding:0.8mm 1mm; text-align:center; background:#f7fafc; }
+      .signatures b { display:block; color:#000; font-family:"Cairo",sans-serif; font-size:8.5px; font-weight:900; }
       @media print { @page { size:A4 portrait; margin:6mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .clearance-sheet { min-height:var(--print-page-content-height,285mm); page-break-inside:avoid; break-inside:avoid; } .financial-table tr { page-break-inside:avoid; break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
@@ -1759,6 +1764,9 @@ export default function TraineeFinancialDataTab() {
         #paperContainer #tableContainer .clearance-sheet .closing { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }
         #paperContainer #tableContainer .clearance-sheet .signatures,
         #paperContainer #tableContainer .clearance-sheet .signatures > div { text-align:center !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; }
+        #paperContainer #tableContainer .clearance-sheet .signatures b { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * .98) !important; font-weight:var(--print-header-font-weight,900) !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(1),
         #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:34% !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(2),
