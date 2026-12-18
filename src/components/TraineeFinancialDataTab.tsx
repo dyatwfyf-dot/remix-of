@@ -3526,14 +3526,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                   >
                     <FileText className="h-4 w-4" /> مذكرة مالية
                   </button>
-                  <button
-                    type="button"
-                    title="طباعة مذكرة إحاطة بالحالة الأكاديمية والمالية"
-                    onClick={() => printWithdrawalMemo(row)}
-                    className="mx-0.5 inline-flex items-center gap-1 rounded bg-[#8a4b20] px-2 py-1.5 font-extrabold !text-white"
-                  >
-                    <FileText className="h-4 w-4" /> مذكرة حالة
-                  </button>
+
                 </td>
               </tr>
             ))}
