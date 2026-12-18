@@ -902,7 +902,7 @@ export default function TraineeFinancialDataTab() {
     const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
     const isUnexcusedInterruption = isTrainingInterruptionStatus(academicStatus);
     const isWithdrawn = isOptionalWithdrawalStatus(academicStatus);
-    const isDismissed = ["فصل", "راسب", "راسبه"].includes(academicStatus);
+    const isDismissed = ["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const statusLabel = canonicalAcademicStatusLabel(value("الحالة الأكاديمية", "غير محددة"));
     const traineeNameLabel = female ? "اسم الطبيبة المتدربة" : "اسم الطبيب المتدرب";
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
@@ -1192,7 +1192,7 @@ export default function TraineeFinancialDataTab() {
       },
     ];
     const interruptionFinancialRowsHtml = interruptionFinancialRows.map((row) =>
-      '<tr class="' + (row.total ? "interruption-total-row" : "") + '">' +
+      '<tr class="' + (("total" in row && row.total) ? "interruption-total-row" : "") + '">' +
       '<td>' + escapeHtml(row.label) + '</td>' +
       '<td>' + escapeHtml(row.note) + '</td>' +
       '<td class="interruption-amount">' + escapeHtml(money(row.amount)) + '</td>' +
