@@ -906,12 +906,7 @@ export default function TraineeFinancialDataTab() {
           <div><b>رقم السند المؤقت:</b> ${escapeHtml(receiptNumber)}</div>
           <div><b>التاريخ:</b> ${escapeHtml(formattedDate)}</div>
         </div>
-        <p class="receipt-trainee-name">
-          <b>${female ? "اسم المتدربة:" : "اسم المتدرب:"}</b>
-          <span class="trainee-type">${escapeHtml(traineeTitle)}</span>
-          <strong>${escapeHtml(name)}</strong>
-        </p>
-        <p class="receipt-intro">استلمنا من ${female ? "المذكورة" : "المذكور"} أعلاه المبلغ الموضح في هذا السند:</p>
+        <p class="receipt-intro">استلمنا من <b>${escapeHtml(traineeTitle)}:</b> <strong>${escapeHtml(name)}</strong></p>
         <div class="trainee-details">
           <span><b>الدفعة:</b> ${escapeHtml(normalize(receiptTrainee[HEADERS[3]]) || "................................")}</span>
           <span class="detail-separator">،</span>
@@ -943,12 +938,7 @@ export default function TraineeFinancialDataTab() {
       /* العناوين الفرعية: IBM Plex Sans Arabic بحجم أقل ووزن واضح. */
       .temporary-receipt h2 { margin:0 0 4mm; color:#315c78; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.35; font-weight:850; }
       .receipt-meta { display:flex; justify-content:space-between; gap:4mm; padding:2mm 1mm; border-bottom:1px solid #8ea6ba; color:#17324d; font-size:var(--print-cell-font-size,13px); line-height:1.45; font-weight:850; }
-      .receipt-trainee-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:1.5mm 3mm; margin:4mm 0 0; padding:3mm; border:1px solid #8ea6ba; border-right:4px solid #17324d; background:#f3f7fa; font-size:calc(var(--print-cell-font-size,13px) + 2px); line-height:1.5; }
-      .receipt-trainee-name > b { color:#17324d; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:var(--print-cell-font-size,13px); font-weight:900; }
-      .receipt-trainee-name .trainee-type { color:#315c78; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); font-weight:900; }
-      .receipt-trainee-name strong { color:#102a43; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 2px); font-weight:950; }
-      /* ترك فراغ مقصود بين بيانات الاسم وسطر الاستلام لتسهيل القراءة. */
-      .receipt-intro { margin:6mm 0 3mm; padding:3mm 3.5mm; border-right:3px solid #17324d; background:#eaf1f6; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); line-height:1.5; font-weight:900; }
+      .receipt-intro { margin:4mm 0 2mm; padding:2.5mm 3mm; border-right:3px solid #17324d; background:#f3f7fa; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-cell-font-size,13px) + 1px); line-height:1.45; font-weight:900; }
       .receipt-intro strong { color:#17324d; font-size:calc(var(--print-cell-font-size,13px) + 2px); font-weight:950; }
       .trainee-details { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:1.5mm; margin:2mm 0 3mm; padding:3mm 3.5mm; border:1px solid #8ea6ba; background:#f8fafc; white-space:nowrap; font-size:var(--print-cell-font-size,13px); line-height:1.5; font-weight:800; }
       .trainee-details > span { min-width:0; }
