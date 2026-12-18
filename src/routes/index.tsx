@@ -40,6 +40,7 @@ import YearSelector from "@/components/YearSelector";
 import { tagSerialColumns } from "@/lib/reportsCompactColumnsCss";
 import { useStore } from "@/lib/store";
 import { buildTraineeFeeNotifications } from "@/lib/traineeFeeNotifications";
+import AutoCompleteProvider from "@/components/AutoCompleteProvider";
 
 // إعداد مسار التوجيه والبيانات التعريفية للمتصفح
 export const Route = createFileRoute("/")({
@@ -641,6 +642,7 @@ function Index() {
         </div>
       )}
 
+      <AutoCompleteProvider />
       <Toaster position="top-center" richColors />
     </div>
   );
