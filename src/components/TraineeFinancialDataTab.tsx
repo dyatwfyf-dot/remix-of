@@ -1290,39 +1290,39 @@ export default function TraineeFinancialDataTab() {
     // Report-specific styling lives here; live typography controls are applied centrally by browserPrintPreview.
     const contentCss = [
       '* { box-sizing:border-box; }',
-      '.withdrawal-sheet { width:100%; min-height:0; height:auto; max-height:none; border:1.5px solid #17324d; padding:1.4mm 2.2mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:8px; line-height:1.12; page-break-inside:avoid; break-inside:avoid; }',
-      '.withdrawal-sheet .report-letterhead-block { margin-bottom:0.7mm!important; }',
-      '.withdrawal-sheet .memo-title { margin:0 0 0.7mm; padding:0.65mm 1mm; border:1px solid #17324d; background:#f3f7fa; color:#17324d; text-align:center; font-size:9px; line-height:1.08; font-weight:900; }',
-      '.withdrawal-sheet .memo-meta,.withdrawal-sheet .memo-recipient { display:flex; justify-content:space-between; gap:1.5mm; padding:0.8mm 0.6mm 0; font-size:7.5px; line-height:1.1; font-weight:800; }',
-      '.withdrawal-sheet .memo-recipient { display:grid; grid-template-columns:minmax(0,1fr) auto; padding-top:0.7mm; }',
-      '.withdrawal-sheet .memo-recipient p,.withdrawal-sheet .memo-greeting { grid-column:1/-1; width:100%; max-width:100%; margin:0.5mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:7.5px; font-weight:900; }',
-      '.withdrawal-sheet .memo-intro { margin:0.8mm 0; padding:0.8mm 1.2mm; border-right:2px solid #17324d; background:#f8fafc; text-align:justify; font-size:7.4px; line-height:1.12; font-weight:700; }',
-      '.withdrawal-sheet .memo-section { margin:0.7mm 0; break-inside:avoid; page-break-inside:avoid; }',
-      '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.5mm 0.8mm; border:1px solid #8ea6ba; border-right:2px solid #17324d; background:#eaf1f6; color:#17324d; font-size:7px; line-height:1.12; font-weight:900; }',
+      '.withdrawal-sheet { width:100%; min-height:0; height:auto; max-height:none; border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9px; line-height:1.2; page-break-inside:avoid; break-inside:avoid; }',
+      '.withdrawal-sheet .report-letterhead-block { margin-bottom:1mm!important; }',
+      '.withdrawal-sheet .memo-title { margin:0 0 1mm; padding:1mm 1.5mm; border:1px solid #8ea6ba; background:#f3f7fa; color:#17324d; text-align:center; font-size:10px; line-height:1.18; font-weight:900; }',
+      '.withdrawal-sheet .memo-meta,.withdrawal-sheet .memo-recipient { display:flex; justify-content:space-between; gap:2mm; padding:1mm 0.8mm 0; font-size:8px; line-height:1.2; font-weight:800; }',
+      '.withdrawal-sheet .memo-recipient { display:grid; grid-template-columns:minmax(0,1fr) auto; padding-top:1mm; }',
+      '.withdrawal-sheet .memo-recipient p,.withdrawal-sheet .memo-greeting { grid-column:1/-1; width:100%; max-width:100%; margin:0.8mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:8px; font-weight:900; }',
+      '.withdrawal-sheet .memo-intro { margin:1.2mm 0; padding:1.2mm 1.8mm; border:1px solid #e0e8ef; border-right:3px solid #17324d; background:#f8fafc; color:#0f172a; text-align:justify; font-size:8px; line-height:1.25; font-weight:800; }',
+      '.withdrawal-sheet .memo-section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }',
+      '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; border-right:0; background:#eaf1f6; color:#17324d; font-size:9px; line-height:1.2; font-weight:900; }',
       '.withdrawal-sheet .memo-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #8ea6ba; border-top:0; background:#fff; }',
-      '.withdrawal-sheet .memo-details > div { display:flex; flex-direction:column; gap:0.25mm; min-height:6mm; padding:0.5mm 0.8mm; border-bottom:1px solid #c8d4de; font-size:7.4px; line-height:1.1; }',
+      '.withdrawal-sheet .memo-details > div { display:flex; flex-direction:column; gap:0.4mm; min-height:7mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:8px; line-height:1.2; }',
       '.withdrawal-sheet .memo-details > div:nth-child(odd) { border-left:1px solid #c8d4de; }',
-      '.withdrawal-sheet .memo-details b { color:#17324d; font-size:7px; }',
+      '.withdrawal-sheet .memo-details b { color:#17324d; font-size:8px; font-weight:900; }',
       '.withdrawal-sheet .memo-details span { color:#0f172a; font-weight:800; text-align:right; }',
-      '.withdrawal-sheet .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size,8px); }',
-      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:1px solid #334155; padding:0.7mm 0.8mm; text-align:center; vertical-align:middle; white-space:normal!important; overflow-wrap:anywhere!important; word-break:normal!important; text-overflow:clip; line-height:1.16; font-size:var(--print-cell-font-size,8px)!important; }',
-      '.withdrawal-sheet .memo-financial-table th { background:#e8eef3; color:#17324d; font-family:"Cairo",Tahoma,sans-serif; font-weight:900; }',
+      '.withdrawal-sheet .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.4px; line-height:1.16; }',
+      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:1px solid #334155; padding:0.8mm 1mm; text-align:center; vertical-align:middle; white-space:normal!important; overflow-wrap:anywhere!important; word-break:normal!important; text-overflow:clip; line-height:1.16; font-size:8.4px; }',
+      '.withdrawal-sheet .memo-financial-table th { background:#17324d; color:#fff; font-family:"Cairo",Tahoma,sans-serif; font-weight:900; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(1),.withdrawal-sheet .memo-financial-table td:nth-child(1) { width:34%; }',
-      '.withdrawal-sheet .memo-financial-table th:nth-child(2),.withdrawal-sheet .memo-financial-table td:nth-child(2) { width:48%; }',
-      '.withdrawal-sheet .memo-financial-table th:nth-child(3),.withdrawal-sheet .memo-financial-table td:nth-child(3) { width:18%; direction:ltr; }',
+      '.withdrawal-sheet .memo-financial-table th:nth-child(2),.withdrawal-sheet .memo-financial-table td:nth-child(2) { width:46%; }',
+      '.withdrawal-sheet .memo-financial-table th:nth-child(3),.withdrawal-sheet .memo-financial-table td:nth-child(3) { width:20%; direction:ltr; }',
       '.withdrawal-sheet .memo-financial-table tbody tr:nth-child(even) { background:#f8fafc; }',
       '.withdrawal-sheet .memo-financial-table .negative-amount { color:#b91c1c; font-weight:900; }',
       '.withdrawal-sheet .memo-financial-table :is(.memo-total-row,.interruption-total-row) td { background:#e2eef5; color:#17324d; font-weight:900; }',
-      '.withdrawal-sheet .memo-paid-note { margin:0.6mm 0 0; padding:0.55mm 0.8mm; border:1px solid #8ea6ba; background:#f1f6fa; font-size:7px; line-height:1.08; font-weight:800; }',
-      '.withdrawal-sheet .memo-legal p,.withdrawal-sheet .memo-legal li { margin:0.35mm 0; padding:0.4mm 0.8mm; color:#0f172a; font-size:7.2px; line-height:1.1; text-align:justify; }',
-      '.withdrawal-sheet .memo-legal ol { margin:0; padding:0 4mm 0 0; }',
-      '.withdrawal-sheet .recommendation > p { margin:0.3mm 0; padding:0.8mm 1mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#0f172a; text-align:justify; font-size:7.2px; line-height:1.08; font-weight:700; }',
+      '.withdrawal-sheet .memo-paid-note { margin:1mm 0 0; padding:1mm 1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; font-size:8px; line-height:1.2; font-weight:800; }',
+      '.withdrawal-sheet .memo-legal p,.withdrawal-sheet .memo-legal li { margin:0.7mm 0; padding:0.8mm 1mm; border:1px solid #e2eaf0; color:#0f172a; background:#fbfdff; font-size:8px; line-height:1.22; text-align:justify; }',
+      '.withdrawal-sheet .memo-legal ol { margin:0; padding:0 5mm 0 0; }',
+      '.withdrawal-sheet .recommendation > p { margin:0.8mm 0; padding:1.2mm 1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#0f172a; text-align:justify; font-size:8px; line-height:1.22; font-weight:800; }',
       '.withdrawal-sheet .interruption-actions { margin:0.7mm 0 0; padding:0 5mm 0 0; list-style-type:decimal; }',
-      '.withdrawal-sheet .interruption-actions li { margin:0.7mm 0; padding:0.7mm 1.2mm; border:1px solid #d4e0e9; border-right:2px solid #17324d; background:#f5f8fb; color:#0f172a; font-size:7.4px; line-height:1.15; text-align:justify; break-inside:avoid; page-break-inside:avoid; }',
-      '.withdrawal-sheet .memo-closing { margin:0.6mm 0; text-align:center; font-size:7.2px; line-height:1.05; font-weight:900; }',
-      '.withdrawal-sheet .memo-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.5mm; padding-top:2mm; border-top:1px solid #8ea6ba; text-align:center; font-size:8px; line-height:1.35; }',
-      '.withdrawal-sheet .memo-signatures > div { min-height:20mm; padding:1.5mm; border:1px solid #d5e0e8; background:#f7fafc; color:#0f172a; text-align:center; }',
-      '.withdrawal-sheet .memo-signatures b { color:#17324d; text-align:center; font-size:8px; font-weight:900; }',
+      '.withdrawal-sheet .interruption-actions li { margin:1mm 0; padding:1mm 1.5mm; border:1px solid #d4e0e9; border-right:3px solid #17324d; background:#f5f8fb; color:#0f172a; font-size:8px; line-height:1.22; text-align:justify; break-inside:avoid; page-break-inside:avoid; }',
+      '.withdrawal-sheet .memo-closing { margin:1mm 0; text-align:center; font-size:9px; line-height:1.2; font-weight:900; }',
+      '.withdrawal-sheet .memo-signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.5mm; margin-top:1.4mm; padding-top:1.4mm; border-top:1px solid #8ea6ba; text-align:center; font-size:9px; line-height:1.35; }',
+      '.withdrawal-sheet .memo-signatures > div { min-height:16mm; padding:0.8mm 1mm; border:1px solid #d5e0e8; background:#f7fafc; color:#0f172a; text-align:center; }',
+      '.withdrawal-sheet .memo-signatures b { display:block; color:#17324d; text-align:center; font-size:8.5px; font-weight:900; }',
       '@media print { @page { size:A4 portrait; margin:2mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .withdrawal-sheet,.withdrawal-sheet .memo-section,.withdrawal-sheet .memo-financial-table tr,.withdrawal-sheet .memo-signatures { break-inside:avoid; page-break-inside:avoid; } .withdrawal-sheet { min-height:0!important; height:auto!important; max-height:none!important; overflow:visible!important; } }',
     ].join("\n");
 
@@ -1333,16 +1333,16 @@ export default function TraineeFinancialDataTab() {
       // The live print-settings stylesheet owns typography for both memo variants.
       // Keep only structural sizing here so no stale selector can override the shared rules.
       finalCss: `
-        #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:1.4mm 2.2mm !important; background:#fff !important; color:#0f172a !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:0.7mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+        #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:2mm 3mm !important; background:#fff !important; color:#0f172a !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:1.3mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-details { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:1px solid #8ea6ba !important; border-top:0 !important; background:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#e8eef3 !important; color:#17324d !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#17324d !important; color:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .memo-total-row td,
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .interruption-total-row td { background:#e2eef5 !important; color:#17324d !important; font-weight:900 !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; padding-top:2mm !important; border-top:1px solid #8ea6ba !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:20mm !important; padding:1.5mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; margin-top:1.4mm !important; padding-top:1.4mm !important; border-top:1px solid #8ea6ba !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
         @media print {
           #paperContainer #tableContainer .withdrawal-sheet,
           #paperContainer #tableContainer .withdrawal-sheet .memo-section,
