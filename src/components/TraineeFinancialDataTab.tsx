@@ -1333,16 +1333,16 @@ export default function TraineeFinancialDataTab() {
       // The live print-settings stylesheet owns typography for both memo variants.
       // Keep only structural sizing here so no stale selector can override the shared rules.
       finalCss: `
-        #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:1.4mm 2.2mm !important; background:#fff !important; color:#0f172a !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:0.7mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
+        #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:2mm 3mm !important; background:#fff !important; color:#0f172a !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:1.3mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-details { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:1px solid #8ea6ba !important; border-top:0 !important; background:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#e8eef3 !important; color:#17324d !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#17324d !important; color:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .memo-total-row td,
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .interruption-total-row td { background:#e2eef5 !important; color:#17324d !important; font-weight:900 !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; padding-top:2mm !important; border-top:1px solid #8ea6ba !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:20mm !important; padding:1.5mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; margin-top:1.4mm !important; padding-top:1.4mm !important; border-top:1px solid #8ea6ba !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
         @media print {
           #paperContainer #tableContainer .withdrawal-sheet,
           #paperContainer #tableContainer .withdrawal-sheet .memo-section,
