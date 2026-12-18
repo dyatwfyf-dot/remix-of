@@ -922,8 +922,9 @@ export default function TraineeFinancialDataTab() {
           <span><b>كتابتاً:</b> فقط <strong>${escapeHtml(amountText)}</strong> لا غير.</span>
         </p>
   <p class="receipt-reason">
-  <b> وذلك مقابل سداد:</b>
-<h3>التوقيعات والاعتمادات الرسمية</h3>  
+          <b>وذلك مقابل سداد:</b> <strong>${escapeHtml(selectedFee.label)}</strong>
+        </p> <
+h3> التوقيعات والاعتمادات الرسمية </h3>
   <strong>${escapeHtml(selectedFee.label)}</strong>
   </p>
 <div class="signatures">
@@ -972,8 +973,7 @@ font-size:var(--print-cell-font-size,18px);
 line-height:1.5; 
   
   font-weight:800;
-font-family:var(--print-data-font-family,"cairo"); 
-
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo");
       }
       .trainee-details > span { min-width:0;
 font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); 
@@ -988,11 +988,11 @@ font-weight:850; }
       .receipt-amount-line b { font-size:var(--print-cell-font-size,14px); color:#17324d; font-weight:900; }
       .receipt-amount-line strong,.receipt-reason strong { color:#102a43; font-weight:950; }
       .receipt-reason {
-margin:3mm 0; padding:3mm 3.5mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif،"cairo); 
+margin:3mm 0; padding:3mm 3.5mm; border:1px solid #c8d4de; border-right:3px solid #c39a4a; background:#fbfdff; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
 font-size:calc(var(--print-cell-font-size,18px) + 1px); line-height:1.5; font-weight:1000; }
       .receipt-reason b { 
 font-size:var(--print-cell-font-size,16px); color:#17324d; font-weight:900; 
-font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"cairo); 
+font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo"); 
 
       }
       .temporary-receipt h3 { margin:5mm 0 2mm; padding:2.5mm; border-top:2px solid #17324d; border-bottom:1px solid #8ea6ba; background:#eaf1f6; color:#17324d; text-align:center; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,16px) + 1px); line-height:1.3; font-weight:900; }
@@ -1006,7 +1006,8 @@ font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabi
       font-weight:1000;
     }
       .signatures p { 
-margin:2.5mm 0; text-align:right; 
+margin:2.5mm 0; 
+text-align:center; 
 font-size:var(--print-cell-font-size,13px); 
 font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif,"Cairo");
       }
