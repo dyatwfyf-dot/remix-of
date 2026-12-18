@@ -564,7 +564,7 @@ export default function InstallmentsTab() {
     const containsAny = (keywords: string[]) =>
       keywords.some((keyword) => status.includes(normalizeNotesStatus(keyword)));
 
-    if (containsAny(["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"]))
+    if (containsAny(["انسحاب اختياري", "انقطاع عن التدريب/انسحاب", "انقطاع عن التدريب", "منسحب", "منسحبه", "انسحاب", "انسحب", "انسحبت", "انقطاع", "منقطع", "منقطعه", "مستقيل", "مستقيله"]))
       return "red";
     if (containsAny(["مفصول", "مفصوله", "فصل", "راسب", "راسبه"]))
       return "yellow";
