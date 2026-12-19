@@ -1908,17 +1908,21 @@ font-weight:700; }
           note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
           amount: null,
         }];
+    const memoExamNote = (due: number, paid: number) => !financialCalculationComplete
+      ? "غير محسوب قبل استكمال تاريخي التدريب"
+      : `المستحق: ${money(due)} ريال؛ المسدد من هذا الامتحان فقط: ${money(paid)} ريال؛ المتبقي: ${money(Math.max(0, due - Math.min(due, paid)))} ريال`;
     const memoFinancialRows: Array<{ label: string; note: string; amount: number | null }> = [
       ...annualFinancialRows,
-      { label: "رسوم القيد والتسجيل (مرة واحدة)", note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال عند الالتحاق؛ يخصم المسدد من البند نفسه", amount: registrationDue },
-      { label: "رسوم الامتحانات المنفذة", note: !financialCalculationComplete ? "غير محسوبة قبل التحقق من تاريخي التدريب" : examDue > 0 ? "نتيجة وتاريخ فعلي مثبتان خلال التدريب" : "لا رسم؛ لا توجد نتيجة وتاريخ فعليان مستوفيان", amount: financialCalculationComplete ? examDue : null },
+      { label: "رسوم القيد والتسجيل (مرة واحدة)", note: firstBatch ? "إعفاء الدفعة الأولى" : `10,000 ريال عند الالتحاق؛ المسدد: ${money(feeSummary.registrationPaid)}؛ المتبقي: ${money(feeBalances.registrationRemaining)} ريال`, amount: registrationDue },
+      { label: "رسوم امتحان الكتابي الأول", note: memoExamNote(examFeeRule.byExam.firstWrittenDue, feeSummary.firstWrittenPaid), amount: financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null },
+      { label: "رسوم امتحان الكتابي النهائي", note: memoExamNote(examFeeRule.byExam.finalWrittenDue, feeSummary.finalWrittenPaid), amount: financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null },
+      { label: "رسوم الامتحان السريري/الشفوي", note: memoExamNote(examFeeRule.byExam.clinicalDue, feeSummary.clinicalPaid), amount: financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null },
       ...(isGraduate ? [
-        { label: "الشهادة الكرتونية", note: "30,000 ريال", amount: 30_000 },
-        { label: "بيان الدرجات النهائي", note: "10,000 ريال", amount: 10_000 },
-        { label: "المسدد من رسوم وثائق التخرج", note: "المبالغ المثبتة بسندات القبض", amount: -graduationDocumentsPaid },
+        { label: "الشهادة الكرتونية", note: `المسدد: ${money(graduationDocumentPayments.certificatePaid)} ريال؛ المتبقي: ${money(graduationCertificateRemaining)} ريال`, amount: graduationCertificateDue },
+        { label: "بيان الدرجات النهائي", note: `المسدد: ${money(graduationDocumentPayments.transcriptPaid)} ريال؛ المتبقي: ${money(graduationTranscriptRemaining)} ريال`, amount: graduationTranscriptDue },
       ] : []),
       { label: "إجمالي الرسوم المستحقة", note: financialCalculationComplete ? "مجموع الرسوم المستحقة دون مقاصة بين البنود" : "الإجمالي النهائي غير قابل للتأكيد حتى استكمال التواريخ", amount: financialCalculationComplete ? totalDue : null },
-      { label: "إجمالي المبالغ المسددة", note: "المبالغ الموردة بسندات القبض وجداول السداد", amount: -totalPaid },
+      { label: "إجمالي المبالغ المسددة", note: "المبالغ الموردة بسندات القبض وجداول السداد؛ لا تُنقل بين البنود", amount: -totalPaid },
       { label: "صافي المتبقي بعد المطابقة", note: financialCalculationComplete ? "كل بند مطابق مع مدفوعاته الخاصة" : "غير محسوب حتى التحقق من مدة التدريب", amount: financialCalculationComplete ? remaining : null },
     ];
     const financialTableMaxLength = memoFinancialRows.reduce(
