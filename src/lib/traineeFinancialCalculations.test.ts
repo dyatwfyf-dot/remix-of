@@ -118,8 +118,13 @@ describe("fee balances", () => {
       registrationPaid: 0,
       examsDue: 30_000,
       examsPaid: 40_000,
+      examFeeBalances: [{ due: 30_000, paid: 30_000 }],
       graduationDocumentsDue: 40_000,
       graduationDocumentsPaid: 0,
+      graduationDocumentBalances: [
+        { due: 30_000, paid: 0 },
+        { due: 10_000, paid: 0 },
+      ],
     });
 
     expect(result.tuitionRemaining).toBe(0);
@@ -127,6 +132,44 @@ describe("fee balances", () => {
     expect(result.examsRemaining).toBe(0);
     expect(result.graduationDocumentsRemaining).toBe(40_000);
     expect(result.remaining).toBe(50_000);
+  });
+
+  it("does not let one exam's overpayment cover a different exam", () => {
+    const result = calculateFeeBalances({
+      tuitionDue: 0,
+      tuitionPaid: 0,
+      registrationDue: 0,
+      registrationPaid: 0,
+      examsDue: 30_000,
+      examsPaid: 30_000,
+      examFeeBalances: [
+        { due: 30_000, paid: 0 },
+        { due: 0, paid: 30_000 },
+      ],
+    });
+
+    expect(result.examsRemaining).toBe(30_000);
+    expect(result.remaining).toBe(30_000);
+  });
+
+  it("does not let certificate overpayment cover the transcript fee", () => {
+    const result = calculateFeeBalances({
+      tuitionDue: 0,
+      tuitionPaid: 0,
+      registrationDue: 0,
+      registrationPaid: 0,
+      examsDue: 0,
+      examsPaid: 0,
+      graduationDocumentsDue: 40_000,
+      graduationDocumentsPaid: 40_000,
+      graduationDocumentBalances: [
+        { due: 30_000, paid: 40_000 },
+        { due: 10_000, paid: 0 },
+      ],
+    });
+
+    expect(result.graduationDocumentsRemaining).toBe(10_000);
+    expect(result.remaining).toBe(10_000);
   });
   it("ignores negative values rather than turning them into a credit", () => {
     const result = calculateFeeBalances({
