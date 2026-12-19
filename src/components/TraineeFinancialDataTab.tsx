@@ -1857,9 +1857,9 @@ font-weight:700; }
       { cells: ["2", "يُخصم: الأقساط المسددة", `المبالغ المثبتة في جداول الأقساط (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["3", "رسوم القيد والتسجيل", registrationNote], amount: registrationDue },
       { cells: ["4", "يُخصم: المسدد من رسوم القيد والتسجيل", "المبالغ المثبتة بسندات القبض"], amount: -feeSummary.registrationPaid },
-      { cells: ["5", "رسوم امتحان الكتابي الأول", examBalanceNote(examFeeRule.byExam.firstWrittenDue, feeSummary.firstWrittenPaid), financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null },
-      { cells: ["6", "رسوم امتحان الكتابي النهائي", examBalanceNote(examFeeRule.byExam.finalWrittenDue, feeSummary.finalWrittenPaid), financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null },
-      { cells: ["7", "رسوم الامتحان السريري/الشفوي", examBalanceNote(examFeeRule.byExam.clinicalDue, feeSummary.clinicalPaid), financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null },
+      { cells: ["5", "رسوم امتحان الكتابي الأول", examBalanceNote(examFeeRule.byExam.firstWrittenDue, feeSummary.firstWrittenPaid)], amount: financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null },
+      { cells: ["6", "رسوم امتحان الكتابي النهائي", examBalanceNote(examFeeRule.byExam.finalWrittenDue, feeSummary.finalWrittenPaid)], amount: financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null },
+      { cells: ["7", "رسوم الامتحان السريري/الشفوي", examBalanceNote(examFeeRule.byExam.clinicalDue, feeSummary.clinicalPaid)], amount: financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null },
       ...(isGraduate ? [
         { cells: ["8", "الشهادة الكرتونية", `المسدد: ${money(graduationDocumentPayments.certificatePaid)}؛ المتبقي: ${money(graduationCertificateRemaining)} ريال`], amount: graduationCertificateDue },
         { cells: ["9", "بيان الدرجات النهائي", `المسدد: ${money(graduationDocumentPayments.transcriptPaid)}؛ المتبقي: ${money(graduationTranscriptRemaining)} ريال`], amount: graduationTranscriptDue },
