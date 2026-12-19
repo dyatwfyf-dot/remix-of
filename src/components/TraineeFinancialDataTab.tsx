@@ -1264,17 +1264,10 @@ font-weight:700; }
     ];
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
-    const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
-      const matchesTrainee = normalizeTraineeName(item.name) === nameKey &&
-        (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-      const description = normalizeDescription(item.description);
-      const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(description);
-      const amount = parseAmount(item.notifyAmount);
-      return matchesTrainee && isGraduationDocumentReceipt && amount > 0 &&
-        normalize(item.hafizaNo) && normalize(item.notifyNo)
-        ? sum + amount
-        : sum;
-    }, 0) : 0;
+    const graduationDocumentPayments = isGraduate
+      ? getGraduationDocumentPaymentSummary(hafiza, nameKey, batchKey)
+      : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
+    const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
 
     const feeBalances = calculateFeeBalances({
       tuitionDue,
@@ -1768,15 +1761,10 @@ font-weight:700; }
       { due: examFeeRule.byExam.clinicalDue, paid: feeSummary.clinicalPaid || 0 },
     ];
     const graduationDocumentsDue = isGraduate ? 40_000 : 0;
-    const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
-      const matchesTrainee = normalizeTraineeName(item.name) === nameKey &&
-        (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-      const description = normalizeDescription(item.description);
-      const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(description);
-      const amount = parseAmount(item.notifyAmount);
-      return matchesTrainee && isGraduationDocumentReceipt && amount > 0 &&
-        normalize(item.hafizaNo) && normalize(item.notifyNo) ? sum + amount : sum;
-    }, 0) : 0;
+    const graduationDocumentPayments = isGraduate
+      ? getGraduationDocumentPaymentSummary(hafiza, nameKey, batchKey)
+      : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
+    const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
     const feeBalances = calculateFeeBalances({
       tuitionDue,
       tuitionPaid: installmentPaid,
@@ -3222,15 +3210,10 @@ font-weight:700; }
       ];
       const isGraduate = statusCategory === "graduate";
       const graduationDocumentsDue = isGraduate ? 40_000 : 0;
-      const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
-        const matchesTrainee = normalizeTraineeName(item.name) === traineeNameKey &&
-          (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-        const description = normalizeDescription(item.description);
-        const isDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(description);
-        const amount = parseAmount(item.notifyAmount);
-        return matchesTrainee && isDocumentReceipt && amount > 0 &&
-          normalize(item.hafizaNo) && normalize(item.notifyNo) ? sum + amount : sum;
-      }, 0) : 0;
+      const graduationDocumentPayments = isGraduate
+        ? getGraduationDocumentPaymentSummary(hafiza, traineeNameKey, batchKey)
+        : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
+      const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
       const feeBalances = calculateFeeBalances({
         tuitionDue,
         tuitionPaid: installmentPaid,
