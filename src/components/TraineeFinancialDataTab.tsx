@@ -151,7 +151,7 @@ const resolveTraineeGender = (trainee: TraineeFinancialRecord, traineeName: unkn
     .toLocaleLowerCase("ar");
 
   const genderEntry = Object.entries(trainee).find(([key, value]) => {
-    const normalizedKey = normalizeGenderText(key).replace(/[\\s_\\-]/g, "");
+    const normalizedKey = normalizeGenderText(key).replace(/[\s_-]/g, "");
     const isGenderField =
       normalizedKey.includes("جنس") ||
       ["النوع", "نوعالجنس", "نوعالمتدرب", "نوعالمتدربه", "النوعالاجتماعي", "gender", "sex"].includes(normalizedKey);
