@@ -1805,11 +1805,13 @@ font-weight:700; }
         : firstBatch
           ? "1. <b>إعفاء الدفعة الأولى من الأقساط الدراسية:</b> تُعفى الدفعة الأولى إعفاءً كاملاً من الأقساط السنوية طوال مدة الدراسة."
           : `1. <b>الأقساط السنوية:</b> تُحتسب 300,000 ريال عن كل 360 يوماً أو جزء منها بعد إكمال أول 30 يوماً؛ ومدة التدريب الفعلية ${actualStudyDurationLabel}.`;
-    const examPhrase = examFeeRule.excluded.length > 0
-      ? `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم أي امتحان يقع خارج مدة التدريب الفعلية أو لم يثبت موعده؛ وتُحتسب فقط الامتحانات الواقعة بين تاريخ بداية الدراسة وتاريخ الحالة الأكاديمية (${examFeeRule.excluded.join("، ")})`
-      : female
-        ? "تُحتسب على المتدربة رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبها فقط"
-        : "تُحتسب على المتدرب رسوم الامتحانات التي وقعت فعلياً خلال مدة تدريبه فقط";
+    const examPhrase = !financialCalculationComplete
+      ? "لا يعتمد أي رسم امتحاني قبل استكمال تاريخي التدريب والتحقق من وجود نتيجة وتاريخ فعلي لكل امتحان."
+      : examFeeRule.excluded.length > 0
+        ? `لا تُسجل على ${female ? "المتدربة" : "المتدرب"} رسوم امتحان لم تثبت نتيجته وتاريخه الفعلي داخل مدة التدريب؛ والمستبعد: ${examFeeRule.excluded.join("، ")}`
+        : female
+          ? "تُحتسب على المتدربة رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة تدريبها فقط"
+          : "تُحتسب على المتدرب رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة تدريبه فقط";
     const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
     const withdrawalDate = manualWithdrawalDate ?
       formatTrainingDate(manualWithdrawalDate) :
@@ -1817,32 +1819,36 @@ font-weight:700; }
       (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month) :
       "غير مسجل";
     const specialty = value(HEADERS[5]);
-    const tuitionBalance = tuitionDue - installmentPaid;
-    const registrationBalance = registrationDue - feeSummary.registrationPaid;
-    const examBalance = examDue - feeSummary.examsPaid;
-    const financialRows = [
-      { cells: ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote], amount: annualTuition },
-      { cells: ["2", "إجمالي الأقساط الدراسية المستحقة عن مدة التدريب الفعلية", `احتُسبت المدة من ${startDate} حتى ${withdrawalDate}`], amount: tuitionDue },
-      { cells: ["3", "يُخصم: الأقساط المسددة", `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`], amount: -installmentPaid },
-      { cells: ["4", "المتبقي من الأقساط الدراسية", tuitionBalance > 0 ? "مبلغ مازال واجب السداد" : tuitionExempt ? (shortTrainingPeriod ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من شهر" : "إعفاء الدفعة الأولى") : "تمت تغطية الأقساط المستحقة"], amount: tuitionBalance > 0 ? -tuitionBalance : 0 },
-      { cells: ["5", "رسوم القيد والتسجيل", registrationNote], amount: feeSummary.registrationPaid > 0 ? feeSummary.registrationPaid : -registrationDue },
-      { cells: ["6", "رسوم الامتحانات", examNote], amount: regularExamPaid > 0 ? regularExamPaid : -examDue },
-      { cells: ["—", "إجمالي المستحقات المالية المقررة عن فترة التدريب", totalDueNote], amount: totalDue },
-      { cells: ["—", "يُخصم: إجمالي الرسوم المسددة بالفعل", `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`], amount: -totalPaid },
+    const financialRows: Array<{ cells: string[]; amount: number | null }> = [
+      { cells: ["1", "الأقساط الدراسية المستحقة", tuitionNote], amount: financialCalculationComplete ? tuitionDue : null },
+      { cells: ["2", "يُخصم: الأقساط المسددة", `المبالغ المثبتة في جداول الأقساط (${money(installmentPaid)})`], amount: -installmentPaid },
+      { cells: ["3", "رسوم القيد والتسجيل", registrationNote], amount: registrationDue },
+      { cells: ["4", "يُخصم: المسدد من رسوم القيد والتسجيل", "المبالغ المثبتة بسندات القبض"], amount: -feeSummary.registrationPaid },
+      { cells: ["5", "رسوم الامتحانات المنفذة", examNote], amount: financialCalculationComplete ? examDue : null },
+      { cells: ["6", "يُخصم: المسدد من رسوم الامتحانات", "المبالغ المثبتة بسندات القبض"], amount: -feeSummary.examsPaid },
+      ...(isGraduate ? [
+        { cells: ["7", "رسوم وثائق التخرج", "الشهادة 30,000 ريال + بيان الدرجات 10,000 ريال"], amount: graduationDocumentsDue },
+        { cells: ["8", "يُخصم: المسدد من رسوم وثائق التخرج", "المبالغ المثبتة بسندات القبض"], amount: -graduationDocumentsPaid },
+      ] : []),
+      { cells: ["—", "إجمالي الالتزامات المستحقة", totalDueNote], amount: financialCalculationComplete ? totalDue : null },
+      { cells: ["—", "إجمالي المبالغ المسددة", "كل بند مطابق مع مدفوعاته الخاصة دون مقاصة بين البنود"], amount: -totalPaid },
+      { cells: ["—", "صافي المتبقي بعد المطابقة", financialCalculationComplete ? "المتبقي بعد خصم المدفوعات من البند نفسه فقط" : "غير قابل للتأكيد حتى استكمال تاريخي التدريب"], amount: financialCalculationComplete ? remaining : null },
     ];
-    const rowsHtml = financialRows.map(({ cells, amount }) => `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${amount < 0 ? "negative-amount" : ""}">${amount < 0 ? `(${money(Math.abs(amount))})` : money(amount)}</td></tr>`).join("");
+    const rowsHtml = financialRows.map(({ cells, amount }) => {
+      const amountText = amount === null ? "غير محسوب" : amount < 0 ? `(${money(Math.abs(amount))})` : money(amount);
+      return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${amount !== null && amount < 0 ? "negative-amount" : ""}">${amountText}</td></tr>`;
+    }).join("");
     const unpaidItems = [
-      registrationBalance > 0 ? `رسوم القيد والتسجيل المتبقية (${money(registrationBalance)} ريال)` : "",
-      examBalance > 0 ? `رسوم الامتحانات المتبقية (${money(examBalance)} ريال)` : "",
-      tuitionBalance > 0 ? `أقساط دراسية متبقية (${money(tuitionBalance)} ريال)` : "",
+      feeBalances.registrationRemaining > 0 ? `رسوم القيد والتسجيل المتبقية (${money(feeBalances.registrationRemaining)} ريال)` : "",
+      feeBalances.examsRemaining > 0 ? `رسوم الامتحانات المتبقية (${money(feeBalances.examsRemaining)} ريال)` : "",
+      feeBalances.tuitionRemaining > 0 ? `أقساط دراسية متبقية (${money(feeBalances.tuitionRemaining)} ريال)` : "",
+      feeBalances.graduationDocumentsRemaining > 0 ? `رسوم وثائق التخرج المتبقية (${money(feeBalances.graduationDocumentsRemaining)} ريال)` : "",
     ].filter(Boolean).join("، ");
-    const unpaidStatement = unpaidItems ?
-      `وتبين من المطابقة المالية أن ${unpaidItems} مازالت مستحقة على ${duePronoun} ولم يثبت سدادها بالكامل.` :
-      `وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة على ${duePronoun} بعد خصم جميع المدفوعات المثبتة.`;
-    const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
-    const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
-    const isTemporarilySuspended = isTemporarySuspensionStatus(academicStatus);
-    const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(academicStatus);
+    const unpaidStatement = !financialCalculationComplete
+      ? "ولا يمكن تأكيد صافي الرصيد النهائي قبل توثيق تاريخي بداية التدريب ونهايته والتحقق من الاستحقاقات المرتبطة بهما."
+      : unpaidItems
+        ? `وتبين من المطابقة المالية أن ${unpaidItems} مازالت مستحقة على ${duePronoun} ولم يثبت سدادها بالكامل.`
+        : `وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة على ${duePronoun} بعد مطابقة كل بند مع مدفوعاته الخاصة.`;
     const statusLabel = value("الحالة الأكاديمية");
     const statusAction = isWithdrawn ? "الانسحاب" : isGraduate ? "التخرج" : isDismissed ? "الفصل/الرسوب" : isTemporarilySuspended ? "إيقاف القيد المؤقت" : isPausedOrPostponed ? "وقف/تأجيل القيد" : "الحالة الأكاديمية";
     const statusDateLabel = manualWithdrawalDate
@@ -1850,9 +1856,11 @@ font-weight:700; }
       : lastPaidInstallment
         ? (isWithdrawn ? "تاريخ الانسحاب وفق آخر قسط مسدد" : "آخر تاريخ سداد مثبت (مرجع زمني)")
         : "التاريخ المرجعي للحالة الأكاديمية غير مسجل";
-    const financialNotice = remaining === 0
-      ? `وبعد المطابقة المالية، تبين عدم وجود مبالغ أو التزامات مالية متبقية على ${traineeLabel}، ويوصى باستكمال إجراءات إخلاء الطرف المالي وفق الاعتمادات المعمول بها.`
-      : `وبعد المطابقة المالية، تبين وجود التزامات مالية متبقية على ${traineeLabel} بمبلغ (${money(remaining)} ريال يمني). وتوصي الإدارة بإشعار ${traineeLabel} بالمبلغ واستكمال إجراءات التحصيل والتوريد وإرفاق سندات السداد قبل اعتماد إخلاء الطرف المالي.`;
+    const financialNotice = !financialCalculationComplete
+      ? `ولا يمكن اعتماد إخلاء مالي نهائي قبل استكمال تاريخ بداية التدريب وتاريخ نهايته والتحقق من رسوم الامتحانات المنفذة.`
+      : remaining === 0
+        ? `وبعد المطابقة المالية لكل بند على حدة، تبين عدم وجود مبالغ متبقية على ${traineeLabel}، ويوصى باستكمال إجراءات إخلاء الطرف المالي وفق الاعتمادات.`
+        : `وبعد المطابقة المالية لكل بند على حدة، تبين وجود التزامات مالية متبقية على ${traineeLabel} بمبلغ (${money(remaining)} ريال يمني). وتوصي الإدارة بإشعار ${traineeLabel} بالمبلغ ومتابعة التحصيل والتوريد قبل اعتماد إخلاء الطرف المالي.`;
     const recommendationText = (() => {
       if (isGraduate) return `بعد التحقق من السجل الأكاديمي، تبين أن ${traineeLabel} قد ${female ? "استكملت" : "استكمل"} متطلبات التخرج. وتوصي الإدارة بإثبات التخرج دون تعليق الحالة الأكاديمية، وعدم تسليم الشهادة الكرتونية وبيان الدرجات إلا بعد إتمام الإخلاء المالي، مع معالجة المديونية بصورة مستقلة. ${financialNotice}`;
       if (isWithdrawn) return `بشأن حالة انسحاب ${traineeLabel} المثبتة في الملف، توصي الإدارة باعتماد تاريخ الانسحاب الفعلي المعتمد وتحديث السجلات وفقاً له. ${shortTrainingPeriod ? "ولأن مدة التدريب أقل من ثلاثين يوماً، فلا تُحتسب رسوم دراسية سنوية، مع تطبيق أحكام رسوم الامتحانات بحسب الاستحقاق." : firstBatch ? "وتُطبق قاعدة إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة." : `ولأن مدة التدريب بلغت ثلاثين يوماً فأكثر، تُحتسب رسوم سنة دراسية كاملة بمبلغ (300,000 ريال) عن كل سنة مستحقة وفق مدة التدريب.`} ${financialNotice}`;
