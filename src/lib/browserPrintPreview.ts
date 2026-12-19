@@ -2424,7 +2424,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       return true;
     } catch (error) {
       console.error("[Print] Unable to prepare Android report", error);
-      window.alert("تعذر تجهيز التقرير للطباعة على Android.");
+      window.alert(nativePrinting
+        ? "تعذر تجهيز التقرير للطباعة على Android."
+        : "تعذر تجهيز التقرير للطباعة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.");
       return false;
     }
   }
