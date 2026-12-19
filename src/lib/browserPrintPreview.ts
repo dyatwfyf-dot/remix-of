@@ -1668,6 +1668,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .negative-amount { color:#b42318 !important; font-weight:900 !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet .memo-financial-table :is(.memo-total-row,.interruption-total-row) td { background:#dceaf2 !important; color:#123a57 !important; font-weight:900 !important; border-top:1.5px solid #52758f !important; border-bottom:1px solid #52758f !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet .memo-financial-table :is(.memo-total-row,.interruption-total-row) td:last-child { background:#c8dfeb !important; color:#102f47 !important; font-size:clamp(7.2px,calc(var(--print-cell-font-size,9px)*0.92),10.2px) !important; }',
+          // The abrupt-interruption memo has a dense financial table. Its previous
+          // shared rule reduced 8px text to ~7px, forced one-line cells and clipped
+          // long descriptions. Override those rules after the generic memo styles.
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:calc(var(--print-header-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:calc(var(--print-cell-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { text-align:center !important; padding-right:1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }',
 
           '#paperContainer #tableContainer .withdrawal-sheet .memo-signatures b { font-family: var(--print-header-font-family) !important; font-size: calc(var(--print-header-font-size, 8px) * .98) !important; font-weight: var(--print-header-font-weight, 900) !important; }',
           '#paperContainer #tableContainer .reports-print-heading, #paperContainer #tableContainer .reports-print-heading * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
@@ -2391,6 +2399,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         thead { display:table-header-group !important; } tbody { display:table-row-group !important; }
         tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row { break-inside:avoid !important; page-break-inside:avoid !important; }
         table { max-width: 100% !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:10px !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:10px !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { text-align:center !important; padding-right:1mm !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }
         @media print { html, body { background: #fff !important; } }
       `;
       parsed.head.appendChild(printOverrides);
