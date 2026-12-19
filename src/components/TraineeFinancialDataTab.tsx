@@ -1199,7 +1199,7 @@ font-weight:700; }
       (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
       0,
     );
-    const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
+    const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const monthIndexes: Record<string, number> = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
     const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
@@ -1229,6 +1229,11 @@ font-weight:700; }
     const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
     const examDue = examFeeRule.amount;
+    const examFeeBalances = [
+      { due: examFeeRule.byExam.firstWrittenDue, paid: feeSummary.firstWrittenPaid || 0 },
+      { due: examFeeRule.byExam.finalWrittenDue, paid: feeSummary.finalWrittenPaid || 0 },
+      { due: examFeeRule.byExam.clinicalDue, paid: feeSummary.clinicalPaid || 0 },
+    ];
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
     const graduationDocumentsDue = isGraduate ? 40000 : 0;
     const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
@@ -1250,6 +1255,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       examsDue: examDue,
       examsPaid: feeSummary.examsPaid,
+      examFeeBalances,
       graduationDocumentsDue,
       graduationDocumentsPaid,
     });
@@ -1676,6 +1682,9 @@ font-weight:700; }
     );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || {
       registrationPaid: 0,
+      firstWrittenPaid: 0,
+      finalWrittenPaid: 0,
+      clinicalPaid: 0,
       examsPaid: 0,
     };
     const isGraduate = ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(academicStatus);
@@ -2301,7 +2310,7 @@ font-weight:700; }
         const description = normalizeDescription(item.description);
         if (/كتابي/.test(description) && /(اول|الأول)/.test(description)) summary.firstWrittenPaid += amount;
         else if (/كتابي/.test(description) && /(نهائي|النهائي)/.test(description)) summary.finalWrittenPaid += amount;
-        else if (/(سريري|شفوي)/.test(description)) summary.clinicalPaid += amount;
+        else if (/(سريري|شفوي|عملي)/.test(description)) summary.clinicalPaid += amount;
       }
     });
     
@@ -3073,7 +3082,7 @@ font-weight:700; }
         (sum, item) => sum + Object.values(item.payments || {}).reduce((itemSum, amount) => itemSum + parseAmount(amount), 0),
         0,
       );
-      const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, examsPaid: 0 };
+      const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0, examsPaid: 0 };
       const academicLevel = normalize(row[HEADERS[4]]) || "غير محدد";
       const statusCategory = classifyStatus(academicStatus);
       const monthIndexes: Record<string, number> = {
@@ -3126,6 +3135,7 @@ font-weight:700; }
         registrationPaid: feeSummary.registrationPaid,
         examsDue: examDue,
         examsPaid: feeSummary.examsPaid,
+        examFeeBalances,
         graduationDocumentsDue,
         graduationDocumentsPaid,
       });
