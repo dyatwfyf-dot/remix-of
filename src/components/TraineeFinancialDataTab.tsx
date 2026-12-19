@@ -1166,11 +1166,7 @@ font-weight:700; }
   const printWithdrawalMemo = (trainee: TraineeFinancialRecord, useInterruptionTemplate = false) => {
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
-    const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
-      .replace(/[إأآ]/g, "ا")
-      .toLocaleLowerCase("ar");
-    const female = ["انثى", "انثي", "female", "f"].includes(genderValue) ||
-      (!genderValue && isLikelyFemaleTrainee(name));
+    const female = resolveTraineeGender(trainee, name) === "female";
     const traineeNoun = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
     const traineeLabel = female ? "المتدربة" : "المتدرب";
     const batch = value(HEADERS[3]);
@@ -1638,11 +1634,7 @@ font-weight:700; }
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
-    const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
-      .replace(/[إأآ]/g, "ا")
-      .toLocaleLowerCase("ar");
-    const female = ["انثى", "انثي", "female", "f"].includes(genderValue) ||
-      (!genderValue && isLikelyFemaleTrainee(name));
+    const female = resolveTraineeGender(trainee, name) === "female";
     const traineeLabel = female ? "المتدربة" : "المتدرب";
     const traineeNoun = female ? "الطبيبة المتدربة" : "الطبيب المتدرب";
     const withdrawalPhrase = female ? "بانسحابها" : "بانسحابه";
