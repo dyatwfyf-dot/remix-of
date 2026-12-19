@@ -1460,73 +1460,68 @@ font-weight:700; }
 
 
 
-    const examFeeDueForMemoNote = (rule: typeof examFeeRule, amount: number) =>
-      amount > 0
-        ? "احتسبت رسوم الامتحانات التي ثبت تنفيذها بنتيجة وتاريخ فعلي خلال مدة التدريب"
-        : rule.excluded.length > 0
-          ? "لا رسوم مستحقة؛ لم يثبت تنفيذ الامتحان بنتيجة وتاريخ فعلي خلال مدة التدريب"
-          : "لا توجد رسوم امتحانات مستحقة مثبتة خلال مدة التدريب";
-    const isAbruptInterruptionMemo = useInterruptionTemplate && isUnexcusedInterruption;
-    const interruptionMemoTitle = "مذكرة إبلاغ وتحديد موقف مالي بشأن انسحاب " +
-      (female ? "طبيبة متدربة" : "طبيب متدرب") +
-      " بشكل مفاجئ وانقطاع" + (female ? "ها" : "ه") + " دون إشعار رسمي";
-    const interruptionAnnualRows = tuitionDue > 0
-      ? Array.from({ length: Math.max(1, Math.round(tuitionDue / 300000)) }, (_, index) => {
-          const yearNames = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
-          const yearName = yearNames[index] || String(index + 1);
-          return {
-            label: "الأقساط الدراسية السنوية (السنة " + yearName + ")",
-            note: "300,000 ريال عن سنة تدريبية مستحقة وفق مدة التدريب الفعلية",
-            amount: 300000,
-          };
-        })
-      : [{
+    const interruptionExamNote = (due: number, paid: number) => !financialCalculationComplete
+      ? "غير محسوب حتى استكمال تواريخ بداية التدريب ونهايته"
+      : `المستحق: ${money(due)} ريال؛ المسدد من هذا الامتحان فقط: ${money(paid)} ريال؛ المتبقي: ${money(Math.max(0, due - Math.min(due, paid)))} ريال`;
+    const interruptionAnnualRows: Array<{ label: string; note: string; amount: number | null }> = !financialCalculationComplete
+      ? [{
           label: "الأقساط الدراسية السنوية",
-          note: shortTrainingPeriod
-            ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً"
-            : firstBatch
-              ? "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
-              : "لا يوجد قسط سنوي مستحق وفق بيانات الحالة",
-          amount: 0,
-        }];
-    const interruptionFinancialRows = [
+          note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
+          amount: null,
+        }]
+      : tuitionDue > 0
+        ? Array.from({ length: Math.max(1, Math.round(tuitionDue / 300_000)) }, (_, index) => {
+            const yearNames = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+            const yearName = yearNames[index] || String(index + 1);
+            return {
+              label: "الأقساط الدراسية السنوية (السنة " + yearName + ")",
+              note: "300,000 ريال عن كل 360 يوماً أو جزء منها بعد إكمال أول 30 يوماً",
+              amount: 300_000,
+            };
+          })
+        : [{
+            label: "الأقساط الدراسية السنوية",
+            note: shortTrainingPeriod
+              ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً"
+              : firstBatch
+                ? "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
+                : "لا يوجد قسط سنوي مستحق وفق مدة التدريب الفعلية",
+            amount: 0,
+          }];
+    const interruptionFinancialRows: Array<{ label: string; note: string; amount: number | null; total?: boolean }> = [
       ...interruptionAnnualRows,
-      {
-        label: "رسوم القيد والتسجيل الأولية (مرة واحدة)",
-        note: firstBatch ? "إعفاء الدفعة الأولى من رسوم القيد والتسجيل" : "10,000 ريال عند بدء الدراسة؛ يخصم المسدد المثبت",
-        amount: registrationDue,
-      },
-      {
-        label: "رسوم الامتحانات المنفذة فعلياً",
-        note: examFeeDueForMemoNote(examFeeRule, examDue),
-        amount: examDue,
-      },
-      {
-        label: "إجمالي الالتزامات المستحقة لائحياً (أ)",
-        note: "مجموع الأقساط ورسوم القيد والامتحانات المستحقة وفق الضوابط",
-        amount: totalDue,
-        total: true,
-      },
-      {
-        label: "إجمالي المبالغ المسددة بالفعل (ب)",
-        note: "المبالغ الموردة والمثبتة بسندات القبض ومطابقتها على بنودها",
-        amount: totalPaid,
-        total: true,
-      },
-      {
-        label: "صافي المبلغ المتبقي بعد المطابقة",
-        note: "المتبقي المستحق بعد خصم المسدد من البند المقابل دون نقل الزيادة بين البنود",
-        amount: remaining,
-        total: true,
-      },
+      { label: "يُخصم: الأقساط المسددة", note: "المبالغ المثبتة في جداول الأقساط، وتخصم من الأقساط فقط", amount: -installmentPaid },
+      { label: "رسوم القيد والتسجيل الأولية (مرة واحدة)", note: firstBatch
+        ? "إعفاء الدفعة الأولى"
+        : `10,000 ريال؛ المسدد: ${money(feeSummary.registrationPaid)}؛ المتبقي: ${money(feeBalances.registrationRemaining)} ريال`, amount: registrationDue },
+      ...(firstBatch ? [] : [{
+        label: "يُخصم: المسدد من رسوم القيد والتسجيل",
+        note: "يخصم من رسوم القيد والتسجيل فقط دون تحويل الفائض",
+        amount: -feeSummary.registrationPaid,
+      }]),
+      { label: "رسوم امتحان الكتابي الأول", note: interruptionExamNote(examFeeRule.byExam.firstWrittenDue, feeSummary.firstWrittenPaid), amount: financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null },
+      { label: "رسوم امتحان الكتابي النهائي", note: interruptionExamNote(examFeeRule.byExam.finalWrittenDue, feeSummary.finalWrittenPaid), amount: financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null },
+      { label: "رسوم الامتحان السريري/الشفوي", note: interruptionExamNote(examFeeRule.byExam.clinicalDue, feeSummary.clinicalPaid), amount: financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null },
+      { label: "إجمالي الالتزامات المستحقة لائحياً (أ)", note: financialCalculationComplete
+        ? "مجموع الأقساط والتسجيل وكل امتحان مستحق ووثائق التخرج كلٌ في بنده"
+        : "غير محسوب حتى استكمال تاريخي التدريب", amount: financialCalculationComplete ? totalDue : null, total: true },
+      { label: "إجمالي المبالغ المسددة بالفعل (ب)", note: "إجمالي المدفوعات المثبتة؛ لا يستخدم فائض بند لتغطية بند آخر", amount: -totalPaid, total: true },
+      { label: "صافي المبلغ المتبقي بعد المطابقة", note: financialCalculationComplete
+        ? "المتبقي بعد خصم كل دفعة من بندها المقابل فقط"
+        : "غير قابل للتأكيد قبل اكتمال تاريخي التدريب", amount: financialCalculationComplete ? remaining : null, total: true },
     ];
-    const interruptionFinancialRowsHtml = interruptionFinancialRows.map((row) =>
-      '<tr class="' + (("total" in row && row.total) ? "interruption-total-row" : "") + '">' +
-      '<td>' + escapeHtml(row.label) + '</td>' +
-      '<td>' + escapeHtml(row.note) + '</td>' +
-      '<td class="interruption-amount">' + escapeHtml(money(row.amount)) + '</td>' +
-      '</tr>'
-    ).join("");
+    const interruptionFinancialRowsHtml = interruptionFinancialRows.map((row) => {
+      const amountText = row.amount === null
+        ? "غير محسوب"
+        : row.amount < 0
+          ? "(" + money(Math.abs(row.amount)) + ")"
+          : money(row.amount);
+      return '<tr class="' + (row.total ? "interruption-total-row" : "") + '">' +
+        '<td>' + escapeHtml(row.label) + '</td>' +
+        '<td>' + escapeHtml(row.note) + '</td>' +
+        '<td class="interruption-amount">' + escapeHtml(amountText) + '</td>' +
+        '</tr>';
+    }).join("");
     const interruptionLegalItems = [
       "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
       "استحقاق الرسوم الدراسية والامتحانية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة وفق مدة التدريب الفعلية، ولا تُفرض إذا كانت المدة أقل من 30 يوماً، مع استمرار إعفاء الدفعة الأولى من الأقساط السنوية. ولا تستحق رسوم الامتحان إلا إذا انعقد فعلياً وثبتت نتيجته وتاريخه خلال مدة التدريب.",
