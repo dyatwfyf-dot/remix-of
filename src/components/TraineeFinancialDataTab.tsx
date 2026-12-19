@@ -322,7 +322,7 @@ const getExamFeesDueBeforeAcademicStatus = (
     if (!fee) return sum;
     const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
       const result = normalize(trainee[resultHeader]);
-      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result)) return false;
+      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم", "لم تتقدم", "غير مختبر", "غير مختبرة"].includes(result)) return false;
       const dateHeader = rule.actualDateHeaders[index];
       const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
       return Boolean(startDate && statusDate && actualDate && actualDate.getTime() >= startDate.getTime() && actualDate.getTime() <= statusDate.getTime());
