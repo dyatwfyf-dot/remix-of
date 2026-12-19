@@ -14,7 +14,11 @@ import schemaJson from "@/lib/expensesSchema.json";
 import { useReportDate } from "@/lib/reportDate";
 import { escapeHtml, reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
-import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
+import {
+  reportArabicFontFacesCss,
+  reportArabicFontStack,
+  reportHeadingFontStack,
+} from "@/lib/reportArabicFonts";
 import WebActionMenu, { type WebActionItem } from "./WebActionMenu";
 import { useStore } from "@/lib/store";
 
@@ -27,7 +31,7 @@ type Row = {
   e: number | "";
   lv: "header" | "bab" | "fasl" | "band" | "type" | "sub";
 };
-const schema = schemaJson as { rows: Row[];totals: string[] };
+const schema = schemaJson as { rows: Row[]; totals: string[] };
 
 // ====== أسماء الأشهر ======
 const MONTHS = [
@@ -54,8 +58,8 @@ const QUARTERS = [
 const YEAR_DEFAULT = defaultFiscalYear();
 const STORAGE_KEY = "expenses-data-v1";
 
-type Cell = { f: number;r: number };
-type Store = Record < string, Cell > ;
+type Cell = { f: number; r: number };
+type Store = Record<string, Cell>;
 const emptyCell: Cell = { f: 0, r: 0 };
 
 function loadStore(): Store {
@@ -74,18 +78,18 @@ const isLeaf = (r: Row) => r.lv === "type";
 
 const normalizeExpenseText = (value: string) =>
   value
-  .trim()
-  .toLowerCase()
-  .replace(/[أإآ]/g, "ا")
-  .replace(/ة/g, "ه")
-  .replace(/[ًٌٍَُِّْـ]/g, "")
-  .replace(/[\s_-]+/g, "");
+    .trim()
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[\s_-]+/g, "");
 
 const getExpenseCodes = () => {
   let bab = "";
   let fasl = "";
   let band = "";
-  
+
   return schema.rows.map((row) => {
     if (row.b !== "") bab = String(row.b);
     if (row.c !== "") fasl = String(row.c);
@@ -100,31 +104,30 @@ const EXPENSE_CODES = getExpenseCodes();
 const findExpenseRow = (description: string) => {
   const value = normalizeExpenseText(description);
   if (!value) return -1;
-  
+
   const codeIndex = EXPENSE_CODES.findIndex(
-    (code) => code && (value === normalizeExpenseText(code) || value.includes(normalizeExpenseText(code))),
+    (code) =>
+      code && (value === normalizeExpenseText(code) || value.includes(normalizeExpenseText(code))),
   );
   if (codeIndex >= 0) return codeIndex;
-  
-  return schema.rows.findIndex(
-    (row) => isLeaf(row) && value.includes(normalizeExpenseText(row.n)),
-  );
+
+  return schema.rows.findIndex((row) => isLeaf(row) && value.includes(normalizeExpenseText(row.n)));
 };
 
 function htmlTableToMatrix(table: HTMLTableElement): string[][] {
   const grid: string[][] = [];
-  
+
   Array.from(table.rows).forEach((row, rowIndex) => {
     if (!grid[rowIndex]) grid[rowIndex] = [];
     let columnIndex = 0;
-    
+
     Array.from(row.cells).forEach((cell) => {
       while (grid[rowIndex][columnIndex] !== undefined) columnIndex += 1;
-      
+
       const rowSpan = Math.max(1, cell.rowSpan || 1);
       const columnSpan = Math.max(1, cell.colSpan || 1);
       const value = cell.textContent?.replace(/\s+/g, " ").trim() || "";
-      
+
       for (let rowOffset = 0; rowOffset < rowSpan; rowOffset += 1) {
         const targetRowIndex = rowIndex + rowOffset;
         if (!grid[targetRowIndex]) grid[targetRowIndex] = [];
@@ -134,21 +137,23 @@ function htmlTableToMatrix(table: HTMLTableElement): string[][] {
             rowOffset === 0 && columnOffset === 0 ? value : "";
         }
       }
-      
+
       columnIndex += columnSpan;
     });
   });
-  
+
   const columnCount = Math.max(1, ...grid.map((row) => row.length));
-  return grid.map((row) =>
-    Array.from({ length: columnCount }, (_, index) => row[index] ?? ""),
-  );
+  return grid.map((row) => Array.from({ length: columnCount }, (_, index) => row[index] ?? ""));
 }
 
 function cssColorToArgb(value: string): string | null {
   const rgb = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
   if (rgb && Number(rgb[4] ?? 1) > 0) {
-    return `FF${rgb.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+    return `FF${rgb
+      .slice(1, 4)
+      .map((part) => Number(part).toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()}`;
   }
   const hex = value.match(/^#([\da-f]{6})$/i);
   return hex ? `FF${hex[1].toUpperCase()}` : null;
@@ -203,13 +208,17 @@ function applyHtmlTableStylesToWorksheet(
         wrapText: true,
         shrinkToFit: false,
       };
-      const spanWidth = Array.from({ length: Math.max(1, sourceCell.colSpan) }, (_, offset) =>
-        worksheet.getColumn(columnIndex + offset + 1).width || 12,
+      const spanWidth = Array.from(
+        { length: Math.max(1, sourceCell.colSpan) },
+        (_, offset) => worksheet.getColumn(columnIndex + offset + 1).width || 12,
       ).reduce((sum, width) => sum + width, 0);
-      const textLines = (sourceCell.textContent || "").split(/\r?\n/).reduce(
-        (sum, line) => sum + Math.max(1, Math.ceil(line.trim().length / Math.max(8, spanWidth - 2))),
-        0,
-      );
+      const textLines = (sourceCell.textContent || "")
+        .split(/\r?\n/)
+        .reduce(
+          (sum, line) =>
+            sum + Math.max(1, Math.ceil(line.trim().length / Math.max(8, spanWidth - 2))),
+          0,
+        );
       estimatedLines = Math.max(estimatedLines, textLines);
     });
     const targetRow = worksheet.getRow(startRow + rowIndex);
@@ -221,7 +230,7 @@ function applyHtmlTableStylesToWorksheet(
 function computeAggregates(values: Cell[]): Cell[] {
   const rows = schema.rows;
   const out = values.map((v) => ({ ...v }));
-  const rank: Record < string, number > = { header: 0, bab: 1, fasl: 2, band: 3, type: 4, sub: 5 };
+  const rank: Record<string, number> = { header: 0, bab: 1, fasl: 2, band: 3, type: 4, sub: 5 };
   for (let i = rows.length - 1; i >= 0; i--) {
     const r = rows[i];
     if (isLeaf(r) || r.lv === "sub") continue;
@@ -261,8 +270,7 @@ function addTwo(a: Cell, b: Cell): Cell {
 
 function computeBabTotals(cur: Cell[], prev: Cell[]): BabTotal[] {
   const rows = schema.rows;
-  const babMap = new Map < number,
-    { label: string;indices: number[] } > ();
+  const babMap = new Map<number, { label: string; indices: number[] }>();
   let cb: number | null = null;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
@@ -270,7 +278,7 @@ function computeBabTotals(cur: Cell[], prev: Cell[]): BabTotal[] {
       cb = r.b;
       if (!babMap.has(cb)) babMap.set(cb, { label: r.n, indices: [] });
     }
-    if (r.lv === "type" && cb !== null) babMap.get(cb) !.indices.push(i);
+    if (r.lv === "type" && cb !== null) babMap.get(cb)!.indices.push(i);
   }
   const sum = (idxs: number[], vals: Cell[]): Cell => {
     let f = 0,
@@ -283,7 +291,7 @@ function computeBabTotals(cur: Cell[], prev: Cell[]): BabTotal[] {
     f = f % 100;
     return { f, r };
   };
-  const labels: Record < number, string > = {
+  const labels: Record<number, string> = {
     1: "جملة الباب الأول : أجور وتعويضات العاملين",
     2: "جملة الباب الثاني : نفقات على السلع والخدمات والممتلكات",
     3: "جملة الباب الثالث : الإعانات والمنح والمنافع الاجتماعية",
@@ -351,7 +359,7 @@ const rowClass = (r: Row) => {
         return "bg-emerald-100 text-emerald-900 font-bold bab-default";
     }
   }
-  
+
   switch (r.lv) {
     case "header":
       return "bg-sky-700 text-white font-bold";
@@ -387,7 +395,12 @@ const getBabSummaryColor = (bn: number | null) => {
   }
 };
 
-const fmt = (n: number) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true });
+const fmt = (n: number) =>
+  Number(n || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+    useGrouping: true,
+  });
 
 // ===== ثوابت ألوان الأعمدة =====
 const CUR_H = "bg-amber-300 text-amber-900";
@@ -606,9 +619,9 @@ const TH = ({
   colSpan = 1,
 }: {
   children: React.ReactNode;
-  cls ? : string;
-  rowSpan ? : number;
-  colSpan ? : number;
+  cls?: string;
+  rowSpan?: number;
+  colSpan?: number;
 }) => (
   <th
     rowSpan={rowSpan}
@@ -626,8 +639,8 @@ const TD = ({
   right = false,
 }: {
   children: React.ReactNode;
-  cls ? : string;
-  right ? : boolean;
+  cls?: string;
+  right?: boolean;
 }) => (
   <td
     className={`border border-black px-1 sm:px-2 py-1 whitespace-nowrap align-middle numeric-cell font-mono text-sm sm:text-base ${right ? "text-center " : "text-center"} ${cls}`}
@@ -638,69 +651,64 @@ const TD = ({
 
 // ============================================================
 export default function ExpensesTab() {
-  const [store, setStore] = useState < Store > (() => loadStore());
+  const [store, setStore] = useState<Store>(() => loadStore());
   const accounts = useStore((state) => state.accounts);
   const { reportDate, reportDateLabel } = useReportDate();
-  const [year] = useState < number > (YEAR_DEFAULT);
-  const [view, setView] = useState < string > ("cover");
-  
+  const [year] = useState<number>(YEAR_DEFAULT);
+  const [view, setView] = useState<string>("cover");
+
   useEffect(() => {
     saveStore(store);
   }, [store]);
-  
-  const monthlyLeaves: Cell[][] = useMemo(
-    () => {
-      const linkedAmounts = new Map < string,
-        number > ();
-      
-      accounts.forEach((account) => {
-        if (account.sourceExpenseId || Number(account.expense) <= 0) return;
-        const rowIndex = findExpenseRow(account.description);
-        if (rowIndex < 0) return;
-        
-        const date = new Date(account.date);
-        const accountYear = date.getFullYear();
-        const monthIndex = date.getMonth();
-        if (accountYear !== year || monthIndex < 0 || monthIndex >= MONTHS.length) return;
-        
-        const key = `${monthIndex}-${rowIndex}`;
-        linkedAmounts.set(key, (linkedAmounts.get(key) || 0) + Number(account.expense));
-      });
-      
-      return MONTHS.map((_, monthIndex) =>
-        schema.rows.map((_, rowIndex) => {
-          const manual = store[`${year}-${monthIndex}-${rowIndex}`] || emptyCell;
-          const amount =
-            (Number(manual.r) || 0) +
-            (Number(manual.f) || 0) / 100 +
-            (linkedAmounts.get(`${monthIndex}-${rowIndex}`) || 0);
-          const r = Math.floor(amount);
-          return { r, f: Math.round((amount - r) * 100) };
-        }),
-      );
-    },
-    [store, year, accounts],
-  );
-  
+
+  const monthlyLeaves: Cell[][] = useMemo(() => {
+    const linkedAmounts = new Map<string, number>();
+
+    accounts.forEach((account) => {
+      if (account.sourceExpenseId || Number(account.expense) <= 0) return;
+      const rowIndex = findExpenseRow(account.description);
+      if (rowIndex < 0) return;
+
+      const date = new Date(account.date);
+      const accountYear = date.getFullYear();
+      const monthIndex = date.getMonth();
+      if (accountYear !== year || monthIndex < 0 || monthIndex >= MONTHS.length) return;
+
+      const key = `${monthIndex}-${rowIndex}`;
+      linkedAmounts.set(key, (linkedAmounts.get(key) || 0) + Number(account.expense));
+    });
+
+    return MONTHS.map((_, monthIndex) =>
+      schema.rows.map((_, rowIndex) => {
+        const manual = store[`${year}-${monthIndex}-${rowIndex}`] || emptyCell;
+        const amount =
+          (Number(manual.r) || 0) +
+          (Number(manual.f) || 0) / 100 +
+          (linkedAmounts.get(`${monthIndex}-${rowIndex}`) || 0);
+        const r = Math.floor(amount);
+        return { r, f: Math.round((amount - r) * 100) };
+      }),
+    );
+  }, [store, year, accounts]);
+
   const monthlyComputed: Cell[][] = useMemo(
     () => monthlyLeaves.map((v) => computeAggregates(v)),
     [monthlyLeaves],
   );
-  
+
   const updateCell = (mi: number, ri: number, field: "f" | "r", val: number) => {
     setStore((prev) => {
       const key = `${year}-${mi}-${ri}`;
       const cur = prev[key] || emptyCell;
       const next = { ...cur, [field]: val };
       if (next.f === 0 && next.r === 0) {
-        const {
-          [key]: _, ...rest } = prev;
+        const { [key]: _, ...rest } = prev;
         return rest;
       }
       return { ...prev, [key]: next };
     });
   };
-  
+
   const sumCells = (arrs: Cell[][]): Cell[] => {
     if (!arrs.length) return schema.rows.map(() => emptyCell);
     return schema.rows.map((_, idx) => {
@@ -715,7 +723,7 @@ export default function ExpensesTab() {
       return { f, r };
     });
   };
-  
+
   // ========= ملخص الأبواب =========
   const renderBabSummary = (
     curVals: Cell[],
@@ -731,7 +739,12 @@ export default function ExpensesTab() {
         </div>
         <div className="expenses-horizontal-scroll max-w-full overflow-x-auto overscroll-x-contain">
           <table className="expenses-fit-table expenses-summary-table w-full border-collapse text-sm sm:text-base">
-            <colgroup><col className="summary-name" />{Array.from({ length: 6 }, (_, i) => <col key={i} className="summary-value" />)}</colgroup>
+            <colgroup>
+              <col className="summary-name" />
+              {Array.from({ length: 6 }, (_, i) => (
+                <col key={i} className="summary-value" />
+              ))}
+            </colgroup>
             <thead className="font-bold text-sm">
               <tr>
                 <TH rowSpan={2} cls="bg-slate-200 text-slate-800 text-center w-1/4">
@@ -778,7 +791,7 @@ export default function ExpensesTab() {
       </div>
     );
   };
-  
+
   // ========= الغلاف =========
   const renderCover = () => (
     <section className="expenses-cover-page" dir="rtl" aria-label="غلاف كشف مفردات الاستخدامات">
@@ -828,7 +841,7 @@ export default function ExpensesTab() {
     currentValues: Cell[];
     previousValues: Cell[];
     editable: boolean;
-    editMonthIdx ? : number;
+    editMonthIdx?: number;
   }) => {
     const totalValues = schema.rows.map((_, idx) => {
       let f = opts.currentValues[idx].f + opts.previousValues[idx].f;
@@ -837,26 +850,48 @@ export default function ExpensesTab() {
       f = f % 100;
       return { f, r };
     });
-    
+
     return (
       <div className="space-y-0" dir="rtl">
         <div className="w-full min-w-auto overflow-hidden rounded-lg border border-black bg-white shadow-sm text-center">
           <div className="expenses-horizontal-scroll max-w-full overflow-x-auto overscroll-x-contain">
             <table className="expenses-fit-table expenses-main-table w-full border-collapse text-sm">
-              <colgroup><col className="expense-name" />{Array.from({ length: 4 }, (_, i) => <col key={i} className="expense-code" />)}{Array.from({ length: 6 }, (_, i) => <col key={i} className="expense-value" />)}</colgroup>
+              <colgroup>
+                <col className="expense-name" />
+                {Array.from({ length: 4 }, (_, i) => (
+                  <col key={i} className="expense-code" />
+                ))}
+                {Array.from({ length: 6 }, (_, i) => (
+                  <col key={i} className="expense-value" />
+                ))}
+              </colgroup>
               <thead className="sticky top-0 z-10 font-bold text-sm">
                 <tr>
                   {/* تغيير تنسيق الرأس ليكون متوسط النص بدلاً من المحاذاة لليمين فقط */}
                   <TH rowSpan={2} cls="bg-slate-200 text-slate-800 text-center w-auto min-w-auto">
                     بيان مفردات الاستخدامات
                   </TH>
-                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">الباب</TH>
-                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">الفصل</TH>
-                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">البند</TH>
-                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">النوع</TH>
-                  <TH colSpan={2} cls={CUR_H}>{opts.currentLabel}</TH>
-                  <TH colSpan={2} cls={PREV_H}>{opts.previousLabel}</TH>
-                  <TH colSpan={2} cls={TOT_H}>الجملة</TH>
+                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">
+                    الباب
+                  </TH>
+                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">
+                    الفصل
+                  </TH>
+                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">
+                    البند
+                  </TH>
+                  <TH rowSpan={2} cls="bg-slate-200 text-slate-800">
+                    النوع
+                  </TH>
+                  <TH colSpan={2} cls={CUR_H}>
+                    {opts.currentLabel}
+                  </TH>
+                  <TH colSpan={2} cls={PREV_H}>
+                    {opts.previousLabel}
+                  </TH>
+                  <TH colSpan={2} cls={TOT_H}>
+                    الجملة
+                  </TH>
                 </tr>
                 <tr className="text-[11px]">
                   <TH cls={CUR_H}>ف</TH> <TH cls={CUR_H}>ريال</TH>
@@ -873,7 +908,7 @@ export default function ExpensesTab() {
                   return (
                     <tr key={idx} className={rowClass(r)}>
                       {/* تفعيل التفاف النص (break-words whitespace-normal) والتوسيط (text-center align-middle) */}
-<td className="border border-black text-center align-middle whitespace-normal break-words px-2 py-1 text-sm sm:text-base">
+                      <td className="border border-black text-center align-middle whitespace-normal break-words px-2 py-1 text-sm sm:text-base">
                         {r.n}
                       </td>
                       <TD>{r.b || ""}</TD>
@@ -882,24 +917,38 @@ export default function ExpensesTab() {
                       <TD>{r.e || ""}</TD>
                       {editable ? (
                         <>
- <td className={`border border-black p-0.5 align-middle text-center numeric-cell whitespace-nowrap ${CUR_C}`}>
+                          <td
+                            className={`border border-black p-0.5 align-middle text-center numeric-cell whitespace-nowrap ${CUR_C}`}
+                          >
                             <input
                               type="number"
                               min={0}
                               value={cur.f || ""}
                               onChange={(e) =>
-                                updateCell(opts.editMonthIdx!, idx, "f", Number(e.target.value) || 0)
+                                updateCell(
+                                  opts.editMonthIdx!,
+                                  idx,
+                                  "f",
+                                  Number(e.target.value) || 0,
+                                )
                               }
                               className="w-14 text-center text-sm sm:text-base px-1 py-0.5 outline-none bg-transparent focus:ring-1 focus:ring-amber-500 rounded mx-auto"
                             />
                           </td>
-                          <td className={`border border-black p-0.5 align-middle text-center numeric-cell whitespace-nowrap ${CUR_C}`}>
+                          <td
+                            className={`border border-black p-0.5 align-middle text-center numeric-cell whitespace-nowrap ${CUR_C}`}
+                          >
                             <input
                               type="number"
                               min={0}
                               value={cur.r || ""}
                               onChange={(e) =>
-                                updateCell(opts.editMonthIdx!, idx, "r", Number(e.target.value) || 0)
+                                updateCell(
+                                  opts.editMonthIdx!,
+                                  idx,
+                                  "r",
+                                  Number(e.target.value) || 0,
+                                )
                               }
                               className="w-24 text-center text-sm sm:text-base px-1 py-0.5 outline-none bg-transparent focus:ring-1 focus:ring-amber-500 rounded mx-auto"
                             />
@@ -932,7 +981,7 @@ export default function ExpensesTab() {
       </div>
     );
   };
-  
+
   const renderMonth = (m: number) =>
     renderSheet({
       title: "كشف المصروفات الشهري",
@@ -944,7 +993,7 @@ export default function ExpensesTab() {
       editable: true,
       editMonthIdx: m,
     });
-  
+
   const renderQuarter = (qIdx: number) => {
     const q = QUARTERS[qIdx];
     const prevMonths: number[] = [];
@@ -959,7 +1008,7 @@ export default function ExpensesTab() {
       editable: false,
     });
   };
-  
+
   const renderFinal = () =>
     renderSheet({
       title: "كشف الحساب النهائي (الأخيرة)",
@@ -970,7 +1019,7 @@ export default function ExpensesTab() {
       previousValues: schema.rows.map(() => emptyCell),
       editable: false,
     });
-  
+
   // ========= كشف السنة =========
   const renderYear = () => {
     const cur = sumCells(monthlyComputed);
@@ -981,7 +1030,7 @@ export default function ExpensesTab() {
       cur,
       schema.rows.map(() => emptyCell),
     );
-    
+
     return (
       <div className="space-y-4" dir="rtl">
         <div className="rounded-xl border-2 border-black overflow-hidden shadow-sm">
@@ -991,7 +1040,13 @@ export default function ExpensesTab() {
           </div>
           <div className="expenses-horizontal-scroll max-w-full max-h-[65vh] overflow-auto overscroll-x-contain">
             <table className="expenses-fit-table expenses-month-table expenses-year-table w-full border-collapse text-sm">
-              <colgroup><col className="month-name" />{Array.from({ length: 12 }, (_, i) => <col key={i} className="month-value" />)}<col className="month-total" /></colgroup>
+              <colgroup>
+                <col className="month-name" />
+                {Array.from({ length: 12 }, (_, i) => (
+                  <col key={i} className="month-value" />
+                ))}
+                <col className="month-total" />
+              </colgroup>
               <thead className="font-bold text-xs sticky top-0 z-20">
                 <tr>
                   <TH cls="bg-slate-200 text-slate-800 text-center w-1/4">البيان</TH>
@@ -1027,7 +1082,13 @@ export default function ExpensesTab() {
           </div>
           <div className="expenses-horizontal-scroll max-w-full overflow-auto overscroll-x-contain">
             <table className="expenses-fit-table expenses-month-table expenses-year-table w-full border-collapse text-sm">
-              <colgroup><col className="month-name" />{Array.from({ length: 12 }, (_, i) => <col key={i} className="month-value" />)}<col className="month-total" /></colgroup>
+              <colgroup>
+                <col className="month-name" />
+                {Array.from({ length: 12 }, (_, i) => (
+                  <col key={i} className="month-value" />
+                ))}
+                <col className="month-total" />
+              </colgroup>
               <thead className="font-bold text-xs sticky top-0 z-10">
                 <tr>
                   <TH cls="bg-slate-200 text-slate-800 text-center w-1/4">البيان</TH>
@@ -1045,7 +1106,7 @@ export default function ExpensesTab() {
                   const baseClass = getBabSummaryColor(bt.babNum);
                   return (
                     <tr key={btIdx} className={baseClass}>
- <td className="min-w-auto  border border-black text-center align-middle whitespace-normal break-words px-2 py-1 text-[16px] sm:text-xs">
+                      <td className="min-w-auto  border border-black text-center align-middle whitespace-normal break-words px-2 py-1 text-[16px] sm:text-xs">
                         {bt.label}
                       </td>
                       {MONTHS.map((_, mi) => (
@@ -1064,7 +1125,7 @@ export default function ExpensesTab() {
       </div>
     );
   };
-  
+
   const subTabs = [
     { key: "cover", label: "الغلاف", group: "intro" },
     ...MONTHS.map((m, i) => ({ key: `m${i}`, label: m, group: "month" })),
@@ -1072,7 +1133,7 @@ export default function ExpensesTab() {
     { key: "final", label: "الأخيرة", group: "final" },
     { key: "year", label: "كشف السنة", group: "year" },
   ];
-  
+
   const activeSubTab = subTabs.find((tab) => tab.key === view) ?? subTabs[0];
   const expensesViewDescription =
     view.startsWith("m") && view.length <= 3
@@ -1086,20 +1147,20 @@ export default function ExpensesTab() {
             : `الغلاف — العام المالي ${year}م`;
 
   const groupCls = (g: string) =>
-    g === "intro" ?
-    "bg-slate-700" :
-    g === "month" ?
-    "bg-sky-700" :
-    g === "period" ?
-    "bg-amber-600" :
-    g === "final" ?
-    "bg-rose-700" :
-    "bg-sky-700";
-  
+    g === "intro"
+      ? "bg-slate-700"
+      : g === "month"
+        ? "bg-sky-700"
+        : g === "period"
+          ? "bg-amber-600"
+          : g === "final"
+            ? "bg-rose-700"
+            : "bg-sky-700";
+
   const triggerExpenseAction = (id: string) => {
     (document.getElementById(id) as HTMLButtonElement | null)?.click();
   };
-  
+
   const expenseWebActions: WebActionItem[] = [
     { label: "طباعة التقرير", onSelect: () => triggerExpenseAction("expenses-print-action") },
     { label: "تصدير Excel", onSelect: () => triggerExpenseAction("expenses-excel-action") },
@@ -1109,7 +1170,7 @@ export default function ExpensesTab() {
       onSelect: () => triggerExpenseAction("expenses-clear-action"),
     },
   ];
-  
+
   return (
     <div className="mizan-expenses-tab sheet-tabs-ui space-y-3" dir="rtl">
       <style>{`${reportArabicFontFacesCss}\n${EXPENSES_TABLE_CSS}\n${EXPENSES_COVER_CSS}`}</style>
@@ -1121,13 +1182,18 @@ export default function ExpensesTab() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-2xl shadow-inner" aria-hidden="true">
+            <span
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-2xl shadow-inner"
+              aria-hidden="true"
+            >
               📊
             </span>
             <div className="min-w-0">
               <p className="text-xs font-bold text-sky-100">التقارير المالية</p>
               <h2 className="text-lg font-black leading-tight sm:text-xl">المصروفات</h2>
-              <p className="mt-1 text-xs font-semibold text-sky-100 sm:text-sm">{expensesViewDescription}</p>
+              <p className="mt-1 text-xs font-semibold text-sky-100 sm:text-sm">
+                {expensesViewDescription}
+              </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
@@ -1142,102 +1208,152 @@ export default function ExpensesTab() {
       </section>
       {/* تثبيت شريط الأشهر والإجراءات معاً أثناء التمرير */}
       <div className="expenses-sticky-controls">
-      {/* فصل التنقل بين الفترات عن إجراءات الطباعة والتصدير والمسح */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="expenses-subtabs min-w-0 flex-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1.5">
-          <div className="flex gap-1 w-max min-w-full">
-            {subTabs.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => setView(t.key)}
-                className={`px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
-                  view === t.key
-                    ? `${groupCls(t.group)} text-white shadow-md`
-                    : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+        {/* فصل التنقل بين الفترات عن إجراءات الطباعة والتصدير والمسح */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="expenses-subtabs min-w-0 flex-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1.5">
+            <div className="flex gap-1 w-max min-w-full">
+              {subTabs.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setView(t.key)}
+                  className={`px-2.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
+                    view === t.key
+                      ? `${groupCls(t.group)} text-white shadow-md`
+                      : "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="web-only-actions sm:w-auto">
-          <WebActionMenu label="إجراءات المصروفات" actions={expenseWebActions} />
-        </div>
-        <div
-          className="apk-only-actions w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm lg:w-auto lg:shrink-0"
-          role="group"
-          aria-label="إجراءات المصروفات"
-        >
-          <span className="shrink-0 px-1 text-xs font-black text-slate-600">إجراءات</span>
-          {/* زر الطباعة المحدّث مع دعم ألوان الأبواب والاحتواء التلقائي */}
-          <button
-            type="button"
-            id="expenses-print-action"
-            onClick={() => {
-              const el = document.getElementById("expenses-view-content");
-              if (!el) return;
+          <div className="web-only-actions sm:w-auto">
+            <WebActionMenu label="إجراءات المصروفات" actions={expenseWebActions} />
+          </div>
+          <div
+            className="apk-only-actions w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm lg:w-auto lg:shrink-0"
+            role="group"
+            aria-label="إجراءات المصروفات"
+          >
+            <span className="shrink-0 px-1 text-xs font-black text-slate-600">إجراءات</span>
+            {/* زر الطباعة المحدّث مع دعم ألوان الأبواب والاحتواء التلقائي */}
+            <button
+              type="button"
+              id="expenses-print-action"
+              onClick={() => {
+                const el = document.getElementById("expenses-view-content");
+                if (!el) return;
 
-              // انقل التنسيقات المحسوبة من الواجهة نفسها إلى نسخة مستقلة للطباعة.
-              // نافذة المعاينة لا ترث ملفات Tailwind الخاصة بالتطبيق؛ لذلك لا يكفي نقل className.
-              const printContent = el.cloneNode(true) as HTMLElement;
-              const visualProperties = [
-                "background-color", "background-image", "background-repeat", "background-position",
-                "background-size", "color", "border-top-color", "border-right-color",
-                "border-bottom-color", "border-left-color", "border-top-style", "border-right-style",
-                "border-bottom-style", "border-left-style", "border-top-width", "border-right-width",
-                "border-bottom-width", "border-left-width", "border-radius",
-                "font-variant",
-                "text-align", "text-decoration", "text-transform", "text-shadow", "vertical-align",
-                "padding-top", "padding-right", "padding-bottom", "padding-left", "white-space",
-                "word-break", "overflow-wrap", "letter-spacing", "opacity", "box-shadow",
-              ];
-              const sourceElements = [el, ...Array.from(el.querySelectorAll<HTMLElement>("*"))];
-              const printElements = [printContent, ...Array.from(printContent.querySelectorAll<HTMLElement>("*"))];
+                // انقل التنسيقات المحسوبة من الواجهة نفسها إلى نسخة مستقلة للطباعة.
+                // نافذة المعاينة لا ترث ملفات Tailwind الخاصة بالتطبيق؛ لذلك لا يكفي نقل className.
+                const printContent = el.cloneNode(true) as HTMLElement;
+                const visualProperties = [
+                  "background-color",
+                  "background-image",
+                  "background-repeat",
+                  "background-position",
+                  "background-size",
+                  "color",
+                  "border-top-color",
+                  "border-right-color",
+                  "border-bottom-color",
+                  "border-left-color",
+                  "border-top-style",
+                  "border-right-style",
+                  "border-bottom-style",
+                  "border-left-style",
+                  "border-top-width",
+                  "border-right-width",
+                  "border-bottom-width",
+                  "border-left-width",
+                  "border-radius",
+                  "font-variant",
+                  "text-align",
+                  "text-decoration",
+                  "text-transform",
+                  "text-shadow",
+                  "vertical-align",
+                  "padding-top",
+                  "padding-right",
+                  "padding-bottom",
+                  "padding-left",
+                  "white-space",
+                  "word-break",
+                  "overflow-wrap",
+                  "letter-spacing",
+                  "opacity",
+                  "box-shadow",
+                ];
+                const sourceElements = [el, ...Array.from(el.querySelectorAll<HTMLElement>("*"))];
+                const printElements = [
+                  printContent,
+                  ...Array.from(printContent.querySelectorAll<HTMLElement>("*")),
+                ];
 
-              sourceElements.forEach((sourceElement, index) => {
-                const targetElement = printElements[index];
-                if (!targetElement) return;
-                const computed = window.getComputedStyle(sourceElement);
-                // Keep typography controlled by the shared preview toolbar;
-                // inline computed font values would override its live settings.
-                visualProperties.forEach((property) => {
-                  const value = computed.getPropertyValue(property);
-                  if (property === "color") targetElement.style.setProperty(property, "#000000", "important");
-                  else if (value) targetElement.style.setProperty(property, value, "important");
+                sourceElements.forEach((sourceElement, index) => {
+                  const targetElement = printElements[index];
+                  if (!targetElement) return;
+                  const computed = window.getComputedStyle(sourceElement);
+                  // Keep typography controlled by the shared preview toolbar;
+                  // inline computed font values would override its live settings.
+                  visualProperties.forEach((property) => {
+                    const value = computed.getPropertyValue(property);
+                    if (property === "color")
+                      targetElement.style.setProperty(property, "#000000", "important");
+                    else if (value) targetElement.style.setProperty(property, value, "important");
+                  });
+                  targetElement.style.setProperty(
+                    "-webkit-print-color-adjust",
+                    "exact",
+                    "important",
+                  );
+                  targetElement.style.setProperty("print-color-adjust", "exact", "important");
                 });
-                targetElement.style.setProperty("-webkit-print-color-adjust", "exact", "important");
-                targetElement.style.setProperty("print-color-adjust", "exact", "important");
-              });
 
-              // تثبيت لون الصف على خلاياه عند كون خلفية الخلية شفافة؛ هذا يحافظ على
-              // ألوان صفوف الأبواب والفصول والبنود والإجماليات في جميع المتصفحات.
-              const sourceRows = Array.from(el.querySelectorAll<HTMLTableRowElement>("tr"));
-              const printRows = Array.from(printContent.querySelectorAll<HTMLTableRowElement>("tr"));
-              sourceRows.forEach((sourceRow, rowIndex) => {
-                const targetRow = printRows[rowIndex];
-                if (!targetRow) return;
-                const rowStyle = window.getComputedStyle(sourceRow);
-                Array.from(sourceRow.cells).forEach((sourceCell, cellIndex) => {
-                  const targetCell = targetRow.cells[cellIndex];
-                  if (!targetCell) return;
-                  const cellStyle = window.getComputedStyle(sourceCell);
-                  if (cellStyle.backgroundColor === "rgba(0, 0, 0, 0)" &&
-                      cellStyle.backgroundImage === "none") {
-                    if (rowStyle.backgroundColor !== "rgba(0, 0, 0, 0)") {
-                      targetCell.style.setProperty("background-color", rowStyle.backgroundColor, "important");
+                // تثبيت لون الصف على خلاياه عند كون خلفية الخلية شفافة؛ هذا يحافظ على
+                // ألوان صفوف الأبواب والفصول والبنود والإجماليات في جميع المتصفحات.
+                const sourceRows = Array.from(el.querySelectorAll<HTMLTableRowElement>("tr"));
+                const printRows = Array.from(
+                  printContent.querySelectorAll<HTMLTableRowElement>("tr"),
+                );
+                sourceRows.forEach((sourceRow, rowIndex) => {
+                  const targetRow = printRows[rowIndex];
+                  if (!targetRow) return;
+                  const rowStyle = window.getComputedStyle(sourceRow);
+                  Array.from(sourceRow.cells).forEach((sourceCell, cellIndex) => {
+                    const targetCell = targetRow.cells[cellIndex];
+                    if (!targetCell) return;
+                    const cellStyle = window.getComputedStyle(sourceCell);
+                    if (
+                      cellStyle.backgroundColor === "rgba(0, 0, 0, 0)" &&
+                      cellStyle.backgroundImage === "none"
+                    ) {
+                      if (rowStyle.backgroundColor !== "rgba(0, 0, 0, 0)") {
+                        targetCell.style.setProperty(
+                          "background-color",
+                          rowStyle.backgroundColor,
+                          "important",
+                        );
+                      }
+                      if (rowStyle.backgroundImage !== "none") {
+                        targetCell.style.setProperty(
+                          "background-image",
+                          rowStyle.backgroundImage,
+                          "important",
+                        );
+                      }
                     }
-                    if (rowStyle.backgroundImage !== "none") {
-                      targetCell.style.setProperty("background-image", rowStyle.backgroundImage, "important");
-                    }
-                  }
-                  targetCell.style.setProperty("color", "#000000", "important");
-                  targetCell.style.setProperty("-webkit-print-color-adjust", "exact", "important");
-                  targetCell.style.setProperty("print-color-adjust", "exact", "important");
+                    targetCell.style.setProperty("color", "#000000", "important");
+                    targetCell.style.setProperty(
+                      "-webkit-print-color-adjust",
+                      "exact",
+                      "important",
+                    );
+                    targetCell.style.setProperty("print-color-adjust", "exact", "important");
+                  });
                 });
-              });
 
-              const printTitleHtml = `
+                const printTitleHtml = `
                 <section class="expenses-print-title" dir="rtl" aria-label="عنوان تقرير المصروفات">
                   <div class="expenses-print-heading-line">
                     <p class="expenses-print-kicker">التقارير المالية</p>
@@ -1253,11 +1369,12 @@ export default function ExpensesTab() {
                 </section>
               `;
 
-              const printPageHtml = view === "cover"
-                ? `<main class="print-page expenses-cover-print-page" dir="rtl">${printContent.innerHTML}</main>`
-                : `<div class="print-page">${reportLetterheadHtml()}<div id="expenses-report">${printTitleHtml}${printContent.innerHTML}</div></div>`;
+                const printPageHtml =
+                  view === "cover"
+                    ? `<main class="print-page expenses-cover-print-page" dir="rtl">${printContent.innerHTML}</main>`
+                    : `<div class="print-page">${reportLetterheadHtml()}<div id="expenses-report">${printTitleHtml}${printContent.innerHTML}</div></div>`;
 
-              const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(`المصروفات - ${view} - ${reportDateLabel}`)}</title>
+                const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(`المصروفات - ${view} - ${reportDateLabel}`)}</title>
                 <style>
                 ${reportArabicFontFacesCss}
                 @page { size: A4 ${view === "year" ? "landscape" : "portrait"}; margin: 3mm; }
@@ -1354,137 +1471,142 @@ export default function ExpensesTab() {
                 }
                 </style></head><body>${printPageHtml}
                 <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`;
-              const parsed = new DOMParser().parseFromString(html, "text/html");
-              parsed.querySelectorAll("script").forEach((script) => script.remove());
-              const opened = openBrowserPrintPreview({
-                title: `المصروفات — ${activeSubTab.label} — العام المالي ${year}م`,
-                reportDateLabel,
-                tableHtml: parsed.body.innerHTML,
-                contentCss: Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n"),
-                defaultOrientation: view === "year" ? "landscape" : "portrait",
-                defaultPageSize: "A4",
-                defaultMarginMm: 3,
-              });
-              if (!opened) toast.error("تم منع فتح نافذة الطباعة، يرجى السماح بالنوافذ المنبثقة");
-            }}
-            className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-extrabold text-sky-900 shadow-sm transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 sm:flex-none"
-          >
-            🖨️ طباعة
-          </button>
-          <button
-            type="button"
-            id="expenses-excel-action"
-            onClick={async () => {
-              const el = document.getElementById("expenses-view-content");
-              if (!el) return;
-              const tables = Array.from(el.querySelectorAll("table")) as HTMLTableElement[];
-              if (!tables.length) {
-                toast.error("لا يوجد جدول للتصدير");
-                return;
-              }
-
-              try {
-                const workbook = await createExcelWorkbook();
-                const imageId = await loadReportLetterhead(workbook);
-                const tableMatrices = tables.map(htmlTableToMatrix);
-                const totalColumns = Math.max(
-                  1,
-                  ...tableMatrices.map((matrix) => matrix[0]?.length || 1),
-                );
-                const worksheet = workbook.addWorksheet("المصروفات", {
-                  views: [{ rightToLeft: true }],
+                const parsed = new DOMParser().parseFromString(html, "text/html");
+                parsed.querySelectorAll("script").forEach((script) => script.remove());
+                const opened = openBrowserPrintPreview({
+                  title: `المصروفات — ${activeSubTab.label} — العام المالي ${year}م`,
+                  reportDateLabel,
+                  tableHtml: parsed.body.innerHTML,
+                  contentCss: Array.from(parsed.querySelectorAll("style"))
+                    .map((style) => style.textContent || "")
+                    .join("\n"),
+                  defaultOrientation: view === "year" ? "landscape" : "portrait",
+                  defaultPageSize: "A4",
+                  defaultMarginMm: 3,
                 });
-                const dataStartRow = addReportHeader(
-                  workbook,
-                  worksheet,
-                  {
-                    title: `المصروفات - ${view} - ${year}م`,
-                    reportDateLabel,
-                    recordCount: tableMatrices.reduce(
-                      (count, matrix) => count + Math.max(0, matrix.length - 2),
-                      0,
-                    ),
-                    totalColumns,
+                if (!opened) toast.error("تم منع فتح نافذة الطباعة، يرجى السماح بالنوافذ المنبثقة");
+              }}
+              className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-extrabold text-sky-900 shadow-sm transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 sm:flex-none"
+            >
+              🖨️ طباعة
+            </button>
+            <button
+              type="button"
+              id="expenses-excel-action"
+              onClick={async () => {
+                const el = document.getElementById("expenses-view-content");
+                if (!el) return;
+                const tables = Array.from(el.querySelectorAll("table")) as HTMLTableElement[];
+                if (!tables.length) {
+                  toast.error("لا يوجد جدول للتصدير");
+                  return;
+                }
+
+                try {
+                  const workbook = await createExcelWorkbook();
+                  const imageId = await loadReportLetterhead(workbook);
+                  const tableMatrices = tables.map(htmlTableToMatrix);
+                  const totalColumns = Math.max(
+                    1,
+                    ...tableMatrices.map((matrix) => matrix[0]?.length || 1),
+                  );
+                  const worksheet = workbook.addWorksheet("المصروفات", {
+                    views: [{ rightToLeft: true }],
+                  });
+                  const dataStartRow = addReportHeader(
+                    workbook,
+                    worksheet,
+                    {
+                      title: `المصروفات - ${view} - ${year}م`,
+                      reportDateLabel,
+                      recordCount: tableMatrices.reduce(
+                        (count, matrix) => count + Math.max(0, matrix.length - 2),
+                        0,
+                      ),
+                      totalColumns,
+                      palette: getExcelPalette("المصروفات"),
+                    },
+                    imageId,
+                  );
+
+                  let nextRow = dataStartRow;
+                  let firstHeaderRow = dataStartRow;
+                  const styledTableRanges: Array<{ table: HTMLTableElement; startRow: number }> =
+                    [];
+                  tableMatrices.forEach((matrix, tableIndex) => {
+                    if (tableIndex > 0) nextRow += 1;
+                    const sectionRow = worksheet.getRow(nextRow);
+                    sectionRow.getCell(1).value =
+                      tableIndex === 0
+                        ? `تفاصيل تقرير ${view}`
+                        : "ملخص إجمالي الاستخدامات حسب الأبواب";
+                    worksheet.mergeCells(nextRow, 1, nextRow, totalColumns);
+                    sectionRow.height = 22;
+                    sectionRow.getCell(1).font = {
+                      name: "cairo",
+                      size: 16,
+                      bold: true,
+                      color: { argb: "FF000000" },
+                    };
+                    sectionRow.getCell(1).alignment = {
+                      horizontal: "center",
+                      vertical: "middle",
+                      wrapText: true,
+                      shrinkToFit: true,
+                    };
+                    sectionRow.getCell(1).border = {
+                      top: { style: "thin", color: { argb: "FF000000" } },
+                      left: { style: "thin", color: { argb: "FF000000" } },
+                      bottom: { style: "thin", color: { argb: "FF000000" } },
+                      right: { style: "thin", color: { argb: "FF000000" } },
+                    };
+                    sectionRow.getCell(1).fill = {
+                      type: "pattern",
+                      pattern: "solid",
+                      fgColor: { argb: "FFE7E2D8" },
+                    };
+
+                    const headerRow = nextRow + 1;
+                    if (tableIndex === 0) firstHeaderRow = headerRow;
+                    appendRows(worksheet, matrix, headerRow);
+                    styledTableRanges.push({ table: tables[tableIndex], startRow: headerRow });
+                    nextRow = headerRow + matrix.length;
+                  });
+
+                  formatWorksheet(worksheet, {
+                    headerRow: firstHeaderRow,
                     palette: getExcelPalette("المصروفات"),
-                  },
-                  imageId,
-                );
-
-                let nextRow = dataStartRow;
-                let firstHeaderRow = dataStartRow;
-                const styledTableRanges: Array<{ table: HTMLTableElement; startRow: number }> = [];
-                tableMatrices.forEach((matrix, tableIndex) => {
-                  if (tableIndex > 0) nextRow += 1;
-                  const sectionRow = worksheet.getRow(nextRow);
-                  sectionRow.getCell(1).value =
-                    tableIndex === 0 ? `تفاصيل تقرير ${view}` : "ملخص إجمالي الاستخدامات حسب الأبواب";
-                  worksheet.mergeCells(nextRow, 1, nextRow, totalColumns);
-                  sectionRow.height = 22;
-                  sectionRow.getCell(1).font = {
-                    name: "cairo",
-                    size: 16,
-                    bold: true,
-                    color: { argb: "FF000000" },
-                  };
-                  sectionRow.getCell(1).alignment = {
-                    horizontal: "center",
-                    vertical: "middle",
-                    wrapText: true,
-                    shrinkToFit: true,
-                  };
-                  sectionRow.getCell(1).border = {
-                    top: { style: "thin", color: { argb: "FF000000" } },
-                    left: { style: "thin", color: { argb: "FF000000" } },
-                    bottom: { style: "thin", color: { argb: "FF000000" } },
-                    right: { style: "thin", color: { argb: "FF000000" } },
-                  };
-                  sectionRow.getCell(1).fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFE7E2D8" },
-                  };
-
-                  const headerRow = nextRow + 1;
-                  if (tableIndex === 0) firstHeaderRow = headerRow;
-                  appendRows(worksheet, matrix, headerRow);
-                  styledTableRanges.push({ table: tables[tableIndex], startRow: headerRow });
-                  nextRow = headerRow + matrix.length;
-                });
-
-                formatWorksheet(worksheet, {
-                  headerRow: firstHeaderRow,
-                  palette: getExcelPalette("المصروفات"),
-                  maxColumnWidth: 32,
-                });
-                styledTableRanges.forEach(({ table, startRow }) =>
-                  applyHtmlTableStylesToWorksheet(worksheet, table, startRow),
-                );
-                await downloadWorkbook(workbook, `المصروفات-${view}-${year}-${reportDate}.xlsx`);
-                toast.success("تم التصدير");
-              } catch (error) {
-                console.error("Expenses Excel export error:", error);
-                toast.error("تعذّر تصدير ملف Excel");
-              }
-            }}
-            className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:flex-none"
-          >
-            📊 Excel
-          </button>
-          <button
-            type="button"
-            id="expenses-clear-action"
-            onClick={() => {
-              if (!confirm("هل أنت متأكد من مسح جميع بيانات المصروفات؟")) return;
-              setStore({});
-              localStorage.removeItem(STORAGE_KEY);
-              toast.success("تم مسح البيانات");
-            }}
-            className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800 shadow-sm transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 sm:flex-none"
-          >
-            🗑️ مسح
-          </button>
+                    maxColumnWidth: 32,
+                  });
+                  styledTableRanges.forEach(({ table, startRow }) =>
+                    applyHtmlTableStylesToWorksheet(worksheet, table, startRow),
+                  );
+                  await downloadWorkbook(workbook, `المصروفات-${view}-${year}-${reportDate}.xlsx`);
+                  toast.success("تم التصدير");
+                } catch (error) {
+                  console.error("Expenses Excel export error:", error);
+                  toast.error("تعذّر تصدير ملف Excel");
+                }
+              }}
+              className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:flex-none"
+            >
+              📊 Excel
+            </button>
+            <button
+              type="button"
+              id="expenses-clear-action"
+              onClick={() => {
+                if (!confirm("هل أنت متأكد من مسح جميع بيانات المصروفات؟")) return;
+                setStore({});
+                localStorage.removeItem(STORAGE_KEY);
+                toast.success("تم مسح البيانات");
+              }}
+              className="flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-800 shadow-sm transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 sm:flex-none"
+            >
+              🗑️ مسح
+            </button>
+          </div>
         </div>
-      </div>
       </div>
 
       {/* محتوى التبويب */}

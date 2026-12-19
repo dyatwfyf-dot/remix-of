@@ -24,10 +24,7 @@ export default function OfflineStatus() {
       activeController?.abort();
       const controller = new AbortController();
       activeController = controller;
-      const timeoutId = window.setTimeout(
-        () => controller.abort(),
-        CONNECTIVITY_CHECK_TIMEOUT_MS,
-      );
+      const timeoutId = window.setTimeout(() => controller.abort(), CONNECTIVITY_CHECK_TIMEOUT_MS);
 
       try {
         // هذا الفحص اختياري للحالة فقط؛ لا يُستخدم لتحميل بيانات التطبيق.
@@ -56,10 +53,7 @@ export default function OfflineStatus() {
     const initialProbeId = window.setTimeout(checkConnectivity, 2500);
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
-    const intervalId = window.setInterval(
-      checkConnectivity,
-      CONNECTIVITY_CHECK_INTERVAL_MS,
-    );
+    const intervalId = window.setInterval(checkConnectivity, CONNECTIVITY_CHECK_INTERVAL_MS);
 
     return () => {
       disposed = true;

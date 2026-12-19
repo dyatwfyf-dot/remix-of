@@ -386,7 +386,11 @@ const headerMapFromRows = (rows: unknown[][], index: number) => {
   const used = new Set<string>();
   const width = Math.max(...[index - 1, index, index + 1].map((i) => rows[i]?.length ?? 0), 0);
   for (let column = 0; column < width; column += 1) {
-    const candidates = [rows[index]?.[column], rows[index + 1]?.[column], rows[index - 1]?.[column]];
+    const candidates = [
+      rows[index]?.[column],
+      rows[index + 1]?.[column],
+      rows[index - 1]?.[column],
+    ];
     for (const candidate of candidates) {
       const target = resolveHeader(candidate);
       if (target && !used.has(target)) {

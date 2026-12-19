@@ -84,31 +84,39 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       {
         name: "viewport",
-        content: "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes, maximum-scale=5",
+        content:
+          "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes, maximum-scale=5",
       },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "format-detection", content: "telephone=no" },
       { title: "المجلس الطبي" },
-      { name: "description", content: "المجلس الطبي — النظام الإداري والمالي للمجلس اليمني للاختصاصات الطبية" },
+      {
+        name: "description",
+        content: "المجلس الطبي — النظام الإداري والمالي للمجلس اليمني للاختصاصات الطبية",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "المجلس الطبي" },
-      { property: "og:description", content: "إدارة القيود اليومية والحوافظ والأقساط والتقارير المالية بسهولة ووضوح." },
+      {
+        property: "og:description",
+        content: "إدارة القيود اليومية والحوافظ والأقساط والتقارير المالية بسهولة ووضوح.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "المجلس الطبي" },
-      { name: "twitter:description", content: "إدارة القيود اليومية والحوافظ والأقساط والتقارير المالية بسهولة ووضوح." },
+      {
+        name: "twitter:description",
+        content: "إدارة القيود اليومية والحوافظ والأقساط والتقارير المالية بسهولة ووضوح.",
+      },
       {
         property: "og:image",
-        content:
-          "/app-splash.svg",
+        content: "/app-splash.svg",
       },
       {
         name: "twitter:image",
-        content:
-          "/app-splash.svg",
+        content: "/app-splash.svg",
       },
     ],
     links: [

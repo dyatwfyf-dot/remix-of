@@ -59,70 +59,70 @@ export default function WebActionMenu({
         <span>{label}</span>
       </button>
 
-        <div
-          hidden={!open}
-          role="menu"
-          aria-label={label}
-          className="absolute right-0 top-full z-50 mt-1 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-right shadow-xl"
-        >
-          {actions.map((action) => {
-            const Icon = action.icon;
-            if (action.content) {
-              return (
-                <div
-                  key={action.label}
-                  role="menuitem"
-                  aria-label={action.label}
-                  aria-disabled={action.disabled}
-                  onClick={() => {
-                    if (action.disabled) return;
-                    // Keep content mounted when closed so file inputs can receive selection events.
-                    window.setTimeout(() => setOpen(false), 0);
-                  }}
-                  className={`w-full rounded-lg text-right ${
-                    action.disabled ? "pointer-events-none opacity-50" : ""
-                  }`}
-                >
-                  {action.content}
-                </div>
-              );
-            }
+      <div
+        hidden={!open}
+        role="menu"
+        aria-label={label}
+        className="absolute right-0 top-full z-50 mt-1 min-w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-right shadow-xl"
+      >
+        {actions.map((action) => {
+          const Icon = action.icon;
+          if (action.content) {
             return (
-              <button
+              <div
                 key={action.label}
-                type="button"
                 role="menuitem"
-                disabled={action.disabled}
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  // Run the action while this click still owns the browser's
-                  // user activation (needed for print windows and native dialogs).
-                  try {
-                    const result = action.onSelect();
-                    setOpen(false);
-                    if (result && typeof (result as Promise<void>).then === "function") {
-                      void (result as Promise<void>).catch((error) => {
-                        console.error("Tab action failed:", error);
-                      });
-                    }
-                  } catch (error) {
-                    console.error("Tab action failed:", error);
-                    setOpen(false);
-                  }
+                aria-label={action.label}
+                aria-disabled={action.disabled}
+                onClick={() => {
+                  if (action.disabled) return;
+                  // Keep content mounted when closed so file inputs can receive selection events.
+                  window.setTimeout(() => setOpen(false), 0);
                 }}
-                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                  action.destructive
-                    ? "text-rose-700 hover:bg-rose-50"
-                    : "text-slate-700 hover:bg-slate-100"
+                className={`w-full rounded-lg text-right ${
+                  action.disabled ? "pointer-events-none opacity-50" : ""
                 }`}
               >
-                {Icon ? <Icon className="h-4 w-4 shrink-0" /> : null}
-                <span>{action.label}</span>
-              </button>
+                {action.content}
+              </div>
             );
-          })}
-        </div>
+          }
+          return (
+            <button
+              key={action.label}
+              type="button"
+              role="menuitem"
+              disabled={action.disabled}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                // Run the action while this click still owns the browser's
+                // user activation (needed for print windows and native dialogs).
+                try {
+                  const result = action.onSelect();
+                  setOpen(false);
+                  if (result && typeof (result as Promise<void>).then === "function") {
+                    void (result as Promise<void>).catch((error) => {
+                      console.error("Tab action failed:", error);
+                    });
+                  }
+                } catch (error) {
+                  console.error("Tab action failed:", error);
+                  setOpen(false);
+                }
+              }}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                action.destructive
+                  ? "text-rose-700 hover:bg-rose-50"
+                  : "text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              {Icon ? <Icon className="h-4 w-4 shrink-0" /> : null}
+              <span>{action.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
