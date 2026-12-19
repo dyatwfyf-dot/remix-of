@@ -141,6 +141,33 @@ const isLikelyFemaleTrainee = (value: unknown) => {
   const lastName = tokens[tokens.length - 1] || "";
   return normalized.includes("الدكتوره") || femaleNames.has(firstName) || femaleNames.has(lastName);
 };
+
+const resolveTraineeGender = (trainee: TraineeFinancialRecord, traineeName: unknown): "female" | "male" => {
+  const normalizeGenderText = (value: unknown) => normalize(value)
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .toLocaleLowerCase("ar");
+
+  const genderEntry = Object.entries(trainee).find(([key, value]) => {
+    const normalizedKey = normalizeGenderText(key).replace(/[\s_-]/g, "");
+    const isGenderField =
+      normalizedKey.includes("جنس") ||
+      ["النوع", "نوعالجنس", "نوعالمتدرب", "نوعالمتدربه", "النوعالاجتماعي", "gender", "sex"].includes(normalizedKey);
+    return isGenderField && normalize(value) !== "";
+  });
+  const genderValue = normalizeGenderText(genderEntry?.[1]);
+
+  if (["انثي", "female", "f", "امراه", "مؤنث"].includes(genderValue)) return "female";
+  if (["ذكر", "male", "m", "مذكر", "رجل"].includes(genderValue)) return "male";
+
+  // The current trainee master data does not include a dedicated gender column.
+  // Keep explicit gender values authoritative, then use the same name-based
+  // fallback already used by the receipt and withdrawal documents.
+  return isLikelyFemaleTrainee(traineeName) ? "female" : "male";
+};
+
 const normalizeTraineeName = (value: unknown) =>
   String(value ?? "")
   .trim()
@@ -1033,10 +1060,8 @@ font-weight:700; }
 
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
     const value = (key: string) => normalize(trainee[key]);
-    const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
-      .replace(/[إأآ]/g, "ا")
-      .toLocaleLowerCase("ar");
-    const female = /^(انثى|أنثى|female|f|امرأة|مؤنث)$/.test(genderValue);
+    const traineeName = value(HEADERS[2]);
+    const female = resolveTraineeGender(trainee, traineeName) === "female";
     const course = value("المساق") || value("مساق") || value("المساق الطبي");
     const datePlaceholder = `<bdi class="date-value" dir="rtl">
     <span>    </span>
