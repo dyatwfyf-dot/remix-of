@@ -93,7 +93,7 @@ describe("actual-duration tuition rules", () => {
 });
 
 
-  it("preserves stored financial figures when no verified training period is available", () => {
+  it("marks annual and exam fees as uncalculated when no verified period exists", () => {
     const record = {
       "رقم الدفعة": "الثانية",
       "رسوم القيد والتسجيل": 10_000,
@@ -104,9 +104,10 @@ describe("actual-duration tuition rules", () => {
 
     const result = recalculateTraineeFinancialRecord(record, null);
 
-    expect(result["الأقساط الدراسية المستحقة"]).toBe(600_000);
-    expect(result["إجمالي رسوم الامتحانات"]).toBe(30_000);
-    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe(640_000);
+    expect(result["رسوم القيد والتسجيل"]).toBe(10_000);
+    expect(result["الأقساط الدراسية المستحقة"]).toBe("غير محسوب");
+    expect(result["إجمالي رسوم الامتحانات"]).toBe("غير محسوب");
+    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe("غير محسوب");
   });
 
 describe("fee balances", () => {
