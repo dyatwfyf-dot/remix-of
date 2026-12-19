@@ -332,12 +332,6 @@ const getExamFeesDueBeforeAcademicStatus = (
   }, 0);
   return { amount, excluded, appliesExitCutoff };
 };
-const addTrainingYears = (date: Date, years: number): Date => {
-  const year = date.getFullYear() + years;
-  const month = date.getMonth();
-  const day = Math.min(date.getDate(), new Date(year, month + 1, 0).getDate());
-  return new Date(year, month, day);
-};
 const formatTrainingDurationPart = (
   count: number,
   singular: string,
@@ -370,11 +364,6 @@ const formatTrainingDuration = (startDate: Date | null, endDate: Date | null): s
 
   return parts.length ? parts.join(" و") : "أقل من يوم";
 };
-const isStudyPeriodUnderOneYear = (startDate: Date | null, endDate: Date | null): boolean => {
-  if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return false;
-  // أقل من سنة يعني قبل حلول الذكرى السنوية الأولى، ويشمل ذلك أقل من ستة أشهر.
-  return endDate.getTime() < addTrainingYears(startDate, 1).getTime();
-};
 const getTrainingDurationDays = (startDate: Date | null, endDate: Date | null): number | null => {
   if (!startDate || !endDate || endDate.getTime() < startDate.getTime()) return null;
   return Math.floor(
@@ -382,11 +371,6 @@ const getTrainingDurationDays = (startDate: Date | null, endDate: Date | null): 
       Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
       86400000,
   );
-};
-const isStudyPeriodUnderOneMonth = (startDate: Date | null, endDate: Date | null): boolean => {
-  const durationDays = getTrainingDurationDays(startDate, endDate);
-  // الشهر التدريبي المعتمد 30 يوماً؛ لا تستحق الرسوم السنوية قبل إكماله.
-  return durationDays !== null && durationDays < 30;
 };
 const formatTrainingDate = (value: unknown): string => {
   const date = parseTrainingDate(value);
