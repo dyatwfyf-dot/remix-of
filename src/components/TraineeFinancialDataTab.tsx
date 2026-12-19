@@ -1,4 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import "./TraineeFinancialDataTab.css";
 import {
   AlertTriangle,
@@ -1189,7 +1190,7 @@ font-weight:700; }
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
   
-  const printWithdrawalMemo = (trainee: TraineeFinancialRecord, useInterruptionTemplate = false) => {
+  const printWithdrawalMemo = (trainee: TraineeFinancialRecord, useInterruptionTemplate = false, preopenedWindow?: Window | null) => {
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
     const female = resolveTraineeGender(trainee, name) === "female";
@@ -1642,6 +1643,7 @@ font-weight:700; }
 
     const opened = openBrowserPrintPreview({
       title: isAbruptInterruptionMemo ? interruptionMemoTitle + " — " + escapeHtml(name) : memoTitle + " — " + escapeHtml(name),
+      preopenedWindow,
       tableHtml: body,
       contentCss,
       // The live print-settings stylesheet owns typography for both memo variants.
@@ -1680,7 +1682,7 @@ font-weight:700; }
     if (!opened) toast.error("تعذر فتح معاينة المذكرة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
   
-  const printClearanceStatement = (trainee: TraineeFinancialRecord) => {
+  const printClearanceStatement = (trainee: TraineeFinancialRecord, preopenedWindow?: Window | null) => {
     const value = (key: string, fallback = "غير محدد") => normalize(trainee[key]) || fallback;
     const name = value(HEADERS[2]);
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
@@ -2023,6 +2025,7 @@ font-weight:700; }
     `;
     const opened = openBrowserPrintPreview({
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
+      preopenedWindow,
       tableHtml: body,
       contentCss,
       finalCss: `
@@ -2092,11 +2095,34 @@ font-weight:700; }
   };
   
   const printAcademicFinancialMemo = (trainee: TraineeFinancialRecord) => {
-    if (isTrainingInterruptionStatus(trainee["الحالة الأكاديمية"])) {
-      printWithdrawalMemo(trainee, true);
+    // افتح نافذة المعاينة مباشرة داخل حدث النقر قبل حساب المذكرة وتجهيز HTML،
+    // حتى لا يمنع Chrome على Android النافذة بسبب تأخر إنشاء المستند.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const previewWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!previewWindow || previewWindow.closed)) {
+      toast.error("تعذر فتح معاينة المذكرة المالية؛ اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
       return;
     }
-    printClearanceStatement(trainee);
+
+    if (previewWindow) {
+      previewWindow.document.open();
+      previewWindow.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز المذكرة المالية</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز المذكرة المالية...</body></html>',
+      );
+      previewWindow.document.close();
+    }
+
+    try {
+      if (isTrainingInterruptionStatus(trainee["الحالة الأكاديمية"])) {
+        printWithdrawalMemo(trainee, true, previewWindow);
+        return;
+      }
+      printClearanceStatement(trainee, previewWindow);
+    } catch (error) {
+      console.error("[TraineeFinancialDataTab] Failed to prepare financial memo:", error);
+      if (previewWindow && !previewWindow.closed) previewWindow.close();
+      toast.error("تعذر تجهيز المذكرة المالية لهذا المتدرب. تحقق من البيانات ثم أعد المحاولة.");
+    }
   };
 
   const printTraineeAccountCard = () => {
