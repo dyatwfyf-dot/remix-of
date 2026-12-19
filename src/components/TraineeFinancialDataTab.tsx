@@ -1252,8 +1252,7 @@ font-weight:700; }
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || billableStudyYears === 0;
     const financialCalculationComplete = hasValidStudyDateRange;
-    const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
-    const registrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const registrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]) || 10_000;
     const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
     const examDue = examFeeRule.amount;
