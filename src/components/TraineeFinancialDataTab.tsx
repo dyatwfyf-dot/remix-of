@@ -1033,6 +1033,10 @@ font-weight:700; }
 
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
     const value = (key: string) => normalize(trainee[key]);
+    const genderValue = normalize(trainee["الجنس"] ?? trainee["النوع"] ?? trainee["نوع الجنس"] ?? trainee["Gender"])
+      .replace(/[إأآ]/g, "ا")
+      .toLocaleLowerCase("ar");
+    const female = /^(انثى|أنثى|female|f|امرأة|مؤنث)$/.test(genderValue);
     const course = value("المساق") || value("مساق") || value("المساق الطبي");
     const datePlaceholder = `<bdi class="date-value" dir="rtl">
     <span>    </span>
@@ -1054,7 +1058,7 @@ font-weight:700; }
     const body = `<div class="authorization-sheet" dir="rtl">${reportLetterheadHtml()}<main class="authorization">
       <h1>إقرار وتفويض بالخصم من المرتب</h1>
       <section class="identity">
-        <div class="identity-name"><b>أنـا الدكتـــور/ة:</b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
+        <div class="identity-name"><b>${female ? "أنا الطبيبة المتدربة:" : "أنا الطبيب المتدرب:"}</b> ${escapeHtml(value(HEADERS[2]) || ".....................................")}</div>
         <div><b>التخصـص الطبـي:</b> ${escapeHtml(value(HEADERS[5]) || ".......................................")}</div>
         <div><b>المسـاق:</b> ${escapeHtml(course || "....................")}</div>
         <div><b>الدفعـة التدريبية:</b> ${escapeHtml(value(HEADERS[3]) || ".........................")}</div>
@@ -1067,10 +1071,10 @@ font-weight:700; }
         <div class="deduction-amount"><b>المبلغ المطلوب خصمه:</b> (..................... ريال يمني)</div>
         <p class="salary-deduction">من مستحقاتي/مرتبي لشهر: (........................) دفعة واحدة لصالح حساب المجلس.</p>
       </section>
-      <div class="trainee-signature">توقيع المتدرب: .......................................</div>
+      <div class="trainee-signature">${female ? "توقيع الطبيبة المتدربة:" : "توقيع الطبيب المتدرب:"} .......................................</div>
       <section class="approval-block">
         <h2 class="financial-approval-note">اعتماد وتوثيق الإدارة المالية (قسم الحسابات)</h2>
-        <p class="financial-approval-statement">تم التأكد من قيد المتدرب بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</p>
+        <p class="financial-approval-statement">تم التأكد من قيد ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} بكشف المرتبات، وحجز المبلغ المطلوب للخصم نهاية الشهر.</p>
         <section class="financial-approval">
           <div><b>امين الصندوق :</b><span>........................................</span></div>
           <div><b>مدير عام الشؤون المالية :</b><span>.........................</span></div>
