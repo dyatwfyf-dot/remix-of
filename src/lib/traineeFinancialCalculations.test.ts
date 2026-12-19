@@ -92,6 +92,23 @@ describe("actual-duration tuition rules", () => {
   });
 });
 
+
+  it("preserves stored financial figures when no verified training period is available", () => {
+    const record = {
+      "رقم الدفعة": "الثانية",
+      "رسوم القيد والتسجيل": 10_000,
+      "الأقساط الدراسية المستحقة": 600_000,
+      "إجمالي رسوم الامتحانات": 30_000,
+      "إجمالي المستحق الكلي (ريال)": 640_000,
+    } as TraineeFinancialRecord;
+
+    const result = recalculateTraineeFinancialRecord(record, null);
+
+    expect(result["الأقساط الدراسية المستحقة"]).toBe(600_000);
+    expect(result["إجمالي رسوم الامتحانات"]).toBe(30_000);
+    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe(640_000);
+  });
+
 describe("fee balances", () => {
   it("does not transfer overpayment from one fee category to another", () => {
     const result = calculateFeeBalances({
@@ -111,4 +128,20 @@ describe("fee balances", () => {
     expect(result.graduationDocumentsRemaining).toBe(40_000);
     expect(result.remaining).toBe(50_000);
   });
+  it("ignores negative values rather than turning them into a credit", () => {
+    const result = calculateFeeBalances({
+      tuitionDue: 300_000,
+      tuitionPaid: -50_000,
+      registrationDue: 10_000,
+      registrationPaid: 0,
+      examsDue: 30_000,
+      examsPaid: -5_000,
+    });
+
+    expect(result.tuitionRemaining).toBe(300_000);
+    expect(result.examsRemaining).toBe(30_000);
+    expect(result.remaining).toBe(340_000);
+    expect(result.totalPaid).toBe(0);
+  });
+
 });
