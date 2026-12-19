@@ -1724,6 +1724,11 @@ font-weight:700; }
     const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300_000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, withdrawalDateObject);
     const examDue = examFeeRule.amount;
+    const examFeeBalances = [
+      { due: examFeeRule.byExam.firstWrittenDue, paid: feeSummary.firstWrittenPaid || 0 },
+      { due: examFeeRule.byExam.finalWrittenDue, paid: feeSummary.finalWrittenPaid || 0 },
+      { due: examFeeRule.byExam.clinicalDue, paid: feeSummary.clinicalPaid || 0 },
+    ];
     const graduationDocumentsDue = isGraduate ? 40_000 : 0;
     const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
       const matchesTrainee = normalizeTraineeName(item.name) === nameKey &&
@@ -1741,6 +1746,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       examsDue: examDue,
       examsPaid: feeSummary.examsPaid,
+      examFeeBalances,
       graduationDocumentsDue,
       graduationDocumentsPaid,
     });
@@ -3171,6 +3177,11 @@ font-weight:700; }
       const registrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]) || 10_000;
       const examFeeRule = getExamFeesDueBeforeAcademicStatus(row, normalizedStatus, startDateObject, withdrawalDateObject);
       const examDue = examFeeRule.amount;
+      const examFeeBalances = [
+        { due: examFeeRule.byExam.firstWrittenDue, paid: feeSummary.firstWrittenPaid || 0 },
+        { due: examFeeRule.byExam.finalWrittenDue, paid: feeSummary.finalWrittenPaid || 0 },
+        { due: examFeeRule.byExam.clinicalDue, paid: feeSummary.clinicalPaid || 0 },
+      ];
       const isGraduate = statusCategory === "graduate";
       const graduationDocumentsDue = isGraduate ? 40_000 : 0;
       const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
