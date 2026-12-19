@@ -1300,17 +1300,27 @@ font-weight:700; }
           : isUnexcusedInterruption
             ? "حتى تاريخ قرار طي القيد الوجوبي"
             : "مجموع الرسوم المستحقة وفق الضوابط";
+    const examDueNote = financialCalculationComplete
+      ? "يستحق فقط بنتيجة وتاريخ فعليين داخل مدة التدريب"
+      : "غير محسوب حتى استكمال تاريخي التدريب";
     const financialRows: Array<[string, string, string, number | null]> = [
       ["1", "الأقساط الدراسية السنوية", tuitionNote, financialCalculationComplete ? tuitionDue : null],
-      ["2", "رسوم القيد والتسجيل", registrationNote, registrationDue],
-      ["3", "رسوم الامتحانات", examNote, financialCalculationComplete ? examDue : null],
+      ["2", "يُخصم: المسدد من الأقساط الدراسية", "المدفوعات المثبتة في جدولي الأقساط", -installmentPaid],
+      ["3", "رسوم القيد والتسجيل", registrationNote, registrationDue],
+      ["4", "يُخصم: المسدد من رسوم القيد والتسجيل", "المدفوعات المثبتة بسندات القبض لهذا البند", -feeSummary.registrationPaid],
+      ["5", "رسوم امتحان الكتابي الأول", examDueNote, financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null],
+      ["6", "يُخصم: المسدد من الكتابي الأول", "لا يخصم إلا من رسم الكتابي الأول", -feeSummary.firstWrittenPaid],
+      ["7", "رسوم امتحان الكتابي النهائي", examDueNote, financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null],
+      ["8", "يُخصم: المسدد من الكتابي النهائي", "لا يخصم إلا من رسم الكتابي النهائي", -feeSummary.finalWrittenPaid],
+      ["9", "رسوم الامتحان السريري/الشفوي", examDueNote, financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null],
+      ["10", "يُخصم: المسدد من السريري/الشفوي", "لا يخصم إلا من رسم الامتحان السريري/الشفوي", -feeSummary.clinicalPaid],
       ...(isGraduate ? [
-        ["4", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
-        ["5", "بيان الدرجات النهائي", "10,000 ريال", 10000] as [string, string, string, number],
-        ["6", "رسوم التعميد", "وفق التعرفة المعتمدة؛ القيمة غير محددة", 0] as [string, string, string, number],
+        ["11", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
+        ["12", "بيان الدرجات النهائي", "10,000 ريال", 10000] as [string, string, string, number],
+        ["13", "يُخصم: المسدد من وثائق التخرج", "المدفوعات المثبتة لهذه الوثائق فقط", -graduationDocumentsPaid] as [string, string, string, number],
       ] : []),
       ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, financialCalculationComplete ? totalDue : null],
-      ["", "إجمالي المبالغ المسددة (ب)", "الأقساط والقيد والامتحانات ووثائق التخرج المثبتة", -totalPaid],
+      ["", "إجمالي المبالغ المسددة (ب)", "الأقساط والقيد وكل امتحان ووثائق التخرج مثبتة كلٌّ في بنده", -totalPaid],
       ["", "صافي المتبقي بعد المطابقة", remainingNote, financialCalculationComplete ? remaining : null],
     ];
     const longestFinancialCellLength = financialRows.reduce(
