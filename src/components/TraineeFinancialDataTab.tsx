@@ -3086,7 +3086,6 @@ font-weight:700; }
       const rawAcademicStatus = row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
       const academicStatus = canonicalAcademicStatusLabel(rawAcademicStatus) || "غير محدد";
       const normalizedStatus = normalizeAcademicStatus(academicStatus);
-      const isWithdrawn = isOptionalWithdrawalStatus(normalizedStatus) || isTrainingInterruptionStatus(normalizedStatus);
       const batch = normalize(row[HEADERS[3]]);
       const batchKey = normalizeBatchKey(batch) || "__missing__";
       const traineeNameKey = normalizeTraineeName(row[HEADERS[2]]);
@@ -3138,16 +3137,6 @@ font-weight:700; }
       const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
       const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
       const billableStudyYears = calculateBillableStudyYears(trainingDurationDays);
-      const studyYears = billableStudyYears ?? 0;
-      const studyDurationLabel = billableStudyYears === null
-        ? "غير محددة"
-        : billableStudyYears === 0
-          ? "أقل من 30 يوماً"
-          : billableStudyYears === 1
-            ? "سنة واحدة"
-            : billableStudyYears === 2
-              ? "سنتان"
-              : `${billableStudyYears} سنوات`;
       const firstBatch = isRegistrationFeeExemptBatch(batch);
       const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300_000;
       const registrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]) || 10_000;
@@ -3197,9 +3186,9 @@ font-weight:700; }
         <td class="date">${escapeHtml(withdrawalDate === "غير مسجل" ? "—" : withdrawalDate)}</td>
         <td class="duration">${escapeHtml(studyDuration)}</td>
         <td class="status">${escapeHtml(academicStatus)}</td>
-        <td class="amount">${money(totalDue)}</td>
+        <td class="amount">${financialCalculationComplete ? money(totalDue) : "غير محسوب"}</td>
         <td class="amount">${money(totalPaid)}</td>
-        <td class="amount">${money(remaining)}</td>
+        <td class="amount">${financialCalculationComplete ? money(remaining) : "غير محسوب"}</td>
       </tr>`;
     }).join("");
     const title = `كشف المتدربين حسب الحالة الأكاديمية — ${statusLabels[academicReportStatus] || academicReportStatus}`;
@@ -3208,7 +3197,7 @@ font-weight:700; }
       <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
       <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
       <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
-      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الانسحاب / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / المرجع الزمني</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
