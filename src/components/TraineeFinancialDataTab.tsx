@@ -1212,8 +1212,6 @@ font-weight:700; }
     );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
-    const levelKey = normalizeAcademicStatus(academicLevel).replace(/^المستوى\s*/, "").replace(/^مستوى\s*/, "");
-    const levelYear = levelKey.includes("اول") ? 1 : levelKey.includes("ثان") ? 2 : levelKey.includes("ثال") ? 3 : levelKey.includes("راب") ? 4 : levelKey.includes("خامس") ? 5 : levelKey.includes("سادس") ? 6 : parseAmount(levelKey);
     const monthIndexes: Record<string, number> = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
     const startDate = normalize(batchStudyStartDates[batchKey]) || value("بداية الدراسة");
     const startDateObject = parseTrainingDate(startDate);
@@ -1228,30 +1226,29 @@ font-weight:700; }
       : null;
     // تاريخ الانسحاب/الانقطاع المدخل يظل المرجع النهائي؛ وعند غيابه يستخدم آخر شهر سداد مثبت.
     const statusDateObject = manualWithdrawalDate ? parseTrainingDate(manualWithdrawalDate) : installmentStatusDate;
-    const calendarMonthDifference = startDateObject && statusDateObject
-      ? (statusDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + statusDateObject.getMonth() - startDateObject.getMonth()
-      : 0;
-    const hasValidStudyDateRange = Boolean(startDateObject && statusDateObject && calendarMonthDifference >= 0);
-    const shortTrainingPeriod = hasValidStudyDateRange &&
-      isStudyPeriodUnderOneMonth(startDateObject, statusDateObject);
-    const trainingDurationDays = hasValidStudyDateRange
-      ? getTrainingDurationDays(startDateObject, statusDateObject)
-      : null;
+    const trainingDurationDays = getTrainingDurationDays(startDateObject, statusDateObject);
+    const hasValidStudyDateRange = trainingDurationDays !== null;
+    const shortTrainingPeriod = hasValidStudyDateRange && trainingDurationDays < 30;
     const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, statusDateObject);
-    const studyYears = hasValidStudyDateRange
-      ? Math.max(1, Math.ceil(actualStudyMonths / 12))
-      : Math.max(1, levelYear || 1);
+    const billableStudyYears = calculateBillableStudyYears(trainingDurationDays);
+    const studyYears = billableStudyYears ?? 0;
+    const studyDurationLabel = billableStudyYears === null
+      ? "غير محددة"
+      : billableStudyYears === 0
+        ? "أقل من سنة مستحقة"
+        : billableStudyYears === 1
+          ? "سنة دراسية واحدة"
+          : billableStudyYears === 2
+            ? "سنتان دراسيتان"
+            : billableStudyYears + " سنوات دراسية";
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const tuitionExempt = firstBatch || shortTrainingPeriod;
-    // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
+    const tuitionExempt = firstBatch || billableStudyYears === 0;
+    const financialCalculationComplete = hasValidStudyDateRange;
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
-    const scheduledRegistrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
-    const registrationDue = firstBatch ? 0 : startDateObject && statusDateObject
-      ? (statusDateObject.getTime() >= startDateObject.getTime() ? scheduledRegistrationDue : 0)
-      : scheduledRegistrationDue;
-    const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
+    const registrationDue = firstBatch ? 0 : registrationValue ? parseAmount(registrationValue) : 10000;
+    const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(trainee, academicStatus, startDateObject, statusDateObject);
     const examDue = examFeeRule.amount;
     // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
@@ -1268,14 +1265,19 @@ font-weight:700; }
         : sum;
     }, 0) : 0;
 
-    const totalDue = registrationDue + tuitionDue + examDue + graduationDocumentsDue;
-    const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid + graduationDocumentsPaid;
-    // تتم المطابقة لكل بند على حدة، حتى لا تسدد زيادة بندٍ آخر التزاماً معفى أو غير مرتبط به.
-    const remaining =
-      Math.max(0, tuitionDue - installmentPaid) +
-      Math.max(0, registrationDue - feeSummary.registrationPaid) +
-      Math.max(0, examDue - Math.min(examDue, feeSummary.examsPaid)) +
-      Math.max(0, graduationDocumentsDue - graduationDocumentsPaid);
+    const feeBalances = calculateFeeBalances({
+      tuitionDue,
+      tuitionPaid: installmentPaid,
+      registrationDue,
+      registrationPaid: feeSummary.registrationPaid,
+      examsDue: examDue,
+      examsPaid: feeSummary.examsPaid,
+      graduationDocumentsDue,
+      graduationDocumentsPaid,
+    });
+    const totalDue = feeBalances.totalDue;
+    const totalPaid = feeBalances.totalPaid;
+    const remaining = feeBalances.remaining;
     const money = (amount: number) => amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
       ? formatTrainingDate(manualWithdrawalDate)
@@ -1283,41 +1285,49 @@ font-weight:700; }
         ? (lastPaidInstallment.year === 2026 ? lastPaidInstallment.month + " 2026" : lastPaidInstallment.month)
         : "غير مسجل";
     const paidStatement = totalPaid ? money(totalPaid) + " ريال" : "لا يوجد مبلغ مثبت";
-    const remainingNote = remaining === 0
-      ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
+    const remainingNote = !financialCalculationComplete
+      ? "تعذر تأكيد الرصيد النهائي لعدم اكتمال تاريخ بداية التدريب ونهايته"
+      : remaining === 0
+        ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة كل بند بمدفوعاته"
+        : shortTrainingPeriod
+          ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
+          : "مبالغ مستحقة لم يثبت توريدها بالكامل";
+    const tuitionNote = !financialCalculationComplete
+      ? "غير محسوب: يلزم تاريخ بداية ونهاية صالحان لتحديد مدة التدريب"
       : shortTrainingPeriod
-        ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
-        : "مبالغ مستحقة لم يثبت توريدها بالكامل";
-    const tuitionNote = shortTrainingPeriod
-      ? "لا تستحق رسوم سنوية قبل إكمال 30 يوماً"
-      : firstBatch
-        ? "إعفاء الدفعة الأولى من الأقساط السنوية"
-        : studyYears + " سنة كاملة × 300,000 ريال";
+        ? "لا تستحق رسوم سنوية لأن المدة أقل من 30 يوماً"
+        : firstBatch
+          ? "إعفاء الدفعة الأولى من الأقساط السنوية"
+          : billableStudyYears + " سنة مستحقة × 300,000 ريال (كل سنة 360 يوماً أو جزء منها)";
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
-    const examNote = examFeeRule.excluded.length
-      ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب الفعلية حتى تاريخ الحالة؛ واستُبعد: " + examFeeRule.excluded.join("، ")
-      : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة";
-    const totalDueNote = shortTrainingPeriod
-      ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
-      : firstBatch
-        ? "إعفاء الدفعة الأولى من الأقساط السنوية"
-        : isUnexcusedInterruption
-          ? "حتى تاريخ قرار طي القيد الوجوبي"
-          : "مجموع الرسوم المستحقة وفق الضوابط";
-    const financialRows: Array<[string, string, string, number]> = [
-      ["1", "الأقساط الدراسية السنوية", tuitionNote, tuitionDue],
+    const examNote = !financialCalculationComplete
+      ? "غير محسوب: يلزم تاريخا بداية ونهاية صالحان للتحقق من وقوع الامتحان خلال التدريب"
+      : examFeeRule.excluded.length
+        ? "احتُسبت فقط الامتحانات ذات النتيجة والتاريخ الفعليين داخل مدة التدريب؛ واستُبعد: " + examFeeRule.excluded.join("، ")
+        : "احتُسبت رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة التدريب";
+    const totalDueNote = !financialCalculationComplete
+      ? "الإجمالي النهائي غير قابل للتأكيد قبل استكمال تاريخي التدريب"
+      : shortTrainingPeriod
+        ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
+        : firstBatch
+          ? "إعفاء الدفعة الأولى من الأقساط السنوية"
+          : isUnexcusedInterruption
+            ? "حتى تاريخ قرار طي القيد الوجوبي"
+            : "مجموع الرسوم المستحقة وفق الضوابط";
+    const financialRows: Array<[string, string, string, number | null]> = [
+      ["1", "الأقساط الدراسية السنوية", tuitionNote, financialCalculationComplete ? tuitionDue : null],
       ["2", "رسوم القيد والتسجيل", registrationNote, registrationDue],
-      ["3", "رسوم الامتحانات", examNote, examDue],
+      ["3", "رسوم الامتحانات", examNote, financialCalculationComplete ? examDue : null],
       ...(isGraduate ? [
         ["4", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
         ["5", "بيان الدرجات النهائي", "10,000 ريال", 10000] as [string, string, string, number],
         ["6", "رسوم التعميد", "وفق التعرفة المعتمدة؛ القيمة غير محددة", 0] as [string, string, string, number],
       ] : []),
-      ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, totalDue],
+      ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, financialCalculationComplete ? totalDue : null],
       ["", "إجمالي المبالغ المسددة (ب)", "الأقساط والقيد والامتحانات ووثائق التخرج المثبتة", -totalPaid],
-      ["", "صافي المتبقي بعد المطابقة", remainingNote, remaining],
+      ["", "صافي المتبقي بعد المطابقة", remainingNote, financialCalculationComplete ? remaining : null],
     ];
     const longestFinancialCellLength = financialRows.reduce(
       (longest, row) => Math.max(longest, ...row.slice(0, 3).map((cell) => String(cell ?? "").length)),
@@ -1330,18 +1340,20 @@ font-weight:700; }
             : 7.2;
     const rowsHtml = financialRows.map((row, index) => {
       const amount = row[3];
-      const displayAmount = amount < 0 ? "(" + money(Math.abs(amount)) + ")" : money(amount);
+      const displayAmount = amount === null ? "غير محسوب" : amount < 0 ? "(" + money(Math.abs(amount)) + ")" : money(amount);
       const isTotal = index >= financialRows.length - 3;
       return '<tr class="' + (isTotal ? "memo-total-row" : "") + '"><td>' +
         escapeHtml(row[1]) + '</td><td>' + escapeHtml(row[2]) + '</td><td class="' +
         (amount < 0 ? "negative-amount" : "") + '">' + displayAmount + '</td></tr>';
     }).join("");
 
-    const tuitionLegalText = shortTrainingPeriod
-      ? "لا تستحق رسوم دراسية سنوية إذا كانت مدة التدريب الفعلية أقل من 30 يوماً."
-      : firstBatch
-        ? "تُعفى الدفعة الأولى من الأقساط الدراسية السنوية وفق الضابط المعتمد."
-        : "تُحتسب رسوم سنة دراسية كاملة بمبلغ 300,000 ريال عن كل سنة مستحقة بحسب مدة التدريب الفعلية.";
+    const tuitionLegalText = !financialCalculationComplete
+      ? "لا يمكن تحديد الأقساط السنوية أو اعتماد الموقف المالي النهائي قبل استكمال تاريخي بداية التدريب ونهايته."
+      : shortTrainingPeriod
+        ? "لا تستحق رسوم دراسية سنوية إذا كانت مدة التدريب الفعلية أقل من 30 يوماً."
+        : firstBatch
+          ? "تُعفى الدفعة الأولى من الأقساط الدراسية السنوية وفق الضابط المعتمد."
+          : "تُحتسب رسوم سنة كاملة بمبلغ 300,000 ريال عن كل 360 يوماً أو جزء منها بعد إكمال أول 30 يوماً.";
     const legalText = isGraduate
       ? "تثبت الحالة الأكاديمية بالتخرج بعد استكمال المتطلبات؛ ولا تسلّم الشهادة الكرتونية (30,000 ريال) وبيان الدرجات النهائي (10,000 ريال) إلا بعد إخلاء الطرف المالي. رسوم التعميد وفق التعرفة المعتمدة. " + tuitionLegalText
       : isUnexcusedInterruption
