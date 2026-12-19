@@ -16,6 +16,58 @@ const EXAM_FEE_COLUMNS = [
 const EXAM_TOTAL = "إجمالي رسوم الامتحانات";
 const GRAND_TOTAL = "إجمالي المستحق الكلي (ريال)";
 
+export type TrainingFeePeriod = {
+  startDate: Date;
+  endDate: Date;
+} | null;
+
+export type FeeBalanceInput = {
+  tuitionDue: number;
+  tuitionPaid: number;
+  registrationDue: number;
+  registrationPaid: number;
+  examsDue: number;
+  examsPaid: number;
+  graduationDocumentsDue?: number;
+  graduationDocumentsPaid?: number;
+};
+
+/**
+ * قواعد السنة المالية للتدريب:
+ * أقل من 30 يوماً = لا رسوم سنوية؛ ومن 30 يوماً فأكثر
+ * تُحتسب سنة كاملة لكل 360 يوماً أو جزء منها.
+ */
+export const calculateBillableStudyYears = (durationDays: number | null | undefined): number | null => {
+  if (durationDays === null || durationDays === undefined || !Number.isFinite(durationDays) || durationDays < 0) {
+    return null;
+  }
+  if (durationDays < 30) return 0;
+  return Math.ceil(durationDays / 360);
+};
+
+/** مطابقة كل بند مع مدفوعاته الخاصة ومنع نقل الفائض بين البنود. */
+export const calculateFeeBalances = (input: FeeBalanceInput) => {
+  const graduationDocumentsDue = input.graduationDocumentsDue ?? 0;
+  const graduationDocumentsPaid = input.graduationDocumentsPaid ?? 0;
+  const tuitionRemaining = Math.max(0, input.tuitionDue - Math.min(input.tuitionDue, input.tuitionPaid));
+  const registrationRemaining = Math.max(0, input.registrationDue - Math.min(input.registrationDue, input.registrationPaid));
+  const examsRemaining = Math.max(0, input.examsDue - Math.min(input.examsDue, input.examsPaid));
+  const graduationDocumentsRemaining = Math.max(
+    0,
+    graduationDocumentsDue - Math.min(graduationDocumentsDue, graduationDocumentsPaid),
+  );
+
+  return {
+    tuitionRemaining,
+    registrationRemaining,
+    examsRemaining,
+    graduationDocumentsRemaining,
+    totalDue: input.tuitionDue + input.registrationDue + input.examsDue + graduationDocumentsDue,
+    totalPaid: input.tuitionPaid + input.registrationPaid + input.examsPaid + graduationDocumentsPaid,
+    remaining: tuitionRemaining + registrationRemaining + examsRemaining + graduationDocumentsRemaining,
+  };
+};
+
 const normalize = (value: unknown) =>
   String(value ?? "")
     .trim()
@@ -25,6 +77,64 @@ const normalize = (value: unknown) =>
 
 const parseAmount = (value: unknown) =>
   Number(String(value ?? 0).replace(/[,٬\s]/g, "")) || 0;
+
+const parseTrainingFeeDate = (value: unknown): Date | null => {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  }
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dayFirst = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  const year = iso ? Number(iso[1]) : dayFirst ? Number(dayFirst[3]) : NaN;
+  const month = iso ? Number(iso[2]) : dayFirst ? Number(dayFirst[2]) : NaN;
+  const day = iso ? Number(iso[3]) : dayFirst ? Number(dayFirst[1]) : NaN;
+  if (![year, month, day].every(Number.isFinite)) return null;
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+    ? date
+    : null;
+};
+
+const actualExamResultExists = (value: unknown): boolean => {
+  const result = normalize(value).toLowerCase();
+  return Boolean(result) && ![
+    "لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم", "لم تتقدم",
+    "غير مختبر", "غير مختبرة", "not taken", "not attempted",
+  ].includes(result);
+};
+
+const calculateEligibleExamFees = (
+  record: TraineeFinancialRecord,
+  period: TrainingFeePeriod,
+): number => {
+  if (!period) return 0;
+  const start = period.startDate.getTime();
+  const end = period.endDate.getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return 0;
+
+  const examDefinitions = [
+    { fee: "رسم الكتابي الأول", attempts: [["نتيجة الكتابي الأول", "تاريخ الكتابي الأول الفعلي"]] },
+    { fee: "رسم الكتابي النهائي", attempts: [["نتيجة الكتابي النهائي", "تاريخ الكتابي النهائي الفعلي"]] },
+    {
+      fee: "رسم السريري الشفوي",
+      attempts: [
+        ["نتيجة الامتحان الشفوي", "تاريخ الامتحان الشفوي الفعلي"],
+        ["نتيجة الامتحان العملي", "تاريخ الامتحان العملي الفعلي"],
+      ],
+    },
+  ] as const;
+
+  return examDefinitions.reduce((total, exam) => {
+    const eligible = exam.attempts.some(([resultHeader, dateHeader]) => {
+      const result = record[resultHeader];
+      const actualDate = parseTrainingFeeDate(record[dateHeader]);
+      return actualExamResultExists(result) && Boolean(actualDate) &&
+        actualDate!.getTime() >= start && actualDate!.getTime() <= end;
+    });
+    return eligible ? total + parseAmount(record[exam.fee]) : total;
+  }, 0);
+};
 
 export const isRegistrationFeeExemptBatch = (value: unknown) => {
   const batch = normalize(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "");
@@ -62,15 +172,34 @@ const nextStatus = (current: string | number | undefined, proposed: string): str
  */
 export const recalculateTraineeFinancialRecord = (
   record: TraineeFinancialRecord,
+  trainingPeriod: TrainingFeePeriod,
 ): TraineeFinancialRecord => {
   const next = { ...record };
-  const studyYears = parseAmount(next[STUDY_YEARS_HEADER]);
   const batch = next["رقم الدفعة"];
+  const firstBatch = isFirstBatch(batch);
+  const durationDays = trainingPeriod
+    ? Math.floor(
+        (Date.UTC(
+          trainingPeriod.endDate.getFullYear(),
+          trainingPeriod.endDate.getMonth(),
+          trainingPeriod.endDate.getDate(),
+        ) -
+          Date.UTC(
+            trainingPeriod.startDate.getFullYear(),
+            trainingPeriod.startDate.getMonth(),
+            trainingPeriod.startDate.getDate(),
+          )) /
+          86400000,
+      )
+    : null;
+  const billableStudyYears = calculateBillableStudyYears(durationDays);
 
-  if (isFirstBatch(batch)) {
+  if (firstBatch) {
     next[TUITION_FEES] = 0;
-  } else if (studyYears > 0) {
-    next[TUITION_FEES] = studyYears * ANNUAL_TUITION_FEE;
+    next[REGISTRATION_FEE] = 0;
+  } else if (billableStudyYears !== null) {
+    next[TUITION_FEES] = billableStudyYears * ANNUAL_TUITION_FEE;
+    if (!parseAmount(next[REGISTRATION_FEE])) next[REGISTRATION_FEE] = 10_000;
   }
 
   const level = parseLevel(next["المستوى الحالي"]);
@@ -85,13 +214,15 @@ export const recalculateTraineeFinancialRecord = (
     next[CLINICAL_STATUS] = nextStatus(next[CLINICAL_STATUS], laterStatus);
   }
 
-  const examTotal = EXAM_FEE_COLUMNS.reduce(
-    (total, header) => total + parseAmount(next[header]),
-    0,
-  );
+  // لا تدخل رسوم أي امتحان في الإجمالي إلا بنتيجة وتاريخ فعليين داخل فترة التدريب.
+  const examTotal = calculateEligibleExamFees(next, trainingPeriod);
   next[EXAM_TOTAL] = examTotal;
+  const registrationDue = firstBatch
+    ? 0
+    : parseAmount(next[REGISTRATION_FEE]) || 10_000;
+  next[REGISTRATION_FEE] = registrationDue;
   next[GRAND_TOTAL] =
-    (isRegistrationFeeExemptBatch(batch) ? 0 : parseAmount(next[REGISTRATION_FEE])) +
+    registrationDue +
     parseAmount(next[TUITION_FEES]) +
     examTotal;
 
