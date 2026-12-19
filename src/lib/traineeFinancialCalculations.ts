@@ -220,8 +220,16 @@ export const recalculateTraineeFinancialRecord = (
   }
 
   // عند غياب مدة تدريب موثقة لا نعيد كتابة الأرقام القديمة على أساس تخميني.
-  // تعرض المذكرات والكشوف الرسمية حالة الحساب بأنها غير مكتملة إلى حين استكمال التاريخين.
-  if (billableStudyYears === null) return next;
+  // إعفاء الدفعة الأولى ثابت؛ ولا تُحمّل عليها رسوم امتحان دون فترة موثقة للتحقق من تاريخ التنفيذ.
+  if (billableStudyYears === null) {
+    if (firstBatch) {
+      next[TUITION_FEES] = 0;
+      next[REGISTRATION_FEE] = 0;
+      next[EXAM_TOTAL] = 0;
+      next[GRAND_TOTAL] = 0;
+    }
+    return next;
+  }
 
   if (firstBatch) {
     next[TUITION_FEES] = 0;
