@@ -1269,6 +1269,22 @@ font-weight:700; }
       : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
     const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
 
+    const graduationCertificateDue = isGraduate ? 30_000 : 0;
+
+    const graduationTranscriptDue = isGraduate ? 10_000 : 0;
+
+    const graduationDocumentBalances = [
+
+      { due: graduationCertificateDue, paid: graduationDocumentPayments.certificatePaid },
+
+      { due: graduationTranscriptDue, paid: graduationDocumentPayments.transcriptPaid },
+
+    ];
+
+    const graduationCertificateRemaining = Math.max(0, graduationCertificateDue - Math.min(graduationCertificateDue, graduationDocumentPayments.certificatePaid));
+
+    const graduationTranscriptRemaining = Math.max(0, graduationTranscriptDue - Math.min(graduationTranscriptDue, graduationDocumentPayments.transcriptPaid));
+
     const feeBalances = calculateFeeBalances({
       tuitionDue,
       tuitionPaid: installmentPaid,
@@ -1279,10 +1295,7 @@ font-weight:700; }
       examFeeBalances,
       graduationDocumentsDue,
       graduationDocumentsPaid,
-      graduationDocumentBalances: [
-        { due: isGraduate ? 30_000 : 0, paid: graduationDocumentPayments.certificatePaid },
-        { due: isGraduate ? 10_000 : 0, paid: graduationDocumentPayments.transcriptPaid },
-      ],
+      graduationDocumentBalances,
     });
     const totalDue = feeBalances.totalDue;
     const totalPaid = feeBalances.totalPaid;
@@ -1769,6 +1782,14 @@ font-weight:700; }
       ? getGraduationDocumentPaymentSummary(hafiza, nameKey, batchKey)
       : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
     const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
+    const graduationCertificateDue = isGraduate ? 30_000 : 0;
+    const graduationTranscriptDue = isGraduate ? 10_000 : 0;
+    const graduationDocumentBalances = [
+      { due: graduationCertificateDue, paid: graduationDocumentPayments.certificatePaid },
+      { due: graduationTranscriptDue, paid: graduationDocumentPayments.transcriptPaid },
+    ];
+    const graduationCertificateRemaining = Math.max(0, graduationCertificateDue - Math.min(graduationCertificateDue, graduationDocumentPayments.certificatePaid));
+    const graduationTranscriptRemaining = Math.max(0, graduationTranscriptDue - Math.min(graduationTranscriptDue, graduationDocumentPayments.transcriptPaid));
     const feeBalances = calculateFeeBalances({
       tuitionDue,
       tuitionPaid: installmentPaid,
@@ -1779,6 +1800,7 @@ font-weight:700; }
       examFeeBalances,
       graduationDocumentsDue,
       graduationDocumentsPaid,
+      graduationDocumentBalances,
     });
     const totalDue = feeBalances.totalDue;
     const totalPaid = feeBalances.totalPaid;
@@ -3218,6 +3240,14 @@ font-weight:700; }
         ? getGraduationDocumentPaymentSummary(hafiza, traineeNameKey, batchKey)
         : { certificatePaid: 0, transcriptPaid: 0, totalPaid: 0 };
       const graduationDocumentsPaid = graduationDocumentPayments.totalPaid;
+      const graduationCertificateDue = isGraduate ? 30_000 : 0;
+      const graduationTranscriptDue = isGraduate ? 10_000 : 0;
+      const graduationDocumentBalances = [
+        { due: graduationCertificateDue, paid: graduationDocumentPayments.certificatePaid },
+        { due: graduationTranscriptDue, paid: graduationDocumentPayments.transcriptPaid },
+      ];
+      const graduationCertificateRemaining = Math.max(0, graduationCertificateDue - Math.min(graduationCertificateDue, graduationDocumentPayments.certificatePaid));
+      const graduationTranscriptRemaining = Math.max(0, graduationTranscriptDue - Math.min(graduationTranscriptDue, graduationDocumentPayments.transcriptPaid));
       const feeBalances = calculateFeeBalances({
         tuitionDue,
         tuitionPaid: installmentPaid,
@@ -3228,10 +3258,7 @@ font-weight:700; }
         examFeeBalances,
         graduationDocumentsDue,
         graduationDocumentsPaid,
-        graduationDocumentBalances: [
-          { due: isGraduate ? 30_000 : 0, paid: graduationDocumentPayments.certificatePaid },
-          { due: isGraduate ? 10_000 : 0, paid: graduationDocumentPayments.transcriptPaid },
-        ],
+        graduationDocumentBalances,
       });
       const totalDue = feeBalances.totalDue;
       const totalPaid = feeBalances.totalPaid;
