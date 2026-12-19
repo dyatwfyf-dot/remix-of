@@ -42,11 +42,18 @@ export const calculateBillableStudyYears = (durationDays: number | null | undefi
 
 /** مطابقة كل بند مع مدفوعاته الخاصة ومنع نقل الفائض بين البنود. */
 export const calculateFeeBalances = (input: FeeBalanceInput) => {
-  const graduationDocumentsDue = input.graduationDocumentsDue ?? 0;
-  const graduationDocumentsPaid = input.graduationDocumentsPaid ?? 0;
-  const tuitionRemaining = Math.max(0, input.tuitionDue - Math.min(input.tuitionDue, input.tuitionPaid));
-  const registrationRemaining = Math.max(0, input.registrationDue - Math.min(input.registrationDue, input.registrationPaid));
-  const examsRemaining = Math.max(0, input.examsDue - Math.min(input.examsDue, input.examsPaid));
+  const nonNegative = (value: number) => Math.max(0, Number.isFinite(value) ? value : 0);
+  const tuitionDue = nonNegative(input.tuitionDue);
+  const tuitionPaid = nonNegative(input.tuitionPaid);
+  const registrationDue = nonNegative(input.registrationDue);
+  const registrationPaid = nonNegative(input.registrationPaid);
+  const examsDue = nonNegative(input.examsDue);
+  const examsPaid = nonNegative(input.examsPaid);
+  const graduationDocumentsDue = nonNegative(input.graduationDocumentsDue ?? 0);
+  const graduationDocumentsPaid = nonNegative(input.graduationDocumentsPaid ?? 0);
+  const tuitionRemaining = Math.max(0, tuitionDue - Math.min(tuitionDue, tuitionPaid));
+  const registrationRemaining = Math.max(0, registrationDue - Math.min(registrationDue, registrationPaid));
+  const examsRemaining = Math.max(0, examsDue - Math.min(examsDue, examsPaid));
   const graduationDocumentsRemaining = Math.max(
     0,
     graduationDocumentsDue - Math.min(graduationDocumentsDue, graduationDocumentsPaid),
@@ -57,8 +64,8 @@ export const calculateFeeBalances = (input: FeeBalanceInput) => {
     registrationRemaining,
     examsRemaining,
     graduationDocumentsRemaining,
-    totalDue: input.tuitionDue + input.registrationDue + input.examsDue + graduationDocumentsDue,
-    totalPaid: input.tuitionPaid + input.registrationPaid + input.examsPaid + graduationDocumentsPaid,
+    totalDue: tuitionDue + registrationDue + examsDue + graduationDocumentsDue,
+    totalPaid: tuitionPaid + registrationPaid + examsPaid + graduationDocumentsPaid,
     remaining: tuitionRemaining + registrationRemaining + examsRemaining + graduationDocumentsRemaining,
   };
 };
@@ -189,14 +196,6 @@ export const recalculateTraineeFinancialRecord = (
     : null;
   const billableStudyYears = calculateBillableStudyYears(durationDays);
 
-  if (firstBatch) {
-    next[TUITION_FEES] = 0;
-    next[REGISTRATION_FEE] = 0;
-  } else if (billableStudyYears !== null) {
-    next[TUITION_FEES] = billableStudyYears * ANNUAL_TUITION_FEE;
-    if (!parseAmount(next[REGISTRATION_FEE])) next[REGISTRATION_FEE] = 10_000;
-  }
-
   const level = parseLevel(next["المستوى الحالي"]);
   if (level !== null) {
     const firstStatus =
@@ -207,6 +206,18 @@ export const recalculateTraineeFinancialRecord = (
     next[FIRST_WRITTEN_STATUS] = nextStatus(next[FIRST_WRITTEN_STATUS], firstStatus);
     next[FINAL_WRITTEN_STATUS] = nextStatus(next[FINAL_WRITTEN_STATUS], laterStatus);
     next[CLINICAL_STATUS] = nextStatus(next[CLINICAL_STATUS], laterStatus);
+  }
+
+  // عند غياب مدة تدريب موثقة لا نعيد كتابة الأرقام القديمة على أساس تخميني.
+  // تعرض المذكرات والكشوف الرسمية حالة الحساب بأنها غير مكتملة إلى حين استكمال التاريخين.
+  if (billableStudyYears === null) return next;
+
+  if (firstBatch) {
+    next[TUITION_FEES] = 0;
+    next[REGISTRATION_FEE] = 0;
+  } else {
+    next[TUITION_FEES] = billableStudyYears * ANNUAL_TUITION_FEE;
+    if (!parseAmount(next[REGISTRATION_FEE])) next[REGISTRATION_FEE] = 10_000;
   }
 
   // لا تدخل رسوم أي امتحان في الإجمالي إلا بنتيجة وتاريخ فعليين داخل فترة التدريب.
