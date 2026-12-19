@@ -1279,6 +1279,10 @@ font-weight:700; }
       examFeeBalances,
       graduationDocumentsDue,
       graduationDocumentsPaid,
+      graduationDocumentBalances: [
+        { due: isGraduate ? 30_000 : 0, paid: graduationDocumentPayments.certificatePaid },
+        { due: isGraduate ? 10_000 : 0, paid: graduationDocumentPayments.transcriptPaid },
+      ],
     });
     const totalDue = feeBalances.totalDue;
     const totalPaid = feeBalances.totalPaid;
@@ -3224,6 +3228,10 @@ font-weight:700; }
         examFeeBalances,
         graduationDocumentsDue,
         graduationDocumentsPaid,
+        graduationDocumentBalances: [
+          { due: isGraduate ? 30_000 : 0, paid: graduationDocumentPayments.certificatePaid },
+          { due: isGraduate ? 10_000 : 0, paid: graduationDocumentPayments.transcriptPaid },
+        ],
       });
       const totalDue = feeBalances.totalDue;
       const totalPaid = feeBalances.totalPaid;
