@@ -2378,7 +2378,7 @@ font-weight:700; }
         totalPaid: number;
         registrationStatus: string;
         examsStatus: string;
-        remaining: number;
+        remaining: number | string;
       }
     >();
     const status = (due: number, remaining: number, paid: number) =>
@@ -2437,6 +2437,8 @@ font-weight:700; }
         }
       }
 
+      const trainingDurationDays = getTrainingDurationDays(startDate, endDate);
+      const hasVerifiedTrainingPeriod = trainingDurationDays !== null;
       const normalizedStatus = normalizeAcademicStatus(row["الحالة الأكاديمية"]);
       const examRule = getExamFeesDueBeforeAcademicStatus(row, normalizedStatus, startDate, endDate);
       const examFeeBalances = [
@@ -2451,8 +2453,12 @@ font-weight:700; }
         ...paid,
         totalPaid: paid.registrationPaid + paid.examsPaid,
         registrationStatus: status(registrationDue, registrationRemaining, paid.registrationPaid),
-        examsStatus: status(examRule.amount, examsRemaining, paid.examsPaid),
-        remaining: registrationRemaining + examsRemaining,
+        examsStatus: hasVerifiedTrainingPeriod
+          ? status(examRule.amount, examsRemaining, paid.examsPaid)
+          : "غير محسوب",
+        remaining: hasVerifiedTrainingPeriod
+          ? registrationRemaining + examsRemaining
+          : "غير محسوب",
       });
     });
     return map;
