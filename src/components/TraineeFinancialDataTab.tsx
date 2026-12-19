@@ -2587,6 +2587,29 @@ font-weight:700; }
   const recalculateRecordFromActualPeriod = (record: TraineeFinancialRecord) =>
     recalculateTraineeFinancialRecord(record, resolveTrainingPeriodForRecord(record));
 
+  // Reconcile all existing trainee rows against their verified training periods.
+  // Payment transactions remain untouched; only derived fee fields are refreshed.
+  useEffect(() => {
+    if (!records?.length) return;
+    const derivedFeeHeaders = [
+      "رسوم القيد والتسجيل",
+      "الأقساط الدراسية المستحقة",
+      "إجمالي رسوم الامتحانات",
+      "إجمالي المستحق الكلي (ريال)",
+    ];
+    let changed = false;
+    const nextRecords = records.map((record) => {
+      const recalculated = recalculateRecordFromActualPeriod(record);
+      const rowChanged = derivedFeeHeaders.some(
+        (header) => String(recalculated[header] ?? "") !== String(record[header] ?? ""),
+      );
+      if (!rowChanged) return record;
+      changed = true;
+      return recalculated;
+    });
+    if (changed) setRecords(nextRecords);
+  }, [records, batchStudyStartDates, installments2025, installments2026, setRecords]);
+
   const saveEdit = () => {
     if (editingIndex === null) return;
     if (!normalize(draft[HEADERS[2]])) {
