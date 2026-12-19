@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { TraineeFinancialRecord } from "@/lib/store";
+import {
+  calculateBillableStudyYears,
+  calculateFeeBalances,
+  recalculateTraineeFinancialRecord,
+} from "@/lib/traineeFinancialCalculations";
+
+describe("actual-duration tuition rules", () => {
+  it.each([
+    [0, 0],
+    [29, 0],
+    [30, 1],
+    [359, 1],
+    [360, 1],
+    [361, 2],
+    [425, 2],
+    [719, 2],
+    [720, 2],
+    [721, 3],
+    [1080, 3],
+    [1081, 4],
+  ])("calculates %i actual days as %i billable years", (days, expected) => {
+    expect(calculateBillableStudyYears(days)).toBe(expected);
+  });
+
+  it("does not infer a billable period when its dates are missing", () => {
+    expect(calculateBillableStudyYears(null)).toBeNull();
+    expect(calculateBillableStudyYears(undefined)).toBeNull();
+  });
+
+  it("exempts the first batch from annual tuition and registration", () => {
+    const record = {
+      "رقم الدفعة": "الأولى",
+      "رسوم القيد والتسجيل": 10_000,
+      "الأقساط الدراسية المستحقة": 300_000,
+      "رسم الكتابي الأول": 30_000,
+      "تاريخ الكتابي الأول الفعلي": "2025-01-15",
+      "نتيجة الكتابي الأول": "ناجح",
+    } as TraineeFinancialRecord;
+
+    const result = recalculateTraineeFinancialRecord(record, {
+      startDate: new Date(2025, 0, 1),
+      endDate: new Date(2026, 0, 1),
+    });
+
+    expect(result["الأقساط الدراسية المستحقة"]).toBe(0);
+    expect(result["رسوم القيد والتسجيل"]).toBe(0);
+    expect(result["إجمالي رسوم الامتحانات"]).toBe(30_000);
+    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe(30_000);
+  });
+
+  it("counts annual tuition from actual days and only charges completed exams", () => {
+    const record = {
+      "رقم الدفعة": "الثانية",
+      "رسم الكتابي الأول": 30_000,
+      "تاريخ الكتابي الأول الفعلي": "2025-01-15",
+      "نتيجة الكتابي الأول": "ناجح",
+      "رسم الكتابي النهائي": 30_000,
+      "تاريخ الكتابي النهائي الفعلي": "2026-01-10",
+      "نتيجة الكتابي النهائي": "",
+      "رسم السريري الشفوي": 30_000,
+      "تاريخ الامتحان الشفوي الفعلي": "2025-01-20",
+      "نتيجة الامتحان الشفوي": "لم يختبر",
+    } as TraineeFinancialRecord;
+
+    const result = recalculateTraineeFinancialRecord(record, {
+      startDate: new Date(2025, 0, 1),
+      endDate: new Date(2026, 0, 1),
+    });
+
+    expect(result["الأقساط الدراسية المستحقة"]).toBe(300_000);
+    expect(result["رسوم القيد والتسجيل"]).toBe(10_000);
+    expect(result["إجمالي رسوم الامتحانات"]).toBe(30_000);
+    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe(340_000);
+  });
+
+  it("excludes exams outside the training period", () => {
+    const record = {
+      "رقم الدفعة": "الثانية",
+      "رسم الكتابي الأول": 30_000,
+      "تاريخ الكتابي الأول الفعلي": "2026-02-01",
+      "نتيجة الكتابي الأول": "ناجح",
+    } as TraineeFinancialRecord;
+
+    const result = recalculateTraineeFinancialRecord(record, {
+      startDate: new Date(2025, 0, 1),
+      endDate: new Date(2026, 0, 1),
+    });
+
+    expect(result["إجمالي رسوم الامتحانات"]).toBe(0);
+  });
+});
+
+describe("fee balances", () => {
+  it("does not transfer overpayment from one fee category to another", () => {
+    const result = calculateFeeBalances({
+      tuitionDue: 300_000,
+      tuitionPaid: 350_000,
+      registrationDue: 10_000,
+      registrationPaid: 0,
+      examsDue: 30_000,
+      examsPaid: 40_000,
+      graduationDocumentsDue: 40_000,
+      graduationDocumentsPaid: 0,
+    });
+
+    expect(result.tuitionRemaining).toBe(0);
+    expect(result.registrationRemaining).toBe(10_000);
+    expect(result.examsRemaining).toBe(0);
+    expect(result.graduationDocumentsRemaining).toBe(40_000);
+    expect(result.remaining).toBe(50_000);
+  });
+});
