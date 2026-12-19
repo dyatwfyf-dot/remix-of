@@ -324,8 +324,15 @@ export const calculateTraineeFeeSchedule = (
   if (isTuitionExemptBatch(batch)) {
     tuitionDates.push("معفى من الأقساط الدراسية");
   } else {
-    for (let year = 0; year <= 80; year += 1) {
-      const dueDate = addStudyYears(startDate, year);
+    // The first annual tuition becomes due after 30 actual training days.
+    // Every additional annual fee becomes due after each further 360-day period.
+    for (let yearIndex = 0; yearIndex <= 80; yearIndex += 1) {
+      const elapsedDays = yearIndex === 0 ? 30 : yearIndex * 360 + 1;
+      const dueDate = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate() + elapsedDays,
+      );
       if (dueDate > today) break;
       tuitionDates.push(formatStudyDate(dueDate));
     }
