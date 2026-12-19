@@ -8,8 +8,9 @@ describe("shared report paper settings", () => {
   });
 
   it("preserves the user's orientation, paper and exact margin", () => {
-    expect(resolveReportPrintSettings({ pageSize: "A3", orientation: "portrait", marginMm: 6 }, 12))
-      .toEqual({ pageSize: "A3", orientation: "portrait", marginMm: 6 });
+    expect(
+      resolveReportPrintSettings({ pageSize: "A3", orientation: "portrait", marginMm: 6 }, 12),
+    ).toEqual({ pageSize: "A3", orientation: "portrait", marginMm: 6 });
     expect(resolveReportPrintSettings({ pageSize: "Letter", marginMm: 5 }, 4).marginMm).toBe(5);
     expect(resolveReportPrintSettings({ marginMm: 0 }, 4).marginMm).toBe(0);
   });

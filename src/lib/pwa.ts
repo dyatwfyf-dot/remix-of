@@ -65,10 +65,7 @@ async function unregisterAppServiceWorkers() {
   }
 }
 
-function observeWorker(
-  worker: ServiceWorker | null | undefined,
-  source: string,
-) {
+function observeWorker(worker: ServiceWorker | null | undefined, source: string) {
   if (!worker || observedWorkers.has(worker)) return;
   observedWorkers.add(worker);
 
@@ -96,10 +93,7 @@ function observeWorker(
   logState();
 }
 
-function observeRegistration(
-  registration: ServiceWorkerRegistration,
-  source: string,
-) {
+function observeRegistration(registration: ServiceWorkerRegistration, source: string) {
   console.info("[PWA] Service worker registration available", {
     source,
     scope: registration.scope,
@@ -133,10 +127,7 @@ async function waitForActivatedServiceWorker() {
     }, SERVICE_WORKER_READY_TIMEOUT_MS);
   });
 
-  const registration = await Promise.race([
-    navigator.serviceWorker.ready,
-    timeout,
-  ]);
+  const registration = await Promise.race([navigator.serviceWorker.ready, timeout]);
   observeRegistration(registration, "ready");
 
   if (registration.active?.state !== "activated") {
@@ -160,28 +151,28 @@ async function registerAppServiceWorker() {
 
     // registerSW يعيد دالة تحديث، بينما اكتمال التسجيل الحقيقي يُؤكَّد عبر ready.
     await registerSW({
-        immediate: true,
-        onOfflineReady: () => {
-          console.info("[PWA] Offline precache is ready");
-        },
-        onNeedRefresh: () => {
-          console.info("[PWA] A new service worker is waiting to be activated");
-        },
-        onRegisteredSW: (scriptUrl, registration) => {
-          console.info("[PWA] Service worker registered", {
-            scriptUrl,
-            scope: registration?.scope ?? null,
-          });
-          if (registration) {
-            observeRegistration(registration, "registered");
-          } else {
-            console.warn("[PWA] Service worker registered without a registration object");
-          }
-        },
-        onRegisterError: (error) => {
-          console.error("[PWA] Service worker registration failed", error);
-        },
-      });
+      immediate: true,
+      onOfflineReady: () => {
+        console.info("[PWA] Offline precache is ready");
+      },
+      onNeedRefresh: () => {
+        console.info("[PWA] A new service worker is waiting to be activated");
+      },
+      onRegisteredSW: (scriptUrl, registration) => {
+        console.info("[PWA] Service worker registered", {
+          scriptUrl,
+          scope: registration?.scope ?? null,
+        });
+        if (registration) {
+          observeRegistration(registration, "registered");
+        } else {
+          console.warn("[PWA] Service worker registered without a registration object");
+        }
+      },
+      onRegisterError: (error) => {
+        console.error("[PWA] Service worker registration failed", error);
+      },
+    });
 
     await waitForActivatedServiceWorker();
   } catch (error) {

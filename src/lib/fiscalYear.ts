@@ -30,8 +30,7 @@ export const writeYearNumber = (baseKey: string, year: number, value: number) =>
 type FiscalYearState = { year: number; setYear: (y: number) => void };
 
 export const useFiscalYear = create<FiscalYearState>()(
-  persist(
-    (set) => ({ year: defaultFiscalYear(), setYear: (year) => set({ year }) }),
-    { name: "fiscal-year-v1" },
-  ),
+  persist((set) => ({ year: defaultFiscalYear(), setYear: (year) => set({ year }) }), {
+    name: "fiscal-year-v1",
+  }),
 );

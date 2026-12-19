@@ -8,7 +8,11 @@ import { toast } from "sonner";
 import { Printer } from "lucide-react";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
-import { reportArabicFontFacesCss, reportDataFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
+import {
+  reportArabicFontFacesCss,
+  reportDataFontStack,
+  reportHeadingFontStack,
+} from "@/lib/reportArabicFonts";
 import ImportButton from "./ImportButton";
 import {
   getPeriodRange,
@@ -34,8 +38,18 @@ const GROUPS: StatementGroup[] = (monthlySchema as any).groups;
 const ALL_ACCOUNTS = GROUPS.flatMap((g) => g.accounts);
 
 const MONTHS_NAMES = [
-  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
 ];
 
 // ── تنظيف وتوحيد النصوص العربية وتجاوز كافة الفوارق الإملائية ─────────────────
@@ -196,7 +210,7 @@ export const matchAccount = (raw: string): string | null => {
       a.cleaned.includes(c) ||
       c.includes(a.cleaned) ||
       a.core.includes(core) ||
-      core.includes(a.core)
+      core.includes(a.core),
   );
   if (contains) return contains.original;
 
@@ -256,8 +270,11 @@ export default function MonthlyStatementTab() {
           curDebit: row.curD,
           curCredit: row.curC,
         },
-      ])
-    ) as Record<string, { prevDebit: number; prevCredit: number; curDebit: number; curCredit: number }>;
+      ]),
+    ) as Record<
+      string,
+      { prevDebit: number; prevCredit: number; curDebit: number; curCredit: number }
+    >;
 
     const active = new Set<number>();
     journal.forEach((entry) => {
@@ -266,7 +283,7 @@ export default function MonthlyStatementTab() {
     });
 
     const matched = Object.values(map).filter(
-      (row) => row.prevDebit || row.prevCredit || row.curDebit || row.curCredit
+      (row) => row.prevDebit || row.prevCredit || row.curDebit || row.curCredit,
     ).length;
 
     return {
@@ -344,9 +361,8 @@ export default function MonthlyStatementTab() {
         const cellStyle = window.getComputedStyle(sourceCell);
         const cellBackground = cellStyle.backgroundColor;
         const rowBackground = rowStyle.backgroundColor;
-        const background = cellBackground && cellBackground !== "rgba(0, 0, 0, 0)"
-          ? cellBackground
-          : rowBackground;
+        const background =
+          cellBackground && cellBackground !== "rgba(0, 0, 0, 0)" ? cellBackground : rowBackground;
         if (background && background !== "rgba(0, 0, 0, 0)") {
           targetCell.style.setProperty("background-color", background, "important");
         }
@@ -397,7 +413,9 @@ export default function MonthlyStatementTab() {
       `,
     });
     if (!opened) {
-      try { preopenedWindow?.close(); } catch {}
+      try {
+        preopenedWindow?.close();
+      } catch {}
       toast.error("تعذر فتح نافذة معاينة كشف الحساب الشهري؛ تحقق من السماح بالنوافذ المنبثقة");
     }
   };
@@ -463,7 +481,9 @@ export default function MonthlyStatementTab() {
             <div className="text-xl sm:text-2xl font-black text-emerald-800 tracking-tight font-mono">
               {matchedEntriesCount}
             </div>
-            <span className="text-[10px] text-emerald-600 font-medium mt-1 block">حسابات بها حركة في الفترة</span>
+            <span className="text-[10px] text-emerald-600 font-medium mt-1 block">
+              حسابات بها حركة في الفترة
+            </span>
           </div>
 
           {/* مدين الفترة */}
@@ -477,7 +497,9 @@ export default function MonthlyStatementTab() {
             <div className="text-xl sm:text-2xl font-black text-sky-800 tracking-tight font-mono">
               {totals.curDebit.toLocaleString()}
             </div>
-            <span className="text-[10px] text-sky-600 font-medium mt-1 block">إجمالي حركة الجانب المدين</span>
+            <span className="text-[10px] text-sky-600 font-medium mt-1 block">
+              إجمالي حركة الجانب المدين
+            </span>
           </div>
 
           {/* دائن الفترة */}
@@ -491,7 +513,9 @@ export default function MonthlyStatementTab() {
             <div className="text-xl sm:text-2xl font-black text-amber-800 tracking-tight font-mono">
               {totals.curCredit.toLocaleString()}
             </div>
-            <span className="text-[10px] text-amber-600 font-medium mt-1 block">إجمالي حركة الجانب الدائن</span>
+            <span className="text-[10px] text-amber-600 font-medium mt-1 block">
+              إجمالي حركة الجانب الدائن
+            </span>
           </div>
 
           {/* صافي الحركة */}
@@ -520,14 +544,19 @@ export default function MonthlyStatementTab() {
             <div className="flex items-center gap-2 text-sm font-black">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
               <span>
-                يوجد {unmatchedEntries.length} حركة لم تُرحّل لعدم تطابق اسم الحساب؛ تم إيقاف ترحيلها بدلاً من إضافتها إلى حساب غير صحيح.
+                يوجد {unmatchedEntries.length} حركة لم تُرحّل لعدم تطابق اسم الحساب؛ تم إيقاف ترحيلها
+                بدلاً من إضافتها إلى حساب غير صحيح.
               </span>
             </div>
             <div className="mt-1 text-xs leading-6">
-              {Array.from(new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)))
+              {Array.from(
+                new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)),
+              )
                 .slice(0, 6)
                 .join("، ")}
-              {new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)).size > 6 ? "، ..." : ""}
+              {new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)).size > 6
+                ? "، ..."
+                : ""}
             </div>
           </div>
         )}
@@ -655,16 +684,28 @@ export default function MonthlyStatementTab() {
         <table ref={tableRef} className="w-full text-center text-xs border-collapse">
           <thead>
             <tr className="bg-gradient-to-r from-slate-100 via-sky-100/70 to-indigo-100/70 text-slate-800 border-b border-slate-200">
-              <th rowSpan={2} className="p-3 border-l border-slate-200 min-w-[200px] text-right pr-4 font-black text-sky-900 text-sm">
+              <th
+                rowSpan={2}
+                className="p-3 border-l border-slate-200 min-w-[200px] text-right pr-4 font-black text-sky-900 text-sm"
+              >
                 بيان أنواع الحسابات
               </th>
-              <th colSpan={2} className="p-2 border-l border-slate-200 bg-slate-200/50 font-bold text-slate-700">
+              <th
+                colSpan={2}
+                className="p-2 border-l border-slate-200 bg-slate-200/50 font-bold text-slate-700"
+              >
                 الأشهر السابقة
               </th>
-              <th colSpan={2} className="p-2 border-l border-slate-200 bg-sky-100/70 font-bold text-sky-900">
+              <th
+                colSpan={2}
+                className="p-2 border-l border-slate-200 bg-sky-100/70 font-bold text-sky-900"
+              >
                 حركة {movementLabel}
               </th>
-              <th colSpan={2} className="p-2 border-l border-slate-200 bg-indigo-100/70 font-bold text-indigo-900">
+              <th
+                colSpan={2}
+                className="p-2 border-l border-slate-200 bg-indigo-100/70 font-bold text-indigo-900"
+              >
                 الجملة (سابق + حالي)
               </th>
               <th colSpan={2} className="p-2 bg-emerald-100/70 font-bold text-emerald-900">
@@ -679,17 +720,28 @@ export default function MonthlyStatementTab() {
               <th className="p-2 border-l border-slate-200 text-sky-800 bg-sky-50">مدين</th>
               <th className="p-2 border-l border-slate-200 text-amber-800 bg-sky-50">دائن</th>
               {/* جملة */}
-              <th className="p-2 border-l border-slate-200 text-indigo-800 bg-indigo-50/50">مدين</th>
-              <th className="p-2 border-l border-slate-200 text-indigo-800 bg-indigo-50/50">دائن</th>
+              <th className="p-2 border-l border-slate-200 text-indigo-800 bg-indigo-50/50">
+                مدين
+              </th>
+              <th className="p-2 border-l border-slate-200 text-indigo-800 bg-indigo-50/50">
+                دائن
+              </th>
               {/* رصيد */}
-              <th className="p-2 border-l border-slate-200 text-emerald-800 bg-emerald-50/50">مدين</th>
+              <th className="p-2 border-l border-slate-200 text-emerald-800 bg-emerald-50/50">
+                مدين
+              </th>
               <th className="p-2 text-emerald-800 bg-emerald-50/50">دائن</th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-slate-100 font-bold">
             {GROUPS.map((group, gIdx) => {
-              let gPrevD = 0, gPrevC = 0, gCurD = 0, gCurC = 0, gBalD = 0, gBalC = 0;
+              let gPrevD = 0,
+                gPrevC = 0,
+                gCurD = 0,
+                gCurC = 0,
+                gBalD = 0,
+                gBalC = 0;
               return (
                 <React.Fragment key={gIdx}>
                   {/* عنوان المجموعة الرئيسي */}
@@ -697,7 +749,9 @@ export default function MonthlyStatementTab() {
                     <td colSpan={9} className="px-4 py-2.5 text-center">
                       <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full bg-sky-500 shadow-sm shadow-sky-300"></span>
-                        <span className="text-xl sm:text-xs font-bold text-sky-950 tracking-wide">{group.title}</span>
+                        <span className="text-xl sm:text-xs font-bold text-sky-950 tracking-wide">
+                          {group.title}
+                        </span>
                       </div>
                     </td>
                   </tr>
@@ -793,10 +847,10 @@ export default function MonthlyStatementTab() {
                       {gCurC ? gCurC.toLocaleString() : "-"}
                     </td>
                     <td className="px-2 py-2 border-l border-slate-200 font-mono text-indigo-800">
-                      {(gPrevD + gCurD) ? (gPrevD + gCurD).toLocaleString() : "-"}
+                      {gPrevD + gCurD ? (gPrevD + gCurD).toLocaleString() : "-"}
                     </td>
                     <td className="px-2 py-2 border-l border-slate-200 font-mono text-indigo-800">
-                      {(gPrevC + gCurC) ? (gPrevC + gCurC).toLocaleString() : "-"}
+                      {gPrevC + gCurC ? (gPrevC + gCurC).toLocaleString() : "-"}
                     </td>
                     <td className="px-2 py-2 border-l border-slate-200 font-mono text-emerald-800 font-bold">
                       {gBalD ? gBalD.toLocaleString() : "-"}

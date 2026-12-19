@@ -1,7 +1,14 @@
 import "./AppTabs.css";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
-  FileSpreadsheet, Plus, Trash2, Upload, Download, FileText, Printer, Eraser,
+  FileSpreadsheet,
+  Plus,
+  Trash2,
+  Upload,
+  Download,
+  FileText,
+  Printer,
+  Eraser,
 } from "lucide-react";
 
 const encodeExcelCol = (colIndex: number): string => {
@@ -22,28 +29,64 @@ import { importUsageInWorker } from "@/lib/excelImportWorkerClient";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { deliverBlobToUser, saveBlobToInternalStorage } from "@/lib/nativeFileStorage";
 
-
 const mainHeaders = ["رقم الاستمارة", "كشف التسوية", "التاريخ", "البيان"];
 const STORAGE_KEY = "app-tabs-usages-v1";
 
 const COLORS = { TOTAL_ALL: "#E5DFEC", BAB_TOTAL: "#DBEEF3", FASL: "#FDE9D9", BAND: "#C6D9F0" };
-const ARGB = { TOTAL_ALL: "FFE5DFEC", BAB_TOTAL: "FFDBEEF3", FASL: "FFFDE9D9", BAND: "FFC6D9F0",
-  DARK: "FF0B3D6D", GOLD: "FFFFD54A", CUR: "FFDBEAFE", PREV: "FFE2E8F0" };
+const ARGB = {
+  TOTAL_ALL: "FFE5DFEC",
+  BAB_TOTAL: "FFDBEEF3",
+  FASL: "FFFDE9D9",
+  BAND: "FFC6D9F0",
+  DARK: "FF0B3D6D",
+  GOLD: "FFFFD54A",
+  CUR: "FFDBEAFE",
+  PREV: "FFE2E8F0",
+};
 
 const dataColumnsOrder = [
   "اجمالي الاستخدامات",
   "اجمالي الباب الاول",
   "الفصل الاول_باب1",
-  "المرتبات الاساسية", "اجور تعاقدية", "اجور عمل اضافي", "مكافات", "طبيعة عمل", "بدل ريف", "بدل سكن", "بدل تحديث",
+  "المرتبات الاساسية",
+  "اجور تعاقدية",
+  "اجور عمل اضافي",
+  "مكافات",
+  "طبيعة عمل",
+  "بدل ريف",
+  "بدل سكن",
+  "بدل تحديث",
   "الفصل الثاني_باب1",
-  "ح/حكومة", "اصابة عمل",
+  "ح/حكومة",
+  "اصابة عمل",
   "اجمالي الباب الثاني",
   "الفصل الاول_باب2",
-  "مياه", "انارة", "ادوات كتابية", "نشر واعلان", "اتصالات", "مؤتمرات واحتفالات", "نفقات النظافة", "اخرى", "نقل مهام", "انتقالات داخلية", "ايجار مباني", "ادوية ومستلزمات طبية", "اغذية وملبوسات", "اخرى_2",
+  "مياه",
+  "انارة",
+  "ادوات كتابية",
+  "نشر واعلان",
+  "اتصالات",
+  "مؤتمرات واحتفالات",
+  "نفقات النظافة",
+  "اخرى",
+  "نقل مهام",
+  "انتقالات داخلية",
+  "ايجار مباني",
+  "ادوية ومستلزمات طبية",
+  "اغذية وملبوسات",
+  "اخرى_2",
   "الفصل الثاني_باب2",
-  "صيانة مباني", "وقود وزيوت", "قطع غيار وصيانة وسائل النقل", "قطع غيار وصيانة الالات والمعدات والاثاث",
+  "صيانة مباني",
+  "وقود وزيوت",
+  "قطع غيار وصيانة وسائل النقل",
+  "قطع غيار وصيانة الالات والمعدات والاثاث",
   "اجمالي الباب الرابع",
-  "مركز صحي قحزة", "وحدة الغسيل الكلوي", "مشروع دعم الكلى", "الصالة والمطبخ", "مركز صحي", "الامانات",
+  "مركز صحي قحزة",
+  "وحدة الغسيل الكلوي",
+  "مشروع دعم الكلى",
+  "الصالة والمطبخ",
+  "مركز صحي",
+  "الامانات",
 ];
 
 const allCols = [...mainHeaders, ...dataColumnsOrder];
@@ -52,47 +95,81 @@ const TOTAL_COLS = allCols.length + 1;
 const isFormulaCol = (col: string) => col.includes("اجمالي") || col.includes("الفصل");
 
 const colArgb = (col: string) =>
-  col === "اجمالي عام الاستخدامات" ? ARGB.TOTAL_ALL
-  : col.includes("اجمالي الباب") ? ARGB.BAB_TOTAL
-  : col.includes("الفصل") ? ARGB.FASL : undefined;
+  col === "اجمالي عام الاستخدامات"
+    ? ARGB.TOTAL_ALL
+    : col.includes("اجمالي الباب")
+      ? ARGB.BAB_TOTAL
+      : col.includes("الفصل")
+        ? ARGB.FASL
+        : undefined;
 
 // صنف لون العمود الحسابي في الواجهة (الشاشة فقط)
 const usageColumnColorClass = (col: string): string => {
   switch (col) {
-    case "اجمالي الاستخدامات": return "u-col-total-all";
-    case "اجمالي الباب الاول": return "u-col-bab1-total";
-    case "اجمالي الباب الثاني": return "u-col-bab2-total";
-    case "اجمالي الباب الرابع": return "u-col-bab4-total";
-    case "الفصل الاول_باب1": return "u-col-bab1-fasl1";
-    case "الفصل الثاني_باب1": return "u-col-bab1-fasl2";
-    case "الفصل الاول_باب2": return "u-col-bab2-fasl1";
-    case "الفصل الثاني_باب2": return "u-col-bab2-fasl2";
-    default: return "";
+    case "اجمالي الاستخدامات":
+      return "u-col-total-all";
+    case "اجمالي الباب الاول":
+      return "u-col-bab1-total";
+    case "اجمالي الباب الثاني":
+      return "u-col-bab2-total";
+    case "اجمالي الباب الرابع":
+      return "u-col-bab4-total";
+    case "الفصل الاول_باب1":
+      return "u-col-bab1-fasl1";
+    case "الفصل الثاني_باب1":
+      return "u-col-bab1-fasl2";
+    case "الفصل الاول_باب2":
+      return "u-col-bab2-fasl1";
+    case "الفصل الثاني_باب2":
+      return "u-col-bab2-fasl2";
+    default:
+      return "";
   }
 };
 
 const formulaClass = (col: string) =>
-  (col === "اجمالي الاستخدامات" || col === "اجمالي عام الاستخدامات") ? `u-f u-f-total ${usageColumnColorClass(col)}`
-  : col.includes("اجمالي الباب") ? `u-f u-f-bab ${usageColumnColorClass(col)}`
-  : `u-f u-f-fasl ${usageColumnColorClass(col)}`;
+  col === "اجمالي الاستخدامات" || col === "اجمالي عام الاستخدامات"
+    ? `u-f u-f-total ${usageColumnColorClass(col)}`
+    : col.includes("اجمالي الباب")
+      ? `u-f u-f-bab ${usageColumnColorClass(col)}`
+      : `u-f u-f-fasl ${usageColumnColorClass(col)}`;
 
 const MONTHS = [
-  { id: 1, name: "يناير" }, { id: 2, name: "فبراير" }, { id: 3, name: "مارس" }, { id: 4, name: "أبريل" },
-  { id: 5, name: "مايو" }, { id: 6, name: "يونيو" }, { id: 7, name: "يوليو" }, { id: 8, name: "أغسطس" },
-  { id: 9, name: "سبتمبر" }, { id: 10, name: "أكتوبر" }, { id: 11, name: "نوفمبر" }, { id: 12, name: "ديسمبر" },
+  { id: 1, name: "يناير" },
+  { id: 2, name: "فبراير" },
+  { id: 3, name: "مارس" },
+  { id: 4, name: "أبريل" },
+  { id: 5, name: "مايو" },
+  { id: 6, name: "يونيو" },
+  { id: 7, name: "يوليو" },
+  { id: 8, name: "أغسطس" },
+  { id: 9, name: "سبتمبر" },
+  { id: 10, name: "أكتوبر" },
+  { id: 11, name: "نوفمبر" },
+  { id: 12, name: "ديسمبر" },
 ];
 
-const norm = (s: any) => String(s ?? "").replace(/\s+/g, " ").trim();
+const norm = (s: any) =>
+  String(s ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 
-const normalizeDigits = (value: string) => value.replace(/[٠-٩]/g, (digit) =>
-  String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))
-);
+const normalizeDigits = (value: string) =>
+  value.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
 
 const MONTH_ALIASES = [
-  ["يناير", "jan", "january"], ["فبراير", "فبر", "feb", "february"], ["مارس", "mar", "march"],
-  ["أبريل", "ابريل", "apr", "april"], ["مايو", "may"], ["يونيو", "يونية", "jun", "june"],
-  ["يوليو", "july", "jul"], ["أغسطس", "اغسطس", "aug", "august"], ["سبتمبر", "sep", "september"],
-  ["أكتوبر", "اكتوبر", "oct", "october"], ["نوفمبر", "nov", "november"], ["ديسمبر", "dec", "december"],
+  ["يناير", "jan", "january"],
+  ["فبراير", "فبر", "feb", "february"],
+  ["مارس", "mar", "march"],
+  ["أبريل", "ابريل", "apr", "april"],
+  ["مايو", "may"],
+  ["يونيو", "يونية", "jun", "june"],
+  ["يوليو", "july", "jul"],
+  ["أغسطس", "اغسطس", "aug", "august"],
+  ["سبتمبر", "sep", "september"],
+  ["أكتوبر", "اكتوبر", "oct", "october"],
+  ["نوفمبر", "nov", "november"],
+  ["ديسمبر", "dec", "december"],
 ];
 
 const parseMonthId = (value: any): number | null => {
@@ -100,9 +177,15 @@ const parseMonthId = (value: any): number | null => {
   const text = normalizeDigits(norm(value)).toLowerCase();
   if (!text) return null;
 
-  const aliasIndex = MONTH_ALIASES.findIndex((aliases) => aliases.some((alias) =>
-    text === alias || text.startsWith(`${alias} `) || text.includes(`شهر ${alias}`) || text.includes(`month ${alias}`)
-  ));
+  const aliasIndex = MONTH_ALIASES.findIndex((aliases) =>
+    aliases.some(
+      (alias) =>
+        text === alias ||
+        text.startsWith(`${alias} `) ||
+        text.includes(`شهر ${alias}`) ||
+        text.includes(`month ${alias}`),
+    ),
+  );
   if (aliasIndex >= 0) return aliasIndex + 1;
 
   const monthLabel = text.match(/(?:شهر|month)\s*([0-9]{1,2})/);
@@ -111,7 +194,9 @@ const parseMonthId = (value: any): number | null => {
     if (month >= 1 && month <= 12) return month;
   }
 
-  const yearFirst = text.match(/(?:^|[^0-9])20[0-9]{2}[\/\\.-]([0-9]{1,2})(?:[\/\\.-][0-9]{1,2})?(?:$|[^0-9])/);
+  const yearFirst = text.match(
+    /(?:^|[^0-9])20[0-9]{2}[\/\\.-]([0-9]{1,2})(?:[\/\\.-][0-9]{1,2})?(?:$|[^0-9])/,
+  );
   if (yearFirst) {
     const month = Number(yearFirst[1]);
     if (month >= 1 && month <= 12) return month;
@@ -121,14 +206,31 @@ const parseMonthId = (value: any): number | null => {
   return Number.isInteger(numeric) && numeric >= 1 && numeric <= 12 ? numeric : null;
 };
 
-const IMPORT_MONTH_KEYS = ["monthid", "month id", "month_id", "month", "monthname", "الشهر", "شهر", "اسم الشهر", "رقم الشهر", "الفترة"];
+const IMPORT_MONTH_KEYS = [
+  "monthid",
+  "month id",
+  "month_id",
+  "month",
+  "monthname",
+  "الشهر",
+  "شهر",
+  "اسم الشهر",
+  "رقم الشهر",
+  "الفترة",
+];
 const IMPORT_DATE_KEYS = ["التاريخ", "date", "تاريخ"];
 
 const hasNamedMonth = (value: any) => {
   const text = normalizeDigits(norm(value)).toLowerCase();
-  return MONTH_ALIASES.some((aliases) => aliases.some((alias) =>
-    text === alias || text.startsWith(`${alias} `) || text.includes(`شهر ${alias}`) || text.includes(`month ${alias}`)
-  ));
+  return MONTH_ALIASES.some((aliases) =>
+    aliases.some(
+      (alias) =>
+        text === alias ||
+        text.startsWith(`${alias} `) ||
+        text.includes(`شهر ${alias}`) ||
+        text.includes(`month ${alias}`),
+    ),
+  );
 };
 
 const monthIdFromLookup = (lookup: Record<string, any>) => {
@@ -158,27 +260,55 @@ const sumColumns = (row: any, cols: string[]): number =>
 
 const recomputeRow = (row: any) => {
   const newRow = { ...row };
-  const fasl1Bab1 = sumColumns(newRow, ["المرتبات الاساسية", "اجور تعاقدية", "اجور عمل اضافي", "مكافات", "طبيعة عمل", "بدل ريف", "بدل سكن", "بدل تحديث"]);
+  const fasl1Bab1 = sumColumns(newRow, [
+    "المرتبات الاساسية",
+    "اجور تعاقدية",
+    "اجور عمل اضافي",
+    "مكافات",
+    "طبيعة عمل",
+    "بدل ريف",
+    "بدل سكن",
+    "بدل تحديث",
+  ]);
   const fasl2Bab1 = sumColumns(newRow, ["ح/حكومة", "اصابة عمل"]);
   newRow["الفصل الاول_باب1"] = fasl1Bab1;
   newRow["الفصل الثاني_باب1"] = fasl2Bab1;
   newRow["اجمالي الباب الاول"] = fasl1Bab1 + fasl2Bab1;
 
-  const fasl1Bab2 = sumColumns(newRow,
-  ["مياه",
-  "انارة"
-  , "ادوات كتابية"
-  , "نشر واعلان"
-  , "اتصالات",
-  "مؤتمرات واحتفالات",
-  "نفقات النظافة", "اخرى",
-  "نقل مهام", "انتقالات داخلية", "ايجار مباني", "ادوية ومستلزمات طبية", "اغذية وملبوسات", "اخرى_2"]);
-  const fasl2Bab2 = sumColumns(newRow, ["صيانة مباني", "وقود وزيوت", "قطع غيار وصيانة وسائل النقل", "قطع غيار وصيانة الالات والمعدات والاثاث"]);
+  const fasl1Bab2 = sumColumns(newRow, [
+    "مياه",
+    "انارة",
+    "ادوات كتابية",
+    "نشر واعلان",
+    "اتصالات",
+    "مؤتمرات واحتفالات",
+    "نفقات النظافة",
+    "اخرى",
+    "نقل مهام",
+    "انتقالات داخلية",
+    "ايجار مباني",
+    "ادوية ومستلزمات طبية",
+    "اغذية وملبوسات",
+    "اخرى_2",
+  ]);
+  const fasl2Bab2 = sumColumns(newRow, [
+    "صيانة مباني",
+    "وقود وزيوت",
+    "قطع غيار وصيانة وسائل النقل",
+    "قطع غيار وصيانة الالات والمعدات والاثاث",
+  ]);
   newRow["الفصل الاول_باب2"] = fasl1Bab2;
   newRow["الفصل الثاني_باب2"] = fasl2Bab2;
   newRow["اجمالي الباب الثاني"] = fasl1Bab2 + fasl2Bab2;
 
-  newRow["اجمالي الباب الرابع"] = sumColumns(newRow, ["مركز صحي قحزة", "وحدة الغسيل الكلوي", "مشروع دعم الكلى", "الصالة والمطبخ", "مركز صحي", "الامانات"]);
+  newRow["اجمالي الباب الرابع"] = sumColumns(newRow, [
+    "مركز صحي قحزة",
+    "وحدة الغسيل الكلوي",
+    "مشروع دعم الكلى",
+    "الصالة والمطبخ",
+    "مركز صحي",
+    "الامانات",
+  ]);
   newRow["اجمالي عام الاستخدامات"] =
     newRow["اجمالي الباب الاول"] + newRow["اجمالي الباب الثاني"] + newRow["اجمالي الباب الرابع"];
   // اسم العمود الظاهر يختلف عن الاسم الحسابي القديم؛ احتفظ بالاسمين لضمان التوافق مع البيانات المستوردة والمحفوظه.
@@ -200,7 +330,9 @@ const fitFontSize = (text: string) => {
  * تعتمد على "عنصر ظل" مخفي يحدد حجم الخلية بينما الحقل الفعلي فوقه.
  */
 const EditableCell: React.FC<{
-  rowId: string; field: string; value: any;
+  rowId: string;
+  field: string;
+  value: any;
   onCommit: (rowId: string, field: string, value: string) => void;
 }> = React.memo(({ rowId, field, value, onCommit }) => {
   const str = String(value ?? "");
@@ -326,16 +458,23 @@ const THEAD_HTML = `
 </tr>`;
 
 // نسخة الطباعة تستبعد عمود الإجراءات نهائياً مع إبقائه ظاهراً في جدول الشاشة.
-const PRINT_THEAD_HTML = THEAD_HTML.replace(/<th rowspan="4" class="u-action-column">إجراء<\/th>/, "");
+const PRINT_THEAD_HTML = THEAD_HTML.replace(
+  /<th rowspan="4" class="u-action-column">إجراء<\/th>/,
+  "",
+);
 
 /* تنسيق الشاشة فقط (لا يؤثر على الطباعة ولا Excel) */
-
 
 const AppTabs: React.FC = () => {
   const { reportDate, reportDateLabel } = useReportDate();
   const [dataRows, setDataRows] = useState<any[]>(() => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map((row: any) => recomputeRow(row)); }
-    catch { return []; }
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map((row: any) =>
+        recomputeRow(row),
+      );
+    } catch {
+      return [];
+    }
   });
   const [importMonthId, setImportMonthId] = useState<number>(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -378,7 +517,7 @@ const AppTabs: React.FC = () => {
 
   const rowsOfMonth = useCallback(
     (id: number) => dataRows.filter((r) => r.monthId === id),
-    [dataRows]
+    [dataRows],
   );
 
   const makeEmptyRow = (monthId: number) => {
@@ -393,14 +532,16 @@ const AppTabs: React.FC = () => {
       const counts: Record<number, number> = {};
       prev.forEach((r) => (counts[r.monthId] = (counts[r.monthId] || 0) + 1));
       const additions: any[] = [];
-      MONTHS.forEach((m) => { if (!counts[m.id]) additions.push(makeEmptyRow(m.id), makeEmptyRow(m.id)); });
+      MONTHS.forEach((m) => {
+        if (!counts[m.id]) additions.push(makeEmptyRow(m.id), makeEmptyRow(m.id));
+      });
       return additions.length ? [...prev, ...additions] : prev;
     });
   }, []);
 
   const updateCell = useCallback((rowId: string, key: string, rawValue: string) => {
     setDataRows((prev) =>
-      prev.map((row) => (row.id === rowId ? recomputeRow({ ...row, [key]: rawValue }) : row))
+      prev.map((row) => (row.id === rowId ? recomputeRow({ ...row, [key]: rawValue }) : row)),
     );
   }, []);
 
@@ -420,9 +561,8 @@ const AppTabs: React.FC = () => {
 
   const sumOf = (rows: any[], col: string) =>
     rows.reduce((acc, row) => {
-      const value = col === "اجمالي الاستخدامات"
-        ? (row[col] ?? row["اجمالي عام الاستخدامات"])
-        : row[col];
+      const value =
+        col === "اجمالي الاستخدامات" ? (row[col] ?? row["اجمالي عام الاستخدامات"]) : row[col];
       return acc + (Number(value) || 0);
     }, 0);
 
@@ -500,7 +640,12 @@ const AppTabs: React.FC = () => {
     const title = disp.getCell(1, 1);
     title.value = "سجل مفردات الاستخدامات والنفقات العامة";
     title.font = { bold: true, size: 14, color: { argb: ARGB.DARK } };
-    title.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+    title.alignment = {
+      horizontal: "center",
+      vertical: "middle",
+      wrapText: true,
+      shrinkToFit: true,
+    };
 
     disp.getRow(1).height = 28;
     const hdr = disp.getRow(2);
@@ -509,7 +654,12 @@ const AppTabs: React.FC = () => {
       const cell = hdr.getCell(i + 1);
       cell.value = c;
       cell.font = { bold: true, size: 9 };
-      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+        shrinkToFit: true,
+      };
       cell.border = border;
       const argb = colArgb(c);
       if (argb) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb } };
@@ -534,8 +684,13 @@ const AppTabs: React.FC = () => {
         allCols.forEach((c, i) => {
           const cell = disp.getCell(r, i + 1);
           const v = row[c];
-          cell.value = (typeof v === "number") ? v : (v === "" ? "" : (isNaN(Number(v)) ? v : Number(v)));
-          cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+          cell.value = typeof v === "number" ? v : v === "" ? "" : isNaN(Number(v)) ? v : Number(v);
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+            wrapText: true,
+            shrinkToFit: true,
+          };
           cell.font = { size: 9, bold: isFormulaCol(c) };
           cell.border = border;
           const argb = colArgb(c);
@@ -544,18 +699,34 @@ const AppTabs: React.FC = () => {
         r++;
       });
 
-      const rowCur = (label: string, getter: (c: string) => number, fillArgb: string, fontArgb: string) => {
+      const rowCur = (
+        label: string,
+        getter: (c: string) => number,
+        fillArgb: string,
+        fontArgb: string,
+      ) => {
         disp.mergeCells(r, 1, r, 4);
         const lc = disp.getCell(r, 1);
-        lc.value = label; lc.font = { bold: true, color: { argb: fontArgb } };
-        lc.alignment = { horizontal: "right", vertical: "middle", wrapText: true, shrinkToFit: true };
+        lc.value = label;
+        lc.font = { bold: true, color: { argb: fontArgb } };
+        lc.alignment = {
+          horizontal: "right",
+          vertical: "middle",
+          wrapText: true,
+          shrinkToFit: true,
+        };
         lc.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillArgb } };
         dataColumnsOrder.forEach((c, i) => {
           const cell = disp.getCell(r, 5 + i);
           const val = getter(c);
           cell.value = val || "";
           cell.font = { bold: true, size: 9, color: { argb: fontArgb } };
-          cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+            wrapText: true,
+            shrinkToFit: true,
+          };
           cell.border = border;
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillArgb } };
         });
@@ -577,7 +748,8 @@ const AppTabs: React.FC = () => {
     disp.pageSetup.printArea = `A1:${encodeExcelCol(Math.min(allCols.length, 16384) - 1)}${Math.max(1, disp.rowCount)}`;
     disp.pageSetup.printTitlesRow = "2:2";
     disp.headerFooter = {
-      oddFooter: '&L&"Arial"المجلس اليمني للاختصاصات الطبية&C&"Arial"صفحة &P من &N&R&"Arial"فرع صعدة',
+      oddFooter:
+        '&L&"Arial"المجلس اليمني للاختصاصات الطبية&C&"Arial"صفحة &P من &N&R&"Arial"فرع صعدة',
     };
 
     const flat = wb.addWorksheet("بيانات", { views: [{ rightToLeft: true }] });
@@ -586,20 +758,36 @@ const AppTabs: React.FC = () => {
     flat.getRow(1).eachCell({ includeEmpty: true }, (cell: any) => {
       cell.font = { bold: true, size: 9, color: { argb: "FFFFFFFF" } };
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: ARGB.DARK } };
-      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+        shrinkToFit: true,
+      };
       cell.border = border;
     });
     MONTHS.forEach((m) =>
-      rowsOfMonth(m.id).forEach((row) => flat.addRow([m.id, ...allCols.map((c) => row[c])]))
+      rowsOfMonth(m.id).forEach((row) => flat.addRow([m.id, ...allCols.map((c) => row[c])])),
     );
     flat.eachRow({ includeEmpty: true }, (row: any) => {
       row.eachCell({ includeEmpty: true }, (cell: any) => {
-        cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
+        cell.alignment = {
+          horizontal: "center",
+          vertical: "middle",
+          wrapText: true,
+          shrinkToFit: true,
+        };
         cell.border = border;
       });
     });
     allCols.forEach((col, index) => {
-      const maxLength = Math.max(col.length, ...flat.getColumn(index + 2).values.slice(1).map((value: any) => String(value ?? "").length));
+      const maxLength = Math.max(
+        col.length,
+        ...flat
+          .getColumn(index + 2)
+          .values.slice(1)
+          .map((value: any) => String(value ?? "").length),
+      );
       flat.getColumn(index + 2).width = Math.min(22, Math.max(9, maxLength + 2));
     });
     flat.pageSetup = {
@@ -613,10 +801,13 @@ const AppTabs: React.FC = () => {
     flat.pageSetup.printArea = `A1:${encodeExcelCol(Math.min(allCols.length + 1, 16384) - 1)}${Math.max(1, flat.rowCount)}`;
     flat.pageSetup.printTitlesRow = "1:1";
     flat.headerFooter = {
-      oddFooter: '&L&"Arial"المجلس اليمني للاختصاصات الطبية&C&"Arial"صفحة &P من &N&R&"Arial"فرع صعدة',
+      oddFooter:
+        '&L&"Arial"المجلس اليمني للاختصاصات الطبية&C&"Arial"صفحة &P من &N&R&"Arial"فرع صعدة',
     };
     const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const blob = new Blob([buf], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
     const fileName = `الاستخدامات-${reportDate}.xlsx`;
     try {
       if (await deliverBlobToUser(blob, fileName)) {
@@ -648,13 +839,23 @@ const AppTabs: React.FC = () => {
       rows.forEach((row, rowIndex) => {
         body += `<tr class="${rowIndex % 2 === 0 ? "u-row-a" : "u-row-b"}">`;
         mainHeaders.forEach((h) => {
-          const cls = h === "التاريخ" ? "date-cell" : h === "رقم الاستمارة" ? "num numeric-cell" : "text-cell";
+          const cls =
+            h === "التاريخ"
+              ? "date-cell"
+              : h === "رقم الاستمارة"
+                ? "num numeric-cell"
+                : "text-cell";
           body += `<td class="${cls}">${row[h] ?? ""}</td>`;
         });
         dataColumnsOrder.forEach((c) => {
-          const formulaType = (c === "اجمالي الاستخدامات" || c === "اجمالي عام الاستخدامات") ? " formula-total"
-            : c.includes("اجمالي الباب") ? " formula-bab"
-            : c.includes("الفصل") ? " formula-fasl" : "";
+          const formulaType =
+            c === "اجمالي الاستخدامات" || c === "اجمالي عام الاستخدامات"
+              ? " formula-total"
+              : c.includes("اجمالي الباب")
+                ? " formula-bab"
+                : c.includes("الفصل")
+                  ? " formula-fasl"
+                  : "";
           const colorClass = usageColumnColorClass(c);
           const cls = `num numeric-cell${isFormulaCol(c) ? " formula" + formulaType : ""}${colorClass ? " " + colorClass : ""}`;
           body += `<td class="${cls}">${row[c] === "" || row[c] === undefined ? "" : formatNumberEn(row[c])}</td>`;
@@ -902,7 +1103,9 @@ const AppTabs: React.FC = () => {
       title: "سجل مفردات الاستخدامات والنفقات العامة",
       reportDateLabel,
       tableHtml: parsed.body.innerHTML,
-      contentCss: Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n"),
+      contentCss: Array.from(parsed.querySelectorAll("style"))
+        .map((style) => style.textContent || "")
+        .join("\n"),
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
       defaultMarginMm: 3,
@@ -912,7 +1115,11 @@ const AppTabs: React.FC = () => {
 
   const handlePdf = async () => {
     try {
-      await downloadReportDocumentPdf(buildAllMonthsHtml(), `سجل النفقات-${reportDate}`, 'landscape');
+      await downloadReportDocumentPdf(
+        buildAllMonthsHtml(),
+        `سجل النفقات-${reportDate}`,
+        "landscape",
+      );
       toast.success("تم فتح واجهة الطباعة؛ اختر «حفظ كملف PDF» لإتمام التصدير");
     } catch (error) {
       console.error(error);
@@ -921,9 +1128,10 @@ const AppTabs: React.FC = () => {
   };
 
   return (
-    <div className="mizan-usage-tab usage-emerald sheet-tabs-ui apk-tabs-ui space-y-3 font-cairo p-2" dir="rtl">
-      
-
+    <div
+      className="mizan-usage-tab usage-emerald sheet-tabs-ui apk-tabs-ui space-y-3 font-cairo p-2"
+      dir="rtl"
+    >
       <div className="u-card p-3 space-y-3">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -931,8 +1139,12 @@ const AppTabs: React.FC = () => {
               <FileSpreadsheet className="w-5 h-5" />
             </span>
             <div className="min-w-0">
-              <h2 className="truncate text-[15px] font-extrabold text-[#0f3a2b]">سجل مفردات الاستخدامات</h2>
-              <p className="truncate text-[12px] font-bold text-[#5c8573]">النفقات العامة شهراً بشهر</p>
+              <h2 className="truncate text-[15px] font-extrabold text-[#0f3a2b]">
+                سجل مفردات الاستخدامات
+              </h2>
+              <p className="truncate text-[12px] font-bold text-[#5c8573]">
+                النفقات العامة شهراً بشهر
+              </p>
             </div>
           </div>
           <select
@@ -941,7 +1153,11 @@ const AppTabs: React.FC = () => {
             className="shrink-0 rounded-xl border border-[#b5d5c7] bg-[#f1f8f4] px-2.5 py-2 text-[12px] font-bold text-[#0f3a2b] focus:outline-none focus:ring-2 focus:ring-[#14746f]/40"
             title="الشهر الافتراضي للاستيراد (إن لم يحتوِ الملف عمود الشهر)"
           >
-            {MONTHS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            {MONTHS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
           </select>
         </div>
         <div className="usage-actions-row" aria-label="الإجراءات الرئيسية">
@@ -961,13 +1177,18 @@ const AppTabs: React.FC = () => {
             <Eraser className="w-4 h-4" /> <span>مسح الكل</span>
           </button>
         </div>
-        <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleImportFile} className="hidden" />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls"
+          onChange={handleImportFile}
+          className="hidden"
+        />
       </div>
 
       <div className="u-scroll w-full" style={{ maxHeight: "70vh" }}>
         <table className="u-table text-center">
-          <thead className="u-thead" dangerouslySetInnerHTML={{ __html: THEAD_HTML }}>
-          </thead>
+          <thead className="u-thead" dangerouslySetInnerHTML={{ __html: THEAD_HTML }}></thead>
 
           <tbody>
             {MONTHS.map((m) => {
@@ -994,17 +1215,36 @@ const AppTabs: React.FC = () => {
                     <tr key={row.id} className={`u-row ${idx % 2 === 0 ? "u-row-a" : "u-row-b"}`}>
                       {mainHeaders.map((col) => (
                         <td key={col} className="u-cell">
-                          <EditableCell rowId={row.id} field={col} value={row[col]} onCommit={updateCell} />
+                          <EditableCell
+                            rowId={row.id}
+                            field={col}
+                            value={row[col]}
+                            onCommit={updateCell}
+                          />
                         </td>
                       ))}
                       {dataColumnsOrder.map((col) => {
                         const isFormula = isFormulaCol(col);
                         return (
-                          <td key={col} className={`u-cell ${isFormula ? formulaClass(col) : usageColumnColorClass(col)}`}>
+                          <td
+                            key={col}
+                            className={`u-cell ${isFormula ? formulaClass(col) : usageColumnColorClass(col)}`}
+                          >
                             {isFormula ? (
-                              <FormulaCell value={col === "اجمالي الاستخدامات" ? (row[col] ?? row["اجمالي عام الاستخدامات"]) : row[col]} />
+                              <FormulaCell
+                                value={
+                                  col === "اجمالي الاستخدامات"
+                                    ? (row[col] ?? row["اجمالي عام الاستخدامات"])
+                                    : row[col]
+                                }
+                              />
                             ) : (
-                              <EditableCell rowId={row.id} field={col} value={row[col]} onCommit={updateCell} />
+                              <EditableCell
+                                rowId={row.id}
+                                field={col}
+                                value={row[col]}
+                                onCommit={updateCell}
+                              />
                             )}
                           </td>
                         );
@@ -1024,7 +1264,9 @@ const AppTabs: React.FC = () => {
 
                   {/* صف الإجمالي للشهر الحالي */}
                   <tr className="u-cur">
-                    <td colSpan={4} className="u-label">إجمالي شهر {m.name}</td>
+                    <td colSpan={4} className="u-label">
+                      إجمالي شهر {m.name}
+                    </td>
                     {dataColumnsOrder.map((c) => (
                       <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.current(c)} />
@@ -1035,7 +1277,9 @@ const AppTabs: React.FC = () => {
 
                   {/* صف إجمالي الأشهر السابقة */}
                   <tr className="u-prev">
-                    <td colSpan={4} className="u-label">إجمالي الأشهر السابقة (قبل {m.name})</td>
+                    <td colSpan={4} className="u-label">
+                      إجمالي الأشهر السابقة (قبل {m.name})
+                    </td>
                     {dataColumnsOrder.map((c) => (
                       <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.before(c)} />
@@ -1046,7 +1290,9 @@ const AppTabs: React.FC = () => {
 
                   {/* صف الإجمالي العام التراكمي */}
                   <tr className="u-cum">
-                    <td colSpan={4} className="u-label">الإجمالي العام (حتى {m.name})</td>
+                    <td colSpan={4} className="u-label">
+                      الإجمالي العام (حتى {m.name})
+                    </td>
                     {dataColumnsOrder.map((c) => (
                       <td key={c} className={`u-cell ${usageColumnColorClass(c)}`}>
                         <FormulaCell value={t.cumulative(c)} />

@@ -29,8 +29,18 @@ async function loadExcelExportTools() {
 const JOURNAL_SHEET_NAME = "المجلس الطبي يومية";
 
 export const MONTHLY_NAMES = [
-  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
 ];
 
 type StatementGroup = { title: string; accounts: string[] };
@@ -70,7 +80,9 @@ export function normName(s: string) {
   return (s || "").replace(/\s+/g, " ").trim();
 }
 
-function parseJournalDateForReport(value: string | number | undefined): { year: number; month: number } | null {
+function parseJournalDateForReport(
+  value: string | number | undefined,
+): { year: number; month: number } | null {
   if (value == null || value === "") return null;
   const numeric = Number(value);
   if (Number.isFinite(numeric) && numeric > 30000 && numeric < 60000) {
@@ -194,7 +206,8 @@ export const CHAPTER_TO_STATEMENT_ACCOUNT: Record<string, string> = {
   [normForMatch("البنك استخدامات")]: "حساب البنك استخدامات",
   [normForMatch("بنك استخدامات")]: "حساب البنك استخدامات",
   [normForMatch("حساب البنك اكتساب اصول غير مالية")]: "حساب البنك اكتساب أصول غير مالية محلية",
-  [normForMatch("حساب النفقات المقدمة عن سلع وخدمات")]: "حساب النفقات المقدمة عن سلع وخدمات وممتلكات",
+  [normForMatch("حساب النفقات المقدمة عن سلع وخدمات")]:
+    "حساب النفقات المقدمة عن سلع وخدمات وممتلكات",
   [normForMatch("حساب دائنون التزمات قائمة")]: "حساب دائنون التزامات قائمة",
 };
 
@@ -220,8 +233,7 @@ export function matchStatementAccount(raw: string): string | null {
   // المطابقة التقريبية لا تعتمد إلا إذا كانت النتيجة فريدة ومرتفعة الثقة.
   const rawToks = tokensForMatch(raw);
   if (!rawToks.length) return null;
-  const scored = ALL_STATEMENT_NORM
-    .filter((a) => a.toks.length > 0)
+  const scored = ALL_STATEMENT_NORM.filter((a) => a.toks.length > 0)
     .map((a) => {
       const common = a.toks.filter((t) => rawToks.includes(t)).length;
       return { name: a.name, score: common / Math.max(a.toks.length, rawToks.length) };
@@ -248,8 +260,18 @@ function buildJournalSheet(journal: Journal[], XLSX: typeof XLSXTypes): XLSXType
   }
 
   const monthsArabic = [
-    "يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو",
-    "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر",
+    "يناير",
+    "فبراير",
+    "مارس",
+    "ابريل",
+    "مايو",
+    "يونيو",
+    "يوليو",
+    "اغسطس",
+    "سبتمبر",
+    "اكتوبر",
+    "نوفمبر",
+    "ديسمبر",
   ];
   const sorted = [...journal].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   const grouped = new Map<string, Journal[]>();
@@ -332,10 +354,22 @@ export async function exportToExcel(
   reportDate?: string,
 ) {
   const XLSX = await import("xlsx");
-  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
+  const {
+    appendXlsxSheet,
+    createExcelWorkbook,
+    downloadWorkbook,
+    getExcelPalette,
+    loadReportLetterhead,
+    formatReportDate,
+  } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
-  const sourceSheets: { name: string; source: XLSXTypes.WorkSheet; title: string; count: number }[] = [];
+  const sourceSheets: {
+    name: string;
+    source: XLSXTypes.WorkSheet;
+    title: string;
+    count: number;
+  }[] = [];
 
   const hafizaRows = data.hafiza.map((h, i) => ({
     م: i + 1,
@@ -579,7 +613,9 @@ export async function importFromExcel(
       [normHeader("المبلغ")]: normHeader("مبلغ الحافظة"),
       [normHeader("توريد")]: normHeader("مبلغ التوريد"),
     };
-    const alias = Object.entries(aliases).find(([candidate]) => candidate.toLowerCase() === key)?.[1];
+    const alias = Object.entries(aliases).find(
+      ([candidate]) => candidate.toLowerCase() === key,
+    )?.[1];
     return alias || key;
   };
 
@@ -598,40 +634,108 @@ export async function importFromExcel(
   };
   const isJournalDescriptionHeader = (value: unknown) =>
     matchesJournalLabel(value, [
-      "البيان", "بيان", "شرح القيد", "بيان القيد", "شرح", "وصف القيد",
-      "الوصف", "وصف الحركة", "التفاصيل", "تفاصيل", "ملاحظة", "ملاحظات",
-      "الشرح", "اسم الحساب", "الحساب", "اسم الطرف", "الطرف",
-      "description", "narration", "narrative", "memo", "details", "account", "account name", "party",
+      "البيان",
+      "بيان",
+      "شرح القيد",
+      "بيان القيد",
+      "شرح",
+      "وصف القيد",
+      "الوصف",
+      "وصف الحركة",
+      "التفاصيل",
+      "تفاصيل",
+      "ملاحظة",
+      "ملاحظات",
+      "الشرح",
+      "اسم الحساب",
+      "الحساب",
+      "اسم الطرف",
+      "الطرف",
+      "description",
+      "narration",
+      "narrative",
+      "memo",
+      "details",
+      "account",
+      "account name",
+      "party",
     ]);
   const isJournalDateHeader = (value: unknown) =>
     matchesJournalLabel(value, [
-      "التاريخ", "تاريخ", "تاريخ السند", "تاريخ القيد", "التاريخ الميلادي",
-      "تاريخ العملية", "تاريخ الحركة", "اليوم", "تاريخه",
-      "date", "doc date", "posting date", "transaction date",
+      "التاريخ",
+      "تاريخ",
+      "تاريخ السند",
+      "تاريخ القيد",
+      "التاريخ الميلادي",
+      "تاريخ العملية",
+      "تاريخ الحركة",
+      "اليوم",
+      "تاريخه",
+      "date",
+      "doc date",
+      "posting date",
+      "transaction date",
     ]);
   const isJournalDebitAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
-    return ["مدين", "المبلغ المدين", "مبلغ مدين", "مبالغ مدينة", "منه", "debit", "debit amount", "dr"]
-      .some((alias) => header === journalHeaderText(alias)) ||
-      header.startsWith("مدين ريال") || header.startsWith("مبلغ مدين ") ||
-      header.startsWith("المبلغ المدين ") || header.startsWith("مبالغ مدينة ") || header.startsWith("debit amount ");
+    return (
+      [
+        "مدين",
+        "المبلغ المدين",
+        "مبلغ مدين",
+        "مبالغ مدينة",
+        "منه",
+        "debit",
+        "debit amount",
+        "dr",
+      ].some((alias) => header === journalHeaderText(alias)) ||
+      header.startsWith("مدين ريال") ||
+      header.startsWith("مبلغ مدين ") ||
+      header.startsWith("المبلغ المدين ") ||
+      header.startsWith("مبالغ مدينة ") ||
+      header.startsWith("debit amount ")
+    );
   };
   const isJournalCreditAmountHeader = (value: unknown) => {
     const header = journalHeaderText(value);
-    return ["دائن", "المبلغ الدائن", "مبلغ دائن", "مبالغ دائنة", "له", "credit", "credit amount", "cr"]
-      .some((alias) => header === journalHeaderText(alias)) ||
-      header.startsWith("دائن ريال") || header.startsWith("مبلغ دائن ") ||
-      header.startsWith("المبلغ الدائن ") || header.startsWith("مبالغ دائنة ") || header.startsWith("credit amount ");
+    return (
+      [
+        "دائن",
+        "المبلغ الدائن",
+        "مبلغ دائن",
+        "مبالغ دائنة",
+        "له",
+        "credit",
+        "credit amount",
+        "cr",
+      ].some((alias) => header === journalHeaderText(alias)) ||
+      header.startsWith("دائن ريال") ||
+      header.startsWith("مبلغ دائن ") ||
+      header.startsWith("المبلغ الدائن ") ||
+      header.startsWith("مبالغ دائنة ") ||
+      header.startsWith("credit amount ")
+    );
   };
   const isJournalUnifiedAmountHeader = (value: unknown) =>
     matchesJournalLabel(value, ["المبلغ", "القيمة", "amount", "transaction amount", "value"]);
   const isJournalAccountHeader = (value: unknown) =>
-    matchesJournalLabel(value, ["اسم الحساب", "الحساب", "اسم الطرف", "الطرف", "account", "account name", "party"]);
+    matchesJournalLabel(value, [
+      "اسم الحساب",
+      "الحساب",
+      "اسم الطرف",
+      "الطرف",
+      "account",
+      "account name",
+      "party",
+    ]);
   const isJournalTableHeaderRow = (row: unknown[]) => {
     const headers = row || [];
-    const hasAmount = headers.some(isJournalDebitAmountHeader) ||
-      headers.some(isJournalCreditAmountHeader) || headers.some(isJournalUnifiedAmountHeader);
-    const hasNarrativeOrAccount = headers.some(isJournalDescriptionHeader) || headers.some(isJournalAccountHeader);
+    const hasAmount =
+      headers.some(isJournalDebitAmountHeader) ||
+      headers.some(isJournalCreditAmountHeader) ||
+      headers.some(isJournalUnifiedAmountHeader);
+    const hasNarrativeOrAccount =
+      headers.some(isJournalDescriptionHeader) || headers.some(isJournalAccountHeader);
     return hasNarrativeOrAccount && hasAmount;
   };
   const mergeJournalHeaderRows = (first: unknown[] = [], second: unknown[] = []) =>
@@ -652,8 +756,13 @@ export async function importFromExcel(
     }
     for (let index = 0; index < matrix.length; index++) {
       if (isJournalTableHeaderRow(matrix[index] || [])) return index;
-      if (index + 1 < matrix.length &&
-        isJournalTableHeaderRow(mergeJournalHeaderRows(matrix[index] || [], matrix[index + 1] || []))) return index;
+      if (
+        index + 1 < matrix.length &&
+        isJournalTableHeaderRow(
+          mergeJournalHeaderRows(matrix[index] || [], matrix[index + 1] || []),
+        )
+      )
+        return index;
     }
     return -1;
   };
@@ -677,8 +786,7 @@ export async function importFromExcel(
       const cachedValue = cell.v;
       const isFormulaZero =
         (typeof cachedValue === "number" && cachedValue === 0) ||
-        (typeof cachedValue === "string" &&
-          /^[-+]?0+(?:[.,]0+)?$/.test(cachedValue.trim()));
+        (typeof cachedValue === "string" && /^[-+]?0+(?:[.,]0+)?$/.test(cachedValue.trim()));
       if (isFormulaZero) return false;
 
       return true;
@@ -696,10 +804,13 @@ export async function importFromExcel(
 
     const includeCell = (row: number, column: number, cell: unknown) => {
       if (
-        !Number.isInteger(row) || row < 0 ||
-        !Number.isInteger(column) || column < 0 ||
+        !Number.isInteger(row) ||
+        row < 0 ||
+        !Number.isInteger(column) ||
+        column < 0 ||
         !hasImportCellValue(cell)
-      ) return;
+      )
+        return;
 
       minRow = Math.min(minRow, row);
       minColumn = Math.min(minColumn, column);
@@ -774,10 +885,15 @@ export async function importFromExcel(
   };
   const looksLikeJournalAmount = (value: unknown): boolean => {
     if (typeof value === "number") return Number.isFinite(value) && value !== 0;
-    const raw = String(value ?? "").trim().replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    const raw = String(value ?? "")
+      .trim()
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
       .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
-    if (!raw || /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(raw)) return false;
-    return /^[+-]?(?:\d[\d,٬]*(?:[.٫]\d+)?|\(\d[\d,٬]*(?:[.٫]\d+)?\))$/.test(raw.replace(/[\s\u00A0]/g, ""));
+    if (!raw || /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(raw))
+      return false;
+    return /^[+-]?(?:\d[\d,٬]*(?:[.٫]\d+)?|\(\d[\d,٬]*(?:[.٫]\d+)?\))$/.test(
+      raw.replace(/[\s\u00A0]/g, ""),
+    );
   };
 
   const parseJournalAmount = (value: unknown): number => {
@@ -803,15 +919,29 @@ export async function importFromExcel(
   const detectKind = (sheetName: string, cols: string[]): ImportKind | null => {
     const n = sheetName;
     if (useLegacyJournalImport) {
-      if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token))) return "journal";
+      if (["يومية", "اليومية", "قيود", "القيود"].some((token) => n.includes(token)))
+        return "journal";
       if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
-      if (n.includes("كشف") || n.includes("حساب المدة") || n.includes("شهر يناير") || n.includes("شهر فبراير")) return "monthly";
-      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+      if (
+        n.includes("كشف") ||
+        n.includes("حساب المدة") ||
+        n.includes("شهر يناير") ||
+        n.includes("شهر فبراير")
+      )
+        return "monthly";
+      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط"))
+        return "installments";
       if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
       if (n.includes("الحساب") || n.includes("حساب")) return "account";
-      const hasLegacy = (value: string) => cols.some((column) => normHeader(column).includes(normHeader(value)));
-      if (hasLegacy("الحساب المدين") || (hasLegacy("مدين") && hasLegacy("دائن")) ||
-        hasLegacy("بيان القيد") || hasLegacy("شرح القيد")) return "journal";
+      const hasLegacy = (value: string) =>
+        cols.some((column) => normHeader(column).includes(normHeader(value)));
+      if (
+        hasLegacy("الحساب المدين") ||
+        (hasLegacy("مدين") && hasLegacy("دائن")) ||
+        hasLegacy("بيان القيد") ||
+        hasLegacy("شرح القيد")
+      )
+        return "journal";
       if (hasLegacy("الإيرادات") || hasLegacy("المصروفات") || hasLegacy("الرصيد")) return "account";
       if (INSTALLMENT_MONTHS.some((month) => hasLegacy(month))) return "installments";
       if (hasLegacy("مبلغ التوريد") || hasLegacy("رقم الحافظة")) return "hafiza";
@@ -820,19 +950,27 @@ export async function importFromExcel(
     if ((!only || only === "journal") && isJournalTableHeaderRow(cols)) return "journal";
     const hasColumn = (value: string) =>
       cols.some((column) => canonicalColumn(column) === canonicalColumn(value));
-    if (only === "account" &&
+    if (
+      only === "account" &&
       (hasColumn("البيان") || hasColumn("التاريخ")) &&
-      (hasColumn("الإيرادات") || hasColumn("المصروفات"))) {
+      (hasColumn("الإيرادات") || hasColumn("المصروفات"))
+    ) {
       return "account";
     }
-    if (only === "hafiza" &&
-      (hasColumn("رقم الحافظة") || hasColumn("مبلغ الحافظة") || hasColumn("مبلغ التوريد"))) {
+    if (
+      only === "hafiza" &&
+      (hasColumn("رقم الحافظة") || hasColumn("مبلغ الحافظة") || hasColumn("مبلغ التوريد"))
+    ) {
       return "hafiza";
     }
     if (legacyImport) {
       // اقرأ بنية الأعمدة قبل الاعتماد على اسم الورقة؛ قد تسمى ورقة القيد "كشف الحساب".
-      if (isJournalTableHeaderRow(cols) ||
-        ["يومية", "اليومية", "قيود", "القيود", "journal", "entries", "entry"].some((token) => n.toLowerCase().includes(token))) {
+      if (
+        isJournalTableHeaderRow(cols) ||
+        ["يومية", "اليومية", "قيود", "القيود", "journal", "entries", "entry"].some((token) =>
+          n.toLowerCase().includes(token),
+        )
+      ) {
         return "journal";
       }
       if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
@@ -841,8 +979,10 @@ export async function importFromExcel(
         n.includes("حساب المدة") ||
         n.includes("شهر يناير") ||
         n.includes("شهر فبراير")
-      ) return "monthly";
-      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
+      )
+        return "monthly";
+      if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط"))
+        return "installments";
       if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
       if (n.includes("الحساب") || n.includes("حساب")) return "account";
       const hasLegacy = (value: string) =>
@@ -852,7 +992,8 @@ export async function importFromExcel(
         (hasLegacy("مدين") && hasLegacy("دائن")) ||
         hasLegacy("بيان القيد") ||
         hasLegacy("شرح القيد")
-      ) return "journal";
+      )
+        return "journal";
       if (hasLegacy("الإيرادات") || hasLegacy("المصروفات") || hasLegacy("الرصيد")) return "account";
       if (INSTALLMENT_MONTHS.some((month) => hasLegacy(month))) return "installments";
       if (hasLegacy("مبلغ التوريد") || hasLegacy("رقم الحافظة")) return "hafiza";
@@ -865,12 +1006,8 @@ export async function importFromExcel(
     if (n.includes("ايراد") || n.includes("إيراد") || n.includes("موارد")) return "revenue";
     const has = (value: string) =>
       cols.some((column) => canonicalColumn(column).includes(canonicalColumn(value)));
-    if (
-      has("الحساب المدين") ||
-      has("الحساب الدائن") ||
-      has("بيان القيد") ||
-      has("شرح القيد")
-    ) return "journal";
+    if (has("الحساب المدين") || has("الحساب الدائن") || has("بيان القيد") || has("شرح القيد"))
+      return "journal";
     if (n.includes("الحساب الجاري") || n.includes("الحسابات الجارية")) return "account";
     if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
     if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
@@ -881,7 +1018,8 @@ export async function importFromExcel(
       n.includes("حساب المدة") ||
       n.includes("شهر يناير") ||
       n.includes("شهر فبراير")
-    ) return "monthly";
+    )
+      return "monthly";
     if (n.includes("الحساب") || n.includes("حساب")) return "account";
     if ((has("مدين") && has("دائن")) || has("الحساب المدين")) return "journal";
     if (has("الرصيد")) return "account";
@@ -897,14 +1035,24 @@ export async function importFromExcel(
       for (let i = 0; i < Math.min(aoa.length, 10); i++) {
         const row = aoa[i] || [];
         const hasAmount = row.some(looksLikeJournalAmount);
-        const hasText = row.some((value) => typeof value === "string" && value.trim() && !looksLikeJournalAmount(value));
+        const hasText = row.some(
+          (value) => typeof value === "string" && value.trim() && !looksLikeJournalAmount(value),
+        );
         if (hasAmount && hasText) return i;
       }
     }
 
     const markers = [
-      "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
-      "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
+      "الاسم",
+      "البيان",
+      "رقم الحافظة",
+      "مبلغ الحافظة",
+      "مدين",
+      "دائن",
+      "الإيرادات",
+      "المصروفات",
+      "رقم الاستمارة",
+      "رسوم الدراسة",
     ];
     const headerScanLimit =
       legacyImport && only !== "hafiza" && only !== "account"
@@ -924,18 +1072,24 @@ export async function importFromExcel(
     if (!aoa.length) return [];
     const headerIdx = findHeaderRow(aoa as unknown[][]);
     if (headerIdx < 0) return [];
-    const explicitJournalHeader = only === "journal" && !useLegacyJournalImport ? findJournalHeaderRow(aoa) : -1;
+    const explicitJournalHeader =
+      only === "journal" && !useLegacyJournalImport ? findJournalHeaderRow(aoa) : -1;
     const inferred = only === "journal" && !useLegacyJournalImport && explicitJournalHeader < 0;
     let headers: string[];
     let firstDataRow: number;
     if (inferred) {
       const sample = aoa[headerIdx] || [];
-      const dateColumn = sample.findIndex((value) => typeof value === "string" &&
-        /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(value));
+      const dateColumn = sample.findIndex(
+        (value) =>
+          typeof value === "string" &&
+          /(?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]20\d{2})/.test(value),
+      );
       const amountColumn = sample.findIndex(looksLikeJournalAmount);
-      const textColumns = sample.map((value, index) =>
-        typeof value === "string" && value.trim() && index !== dateColumn ? index : -1,
-      ).filter((index) => index >= 0);
+      const textColumns = sample
+        .map((value, index) =>
+          typeof value === "string" && value.trim() && index !== dateColumn ? index : -1,
+        )
+        .filter((index) => index >= 0);
       headers = Array.from({ length: sample.length }, () => "");
       if (dateColumn >= 0) headers[dateColumn] = journalHeaderText("التاريخ");
       if (textColumns[0] != null) headers[textColumns[0]] = journalHeaderText("اسم الحساب");
@@ -945,12 +1099,17 @@ export async function importFromExcel(
     } else {
       const rawHeader = (aoa[headerIdx] as unknown[]) || [];
       const nextRow = (aoa[headerIdx + 1] as unknown[]) || [];
-      const hasMergedHeader = only === "journal" && !useLegacyJournalImport &&
+      const hasMergedHeader =
+        only === "journal" &&
+        !useLegacyJournalImport &&
         isJournalTableHeaderRow(mergeJournalHeaderRows(rawHeader, nextRow));
       const merged = hasMergedHeader ? mergeJournalHeaderRows(rawHeader, nextRow) : rawHeader;
-      const normalizeHeader = only === "journal" && !useLegacyJournalImport
-        ? journalHeaderText
-        : legacyImport ? normHeader : canonicalColumn;
+      const normalizeHeader =
+        only === "journal" && !useLegacyJournalImport
+          ? journalHeaderText
+          : legacyImport
+            ? normHeader
+            : canonicalColumn;
       headers = merged.map(normalizeHeader);
       firstDataRow = headerIdx + (hasMergedHeader ? 2 : 1);
     }
@@ -959,7 +1118,9 @@ export async function importFromExcel(
       const row = aoa[i] as unknown[];
       if (!row || row.every((c) => c === "" || c == null)) continue;
       const obj: Record<string, unknown> = {};
-      headers.forEach((h, j) => { if (h) obj[h] = row[j]; });
+      headers.forEach((h, j) => {
+        if (h) obj[h] = row[j];
+      });
       out.push(obj);
     }
     return out;
@@ -969,7 +1130,9 @@ export async function importFromExcel(
     for (const k of keys) {
       const candidates = useLegacyJournalImport
         ? [normHeader(k)]
-        : only === "journal" ? [journalHeaderText(k)] : [normHeader(k), canonicalColumn(k)];
+        : only === "journal"
+          ? [journalHeaderText(k)]
+          : [normHeader(k), canonicalColumn(k)];
       for (const key of candidates) {
         const v = r[key];
         if (v !== undefined && v !== "") return v;
@@ -998,7 +1161,9 @@ export async function importFromExcel(
       }
     }
     const out: Record<string, number> = {};
-    let curCh = 0, curSec = 0, curIt = 0;
+    let curCh = 0,
+      curSec = 0,
+      curIt = 0;
     for (let i = 5; i < aoa.length; i++) {
       const row = aoa[i] as unknown[];
       if (!row) continue;
@@ -1027,7 +1192,10 @@ export async function importFromExcel(
     return out;
   };
 
-  const parseDynamicJournalTemplate = (aoa: unknown[][], _sheet: XLSXTypes.WorkSheet): Journal[] | null => {
+  const parseDynamicJournalTemplate = (
+    aoa: unknown[][],
+    _sheet: XLSXTypes.WorkSheet,
+  ): Journal[] | null => {
     if (aoa.length < 5) return null;
 
     const matchesHeader = (value: unknown, aliases: string[]): boolean => {
@@ -1047,9 +1215,11 @@ export async function importFromExcel(
     const descriptionAliases = ["البيان", "بيان", "شرح"];
     const isTotalHeader = (value: unknown): boolean => {
       const header = normHeader(value);
-      return header.includes(normHeader("المبلغ الكلي")) ||
+      return (
+        header.includes(normHeader("المبلغ الكلي")) ||
         header.includes(normHeader("المبلغ الاجمالي")) ||
-        header.includes(normHeader("المبلغ الإجمالي"));
+        header.includes(normHeader("المبلغ الإجمالي"))
+      );
     };
 
     const findHeaderColumns = (row: unknown[]) => {
@@ -1091,19 +1261,22 @@ export async function importFromExcel(
     if (headerIdx < 0 || !headerColumns) return null;
 
     const headerRow = (aoa[headerIdx] as unknown[]) || [];
-    const hasJournalTitle = headerIdx > 0 &&
-      aoa.slice(0, headerIdx).some((rawRow) =>
-        (rawRow as unknown[]).some((cell) =>
-          normHeader(cell).includes(normHeader("اليومية العامة")),
-        ),
-      );
+    const hasJournalTitle =
+      headerIdx > 0 &&
+      aoa
+        .slice(0, headerIdx)
+        .some((rawRow) =>
+          (rawRow as unknown[]).some((cell) =>
+            normHeader(cell).includes(normHeader("اليومية العامة")),
+          ),
+        );
     const detailedHeaderRow = (aoa[headerIdx + 1] as unknown[]) || [];
     const maxColumnExclusive = aoa.reduce(
       (max, row) => Math.max(max, (row as unknown[] | undefined)?.length || 0),
       0,
     );
     const totalColumns = headerRow
-      .map((value, index) => isTotalHeader(value) ? index : -1)
+      .map((value, index) => (isTotalHeader(value) ? index : -1))
       .filter((index) => index >= 0);
 
     // اكتشف بداية جانب الدائن من عنوانه الفعلي، لا من رقم عمود ثابت.
@@ -1112,8 +1285,10 @@ export async function importFromExcel(
       const row = (aoa[rowIndex] as unknown[]) || [];
       const sideIndex = row.findIndex((value) => {
         const header = normHeader(value);
-        return header.includes(normHeader("الجانب الدائن")) ||
-          header === normHeader("اليومية العامة دائن");
+        return (
+          header.includes(normHeader("الجانب الدائن")) ||
+          header === normHeader("اليومية العامة دائن")
+        );
       });
       if (sideIndex >= 0) creditStart = sideIndex;
     }
@@ -1128,9 +1303,10 @@ export async function importFromExcel(
     }
 
     const debitStart = headerColumns.descriptionCol + 2;
-    const debitTotalCol = totalColumns.find(
-      (index) => index >= debitStart && (creditStart < 0 || index < creditStart),
-    ) ?? (creditStart > debitStart ? creditStart - 1 : -1);
+    const debitTotalCol =
+      totalColumns.find(
+        (index) => index >= debitStart && (creditStart < 0 || index < creditStart),
+      ) ?? (creditStart > debitStart ? creditStart - 1 : -1);
     if (creditStart < 0 || debitTotalCol < debitStart) return null;
 
     const creditTotalCol = totalColumns.find((index) => index > creditStart);
@@ -1201,7 +1377,9 @@ export async function importFromExcel(
 
       if (!debitAmt && !creditAmt && !desc) continue;
       const debitName = debitCol ? resolveTemplateAccountName(colLetterToIndex(debitCol) - 1) : "";
-      const creditName = creditCol ? resolveTemplateAccountName(colLetterToIndex(creditCol) - 1) : "";
+      const creditName = creditCol
+        ? resolveTemplateAccountName(colLetterToIndex(creditCol) - 1)
+        : "";
 
       out.push({
         id: uid(),
@@ -1220,7 +1398,6 @@ export async function importFromExcel(
     }
     return out;
   };
-
 
   // توافق مع محلّل القالب الذي كان مستخدماً في تبويب القيود قبل 30 نوفمبر 2026.
   // يُستخدم فقط عندما لا يعيد المحلّل الديناميكي قيوداً، ولا يغيّر مسار الملفات الحديثة.
@@ -1331,12 +1508,8 @@ export async function importFromExcel(
       }
       if (!debitAmount && !creditAmount && !description) continue;
 
-      const debitAccount = debitCol
-        ? resolveAccountName(colLetterToIndex(debitCol) - 1)
-        : "";
-      const creditAccount = creditCol
-        ? resolveAccountName(colLetterToIndex(creditCol) - 1)
-        : "";
+      const debitAccount = debitCol ? resolveAccountName(colLetterToIndex(debitCol) - 1) : "";
+      const creditAccount = creditCol ? resolveAccountName(colLetterToIndex(creditCol) - 1) : "";
 
       imported.push({
         id: uid(),
@@ -1357,10 +1530,7 @@ export async function importFromExcel(
     return imported;
   };
 
-  const parseJournalTemplate = (
-    aoa: unknown[][],
-    sheet: XLSXTypes.WorkSheet,
-  ): Journal[] | null => {
+  const parseJournalTemplate = (aoa: unknown[][], sheet: XLSXTypes.WorkSheet): Journal[] | null => {
     // تبويب القيود اليومية يستخدم محلّل القالب التاريخي مباشرة عند اختيار
     // journalMode=legacy؛ لا نسمح للمحلّل الديناميكي باعتراض الملف قبله.
     if (useLegacyJournalImport) {
@@ -1379,9 +1549,21 @@ export async function importFromExcel(
   const monthIndexFromName = (name: string): number => {
     const n = normHeader(name);
     const map: Record<string, number> = {
-      يناير: 1, فبراير: 2, مارس: 3, ابريل: 4, أبريل: 4, مايو: 5,
-      يونيو: 6, يوليو: 7, اغسطس: 8, أغسطس: 8, سبتمبر: 9,
-      اكتوبر: 10, أكتوبر: 10, نوفمبر: 11, ديسمبر: 12,
+      يناير: 1,
+      فبراير: 2,
+      مارس: 3,
+      ابريل: 4,
+      أبريل: 4,
+      مايو: 5,
+      يونيو: 6,
+      يوليو: 7,
+      اغسطس: 8,
+      أغسطس: 8,
+      سبتمبر: 9,
+      اكتوبر: 10,
+      أكتوبر: 10,
+      نوفمبر: 11,
+      ديسمبر: 12,
     };
     for (const k of Object.keys(map)) if (n.includes(normHeader(k))) return map[k];
     return 0;
@@ -1403,9 +1585,7 @@ export async function importFromExcel(
     const lastDay = new Date(year, month, 0).getDate();
     const opsDate = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
     const openDate =
-      month === 1
-        ? `${year - 1}-12-31`
-        : `${year}-${String(month - 1).padStart(2, "0")}-28`;
+      month === 1 ? `${year - 1}-12-31` : `${year}-${String(month - 1).padStart(2, "0")}-28`;
 
     let headerIdx = -1;
     for (let i = 0; i < Math.min(aoa.length, 12); i++) {
@@ -1453,11 +1633,19 @@ export async function importFromExcel(
 
     const out: Journal[] = [];
     const skipTitles = [
-      "اجمالي", "إجمالي", "جملة", "مجموع",
-      "الحسابات الرئيسية", "الحسابات المساعدة",
-      "الحسابات الانتقالية", "الحسابات الإنتقالية",
-      "الحسابات النظامية", "الحسابات الرقابية",
-      "الرصيد الختامي", "بيان انواع الحسابات", "بيان أنواع الحسابات",
+      "اجمالي",
+      "إجمالي",
+      "جملة",
+      "مجموع",
+      "الحسابات الرئيسية",
+      "الحسابات المساعدة",
+      "الحسابات الانتقالية",
+      "الحسابات الإنتقالية",
+      "الحسابات النظامية",
+      "الحسابات الرقابية",
+      "الرصيد الختامي",
+      "بيان انواع الحسابات",
+      "بيان أنواع الحسابات",
     ];
 
     for (let i = headerIdx + 1; i < aoa.length; i++) {
@@ -1543,10 +1731,19 @@ export async function importFromExcel(
   const shouldSkipByName = (sheetName: string): boolean => {
     if (!only) return false;
     const n = sheetName.toLowerCase();
-    const isJournal = ["قيود", "القيود", "يومية", "اليومية", "journal", "entries", "entry"].some((token) => n.includes(token));
+    const isJournal = ["قيود", "القيود", "يومية", "اليومية", "journal", "entries", "entry"].some(
+      (token) => n.includes(token),
+    );
     const isHafiza = ["حافظ", "حوافظ", "hafiza", "receipt"].some((token) => n.includes(token));
-    const isAccount = ["الحساب الجاري", "الحسابات الجارية", "current account", "account ledger"].some((token) => n.includes(token));
-    const isInstallments = ["قسط", "الأقساط", "الاقساط", "installment"].some((token) => n.includes(token));
+    const isAccount = [
+      "الحساب الجاري",
+      "الحسابات الجارية",
+      "current account",
+      "account ledger",
+    ].some((token) => n.includes(token));
+    const isInstallments = ["قسط", "الأقساط", "الاقساط", "installment"].some((token) =>
+      n.includes(token),
+    );
     const isRevenue = ["ايراد", "إيراد", "موارد", "revenue"].some((token) => n.includes(token));
     // "كشف حساب شهري" عنوان ملتبس: قد يحتوي على بيانات الحساب الجاري،
     // لذلك لا نستبعده مبكراً اعتماداً على الاسم وحده.
@@ -1566,9 +1763,9 @@ export async function importFromExcel(
       (only === "journal" && namedKinds[0] === "account") ||
       (only === "account" && namedKinds[0] === "journal");
 
-    return namedKinds.length === 1 &&
-      namedKinds[0] !== only &&
-      !requestedAndNamedAccountJournalOverlap;
+    return (
+      namedKinds.length === 1 && namedKinds[0] !== only && !requestedAndNamedAccountJournalOverlap
+    );
   };
 
   for (const name of wb.SheetNames) {
@@ -1578,20 +1775,24 @@ export async function importFromExcel(
     // Materialize each worksheet once; all detection and parsing paths reuse this AOA.
     const matrix = sheetToMatrix(sheet);
     if (!matrix.length) continue;
-    const isJournalNamedSheet = ["قيود", "القيود", "يومية", "اليومية", "journal", "entries", "entry"].some((token) =>
-      name.toLowerCase().includes(token),
-    );
+    const isJournalNamedSheet = [
+      "قيود",
+      "القيود",
+      "يومية",
+      "اليومية",
+      "journal",
+      "entries",
+      "entry",
+    ].some((token) => name.toLowerCase().includes(token));
     const hasJournalColumns = (!only || only === "journal") && hasJournalTableHeader(matrix);
     const isMonthlySheet =
       (!only || only === "monthly" || useLegacyJournalImport) &&
       !isJournalNamedSheet &&
       !hasJournalColumns &&
-      (
-        monthIndexFromName(name) > 0 ||
+      (monthIndexFromName(name) > 0 ||
         name.includes("كشف") ||
         name.includes("حساب") ||
-        only === "monthly"
-      );
+        only === "monthly");
 
     // عند استيراد اليومية، احتفظ بتوافق الكشوف الشهرية القديمة، لكن لا تسمح لها
     // باعتراض ورقة تحتوي فعلياً على أعمدة قيد يومية معروفة.
@@ -1614,9 +1815,10 @@ export async function importFromExcel(
       }
     }
 
-    const tplRows = !only || only === "journal" || only === "monthly"
-      ? parseJournalTemplate(matrix, sheet)
-      : null;
+    const tplRows =
+      !only || only === "journal" || only === "monthly"
+        ? parseJournalTemplate(matrix, sheet)
+        : null;
     if (tplRows && tplRows.length) {
       if (!only || only === "journal" || only === "monthly") result.journal.push(...tplRows);
       continue;
@@ -1700,13 +1902,15 @@ export async function importFromExcel(
           revenueKey,
         });
       });
-// ── استيراد القيود اليومية مع المعالجة الذكية للحساب المنفرد والطرفين ──
+      // ── استيراد القيود اليومية مع المعالجة الذكية للحساب المنفرد والطرفين ──
     } else if (kind === "journal") {
       let previousJournalDescription = "";
       const headerDate = (() => {
         for (const row of matrix.slice(0, 10)) {
           for (const value of row || []) {
-            const match = String(value ?? "").match(/(?:التاريخ|تاريخ)\s*[:：-]?\s*((?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d{1,2}[-/.]\d{1,2}[-/.]20\d{2}))/i);
+            const match = String(value ?? "").match(
+              /(?:التاريخ|تاريخ)\s*[:：-]?\s*((?:20\d{2}[-/.]\d{1,2}[-/.]\d{1,2})|(?:\d{1,2}[-/.]\d{1,2}[-/.]20\d{2}))/i,
+            );
             if (match) {
               const parsed = toDate(match[1]);
               if (parsed) return parsed;
@@ -1721,9 +1925,27 @@ export async function importFromExcel(
       })();
       rows.forEach((r) => {
         let description = cellStr(
-          get(r, "البيان", "بيان", "شرح القيد", "شرح", "الوصف", "وصف", "وصف الحركة",
-            "التفاصيل", "تفاصيل", "بيان القيد", "ملاحظة", "ملاحظات", "الشرح",
-            "description", "details", "narration", "narrative", "memo"),
+          get(
+            r,
+            "البيان",
+            "بيان",
+            "شرح القيد",
+            "شرح",
+            "الوصف",
+            "وصف",
+            "وصف الحركة",
+            "التفاصيل",
+            "تفاصيل",
+            "بيان القيد",
+            "ملاحظة",
+            "ملاحظات",
+            "الشرح",
+            "description",
+            "details",
+            "narration",
+            "narrative",
+            "memo",
+          ),
         );
         if (description.includes("الإجمالي") || description.includes("الاجمالي")) return;
 
@@ -1791,10 +2013,32 @@ export async function importFromExcel(
         );
 
         const debitValue = parseJournalAmount(
-          get(r, "مدين", "المبلغ المدين", "مبلغ مدين", "مبالغ مدينة", "منه", "مدين ريال", "debit", "debit amount", "dr"),
+          get(
+            r,
+            "مدين",
+            "المبلغ المدين",
+            "مبلغ مدين",
+            "مبالغ مدينة",
+            "منه",
+            "مدين ريال",
+            "debit",
+            "debit amount",
+            "dr",
+          ),
         );
         const creditValue = parseJournalAmount(
-          get(r, "دائن", "المبلغ الدائن", "مبلغ دائن", "مبالغ دائنة", "له", "دائن ريال", "credit", "credit amount", "cr"),
+          get(
+            r,
+            "دائن",
+            "المبلغ الدائن",
+            "مبلغ دائن",
+            "مبالغ دائنة",
+            "له",
+            "دائن ريال",
+            "credit",
+            "credit amount",
+            "cr",
+          ),
         );
         const unifiedAmount = parseJournalAmount(
           get(r, "المبلغ", "القيمة", "amount", "transaction amount", "value"),
@@ -1810,9 +2054,20 @@ export async function importFromExcel(
           else debit = unifiedAmount;
         }
 
-        if (useLegacyJournalImport && !description && !singleAcc && !debitAcc && !creditAcc &&
-          !debitValue && !creditValue && !unifiedAmount) return;
-        if (!description) description = singleAcc || debitAcc || creditAcc || previousJournalDescription || "قيد مستورد";
+        if (
+          useLegacyJournalImport &&
+          !description &&
+          !singleAcc &&
+          !debitAcc &&
+          !creditAcc &&
+          !debitValue &&
+          !creditValue &&
+          !unifiedAmount
+        )
+          return;
+        if (!description)
+          description =
+            singleAcc || debitAcc || creditAcc || previousJournalDescription || "قيد مستورد";
         if (description !== "قيد مستورد") previousJournalDescription = description;
 
         // عند وجود عمود حساب موحد، اربط الاسم بالجانب ذي المبلغ.
@@ -1858,7 +2113,8 @@ export async function importFromExcel(
           const num = Number(rawDate);
           if (!isNaN(num) && num > 30000 && num < 60000) {
             const d = XLSX.SSF.parse_date_code(num);
-            if (d) parsedDate = `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+            if (d)
+              parsedDate = `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
           }
         }
 
@@ -1893,7 +2149,6 @@ export async function importFromExcel(
           credit,
         });
       });
-
     } else if (kind === "installments") {
       rows.forEach((r) => {
         const name = cellStr(get(r, "الاسم"));
@@ -1922,7 +2177,12 @@ export async function importFromExcel(
   return result;
 }
 
-function buildMonthlySheet(journal: Journal[], year: number, month: number, XLSX: typeof XLSXTypes): XLSXTypes.WorkSheet {
+function buildMonthlySheet(
+  journal: Journal[],
+  year: number,
+  month: number,
+  XLSX: typeof XLSXTypes,
+): XLSXTypes.WorkSheet {
   const map: Record<string, { prevD: number; prevC: number; curD: number; curC: number }> = {};
   STATEMENT_GROUPS.forEach((g) =>
     g.accounts.forEach((a) => (map[normName(a)] = { prevD: 0, prevC: 0, curD: 0, curC: 0 })),
@@ -1954,7 +2214,17 @@ function buildMonthlySheet(journal: Journal[], year: number, month: number, XLSX
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
-  rows.push([`المحافظة: ${STATEMENT_GOV}`, "", `مكتب: ${STATEMENT_OFFICE}`, "", "", "", "", "", ""]);
+  rows.push([
+    `المحافظة: ${STATEMENT_GOV}`,
+    "",
+    `مكتب: ${STATEMENT_OFFICE}`,
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+  ]);
   rows.push([`عن شهر ${MONTHLY_NAMES[month - 1]} ${year}م`, "", "", "", "", "", "", "", ""]);
   rows.push([
     "بيان أنواع الحسابات الوسيطة",
@@ -2037,7 +2307,12 @@ function buildMonthlySheet(journal: Journal[], year: number, month: number, XLSX
   return ws;
 }
 
-function buildQuarterlySheet(journal: Journal[], year: number, quarter: number, XLSX: typeof XLSXTypes): XLSXTypes.WorkSheet {
+function buildQuarterlySheet(
+  journal: Journal[],
+  year: number,
+  quarter: number,
+  XLSX: typeof XLSXTypes,
+): XLSXTypes.WorkSheet {
   const startMonth = (quarter - 1) * 3 + 1;
   const endMonth = quarter * 3;
   const map: Record<string, { prevD: number; prevC: number; curD: number; curC: number }> = {};
@@ -2075,7 +2350,17 @@ function buildQuarterlySheet(journal: Journal[], year: number, quarter: number, 
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
-  rows.push([`المحافظة: ${STATEMENT_GOV}`, "", `مكتب: ${STATEMENT_OFFICE}`, "", "", "", "", "", ""]);
+  rows.push([
+    `المحافظة: ${STATEMENT_GOV}`,
+    "",
+    `مكتب: ${STATEMENT_OFFICE}`,
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+  ]);
   rows.push([`حساب المدة - ${periodLabel}`, "", "", "", "", "", "", "", ""]);
   rows.push([
     "بيان أنواع الحسابات الوسيطة",
@@ -2158,9 +2443,20 @@ function buildQuarterlySheet(journal: Journal[], year: number, quarter: number, 
   return ws;
 }
 
-export async function exportMonthlyStatement(journal: Journal[], year: number, reportDate?: string) {
+export async function exportMonthlyStatement(
+  journal: Journal[],
+  year: number,
+  reportDate?: string,
+) {
   const XLSX = await import("xlsx");
-  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
+  const {
+    appendXlsxSheet,
+    createExcelWorkbook,
+    downloadWorkbook,
+    getExcelPalette,
+    loadReportLetterhead,
+    formatReportDate,
+  } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
   const workbook = await createExcelWorkbook();
@@ -2386,7 +2682,14 @@ export async function exportPeriodicStatement(
   selection: ReportPeriodSelection & { reportDate?: string },
 ) {
   const XLSX = await import("xlsx");
-  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
+  const {
+    appendXlsxSheet,
+    createExcelWorkbook,
+    downloadWorkbook,
+    getExcelPalette,
+    loadReportLetterhead,
+    formatReportDate,
+  } = await loadExcelExportTools();
   const { startMonth, endMonth } = getPeriodRange(selection);
   const periodLabel = getReportPeriodLabel(selection);
   const movementLabel = getReportMovementLabel(selection);
@@ -2593,7 +2896,14 @@ export async function exportRevenueStatement(
   reportDate?: string,
 ) {
   const XLSX = await import("xlsx");
-  const { appendXlsxSheet, createExcelWorkbook, downloadWorkbook, getExcelPalette, loadReportLetterhead, formatReportDate } = await loadExcelExportTools();
+  const {
+    appendXlsxSheet,
+    createExcelWorkbook,
+    downloadWorkbook,
+    getExcelPalette,
+    loadReportLetterhead,
+    formatReportDate,
+  } = await loadExcelExportTools();
   const dateValue = reportDate || new Date().toISOString().slice(0, 10);
   const reportDateLabel = formatReportDate(dateValue);
   const workbook = await createExcelWorkbook();

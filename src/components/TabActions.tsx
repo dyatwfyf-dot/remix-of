@@ -17,8 +17,7 @@ import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 
-
-export type TabCol = { key: string;label: string };
+export type TabCol = { key: string; label: string };
 
 export const greenPrintHeaderCss = `
   #tableContainer table thead th,
@@ -37,29 +36,28 @@ export const greenPrintHeaderCss = `
 
 type Props = {
   title: string;
-  rows: Record < string,
-  any > [];
+  rows: Record<string, any>[];
   /** بيانات الطباعة منفصلة عن بيانات Excel عند الحاجة لإظهار الإجمالي والتوقيعات */
   printRows?: Record<string, any>[];
   columns: TabCol[];
   /** أعمدة مخصصة للطباعة وPDF فقط مع إبقاء أعمدة Excel كما هي */
   printColumns?: TabCol[];
   fileName: string;
-  onClear ? : () => void;
-  numericKeys ? : string[];
-  className ? : string;
-  printLabel ? : string;
-  pdfLayout ? : "default" | "wide-centered";
-  pdfOrientation ? : string;
-  pdfMarginMm ? : number;
-  pdfCss ? : string;
+  onClear?: () => void;
+  numericKeys?: string[];
+  className?: string;
+  printLabel?: string;
+  pdfLayout?: "default" | "wide-centered";
+  pdfOrientation?: string;
+  pdfMarginMm?: number;
+  pdfCss?: string;
   /** CSS appended after shared preview styles for report-specific overrides. */
   pdfFinalCss?: string;
   /** Render the visible table markup when exact screen/print parity is required. */
   renderPrintTableHtml?: (reportDateLabel: string) => string;
-   /** Optional row-level inline style used to preserve conditional row colors in print/PDF. */
-   printRowStyle?: (row: Record<string, any>) => string;
-   includeTotalRow?: boolean;
+  /** Optional row-level inline style used to preserve conditional row colors in print/PDF. */
+  printRowStyle?: (row: Record<string, any>) => string;
+  includeTotalRow?: boolean;
   /** Omit the generated sequence column when matching an existing screen table exactly. */
   includeIndexColumn?: boolean;
   printTableClassName?: string;
@@ -70,8 +68,8 @@ type Props = {
   onPrintRequest?: () => void;
   /** Optional tab-specific PDF export workflow (e.g. report settings before preview). */
   onPdfExportRequest?: () => void;
-  additionalWebActions ? : WebActionItem[];
-  webClassName ? : string;
+  additionalWebActions?: WebActionItem[];
+  webClassName?: string;
   /** Render individual colored action buttons instead of a dropdown menu. */
   inlineActions?: boolean;
 };
@@ -92,8 +90,8 @@ export default function TabActions({
   pdfCss,
   pdfFinalCss,
   renderPrintTableHtml,
-   printRowStyle,
-   includeTotalRow = true,
+  printRowStyle,
+  includeTotalRow = true,
   includeIndexColumn = true,
   printTableClassName = "",
   excelCellFontSize,
@@ -106,13 +104,24 @@ export default function TabActions({
 }: Props) {
   const [pdfBusy, setPdfBusy] = useState(false);
   const { reportDate, reportDateLabel } = useReportDate();
-  
+
   // فصل بيانات الطباعة عن بيانات Excel حتى تظهر صفوف الإجمالي والتوقيعات دون تكرارها في Excel.
   const printData = printRows ?? rows;
-  const tableHtml = () => renderPrintTableHtml
-    ? renderPrintTableHtml(reportDateLabel)
-    : buildTableHtml({ title, columns: printColumns, rows: printData, numericKeys, reportDate, includeTotalRow, includeIndexColumn, tableClassName: printTableClassName, rowStyleResolver: printRowStyle });
-  
+  const tableHtml = () =>
+    renderPrintTableHtml
+      ? renderPrintTableHtml(reportDateLabel)
+      : buildTableHtml({
+          title,
+          columns: printColumns,
+          rows: printData,
+          numericKeys,
+          reportDate,
+          includeTotalRow,
+          includeIndexColumn,
+          tableClassName: printTableClassName,
+          rowStyleResolver: printRowStyle,
+        });
+
   const handlePrint = () => {
     if (onPrintRequest) {
       onPrintRequest();
@@ -150,7 +159,9 @@ export default function TabActions({
     });
 
     if (!opened) {
-      try { preopenedWindow?.close(); } catch {}
+      try {
+        preopenedWindow?.close();
+      } catch {}
       toast.error("تعذر فتح المعاينة؛ تحقق من السماح بالنوافذ المنبثقة ثم أعد المحاولة");
     }
   };
@@ -198,15 +209,21 @@ export default function TabActions({
         preopenedWindow,
       });
       if (!opened) {
-        try { preopenedWindow?.close(); } catch {}
+        try {
+          preopenedWindow?.close();
+        } catch {}
         toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
         return;
       }
-      toast.success(nativePrinting
-        ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
-        : "تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ");
+      toast.success(
+        nativePrinting
+          ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
+          : "تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ",
+      );
     } catch (err) {
-      try { preopenedWindow?.close(); } catch {}
+      try {
+        preopenedWindow?.close();
+      } catch {}
       console.error("PDF export error:", err);
       toast.error("تعذّر فتح واجهة تصدير PDF، حاول مرة أخرى");
     } finally {
@@ -220,42 +237,43 @@ export default function TabActions({
       toast.error("لا توجد بيانات للتصدير");
       return;
     }
-    
+
     try {
       const headers = [...(includeIndexColumn ? ["م"] : []), ...columns.map((c) => c.label)];
-    const dataRows = excelRows.map((r, i) => [
-      ...(includeIndexColumn ? [i + 1] : []),
-      ...columns.map((c) => {
-        const v = r[c.key];
-        return numericKeys.includes(c.key) || typeof v === "number" ? Number(v) || 0 : v ?? "";
-      }),
-    ]);
-    const detailRows = excelRows.filter((r) => r?.summaryLevel === "detail");
-    const feeRows = excelRows.filter((r) => r?.summaryLevel === "fee");
-    const periodRows = excelRows.filter((r) => r?.summaryLevel === "period");
-    const totalRows = detailRows.length
-      ? detailRows
-      : feeRows.length
-        ? feeRows
-        : periodRows.length
-          ? periodRows
-          : excelRows.filter((r) =>
-              r?.summaryLevel !== "total" &&
-              r?.summaryLevel !== "opening" &&
-              r?.summaryLevel !== "signature" &&
-              r?.summaryLevel !== "trainee-fee-total" &&
-              r?.summaryLevel !== "trainee-name-total" &&
-              r?.total !== "نعم"
-            );
-    const totalRow = [
-      ...(includeIndexColumn ? ["الإجمالي"] : []),
-      ...columns.map((c) =>
-      numericKeys.includes(c.key) ?
-      totalRows.reduce((sum, r) => sum + (Number(r[c.key]) || 0), 0) :
-      "",
-      ),
+      const dataRows = excelRows.map((r, i) => [
+        ...(includeIndexColumn ? [i + 1] : []),
+        ...columns.map((c) => {
+          const v = r[c.key];
+          return numericKeys.includes(c.key) || typeof v === "number" ? Number(v) || 0 : (v ?? "");
+        }),
+      ]);
+      const detailRows = excelRows.filter((r) => r?.summaryLevel === "detail");
+      const feeRows = excelRows.filter((r) => r?.summaryLevel === "fee");
+      const periodRows = excelRows.filter((r) => r?.summaryLevel === "period");
+      const totalRows = detailRows.length
+        ? detailRows
+        : feeRows.length
+          ? feeRows
+          : periodRows.length
+            ? periodRows
+            : excelRows.filter(
+                (r) =>
+                  r?.summaryLevel !== "total" &&
+                  r?.summaryLevel !== "opening" &&
+                  r?.summaryLevel !== "signature" &&
+                  r?.summaryLevel !== "trainee-fee-total" &&
+                  r?.summaryLevel !== "trainee-name-total" &&
+                  r?.total !== "نعم",
+              );
+      const totalRow = [
+        ...(includeIndexColumn ? ["الإجمالي"] : []),
+        ...columns.map((c) =>
+          numericKeys.includes(c.key)
+            ? totalRows.reduce((sum, r) => sum + (Number(r[c.key]) || 0), 0)
+            : "",
+        ),
       ];
-      
+
       const workbook = await createExcelWorkbook();
       const worksheet = workbook.addWorksheet(title.slice(0, 31) || "Sheet1");
       const imageId = await loadReportLetterhead(workbook);
@@ -269,9 +287,9 @@ export default function TabActions({
           totalColumns: headers.length,
           palette: getExcelPalette(title),
         },
-        imageId
+        imageId,
       );
-      
+
       appendRows(worksheet, [headers, ...dataRows, totalRow], dataStartRow);
       formatWorksheet(worksheet, {
         headerRow: dataStartRow,
@@ -299,7 +317,11 @@ export default function TabActions({
             const cellText = String(cell.value ?? "");
             const wrappedLines = cellText
               .split(/\r?\n/)
-              .reduce((sum: number, line: string) => sum + Math.max(1, Math.ceil(line.length / Math.max(8, columnWidth - 2))), 0);
+              .reduce(
+                (sum: number, line: string) =>
+                  sum + Math.max(1, Math.ceil(line.length / Math.max(8, columnWidth - 2))),
+                0,
+              );
             estimatedLines = Math.max(estimatedLines, Math.min(maxLines, wrappedLines));
           });
           row.height = Math.max(18, estimatedLines * 14 + 4);
@@ -312,14 +334,14 @@ export default function TabActions({
       toast.error("تعذّر تصدير ملف Excel، حاول مرة أخرى");
     }
   };
-  
+
   const handleClear = () => {
     if (!onClear) return;
     if (!confirm(`هل أنت متأكد من مسح جميع بيانات: ${title}؟ لا يمكن التراجع.`)) return;
     onClear();
     toast.success("تم مسح البيانات");
   };
-  
+
   const webActions: WebActionItem[] = [
     ...additionalWebActions,
     { label: printLabel, icon: Printer, onSelect: handlePrint },
@@ -330,9 +352,11 @@ export default function TabActions({
       disabled: pdfBusy,
     },
     { label: "تصدير Excel", icon: FileSpreadsheet, onSelect: handleExcel },
-    ...(onClear ? [{ label: "مسح البيانات", icon: Trash2, onSelect: handleClear, destructive: true }] : []),
+    ...(onClear
+      ? [{ label: "مسح البيانات", icon: Trash2, onSelect: handleClear, destructive: true }]
+      : []),
   ];
-  
+
   return (
     <>
       <div className={`web-only-actions ${webClassName}`}>
@@ -356,14 +380,20 @@ export default function TabActions({
                   title={action.label}
                   className={`accounts-inline-action accounts-inline-action--${tone}`}
                 >
-                  {Icon ? <Icon className="accounts-inline-action__icon" aria-hidden="true" /> : null}
+                  {Icon ? (
+                    <Icon className="accounts-inline-action__icon" aria-hidden="true" />
+                  ) : null}
                   <span>{action.label}</span>
                 </button>
               );
             })}
           </div>
         ) : (
-          <WebActionMenu label={`إجراءات ${title}`} actions={webActions} className="w-full sm:w-auto" />
+          <WebActionMenu
+            label={`إجراءات ${title}`}
+            actions={webActions}
+            className="w-full sm:w-auto"
+          />
         )}
       </div>
 
@@ -380,7 +410,11 @@ export default function TabActions({
           onClick={handleDownloadPdf}
           disabled={pdfBusy}
           className="flex items-center gap-1.5 px-3 py-1.5 bg-[#10528e] text-white rounded-lg text-xs font-bold shadow-sm hover:bg-[#0d4272] active:scale-95 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-          title={onPdfExportRequest ? "تصدير التقرير وفق إعدادات التقارير" : "تنزيل PDF بنفس تنسيق الطباعة"}
+          title={
+            onPdfExportRequest
+              ? "تصدير التقرير وفق إعدادات التقارير"
+              : "تنزيل PDF بنفس تنسيق الطباعة"
+          }
         >
           {pdfBusy ? (
             <>
