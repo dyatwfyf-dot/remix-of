@@ -49,10 +49,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // Reserve before parsing/generating a potentially large document.
   const nativePrinting = Capacitor.isNativePlatform();
   const previewWindow = nativePrinting ? null : options.preopenedWindow ?? window.open("", "_blank");
-  if (!nativePrinting && (!previewWindow || previewWindow.closed)) {
-    window.alert("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
-    return false;
-  }
+  // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
+  const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
@@ -2364,30 +2362,30 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 </body>
 </html>`;
 
-  if (nativePrinting) {
+  if (nativePrinting || popupUnavailable) {
     try {
       const parsed = new DOMParser().parseFromString(html, "text/html");
       parsed.querySelector(".preview-toolbar")?.remove();
       parsed.querySelectorAll("script").forEach((script) => script.remove());
-      // Android prints without the preview script, so size the three ledger
-      // tables up front: content-sized columns that still fit the paper.
-      parsed
-        .querySelectorAll<HTMLTableElement>("table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table")
-        .forEach((ledger) => {
-          const headRows = ledger.tHead?.rows;
-          const columnCount = headRows && headRows.length ? headRows[headRows.length - 1]?.cells.length ?? 1 : 1;
-          const landscape = defaultOrientation === "landscape";
-          const size = landscape
-            ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 15)
-            : (columnCount > 13 ? 8 : columnCount > 10 ? 9 : columnCount > 7 ? 11 : 13);
-          // Native Android printing has no live preview measurement pass. Relax
-          // text-column minimums only for very dense layouts as a conservative fallback.
-          if (size <= 10) ledger.classList.add("ledger-fit-tight");
-          ledger.style.setProperty("--print-cell-font-size", `${size}px`);
-          ledger.style.setProperty("--print-header-font-size", `${size}px`);
-          ledger.style.setProperty("width", "100%", "important");
-          ledger.style.setProperty("table-layout", "auto", "important");
-        });
+      if (nativePrinting) {
+        // Android prints without the preview script, so size dense ledger
+        // tables up front. Keep this native-only so web fallback retains its CSS.
+        parsed
+          .querySelectorAll<HTMLTableElement>("table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table")
+          .forEach((ledger) => {
+            const headRows = ledger.tHead?.rows;
+            const columnCount = headRows && headRows.length ? headRows[headRows.length - 1]?.cells.length ?? 1 : 1;
+            const landscape = defaultOrientation === "landscape";
+            const size = landscape
+              ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 15)
+              : (columnCount > 13 ? 8 : columnCount > 10 ? 9 : columnCount > 7 ? 11 : 13);
+            if (size <= 10) ledger.classList.add("ledger-fit-tight");
+            ledger.style.setProperty("--print-cell-font-size", `${size}px`);
+            ledger.style.setProperty("--print-header-font-size", `${size}px`);
+            ledger.style.setProperty("width", "100%", "important");
+            ledger.style.setProperty("table-layout", "auto", "important");
+          });
+      }
       const printOverrides = parsed.createElement("style");
       printOverrides.textContent = `
         @page { size: ${paperSize} ${defaultOrientation}; margin: ${defaultPageMargins}; ${pageNumberMarginBoxCss} }
@@ -2411,10 +2409,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         `<!DOCTYPE html>${parsed.documentElement.outerHTML}`,
         documentTitle,
       ).then((printed) => {
-        if (!printed) window.alert("تعذر فتح خدمة الطباعة في Android. تحقق من تثبيت خدمة الطباعة ثم أعد المحاولة.");
+        if (!printed) {
+          const message = nativePrinting
+            ? "تعذر فتح خدمة الطباعة في Android. تحقق من إعدادات الطباعة ثم أعد المحاولة."
+            : "تعذرت معاينة PDF والطباعة البديلة. أعد المحاولة بعد السماح بالطباعة في المتصفح.";
+          window.alert(message);
+        }
       }).catch((error) => {
-        console.error("[Print] Android printing failed", error);
-        window.alert("تعذر فتح خدمة الطباعة في Android. أعد المحاولة بعد التحقق من إعدادات الطباعة.");
+        console.error("[Print] Print fallback failed", error);
+        window.alert(nativePrinting
+          ? "تعذر فتح خدمة الطباعة في Android. أعد المحاولة بعد التحقق من إعدادات الطباعة."
+          : "تعذرت الطباعة البديلة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.");
       });
       return true;
     } catch (error) {
