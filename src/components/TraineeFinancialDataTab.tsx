@@ -1535,6 +1535,12 @@ font-weight:700; }
       '.withdrawal-sheet .memo-section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }',
       '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; border-right:0; background:#eaf1f6; color:#17324d; font-size:9px; line-height:1.2; font-weight:900; }',
       '.withdrawal-sheet .memo-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #8ea6ba; border-top:0; background:#fff; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:0; row-gap:0; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { min-width:0; min-height:9mm; padding:1.2mm 1.8mm; gap:0.8mm; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:not(:nth-child(3n)) { border-left:1px solid #c8d4de; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { line-height:1.3; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { line-height:1.35; overflow-wrap:anywhere; }',
       '.withdrawal-sheet .memo-details > div { display:flex; flex-direction:column; gap:0.4mm; min-height:7mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:8px; line-height:1.2; }',
       '.withdrawal-sheet .memo-details > div:nth-child(odd) { border-left:1px solid #c8d4de; }',
       '.withdrawal-sheet .memo-details b { color:#17324d; font-size:8px; font-weight:900; }',
@@ -1571,6 +1577,12 @@ font-weight:700; }
         #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:2mm 3mm !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:1.3mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-details { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:1px solid #8ea6ba !important; border-top:0 !important; background:#fff !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details { grid-template-columns:repeat(3,minmax(0,1fr)) !important; column-gap:0 !important; row-gap:0 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { min-width:0 !important; min-height:9mm !important; padding:1.2mm 1.8mm !important; gap:0.8mm !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:not(:nth-child(3n)) { border-left:1px solid #c8d4de !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { line-height:1.3 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { line-height:1.35 !important; overflow-wrap:anywhere !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#17324d !important; color:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
