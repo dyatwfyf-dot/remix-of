@@ -1313,12 +1313,12 @@ font-weight:700; }
         : shortTrainingPeriod
           ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
           : "مبالغ مستحقة لم يثبت توريدها بالكامل";
-    const tuitionNote = !financialCalculationComplete
-      ? "غير محسوب: يلزم تاريخ بداية ونهاية صالحان لتحديد مدة التدريب"
-      : shortTrainingPeriod
-        ? "لا تستحق رسوم سنوية لأن المدة أقل من 30 يوماً"
-        : firstBatch
-          ? "إعفاء الدفعة الأولى من الأقساط السنوية"
+    const tuitionNote = firstBatch
+      ? "إعفاء الدفعة الأولى من الأقساط السنوية طوال مدة الدراسة"
+      : !financialCalculationComplete
+        ? "غير محسوب: يلزم تاريخ بداية ونهاية صالحان لتحديد مدة التدريب"
+        : shortTrainingPeriod
+          ? "لا تستحق رسوم سنوية لأن المدة أقل من 30 يوماً"
           : billableStudyYears + " سنة مستحقة × 300,000 ريال (كل سنة 360 يوماً أو جزء منها)";
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
@@ -1373,12 +1373,12 @@ font-weight:700; }
         (amount < 0 ? "negative-amount" : "") + '">' + displayAmount + '</td></tr>';
     }).join("");
 
-    const tuitionLegalText = !financialCalculationComplete
-      ? "لا يمكن تحديد الأقساط السنوية أو اعتماد الموقف المالي النهائي قبل استكمال تاريخي بداية التدريب ونهايته."
-      : shortTrainingPeriod
-        ? "لا تستحق رسوم دراسية سنوية إذا كانت مدة التدريب الفعلية أقل من 30 يوماً."
-        : firstBatch
-          ? "تُعفى الدفعة الأولى من الأقساط الدراسية السنوية وفق الضابط المعتمد."
+    const tuitionLegalText = firstBatch
+      ? "تُعفى الدفعة الأولى من الأقساط الدراسية السنوية ورسوم القيد والتسجيل طوال مدة الدراسة وفق الضابط المعتمد."
+      : !financialCalculationComplete
+        ? "لا يمكن تحديد الأقساط السنوية أو اعتماد الموقف المالي النهائي قبل استكمال تاريخي بداية التدريب ونهايته."
+        : shortTrainingPeriod
+          ? "لا تستحق رسوم دراسية سنوية إذا كانت مدة التدريب الفعلية أقل من 30 يوماً."
           : "تُحتسب رسوم سنة كاملة بمبلغ 300,000 ريال عن كل 360 يوماً أو جزء منها بعد إكمال أول 30 يوماً.";
     const legalText = isGraduate
       ? "تثبت الحالة الأكاديمية بالتخرج بعد استكمال المتطلبات؛ ولا تسلّم الشهادة الكرتونية (30,000 ريال) وبيان الدرجات النهائي (10,000 ريال) إلا بعد إخلاء الطرف المالي. رسوم التعميد وفق التعرفة المعتمدة. " + tuitionLegalText
@@ -1457,13 +1457,19 @@ font-weight:700; }
     const interruptionExamNote = (due: number, paid: number) => !financialCalculationComplete
       ? "غير محسوب حتى استكمال تواريخ بداية التدريب ونهايته"
       : `المستحق: ${money(due)} ريال؛ المسدد من هذا الامتحان فقط: ${money(paid)} ريال؛ المتبقي: ${money(Math.max(0, due - Math.min(due, paid)))} ريال`;
-    const interruptionAnnualRows: Array<{ label: string; note: string; amount: number | null }> = !financialCalculationComplete
+    const interruptionAnnualRows: Array<{ label: string; note: string; amount: number | null }> = firstBatch
       ? [{
           label: "الأقساط الدراسية السنوية",
-          note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
-          amount: null,
+          note: "إعفاء الدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة",
+          amount: 0,
         }]
-      : tuitionDue > 0
+      : !financialCalculationComplete
+        ? [{
+            label: "الأقساط الدراسية السنوية",
+            note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
+            amount: null,
+          }]
+        : tuitionDue > 0
         ? Array.from({ length: Math.max(1, Math.round(tuitionDue / 300_000)) }, (_, index) => {
             const yearNames = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
             const yearName = yearNames[index] || String(index + 1);
@@ -1876,21 +1882,25 @@ font-weight:700; }
       return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين لـ${traineeLabel}، ومتابعة استكمال متطلبات البرنامج التدريبي والالتزامات المالية وفق لوائح المجلس اليمني للاختصاصات الطبية. ${financialNotice}`;
     })();
     const systemLabel = value("نظام التسجيل والقبول", "النظام الموازي (على النفقة الخاصة)");
-    const annualFinancialRows = financialCalculationComplete
-      ? Array.from({ length: studyYears }, (_, index) => ({
-          label: `القسط السنوي - السنة ${["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"][index] || (index + 1)}`,
-          note: firstBatch
-            ? "إعفاء الدفعة الأولى طوال مدة الدراسة"
-            : shortTrainingPeriod
+    const annualFinancialRows = firstBatch
+      ? [{
+          label: "الأقساط الدراسية السنوية",
+          note: "إعفاء الدفعة الأولى من الأقساط الدراسية طوال مدة الدراسة",
+          amount: 0,
+        }]
+      : financialCalculationComplete
+        ? Array.from({ length: studyYears }, (_, index) => ({
+            label: `القسط السنوي - السنة ${["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"][index] || (index + 1)}`,
+            note: shortTrainingPeriod
               ? "لا يستحق؛ مدة التدريب أقل من 30 يوماً"
               : "300,000 ريال عن كل 360 يوماً أو جزء منها",
-          amount: tuitionExempt ? 0 : 300000,
-        }))
-      : [{
-          label: "الأقساط الدراسية السنوية",
-          note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
-          amount: null,
-        }];
+            amount: tuitionExempt ? 0 : 300000,
+          }))
+        : [{
+            label: "الأقساط الدراسية السنوية",
+            note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
+            amount: null,
+          }];
     const memoExamNote = (due: number, paid: number) => !financialCalculationComplete
       ? "غير محسوب قبل استكمال تاريخي التدريب"
       : `المستحق: ${money(due)} ريال؛ المسدد من هذا الامتحان فقط: ${money(paid)} ريال؛ المتبقي: ${money(Math.max(0, due - Math.min(due, paid)))} ريال`;
