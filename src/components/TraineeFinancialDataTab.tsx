@@ -1877,20 +1877,26 @@ font-weight:700; }
             ? "إعفاء الدفعة الأولى طوال مدة الدراسة"
             : shortTrainingPeriod
               ? "لا يستحق؛ مدة التدريب أقل من 30 يوماً"
-              : "300,000 ريال عن كل سنة مستحقة (360 يوماً أو جزء منها)",
+              : "300,000 ريال عن كل 360 يوماً أو جزء منها",
           amount: tuitionExempt ? 0 : 300000,
         }))
       : [{
           label: "الأقساط الدراسية السنوية",
           note: "غير محسوبة لعدم اكتمال تاريخ بداية التدريب ونهايته",
-          amount: 0,
+          amount: null,
         }];
-    const memoFinancialRows = [
+    const memoFinancialRows: Array<{ label: string; note: string; amount: number | null }> = [
       ...annualFinancialRows,
-      { label: "رسوم القيد والتسجيل (مرة واحدة)", note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال عند الالتحاق؛ يخصم المسدد", amount: registrationDue },
-      { label: "رسوم الامتحانات المنفذة", note: examDue > 0 ? "نتيجة وتاريخ فعلي مثبتان خلال التدريب" : "لا رسم؛ لا نتيجة وتاريخ فعلي مثبتان", amount: examDue },
-      { label: "إجمالي الرسوم المستحقة", note: "مجموع الأقساط والرسوم المستحقة", amount: totalDue },
-      { label: "إجمالي المبالغ المسددة", note: "المبالغ الموردة بسندات القبض وجداول السداد", amount: totalPaid },
+      { label: "رسوم القيد والتسجيل (مرة واحدة)", note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال عند الالتحاق؛ يخصم المسدد من البند نفسه", amount: registrationDue },
+      { label: "رسوم الامتحانات المنفذة", note: !financialCalculationComplete ? "غير محسوبة قبل التحقق من تاريخي التدريب" : examDue > 0 ? "نتيجة وتاريخ فعلي مثبتان خلال التدريب" : "لا رسم؛ لا توجد نتيجة وتاريخ فعليان مستوفيان", amount: financialCalculationComplete ? examDue : null },
+      ...(isGraduate ? [
+        { label: "الشهادة الكرتونية", note: "30,000 ريال", amount: 30_000 },
+        { label: "بيان الدرجات النهائي", note: "10,000 ريال", amount: 10_000 },
+        { label: "المسدد من رسوم وثائق التخرج", note: "المبالغ المثبتة بسندات القبض", amount: -graduationDocumentsPaid },
+      ] : []),
+      { label: "إجمالي الرسوم المستحقة", note: financialCalculationComplete ? "مجموع الرسوم المستحقة دون مقاصة بين البنود" : "الإجمالي النهائي غير قابل للتأكيد حتى استكمال التواريخ", amount: financialCalculationComplete ? totalDue : null },
+      { label: "إجمالي المبالغ المسددة", note: "المبالغ الموردة بسندات القبض وجداول السداد", amount: -totalPaid },
+      { label: "صافي المتبقي بعد المطابقة", note: financialCalculationComplete ? "كل بند مطابق مع مدفوعاته الخاصة" : "غير محسوب حتى التحقق من مدة التدريب", amount: financialCalculationComplete ? remaining : null },
     ];
     const financialTableMaxLength = memoFinancialRows.reduce(
       (longest, item) => Math.max(longest, item.label.length, item.note.length),
@@ -1899,18 +1905,27 @@ font-weight:700; }
     const financialTableFontSize = financialTableMaxLength > 42 ? 8.2
       : financialTableMaxLength > 35 ? 8.5
         : 8.8;
-    const memoRowsHtml = memoFinancialRows.map((item) => "<tr><td>" + escapeHtml(item.label) + "</td><td>" + escapeHtml(item.note) + "</td><td>" + money(item.amount) + "</td></tr>").join("");
-    const remainingText = remaining.toLocaleString("en-US") + " ريال يمني";
+    const memoRowsHtml = memoFinancialRows.map((item) => {
+      const amountText = item.amount === null
+        ? "غير محسوب"
+        : item.amount < 0 ? "(" + money(Math.abs(item.amount)) + ")" : money(item.amount);
+      return "<tr><td>" + escapeHtml(item.label) + "</td><td>" + escapeHtml(item.note) + "</td><td>" + amountText + "</td></tr>";
+    }).join("");
+    const remainingText = financialCalculationComplete
+      ? remaining.toLocaleString("en-US") + " ريال يمني"
+      : "غير محسوب حتى استكمال تاريخي التدريب";
     const academicStatusDescription = statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
     const introText = "تتقدم الإدارة المالية بفرع المجلس بهذا التقرير المالي والأكاديمي التفصيلي لسيادتكم بشأن " + statusAction + " الخاصة بـ" + traineeLabel + "، لتحديد المستحقات والالتزامات المالية، وبيان المبالغ المسددة فعلاً والمتبقية، والتوصية بالإجراء الإداري والمالي المناسب، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.";
-    const recommendationMemoText = isGraduate
-      ? "ثبت استكمال " + traineeNoun + " متطلبات التخرج، وتوصي الإدارة بإثبات التخرج دون تعليق الحالة الأكاديمية، وعدم تسليم الشهادة الكرتونية وبيان الدرجات إلا بعد إتمام الإخلاء المالي. " +
-        (remaining > 0
-          ? "ويبلغ صافي المبلغ المتبقي (" + remainingText + ")، ويوصى بإشعار " + traineeLabel + " ومتابعة السداد والتوريد."
-          : "ولا يظهر رصيد مالي متبقٍ بعد مطابقة الرسوم بالمبالغ المسددة فعلاً؛ ويوصى باستكمال إجراءات الإخلاء المالي.")
-      : remaining > 0
-        ? "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الإخلاء المالي أو تسليم وثائق إخلاء الطرف لـ" + traineeNoun + " إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمة " + traineeLabel + " وقدره (" + remainingText + ") لحساب الفرع، وذلك قيداً للقوانين المعتمدة وحفاظاً على حقوق المجلس المالية."
-        : "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية باستكمال إجراءات إصدار إفادة الإخلاء المالي لـ" + traineeNoun + "، حيث تبين عدم وجود صافي مبالغ مالية متبقية بذمة " + traineeLabel + " بعد مطابقة الرسوم المقررة بالمبالغ المسددة فعلاً، وذلك وفقاً للضوابط والاعتمادات المعتمدة بالمجلس.";
+    const recommendationMemoText = !financialCalculationComplete
+      ? "توصي الإدارة باستكمال توثيق تاريخ بداية التدريب وتاريخ الانسحاب/التخرج أو القرار المعتمد، وإعادة المطابقة المالية بعد التحقق من المدة الفعلية. ولا يجوز اعتبار الرصيد صفراً أو إصدار توصية بإخلاء مالي نهائي قبل اكتمال هذا التحقق."
+      : isGraduate
+        ? "ثبت استكمال " + traineeNoun + " متطلبات التخرج، وتوصي الإدارة بإثبات التخرج دون تعليق الحالة الأكاديمية، وعدم تسليم الشهادة الكرتونية وبيان الدرجات إلا بعد إتمام الإخلاء المالي. " +
+          (remaining > 0
+            ? "ويبلغ صافي المبلغ المتبقي (" + remainingText + ")، ويوصى بإشعار " + traineeLabel + " ومتابعة السداد والتوريد."
+            : "ولا يظهر رصيد مالي متبقٍ بعد مطابقة كل بند مع مدفوعاته المثبتة؛ ويوصى باستكمال إجراءات الإخلاء المالي.")
+        : remaining > 0
+          ? "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الإخلاء المالي أو تسليم وثائق إخلاء الطرف لـ" + traineeNoun + " إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمة " + traineeLabel + " وقدره (" + remainingText + ") لحساب الفرع، وذلك حفاظاً على حقوق المجلس المالية."
+          : "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية باستكمال إجراءات إصدار إفادة الإخلاء المالي لـ" + traineeNoun + "، حيث تبين عدم وجود صافي مبالغ مالية متبقية بذمة " + traineeLabel + " بعد مطابقة كل بند مع مدفوعاته الخاصة، وفق الضوابط والاعتمادات المعتمدة بالمجلس.";
     const body = '<div class="clearance-sheet" dir="rtl">' + reportLetterheadHtml() +
       '<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' + escapeHtml(statusAction) + ' لـ' + escapeHtml(traineeNoun) + ' واحتساب المستحقات النهائية</h2><div class="memo-date">التاريخ: ..... / ..... / ' + new Date().getFullYear() + 'م</div></header>' +
       '<div class="recipient-row"><span>الأخ الأستاذ الدكتور / رئيس فرع المجلس اليمني للاختصاصات الطبية بالمحافظة</span><b>المحترم</b></div><p class="greeting">تحية طيبة وبعد ،،،</p>' +
