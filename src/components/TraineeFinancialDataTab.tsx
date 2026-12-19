@@ -1569,7 +1569,7 @@ font-weight:700; }
       '.withdrawal-sheet .memo-recipient p,.withdrawal-sheet .memo-greeting { grid-column:1/-1; width:100%; max-width:100%; margin:0.8mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-weight:var(--print-data-font-weight,800); }',
       '.withdrawal-sheet .memo-intro { margin:1.2mm 0; padding:1.2mm 1.8mm; border:1px solid #e0e8ef; border-right:3px solid #17324d; background:#f8fafc; color:#0f172a; text-align:justify; line-height:1.3; }',
       '.withdrawal-sheet .memo-section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }',
-      '.withdrawal-sheet .memo-section h3 { margin:0 0 1mm; padding:1.5mm 2mm; border:1px solid #17324d; border-right:4px solid #b8860b; border-radius:1mm; background:#d7e5f0; color:#102f49; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:calc(var(--print-header-font-size,10px) * 1.2); line-height:1.25; font-weight:var(--print-header-font-weight,900); text-align:right; box-shadow:inset 0 -1px 0 rgba(16,47,73,.12); }',
+      '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,10px); line-height:1.2; font-weight:var(--print-header-font-weight,900); }',
       '.withdrawal-sheet .memo-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #8ea6ba; border-top:0; background:#fff; }',
       '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table; width:100%; table-layout:auto; border-collapse:collapse; direction:rtl; border:1px solid #111; background:#fff; }',
       '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th,.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table td { border:1px solid #7f8d98; padding:var(--print-cell-padding,1mm 1.2mm); vertical-align:middle; text-align:center; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:var(--print-cell-line-height,1.2); }',
@@ -1612,15 +1612,6 @@ font-weight:700; }
       finalCss: `
         #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:2mm 3mm !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:1.3mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
-        #paperContainer #tableContainer .withdrawal-sheet .memo-section h3 {
-          margin:0 0 1mm !important; padding:1.5mm 2mm !important;
-          border:1px solid #17324d !important; border-right:4px solid #b8860b !important;
-          border-radius:1mm !important; background:#d7e5f0 !important; color:#102f49 !important;
-          font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif) !important;
-          font-size:calc(var(--print-header-font-size,10px) * 1.2) !important;
-          line-height:1.25 !important; font-weight:var(--print-header-font-weight,900) !important;
-          text-align:right !important; box-shadow:inset 0 -1px 0 rgba(16,47,73,.12) !important;
-        }
         #paperContainer #tableContainer .withdrawal-sheet .memo-details { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:1px solid #8ea6ba !important; border-top:0 !important; background:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table !important; width:100% !important; table-layout:auto !important; border-collapse:collapse !important; direction:rtl !important; border:1px solid #111 !important; background:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th,
