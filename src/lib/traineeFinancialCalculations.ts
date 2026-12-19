@@ -26,6 +26,7 @@ export type FeeBalanceInput = {
   examFeeBalances?: Array<{ due: number; paid: number }>;
   graduationDocumentsDue?: number;
   graduationDocumentsPaid?: number;
+  graduationDocumentBalances?: Array<{ due: number; paid: number }>;
 };
 
 /**
@@ -61,10 +62,13 @@ export const calculateFeeBalances = (input: FeeBalanceInput) => {
         return sum + Math.max(0, due - Math.min(due, paid));
       }, 0)
     : Math.max(0, examsDue - Math.min(examsDue, examsPaid));
-  const graduationDocumentsRemaining = Math.max(
-    0,
-    graduationDocumentsDue - Math.min(graduationDocumentsDue, graduationDocumentsPaid),
-  );
+  const graduationDocumentsRemaining = input.graduationDocumentBalances?.length
+    ? input.graduationDocumentBalances.reduce((sum, item) => {
+        const due = nonNegative(item.due);
+        const paid = nonNegative(item.paid);
+        return sum + Math.max(0, due - Math.min(due, paid));
+      }, 0)
+    : Math.max(0, graduationDocumentsDue - Math.min(graduationDocumentsDue, graduationDocumentsPaid));
 
   return {
     tuitionRemaining,
