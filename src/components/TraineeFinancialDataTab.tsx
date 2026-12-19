@@ -1408,10 +1408,10 @@ font-weight:700; }
 
     const examFeeDueForMemoNote = (rule: typeof examFeeRule, amount: number) =>
       amount > 0
-        ? "احتسبت رسوم الامتحانات التي ثبت تنفيذها بنتيجة وتاريخ فعلي خلال مدة التدريب"
+        ? "امتحانات منفذة ومثبتة خلال التدريب"
         : rule.excluded.length > 0
-          ? "لا رسوم مستحقة؛ لم يثبت تنفيذ الامتحان بنتيجة وتاريخ فعلي خلال مدة التدريب"
-          : "لا توجد رسوم امتحانات مستحقة مثبتة خلال مدة التدريب";
+          ? "لا رسوم؛ لا يوجد امتحان مثبت"
+          : "لا رسوم امتحانات مثبتة";
     const isAbruptInterruptionMemo = useInterruptionTemplate && isUnexcusedInterruption;
     const interruptionMemoTitle = "مذكرة إبلاغ وتحديد موقف مالي بشأن انسحاب " +
       (female ? "طبيبة متدربة" : "طبيب متدرب") +
@@ -1422,46 +1422,46 @@ font-weight:700; }
           const yearName = yearNames[index] || String(index + 1);
           return {
             label: "الأقساط الدراسية السنوية (السنة " + yearName + ")",
-            note: "300,000 ريال عن سنة تدريبية مستحقة وفق مدة التدريب الفعلية",
+            note: "300,000 ريال عن كل سنة مستحقة",
             amount: 300000,
           };
         })
       : [{
           label: "الأقساط الدراسية السنوية",
           note: shortTrainingPeriod
-            ? "لا تستحق رسوم سنوية لأن مدة التدريب أقل من 30 يوماً"
+            ? "لا رسوم؛ المدة أقل من 30 يوماً"
             : firstBatch
-              ? "إعفاء الدفعة الأولى من الأقساط الدراسية السنوية طوال مدة الدراسة"
-              : "لا يوجد قسط سنوي مستحق وفق بيانات الحالة",
+              ? "إعفاء الدفعة الأولى"
+              : "لا يوجد قسط مستحق",
           amount: 0,
         }];
     const interruptionFinancialRows = [
       ...interruptionAnnualRows,
       {
-        label: "رسوم القيد والتسجيل الأولية (مرة واحدة)",
-        note: firstBatch ? "إعفاء الدفعة الأولى من رسوم القيد والتسجيل" : "10,000 ريال عند بدء الدراسة؛ يخصم المسدد المثبت",
+        label: "رسوم التسجيل (مرة واحدة)",
+        note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال؛ يخصم المسدد",
         amount: registrationDue,
       },
       {
-        label: "رسوم الامتحانات المنفذة فعلياً",
+        label: "رسوم الامتحانات الفعلية",
         note: examFeeDueForMemoNote(examFeeRule, examDue),
         amount: examDue,
       },
       {
-        label: "إجمالي الالتزامات المستحقة لائحياً (أ)",
-        note: "مجموع الأقساط ورسوم القيد والامتحانات المستحقة وفق الضوابط",
+        label: "إجمالي المستحق (أ)",
+        note: "الأقساط والتسجيل والامتحانات المستحقة",
         amount: totalDue,
         total: true,
       },
       {
-        label: "إجمالي المبالغ المسددة بالفعل (ب)",
-        note: "المبالغ الموردة والمثبتة بسندات القبض ومطابقتها على بنودها",
+        label: "إجمالي المسدد (ب)",
+        note: "المبالغ المثبتة بسندات القبض",
         amount: totalPaid,
         total: true,
       },
       {
-        label: "صافي المبلغ المتبقي بعد المطابقة",
-        note: "المتبقي المستحق بعد خصم المسدد من البند المقابل دون نقل الزيادة بين البنود",
+        label: "صافي المتبقي",
+        note: "المتبقي بعد المطابقة دون ترحيل الفائض",
         amount: remaining,
         total: true,
       },
@@ -1522,7 +1522,7 @@ font-weight:700; }
         <section class="memo-section interruption-section">
           <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h3>
           <table class="memo-financial-table interruption-financial-table">
-            <thead><tr><th>بيان البنود والالتزامات المالية</th><th>الضوابط والملاحظات اللائحية</th><th>المبلغ (ريال يمني)</th></tr></thead>
+            <thead><tr><th>البند المالي</th><th>البيان المختصر</th><th>المبلغ (ريال)</th></tr></thead>
             <tbody>${interruptionFinancialRowsHtml}</tbody>
           </table>
         </section>
@@ -1578,6 +1578,14 @@ font-weight:700; }
       '.withdrawal-sheet .memo-financial-table tbody tr:nth-child(odd) td { background:#fff; }',
       '.withdrawal-sheet .memo-financial-table tbody tr:nth-child(even) td { background:#f2f6fa; }',
       '.withdrawal-sheet .memo-financial-table tbody td:first-child { background:#edf3f8!important; color:#173b59; font-weight:900; border-right:3px solid #8aa6bd; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { border-collapse:collapse; border-spacing:0; border:1px solid #8296a8; border-radius:0; overflow:visible; table-layout:fixed; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { border:1px solid #9aa9b7!important; white-space:nowrap!important; overflow:hidden!important; text-overflow:clip!important; overflow-wrap:normal!important; word-break:normal!important; padding:0.7mm 0.8mm; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th:nth-child(1),.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(1) { width:31%; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th:nth-child(2),.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { width:47%; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th:nth-child(3),.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(3) { width:22%; border-left:1px solid #9aa9b7!important; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr td { background:#fff!important; color:#172b3d; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr.interruption-total-row td { background:#f1f5f8!important; font-weight:900; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr.interruption-total-row td:first-child { background:#e8eff4!important; color:#173b59; border-right:2px solid #8296a8!important; }',
       '.withdrawal-sheet .memo-paid-note { margin:1mm 0 0; padding:1mm 1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; font-size:8px; line-height:1.2; font-weight:800; }',
       '.withdrawal-sheet .memo-legal p,.withdrawal-sheet .memo-legal li { margin:0.7mm 0; padding:0.8mm 1mm; border:1px solid #e2eaf0; color:#0f172a; background:#fbfdff; font-size:8px; line-height:1.22; text-align:justify; }',
       '.withdrawal-sheet .memo-legal ol { margin:0; padding:0 5mm 0 0; }',
