@@ -2633,3 +2633,127 @@
     font-size: 11px;
   }
 }
+
+
+/* إعادة ضبط بطاقات ملخص الدفعات مع الحفاظ على ترتيبها الحالي: ثلاثة أعمدة. */
+@media screen {
+  .mizan-trainee-financial-tab .trainee-batch-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    min-height: 132px !important;
+    padding: 10px !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .09), inset 0 1px 0 rgba(255,255,255,.9) !important;
+    color: #172b4d !important;
+    transition: box-shadow .18s ease, transform .18s ease !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:first-child {
+    flex: 0 0 auto !important;
+    gap: 7px !important;
+    margin-bottom: 9px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(30, 55, 80, .16) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:first-child > span:first-child {
+    display: block !important;
+    width: 100% !important;
+    min-height: 19px !important;
+    color: #142b45 !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    line-height: 1.45 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card .trainee-batch-summary-count {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 76px !important;
+    min-height: 27px !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    color: #17324d !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    line-height: 1.25 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    margin-top: auto !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    min-height: 30px !important;
+    padding: 5px 6px !important;
+    border: 1px solid rgba(30, 41, 59, .08) !important;
+    border-radius: 8px !important;
+    font-size: 10.5px !important;
+    font-weight: 850 !important;
+    line-height: 1.35 !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-batch-summary-grid {
+    gap: 7px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card {
+    min-height: 126px !important;
+    padding: 7px !important;
+    border-radius: 11px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:first-child > span:first-child {
+    font-size: 11.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card .trainee-batch-summary-count {
+    min-width: 0 !important;
+    min-height: 24px !important;
+    padding: 3px 7px !important;
+    font-size: 10.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child {
+    gap: 4px !important;
+    font-size: 9px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span {
+    min-height: 27px !important;
+    padding: 4px 3px !important;
+    font-size: 9px !important;
+    line-height: 1.3 !important;
+  }
+}
