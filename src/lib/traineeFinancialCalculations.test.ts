@@ -66,7 +66,7 @@ describe("actual-duration tuition rules", () => {
 
     const result = recalculateTraineeFinancialRecord(record, {
       startDate: new Date(2025, 0, 1),
-      endDate: new Date(2026, 0, 1),
+      endDate: new Date(2025, 11, 27),
     });
 
     expect(result["الأقساط الدراسية المستحقة"]).toBe(300_000);
