@@ -225,9 +225,13 @@ export const recalculateTraineeFinancialRecord = (
     if (firstBatch) {
       next[TUITION_FEES] = 0;
       next[REGISTRATION_FEE] = 0;
-      next[EXAM_TOTAL] = 0;
-      next[GRAND_TOTAL] = 0;
+    } else {
+      next[REGISTRATION_FEE] = parseAmount(next[REGISTRATION_FEE]) || 10_000;
+      next[TUITION_FEES] = "غير محسوب";
     }
+    // لا يمكن التحقق من استحقاق أي امتحان دون فترة تدريب موثقة.
+    next[EXAM_TOTAL] = "غير محسوب";
+    next[GRAND_TOTAL] = "غير محسوب";
     return next;
   }
 
