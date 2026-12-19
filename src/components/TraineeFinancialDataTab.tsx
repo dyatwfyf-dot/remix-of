@@ -1448,11 +1448,9 @@ font-weight:700; }
       '</tr>'
     ).join("");
     const interruptionLegalItems = [
-      "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يستوجب الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب وقف قيد/انسحاب رسمي، رفع الحالة للنظر في طي القيد الوجوبي.",
-      "استحقاق الأقساط الدراسية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة بحسب مدة التدريب الفعلية؛ ولا تسجل رسوم سنوية إذا كانت المدة أقل من 30 يوماً، وتظل الدفعة الأولى معفاة من الأقساط السنوية طوال مدة الدراسة.",
-      "استرداد الرسوم (المادة 7 من الأحكام المالية): يقتصر حق استرداد الرسوم على طلب الانسحاب المقدم خلال الثلاثين يوماً الأولى من تاريخ القبول، وفق الضوابط اللائحية.",
-      "رسوم الامتحانات: لا تحتسب رسوم أي امتحان غير منعقد؛ ولا يثبت الاستحقاق إلا بوجود نتيجة مسجلة وتاريخ فعلي للامتحان خلال مدة التدريب.",
-      "إخلاء الطرف وسنة الانتظار (المادتان 8 و12): لا تسلم وثيقة إخلاء الطرف قبل تسوية المتأخرات، وعند الالتحاق بفرع آخر تتم مخاطبة الجهة المركزية والفرع الجديد بشأن تجميد البطاقة والقيد حتى تسوية مستحقات الفرع، مع مراعاة أحكام التحويل والانتظار الواردة باللائحة.",
+      "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
+      "استحقاق الرسوم الدراسية والامتحانية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة وفق مدة التدريب الفعلية، ولا تُفرض إذا كانت المدة أقل من 30 يوماً، مع استمرار إعفاء الدفعة الأولى من الأقساط السنوية. ولا تستحق رسوم الامتحان إلا إذا انعقد فعلياً وثبتت نتيجته وتاريخه خلال مدة التدريب.",
+      "الاسترداد وإخلاء الطرف (المادتان 7 و8، وأحكام التحويل وسنة الانتظار بالمادة 12): يقتصر استرداد الرسوم على طلب الانسحاب خلال الثلاثين يوماً الأولى من القبول وفق الضوابط، ولا تُسلّم وثيقة إخلاء الطرف قبل تسوية المتأخرات، وتُخاطب الجهات المختصة بشأن تجميد البطاقة والقيد عند الالتحاق بفرع آخر حتى تسوية مستحقات الفرع.",
     ];
     const interruptionRecommendations = [
       "الإجراء الإداري الأول – طي القيد الوجوبي: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
@@ -1531,6 +1529,7 @@ font-weight:700; }
       '.withdrawal-sheet .memo-meta,.withdrawal-sheet .memo-recipient { display:flex; justify-content:space-between; gap:2mm; padding:1mm 0.8mm 0; font-size:8px; line-height:1.2; font-weight:800; }',
       '.withdrawal-sheet .memo-recipient { display:grid; grid-template-columns:minmax(0,1fr) auto; padding-top:1mm; }',
       '.withdrawal-sheet .memo-recipient p,.withdrawal-sheet .memo-greeting { grid-column:1/-1; width:100%; max-width:100%; margin:0.8mm 0 0; padding:0 1mm; text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:8px; font-weight:900; }',
+      '.withdrawal-sheet .memo-greeting { font-family:"Cairo","Al Qabas","AlQabas",Tahoma,Arial,sans-serif!important; }',
       '.withdrawal-sheet .memo-intro { margin:1.2mm 0; padding:1.2mm 1.8mm; border:1px solid #e0e8ef; border-right:3px solid #17324d; background:#f8fafc; color:#0f172a; text-align:justify; font-size:8px; line-height:1.25; font-weight:800; }',
       '.withdrawal-sheet .memo-section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }',
       '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; border-right:0; background:#eaf1f6; color:#17324d; font-size:9px; line-height:1.2; font-weight:900; }',
@@ -1546,7 +1545,7 @@ font-weight:700; }
       '.withdrawal-sheet .memo-details b { color:#17324d; font-size:8px; font-weight:900; }',
       '.withdrawal-sheet .memo-details span { color:#0f172a; font-weight:800; text-align:right; }',
       '.withdrawal-sheet .memo-financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.4px; line-height:1.16; }',
-      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:1px solid #334155; padding:0.8mm 1mm; text-align:center; vertical-align:middle; white-space:normal!important; overflow-wrap:anywhere!important; word-break:normal!important; text-overflow:clip; line-height:1.16; font-size:8.4px; }',
+      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:1px solid #334155; padding:0.8mm 1mm; text-align:center; vertical-align:middle; white-space:nowrap!important; overflow:hidden!important; overflow-wrap:normal!important; word-break:normal!important; text-overflow:clip; line-height:1.16; font-size:8.4px; }',
       '.withdrawal-sheet .memo-financial-table th { background:#17324d; color:#fff; font-family:"Cairo",Tahoma,sans-serif; font-weight:900; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(1),.withdrawal-sheet .memo-financial-table td:nth-child(1) { width:34%; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(2),.withdrawal-sheet .memo-financial-table td:nth-child(2) { width:46%; }',
