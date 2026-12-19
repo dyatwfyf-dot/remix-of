@@ -19,14 +19,29 @@ import database from "@/data/traineeFinancialDatabase.json";
 import { useStore, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
-import { deliverBlobToUser, isNativeFileStorageAvailable, saveBlobToInternalStorage } from "@/lib/nativeFileStorage";
+import {
+  deliverBlobToUser,
+  isNativeFileStorageAvailable,
+  saveBlobToInternalStorage,
+} from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateTraineeFeeSchedule, recalculateTraineeFinancialRecord, STUDY_YEARS_HEADER, TRAINEE_FEE_SCHEDULE_HEADERS } from "@/lib/traineeFinancialCalculations";
+import {
+  calculateTraineeFeeSchedule,
+  recalculateTraineeFinancialRecord,
+  STUDY_YEARS_HEADER,
+  TRAINEE_FEE_SCHEDULE_HEADERS,
+} from "@/lib/traineeFinancialCalculations";
 
 const HEADERS = database.headers as string[];
 const REGISTRY_HEADER = HEADERS[1];
 const VISIBLE_BASE_HEADERS = [
-  HEADERS[0], HEADERS[2], HEADERS[3], HEADERS[4], STUDY_YEARS_HEADER, HEADERS[5], ...HEADERS.slice(6),
+  HEADERS[0],
+  HEADERS[2],
+  HEADERS[3],
+  HEADERS[4],
+  STUDY_YEARS_HEADER,
+  HEADERS[5],
+  ...HEADERS.slice(6),
 ];
 const SHEET_NAME = database.sheetName;
 const TITLE = database.title;
@@ -70,7 +85,6 @@ const normalizeTraineeName = (value: unknown) =>
     .sort()
     .join(" ");
 
-
 const normalizeAcademicStatus = (value: unknown) =>
   String(value ?? "")
     .trim()
@@ -84,7 +98,9 @@ const normalizeAcademicStatus = (value: unknown) =>
 const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
-  if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status))
+  if (
+    ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)
+  )
     return "bg-red-200 [&>td]:!bg-red-200";
   if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
     return "bg-yellow-200 [&>td]:!bg-yellow-200";
@@ -92,8 +108,7 @@ const getAcademicStatusRowClass = (value: unknown) => {
     return "bg-green-200 [&>td]:!bg-green-200";
   if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status))
     return "bg-orange-200 [&>td]:!bg-orange-200";
-  if (["مؤجل", "مؤجله"].includes(status))
-    return "bg-sky-100 [&>td]:!bg-sky-100";
+  if (["مؤجل", "مؤجله"].includes(status)) return "bg-sky-100 [&>td]:!bg-sky-100";
   if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
     return "bg-emerald-50 [&>td]:!bg-emerald-50";
   return "";
@@ -108,14 +123,22 @@ const normalizeDescription = (value: unknown) =>
     .replace(/[ًٌٍَُِّْـ]/g, "")
     .replace(/[إأآ]/g, "ا")
     .replace(/\s+/g, " ");
-const normalizeBatchKey = (value: unknown) => normalizeAcademicStatus(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "").replace(/\s+/g, "");
-const displayColumnHeader = (header: string) => ({
-  "موعد الكتابي الأول": "حالة الكتابي الأول",
-  "موعد الكتابي النهائي": "حالة الكتابي النهائي",
-  "موعد السريري الشفوي": "حالة السريري الشفوي",
-}[header] || header);
+const normalizeBatchKey = (value: unknown) =>
+  normalizeAcademicStatus(value)
+    .replace(/^الدفعة\s*/, "")
+    .replace(/^دفعة\s*/, "")
+    .replace(/\s+/g, "");
+const displayColumnHeader = (header: string) =>
+  ({
+    "موعد الكتابي الأول": "حالة الكتابي الأول",
+    "موعد الكتابي النهائي": "حالة الكتابي النهائي",
+    "موعد السريري الشفوي": "حالة السريري الشفوي",
+  })[header] || header;
 
-const TABLE_META_HEADERS = [...VISIBLE_BASE_HEADERS.slice(0, 6).filter((header) => header !== STUDY_YEARS_HEADER), "بداية الدراسة"] as const;
+const TABLE_META_HEADERS = [
+  ...VISIBLE_BASE_HEADERS.slice(0, 6).filter((header) => header !== STUDY_YEARS_HEADER),
+  "بداية الدراسة",
+] as const;
 
 const FEE_TABLE_GROUPS = [
   {
@@ -159,10 +182,7 @@ const FEE_TABLE_GROUPS = [
 const TABLE_PAYMENT_SUMMARY_HEADERS = PAYMENT_SUMMARY_HEADERS.filter(
   (header) => header !== "حالة سداد رسوم القيد والتسجيل",
 );
-const TABLE_TOTAL_HEADERS = [
-  "إجمالي رسوم الامتحانات",
-  "إجمالي المستحق الكلي (ريال)",
-] as const;
+const TABLE_TOTAL_HEADERS = ["إجمالي رسوم الامتحانات", "إجمالي المستحق الكلي (ريال)"] as const;
 
 export default function TraineeFinancialDataTab() {
   const records = useStore((state) => state.traineeFinancialRecords);
@@ -176,21 +196,27 @@ export default function TraineeFinancialDataTab() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const columns = useMemo(() => [...VISIBLE_BASE_HEADERS, ...customColumns], [customColumns]);
   // أعمدة عرض الجدول مجمعة حسب كل رسم، مع إبقاء الحقول السنوية في سجل التحرير فقط.
-  const tableColumns = useMemo(() => [
-    ...TABLE_META_HEADERS,
-    ...FEE_TABLE_GROUPS.flatMap((group) => group.columns.map((column) => column.header)),
-    ...TABLE_PAYMENT_SUMMARY_HEADERS,
-    ...TABLE_TOTAL_HEADERS,
-    ...customColumns,
-  ], [customColumns]);
+  const tableColumns = useMemo(
+    () => [
+      ...TABLE_META_HEADERS,
+      ...FEE_TABLE_GROUPS.flatMap((group) => group.columns.map((column) => column.header)),
+      ...TABLE_PAYMENT_SUMMARY_HEADERS,
+      ...TABLE_TOTAL_HEADERS,
+      ...customColumns,
+    ],
+    [customColumns],
+  );
   // يحافظ ملف Excel على كامل الحقول الأصلية، بما فيها بيانات الأقساط المخفية من عرض الجدول.
-  const exportColumns = useMemo(() => [
-    ...VISIBLE_BASE_HEADERS.slice(0, 6),
-    ...TRAINEE_FEE_SCHEDULE_HEADERS,
-    ...VISIBLE_BASE_HEADERS.slice(6),
-    ...PAYMENT_SUMMARY_HEADERS,
-    ...customColumns,
-  ], [customColumns]);
+  const exportColumns = useMemo(
+    () => [
+      ...VISIBLE_BASE_HEADERS.slice(0, 6),
+      ...TRAINEE_FEE_SCHEDULE_HEADERS,
+      ...VISIBLE_BASE_HEADERS.slice(6),
+      ...PAYMENT_SUMMARY_HEADERS,
+      ...customColumns,
+    ],
+    [customColumns],
+  );
   const batchOptions = useMemo(() => {
     const options = new Map<string, string>();
     (records || []).forEach((row) => {
@@ -198,7 +224,9 @@ export default function TraineeFinancialDataTab() {
       const key = normalizeBatchKey(label);
       if (key && !["غيرمحدد", "منسحب"].includes(key) && !options.has(key)) options.set(key, label);
     });
-    return Array.from(options.entries()).sort((a, b) => a[1].localeCompare(b[1], "ar", { numeric: true }));
+    return Array.from(options.entries()).sort((a, b) =>
+      a[1].localeCompare(b[1], "ar", { numeric: true }),
+    );
   }, [records]);
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
@@ -236,18 +264,20 @@ export default function TraineeFinancialDataTab() {
       status: "exact" | "variant" | "spacing" | "typo" | "missing";
       candidate?: string;
     };
-    const rawKey = (value: unknown) => String(value ?? "")
-      .normalize("NFKC")
-      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-      .replace(/[\u0640\u200B-\u200F\uFEFF]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLocaleLowerCase("ar");
+    const rawKey = (value: unknown) =>
+      String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+        .replace(/[\u0640\u200B-\u200F\uFEFF]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase("ar");
     const compactKey = (value: unknown) => rawKey(value).replace(/[^\p{L}\p{N}]/gu, "");
     const differsByOneCharacter = (left: string, right: string) => {
       const a = Array.from(left);
       const b = Array.from(right);
-      if (a.length < 6 || b.length < 6 || Math.abs(a.length - b.length) > 1 || left === right) return false;
+      if (a.length < 6 || b.length < 6 || Math.abs(a.length - b.length) > 1 || left === right)
+        return false;
       let i = 0;
       let j = 0;
       let edits = 0;
@@ -270,9 +300,9 @@ export default function TraineeFinancialDataTab() {
       return edits === 1;
     };
 
-    const names = Array.from(new Set((hafiza || [])
-      .map((item) => normalize(item.name))
-      .filter(Boolean)));
+    const names = Array.from(
+      new Set((hafiza || []).map((item) => normalize(item.name)).filter(Boolean)),
+    );
     const hafizaNames = names.map((name) => ({
       name,
       raw: rawKey(name),
@@ -303,9 +333,10 @@ export default function TraineeFinancialDataTab() {
         return;
       }
       const typo = hafizaNames.find((item) => differsByOneCharacter(compact, item.compact));
-      audits.set(traineeName, typo
-        ? { status: "typo", candidate: typo.name }
-        : { status: "missing" });
+      audits.set(
+        traineeName,
+        typo ? { status: "typo", candidate: typo.name } : { status: "missing" },
+      );
     });
 
     return audits;
@@ -325,9 +356,14 @@ export default function TraineeFinancialDataTab() {
         .replace(/\s+/g, "")
         .replace(/^الدفعة/, "")
         .replace(/^دفعة/, "");
-      return batch === "السادسة" || batch === "سادسة" ||
-        batch === "السادس" || batch === "سادس" ||
-        batch === "6" || batch === "٦";
+      return (
+        batch === "السادسة" ||
+        batch === "سادسة" ||
+        batch === "السادس" ||
+        batch === "سادس" ||
+        batch === "6" ||
+        batch === "٦"
+      );
     };
 
     const sixthBatchRows = (installments2026 || []).filter((row) => isSixthBatch(row.batch));
@@ -353,8 +389,10 @@ export default function TraineeFinancialDataTab() {
         const next = { ...existing };
         if (!normalize(next[HEADERS[3]])) next[HEADERS[3]] = installment.batch || "السادسة";
         if (!normalize(next[HEADERS[5]])) next[HEADERS[5]] = installment.specialty || "";
-        if (next[HEADERS[3]] !== existing[HEADERS[3]] ||
-            next[HEADERS[5]] !== existing[HEADERS[5]]) {
+        if (
+          next[HEADERS[3]] !== existing[HEADERS[3]] ||
+          next[HEADERS[5]] !== existing[HEADERS[5]]
+        ) {
           nextRecords[existingIndex] = next;
           changed = true;
         }
@@ -362,9 +400,9 @@ export default function TraineeFinancialDataTab() {
       }
 
       // إذا كان الاسم موجوداً ببيانات دفعة أخرى فلا ندمج السجلين ولا نستبدل بياناته.
-      const duplicateInSource = nextRecords.some((record) =>
-        normalizeTraineeName(record[HEADERS[2]]) === name &&
-        isSixthBatch(record[HEADERS[3]])
+      const duplicateInSource = nextRecords.some(
+        (record) =>
+          normalizeTraineeName(record[HEADERS[2]]) === name && isSixthBatch(record[HEADERS[3]]),
       );
       if (duplicateInSource) return;
 
@@ -516,7 +554,9 @@ export default function TraineeFinancialDataTab() {
   }, [records, batchStudyStartDates]);
 
   const getDisplayValue = (row: TraineeFinancialRecord, header: string) => {
-    if (TRAINEE_FEE_SCHEDULE_HEADERS.includes(header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number])) {
+    if (
+      TRAINEE_FEE_SCHEDULE_HEADERS.includes(header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number])
+    ) {
       const schedule = feeScheduleByRecord.get(row);
       return schedule?.[header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number]] ?? "";
     }
@@ -534,7 +574,6 @@ export default function TraineeFinancialDataTab() {
     }
     return row[header] ?? "";
   };
-
 
   const feePaymentSummaryByTrainee = useMemo(() => {
     const summaries = new Map<string, { registrationPaid: number; examsPaid: number }>();
@@ -554,11 +593,7 @@ export default function TraineeFinancialDataTab() {
       if (!summary) return;
 
       const amount = parseAmount(item.notifyAmount);
-      if (
-        amount <= 0 ||
-        !normalize(item.hafizaNo) ||
-        !normalize(item.notifyNo)
-      ) return;
+      if (amount <= 0 || !normalize(item.hafizaNo) || !normalize(item.notifyNo)) return;
 
       const isRegistration = isRegistrationFeeDescription(item.description);
       const isExam = /(امتحان|اختبار)/.test(normalizeDescription(item.description));
@@ -584,7 +619,13 @@ export default function TraineeFinancialDataTab() {
       }
     >();
     const status = (due: number, amountPaid: number) =>
-      due <= 0 ? "غير مستحق" : amountPaid <= 0 ? "غير مسدد" : amountPaid < due ? "مسدد جزئياً" : "مسدد";
+      due <= 0
+        ? "غير مستحق"
+        : amountPaid <= 0
+          ? "غير مسدد"
+          : amountPaid < due
+            ? "مسدد جزئياً"
+            : "مسدد";
     (records || []).forEach((row) => {
       const paid = feePaymentSummaryByTrainee.get(normalizeTraineeName(row[HEADERS[2]])) || {
         registrationPaid: 0,
@@ -597,7 +638,9 @@ export default function TraineeFinancialDataTab() {
         totalPaid: paid.registrationPaid + paid.examsPaid,
         registrationStatus: status(registrationDue, paid.registrationPaid),
         examsStatus: status(examsDue, paid.examsPaid),
-        remaining: Math.max(0, registrationDue - paid.registrationPaid) + Math.max(0, examsDue - paid.examsPaid),
+        remaining:
+          Math.max(0, registrationDue - paid.registrationPaid) +
+          Math.max(0, examsDue - paid.examsPaid),
       });
     });
     return map;
@@ -620,7 +663,9 @@ export default function TraineeFinancialDataTab() {
       .filter(
         ({ row }) =>
           !q ||
-          tableColumns.some((header) => normalize(getDisplayValue(row, header)).toLocaleLowerCase("ar").includes(q)),
+          tableColumns.some((header) =>
+            normalize(getDisplayValue(row, header)).toLocaleLowerCase("ar").includes(q),
+          ),
       );
     if (sort) {
       filtered.sort((a, b) => {
@@ -636,7 +681,15 @@ export default function TraineeFinancialDataTab() {
       });
     }
     return filtered;
-  }, [records, deferredQuery, sort, tableColumns, batchStudyStartDates, feeScheduleByRecord, feePaymentSummaryByRow]);
+  }, [
+    records,
+    deferredQuery,
+    sort,
+    tableColumns,
+    batchStudyStartDates,
+    feeScheduleByRecord,
+    feePaymentSummaryByRow,
+  ]);
 
   const startEdit = (index: number) => {
     setEditingIndex(index);
@@ -686,7 +739,10 @@ export default function TraineeFinancialDataTab() {
     sheet["!cols"] = exportColumns.map((header) => ({
       wch: Math.min(34, Math.max(14, header.length + 4)),
       // إخفاء حقول الأقساط السنوية في ملف العرض مع الاحتفاظ بقيمها لاستيرادها دون فقدان.
-      hidden: header === STUDY_YEARS_HEADER || header === "مواعيد استحقاق الأقساط السنوية" || header === "الأقساط الدراسية المستحقة",
+      hidden:
+        header === STUDY_YEARS_HEADER ||
+        header === "مواعيد استحقاق الأقساط السنوية" ||
+        header === "الأقساط الدراسية المستحقة",
     }));
     sheet["!autofilter"] = {
       ref: `A4:${XLSX.utils.encode_col(exportColumns.length - 1)}${records.length + 4}`,
@@ -712,10 +768,12 @@ export default function TraineeFinancialDataTab() {
 
   const printTraineeDataTable = () => {
     const metaHeaders = TABLE_META_HEADERS.map(
-      (header) => `<th rowspan="2" class="meta-header">${escapeHtml(displayColumnHeader(header))}</th>`,
+      (header) =>
+        `<th rowspan="2" class="meta-header">${escapeHtml(displayColumnHeader(header))}</th>`,
     ).join("");
     const feeGroupHeaders = FEE_TABLE_GROUPS.map(
-      (group) => `<th colspan="3" class="fee-category-group ${group.className}">${escapeHtml(group.title)}</th>`,
+      (group) =>
+        `<th colspan="3" class="fee-category-group ${group.className}">${escapeHtml(group.title)}</th>`,
     ).join("");
     const summaryColumnCount = TABLE_PAYMENT_SUMMARY_HEADERS.length + TABLE_TOTAL_HEADERS.length;
     const summaryGroupHeader = summaryColumnCount
@@ -725,37 +783,55 @@ export default function TraineeFinancialDataTab() {
       ? `<th colspan="${customColumns.length}" class="fee-category-group fee-group-custom">حقول إضافية</th>`
       : "";
     const feeSubHeaders = FEE_TABLE_GROUPS.flatMap((group) =>
-      group.columns.map((column) =>
-        `<th class="fee-subcolumn ${group.className}-sub">${escapeHtml(column.label)}</th>`,
+      group.columns.map(
+        (column) =>
+          `<th class="fee-subcolumn ${group.className}-sub">${escapeHtml(column.label)}</th>`,
       ),
     ).join("");
     const summarySubHeaders = [
       ...TABLE_PAYMENT_SUMMARY_HEADERS.map(displayColumnHeader),
       ...TABLE_TOTAL_HEADERS.map(displayColumnHeader),
-    ].map((label) => `<th class="fee-subcolumn fee-group-summary-sub">${escapeHtml(label)}</th>`).join("");
+    ]
+      .map((label) => `<th class="fee-subcolumn fee-group-summary-sub">${escapeHtml(label)}</th>`)
+      .join("");
     const customSubHeaders = customColumns
       .map((label) => `<th class="fee-subcolumn fee-group-custom-sub">${escapeHtml(label)}</th>`)
       .join("");
     const tableHead = `<tr>${metaHeaders}${feeGroupHeaders}${summaryGroupHeader}${customGroupHeader}</tr><tr>${feeSubHeaders}${summarySubHeaders}${customSubHeaders}</tr>`;
     const getPrintStatusClass = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) return "status-withdrawn";
+      if (
+        ["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(
+          status,
+        )
+      )
+        return "status-withdrawn";
       if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) return "status-dismissed";
       if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) return "status-graduate";
       if (["موقوف", "موقوفه", "معتذر", "معتذره"].includes(status)) return "status-paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "status-postponed";
-      if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) return "status-active";
+      if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
+        return "status-active";
       return "";
     };
-    const tableBody = visibleRows.map(({ row, index }) =>
-      `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${tableColumns.map((header) => `<td>${escapeHtml(getDisplayValue(row, header))}</td>`).join("")}</tr>`,
-    ).join("");
+    const tableBody = visibleRows
+      .map(
+        ({ row, index }) =>
+          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${tableColumns.map((header) => `<td>${escapeHtml(getDisplayValue(row, header))}</td>`).join("")}</tr>`,
+      )
+      .join("");
     const firstFinancialIndex = tableColumns.indexOf(FEE_TABLE_GROUPS[0].columns[0].header);
-    const footerCells = tableColumns.slice(firstFinancialIndex).map((header) => {
-      if (!CURRENCY_COLUMNS.has(header)) return "<td></td>";
-      const total = visibleRows.reduce((sum, item) => sum + parseAmount(getDisplayValue(item.row, header)), 0);
-      return `<td class="amount">${total.toLocaleString("en-US")}</td>`;
-    }).join("");
+    const footerCells = tableColumns
+      .slice(firstFinancialIndex)
+      .map((header) => {
+        if (!CURRENCY_COLUMNS.has(header)) return "<td></td>";
+        const total = visibleRows.reduce(
+          (sum, item) => sum + parseAmount(getDisplayValue(item.row, header)),
+          0,
+        );
+        return `<td class="amount">${total.toLocaleString("en-US")}</td>`;
+      })
+      .join("");
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table class="trainee-data-print-table"><thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${tableColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
@@ -944,7 +1020,9 @@ export default function TraineeFinancialDataTab() {
           (header) =>
             header &&
             !HEADERS.includes(header) &&
-            !TRAINEE_FEE_SCHEDULE_HEADERS.includes(header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number]) &&
+            !TRAINEE_FEE_SCHEDULE_HEADERS.includes(
+              header as (typeof TRAINEE_FEE_SCHEDULE_HEADERS)[number],
+            ) &&
             !PAYMENT_SUMMARY_HEADERS.includes(header as (typeof PAYMENT_SUMMARY_HEADERS)[number]) &&
             header !== STUDY_YEARS_HEADER &&
             header !== REGISTRY_HEADER,
@@ -968,9 +1046,7 @@ export default function TraineeFinancialDataTab() {
         break;
       }
       if (!imported) {
-        toast.error(
-          "لم أجد ورقة تحتوي الأعمدة المطلوبة (اسم المتدرب، رسوم القيد والتسجيل)",
-        );
+        toast.error("لم أجد ورقة تحتوي الأعمدة المطلوبة (اسم المتدرب، رسوم القيد والتسجيل)");
         return;
       }
       if (!imported.length) {
@@ -1005,7 +1081,10 @@ export default function TraineeFinancialDataTab() {
   );
 
   return (
-    <div className="mizan-trainee-financial-tab min-h-[calc(100dvh-140px)] bg-[#f4f9fd] p-2 text-slate-900 sm:p-4" dir="rtl">
+    <div
+      className="mizan-trainee-financial-tab min-h-[calc(100dvh-140px)] bg-[#f4f9fd] p-2 text-slate-900 sm:p-4"
+      dir="rtl"
+    >
       <section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-l from-[#e8f0f8] to-white p-3 shadow-sm sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -1020,19 +1099,39 @@ export default function TraineeFinancialDataTab() {
             </div>
           </div>
           <div className="grid w-full grid-cols-3 gap-2 sm:grid-cols-3 xl:w-auto xl:grid-cols-3">
-            <button type="button" onClick={addRow} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#173575,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+            <button
+              type="button"
+              onClick={addRow}
+              className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#173575,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5"
+            >
               <Plus className="h-5 w-5" /> إضافة صف
             </button>
-            <button type="button" onClick={addColumn} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#4c1d95,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+            <button
+              type="button"
+              onClick={addColumn}
+              className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#4c1d95,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5"
+            >
               <Plus className="h-5 w-5" /> إضافة عمود
             </button>
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#115e59,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#115e59,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5"
+            >
               <Upload className="h-5 w-5" /> استيراد Excel
             </button>
-            <button type="button" onClick={exportExcel} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#065f46,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+            <button
+              type="button"
+              onClick={exportExcel}
+              className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#065f46,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5"
+            >
               <Download className="h-5 w-5" /> تصدير Excel
             </button>
-            <button type="button" onClick={printTraineeDataTable} className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#9a3412,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5">
+            <button
+              type="button"
+              onClick={printTraineeDataTable}
+              className="flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-xl border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-2 py-2 text-xs font-black text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_4px_0_#9a3412,0_7px_12px_rgba(15,23,42,.18)] active:translate-y-0.5"
+            >
               <Printer className="h-5 w-5" /> طباعة الجدول
             </button>
             <input
@@ -1055,14 +1154,19 @@ export default function TraineeFinancialDataTab() {
         </div>
       </section>
 
-<section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
+      <section className="mb-3 rounded-2xl border border-[#b8d4e8] bg-gradient-to-br from-white via-[#f5fbff] to-[#e3f0fa] p-3 shadow-[inset_0_1px_0_white,0_5px_15px_rgba(15,23,42,.08)] sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="font-black text-[#17324d]">بداية الدراسة حسب الدفعة</h2>
-          <span className="rounded-lg bg-[#2e6b8a] px-2 py-1 text-[10px] font-extrabold text-white">من 2021 فصاعداً</span>
+          <span className="rounded-lg bg-[#2e6b8a] px-2 py-1 text-[10px] font-extrabold text-white">
+            من 2021 فصاعداً
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {batchOptions.map(([key, label]) => (
-            <label key={key} className="flex min-w-0 flex-col gap-1 rounded-xl border border-[#c4d9e8] bg-white/90 p-2 text-xs font-extrabold text-slate-700 shadow-sm">
+            <label
+              key={key}
+              className="flex min-w-0 flex-col gap-1 rounded-xl border border-[#c4d9e8] bg-white/90 p-2 text-xs font-extrabold text-slate-700 shadow-sm"
+            >
               <span>{label}</span>
               <input
                 type="date"
@@ -1083,26 +1187,53 @@ export default function TraineeFinancialDataTab() {
           <h3 className="mb-2 font-black text-[#17324d]">ملخص المتدربين حسب الدفعة</h3>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {batchOptions.map(([key, label]) => {
-              const batchRecords = (records || []).filter((record) => normalizeBatchKey(record[HEADERS[3]]) === key);
+              const batchRecords = (records || []).filter(
+                (record) => normalizeBatchKey(record[HEADERS[3]]) === key,
+              );
               const counts = { withdrawn: 0, graduates: 0, dismissed: 0, active: 0 };
               batchRecords.forEach((record) => {
                 const status = normalizeAcademicStatus(record["الحالة الأكاديمية"]);
-                if (["منسحب", "منسحبه", "انسحب", "انسحبت", "منقطع", "منقطعه", "مستقيل", "مستقيله"].includes(status)) counts.withdrawn += 1;
-                else if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status)) counts.graduates += 1;
-                else if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status)) counts.dismissed += 1;
-                else if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status)) counts.active += 1;
+                if (
+                  [
+                    "منسحب",
+                    "منسحبه",
+                    "انسحب",
+                    "انسحبت",
+                    "منقطع",
+                    "منقطعه",
+                    "مستقيل",
+                    "مستقيله",
+                  ].includes(status)
+                )
+                  counts.withdrawn += 1;
+                else if (["متخرج", "متخرجه", "خريج", "خريجه"].includes(status))
+                  counts.graduates += 1;
+                else if (["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(status))
+                  counts.dismissed += 1;
+                else if (["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
+                  counts.active += 1;
               });
               return (
                 <div key={key} className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="font-black text-[#17324d]">{label}</span>
-                    <span className="rounded-lg bg-[#17324d] px-2 py-1 text-xs font-black text-white">{batchRecords.length} متدرب</span>
+                    <span className="rounded-lg bg-[#17324d] px-2 py-1 text-xs font-black text-white">
+                      {batchRecords.length} متدرب
+                    </span>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
-                    <span className="rounded-md bg-red-100 px-2 py-1.5 text-red-800">منسحب: {counts.withdrawn}</span>
-                    <span className="rounded-md bg-green-100 px-2 py-1.5 text-green-800">متخرج: {counts.graduates}</span>
-                    <span className="rounded-md bg-yellow-100 px-2 py-1.5 text-yellow-900">مفصول: {counts.dismissed}</span>
-                    <span className="rounded-md bg-emerald-100 px-2 py-1.5 text-emerald-900">مستمر: {counts.active}</span>
+                    <span className="rounded-md bg-red-100 px-2 py-1.5 text-red-800">
+                      منسحب: {counts.withdrawn}
+                    </span>
+                    <span className="rounded-md bg-green-100 px-2 py-1.5 text-green-800">
+                      متخرج: {counts.graduates}
+                    </span>
+                    <span className="rounded-md bg-yellow-100 px-2 py-1.5 text-yellow-900">
+                      مفصول: {counts.dismissed}
+                    </span>
+                    <span className="rounded-md bg-emerald-100 px-2 py-1.5 text-emerald-900">
+                      مستمر: {counts.active}
+                    </span>
                   </div>
                 </div>
               );
@@ -1110,7 +1241,9 @@ export default function TraineeFinancialDataTab() {
           </div>
         </div>
         <p className="mt-2 text-[11px] font-semibold leading-5 text-slate-600">
-          تُحدّث تواريخ القيد والأقساط السنوية ومواعيد الامتحانات التقديرية تلقائياً عند تغيير التاريخ. مواعيد الامتحانات تقديرية وفق تسلسل المستويات الحالي، أما إثبات السداد الفعلي فيبقى من «حوافظ التوريد» فقط.
+          تُحدّث تواريخ القيد والأقساط السنوية ومواعيد الامتحانات التقديرية تلقائياً عند تغيير التاريخ.
+          مواعيد الامتحانات تقديرية وفق تسلسل المستويات الحالي، أما إثبات السداد الفعلي فيبقى من
+          «حوافظ التوريد» فقط.
         </p>
       </section>
 
@@ -1138,7 +1271,8 @@ export default function TraineeFinancialDataTab() {
             </div>
           </div>
           <p className="mb-2 text-xs font-semibold leading-6 text-slate-600">
-            تُحسب الرسوم الدراسية تلقائيًا بمبلغ 300,000 ريال عن كل سنة دراسة، مع إعفاء الدفعة الأولى من الرسوم الدراسية فقط. وتُحدّث حالات مراحل الامتحانات والإجماليات عند تعديل المستوى.
+            تُحسب الرسوم الدراسية تلقائيًا بمبلغ 300,000 ريال عن كل سنة دراسة، مع إعفاء الدفعة الأولى
+            من الرسوم الدراسية فقط. وتُحدّث حالات مراحل الامتحانات والإجماليات عند تعديل المستوى.
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {columns.map((header) => (
@@ -1181,7 +1315,10 @@ export default function TraineeFinancialDataTab() {
         <span className="rounded px-2 py-1 bg-orange-200">موقوف</span>
         <span className="rounded px-2 py-1 bg-sky-100">مؤجل</span>
         <span className="rounded px-2 py-1 bg-emerald-50">مستمر / منتظم</span>
-        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1 text-amber-900" title="يظهر التنبيه عند اختلاف الاسم أو المسافات أو عدم العثور على الاسم في حوافظ التوريد">
+        <span
+          className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1 text-amber-900"
+          title="يظهر التنبيه عند اختلاف الاسم أو المسافات أو عدم العثور على الاسم في حوافظ التوريد"
+        >
           <AlertTriangle className="h-3.5 w-3.5" /> تدقيق الاسم: {nameAuditWarningCount}
         </span>
       </div>
@@ -1197,10 +1334,20 @@ export default function TraineeFinancialDataTab() {
           <thead className="sticky top-0 z-10 text-white">
             <tr className="trainee-data-group-header-row">
               {TABLE_META_HEADERS.map((header) => (
-                <th key={header} rowSpan={2} className="min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white">
+                <th
+                  key={header}
+                  rowSpan={2}
+                  className="min-w-[100px] max-w-[240px] border border-slate-500 px-2 py-2 text-[15px] font-black leading-6 text-white"
+                >
                   <button
                     type="button"
-                    onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
+                    onClick={() =>
+                      setSort((current) =>
+                        current?.key === header
+                          ? { key: header, desc: !current.desc }
+                          : { key: header, desc: false },
+                      )
+                    }
                     className="whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
@@ -1209,28 +1356,50 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {FEE_TABLE_GROUPS.map((group) => (
-                <th key={group.title} colSpan={group.columns.length} className={`fee-category-group ${group.className} border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white`}>
+                <th
+                  key={group.title}
+                  colSpan={group.columns.length}
+                  className={`fee-category-group ${group.className} border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white`}
+                >
                   {group.title}
                 </th>
               ))}
-              <th colSpan={TABLE_PAYMENT_SUMMARY_HEADERS.length + TABLE_TOTAL_HEADERS.length} className="fee-category-group fee-group-summary border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
+              <th
+                colSpan={TABLE_PAYMENT_SUMMARY_HEADERS.length + TABLE_TOTAL_HEADERS.length}
+                className="fee-category-group fee-group-summary border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white"
+              >
                 ملخص السداد والإجماليات
               </th>
               {customColumns.length > 0 && (
-                <th colSpan={customColumns.length} className="fee-category-group fee-group-custom border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white">
+                <th
+                  colSpan={customColumns.length}
+                  className="fee-category-group fee-group-custom border border-slate-500 px-2 py-2 text-[14px] font-black leading-5 text-white"
+                >
                   حقول إضافية
                 </th>
               )}
-              <th rowSpan={2} className="min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white">
+              <th
+                rowSpan={2}
+                className="min-w-[100px] max-w-[220px] border border-slate-500 bg-[#126c8e] px-2 py-2 text-[15px] font-black leading-6 text-white"
+              >
                 إجراءات
               </th>
             </tr>
             <tr className="trainee-data-subheader-row">
               {FEE_TABLE_GROUPS.flatMap((group) => group.columns).map((column) => (
-                <th key={column.header} className="fee-subcolumn min-w-[92px] max-w-[170px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900">
+                <th
+                  key={column.header}
+                  className="fee-subcolumn min-w-[92px] max-w-[170px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900"
+                >
                   <button
                     type="button"
-                    onClick={() => setSort((current) => current?.key === column.header ? { key: column.header, desc: !current.desc } : { key: column.header, desc: false })}
+                    onClick={() =>
+                      setSort((current) =>
+                        current?.key === column.header
+                          ? { key: column.header, desc: !current.desc }
+                          : { key: column.header, desc: false },
+                      )
+                    }
                     className="whitespace-normal break-words"
                   >
                     {column.label}
@@ -1239,10 +1408,19 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {[...TABLE_PAYMENT_SUMMARY_HEADERS, ...TABLE_TOTAL_HEADERS].map((header) => (
-                <th key={header} className="fee-subcolumn min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900">
+                <th
+                  key={header}
+                  className="fee-subcolumn min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900"
+                >
                   <button
                     type="button"
-                    onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
+                    onClick={() =>
+                      setSort((current) =>
+                        current?.key === header
+                          ? { key: header, desc: !current.desc }
+                          : { key: header, desc: false },
+                      )
+                    }
                     className="whitespace-normal break-words"
                   >
                     {displayColumnHeader(header)}
@@ -1251,10 +1429,19 @@ export default function TraineeFinancialDataTab() {
                 </th>
               ))}
               {customColumns.map((header) => (
-                <th key={header} className="fee-subcolumn min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900">
+                <th
+                  key={header}
+                  className="fee-subcolumn min-w-[100px] max-w-[190px] border border-slate-400 px-2 py-2 text-[12px] font-extrabold text-slate-900"
+                >
                   <button
                     type="button"
-                    onClick={() => setSort((current) => current?.key === header ? { key: header, desc: !current.desc } : { key: header, desc: false })}
+                    onClick={() =>
+                      setSort((current) =>
+                        current?.key === header
+                          ? { key: header, desc: !current.desc }
+                          : { key: header, desc: false },
+                      )
+                    }
                     className="whitespace-normal break-words"
                   >
                     {header}
@@ -1276,7 +1463,10 @@ export default function TraineeFinancialDataTab() {
             {visibleRows.map(({ row, index }) => (
               <tr
                 key={`${index}-${String(row[HEADERS[2]] ?? "")}`}
-                className={getAcademicStatusRowClass(row["الحالة الأكاديمية"]) || (index % 2 ? "bg-slate-50" : "bg-white")}
+                className={
+                  getAcademicStatusRowClass(row["الحالة الأكاديمية"]) ||
+                  (index % 2 ? "bg-slate-50" : "bg-white")
+                }
               >
                 {tableColumns.map((header) => (
                   <td
@@ -1289,16 +1479,18 @@ export default function TraineeFinancialDataTab() {
                         {(() => {
                           const audit = nameAuditByName.get(normalize(row[HEADERS[2]]));
                           if (!audit || audit.status === "exact") return null;
-                          const badgeText = audit.status === "missing"
-                            ? "غير موجود"
-                            : audit.status === "spacing"
-                              ? "مسافات"
-                              : audit.status === "typo"
-                                ? "اختلاف حرف"
-                                : "اختلاف كتابة";
-                          const detail = audit.status === "missing"
-                            ? "لا يوجد اسم مطابق لهذا المتدرب في حوافظ التوريد."
-                            : `الاسم يحتاج مراجعة. الاسم الأقرب المسجل في الحوافظ: ${audit.candidate}`;
+                          const badgeText =
+                            audit.status === "missing"
+                              ? "غير موجود"
+                              : audit.status === "spacing"
+                                ? "مسافات"
+                                : audit.status === "typo"
+                                  ? "اختلاف حرف"
+                                  : "اختلاف كتابة";
+                          const detail =
+                            audit.status === "missing"
+                              ? "لا يوجد اسم مطابق لهذا المتدرب في حوافظ التوريد."
+                              : `الاسم يحتاج مراجعة. الاسم الأقرب المسجل في الحوافظ: ${audit.candidate}`;
                           return (
                             <span
                               className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-black leading-4 ${audit.status === "missing" ? "border-rose-300 bg-rose-100 text-rose-800" : "border-amber-300 bg-amber-100 text-amber-900"}`}
@@ -1311,7 +1503,9 @@ export default function TraineeFinancialDataTab() {
                           );
                         })()}
                       </span>
-                    ) : formatValue(getDisplayValue(row, header), header)}
+                    ) : (
+                      formatValue(getDisplayValue(row, header), header)
+                    )}
                   </td>
                 ))}
                 <td className="min-w-[170px] border border-slate-300 bg-white px-1 py-1 text-black">
@@ -1351,13 +1545,18 @@ export default function TraineeFinancialDataTab() {
               >
                 الإجمالي العام ({records.length} متدربًا)
               </td>
-              {tableColumns.slice(tableColumns.indexOf(FEE_TABLE_GROUPS[0].columns[0].header)).map((header) => (
-                <td key={header} className="max-w-[280px] border border-slate-500 px-2 py-2 text-[14px] font-black text-black [overflow-wrap:anywhere]">
-                  {totals[header] !== undefined
-                    ? Number(totals[header]).toLocaleString("en-US")
-                    : ""}
-                </td>
-              ))}
+              {tableColumns
+                .slice(tableColumns.indexOf(FEE_TABLE_GROUPS[0].columns[0].header))
+                .map((header) => (
+                  <td
+                    key={header}
+                    className="max-w-[280px] border border-slate-500 px-2 py-2 text-[14px] font-black text-black [overflow-wrap:anywhere]"
+                  >
+                    {totals[header] !== undefined
+                      ? Number(totals[header]).toLocaleString("en-US")
+                      : ""}
+                  </td>
+                ))}
               <td className="border border-slate-500" />
             </tr>
           </tfoot>
