@@ -64,6 +64,21 @@ describe("actual-duration tuition rules", () => {
     expect(result["إجمالي المستحق الكلي (ريال)"]).toBe(30_000);
   });
 
+  it("keeps first-batch tuition and registration exemptions when the period is not verified", () => {
+    const record = {
+      "رقم الدفعة": "الأولى",
+      "رسوم القيد والتسجيل": 10_000,
+      "الأقساط الدراسية المستحقة": 300_000,
+    } as TraineeFinancialRecord;
+
+    const result = recalculateTraineeFinancialRecord(record, null);
+
+    expect(result["رسوم القيد والتسجيل"]).toBe(0);
+    expect(result["الأقساط الدراسية المستحقة"]).toBe(0);
+    expect(result["إجمالي رسوم الامتحانات"]).toBe("غير محسوب");
+    expect(result["إجمالي المستحق الكلي (ريال)"]).toBe("غير محسوب");
+  });
+
   it("counts annual tuition from actual days and only charges completed exams", () => {
     const record = {
       "رقم الدفعة": "الثانية",
