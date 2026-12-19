@@ -1179,7 +1179,7 @@ font-weight:700; }
     const isWithdrawn = isOptionalWithdrawalStatus(academicStatus);
     const isDismissed = ["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const statusLabel = canonicalAcademicStatusLabel(value("الحالة الأكاديمية", "غير محددة"));
-    const traineeNameLabel = female ? "اسم الطبيبة المتدربة" : "اسم الطبيب المتدرب";
+    const traineeNameLabel = female ? "اسم المتدربة" : "اسم المتدرب";
     const manualWithdrawalDate = normalize(trainee[WITHDRAWAL_DATE_HEADER]);
     const memoDateLabel = manualWithdrawalDate
       ? (isGraduate ? "تاريخ التخرج المعتمد" : isUnexcusedInterruption ? "تاريخ قرار طي القيد/الانقطاع" : isDismissed ? "تاريخ قرار الفصل/الإنهاء" : isWithdrawn ? "تاريخ الانسحاب المعتمد" : "التاريخ المرجعي للحالة الأكاديمية")
@@ -1482,8 +1482,8 @@ font-weight:700; }
       "الإجراء الإداري والمالي المقترح: الموافقة على رفع حالة الانقطاع إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي نهائياً، مع مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد عند ثبوت التحاق" + (female ? "ها" : "ه") + " به، للنظر في تجميد البطاقة والقيد إلى حين تسوية المستحقات المالية المستحقة للفرع، والبالغ متبقيها (" + money(remaining) + ") ريال يمني إن وجد، وعدم استكمال إعادة القيد أو تسليم الوثائق قبل التسوية وفق اللوائح المعتمدة.",
     ];
     const interruptionDateLabel = manualWithdrawalDate
-      ? "تاريخ الانقطاع والترك المفاجئ"
-      : "التاريخ المرجعي وفق آخر قسط مسدد";
+      ? "تاريخ الانقطاع"
+      : "التاريخ المرجعي";
     const interruptionIntro =
       "نرفع لسيادتكم هذه المذكرة الرسمية للإبلاغ والإحاطة بانقطاع " + traineeNoun +
       " عن التدريب وانسحاب" + (female ? "ها" : "ه") + " دون إشعار رسمي، حيث " + (female ? "تركت" : "ترك") +
@@ -1491,13 +1491,13 @@ font-weight:700; }
       " عن الحضور دون تقديم طلب انسحاب خطي أو إشعار رسمي للإدارة الأكاديمية أو المالية بالفرع، مع بيان الالتزامات والمستحقات المالية وفق اللوائح والأحكام المعتمدة بالمجلس.";
     const interruptionDetails = [
       [traineeNameLabel, name],
-      ["الرقم التدريبي", value(REGISTRY_HEADER)],
-      ["المساق الطبي / التخصص", value(HEADERS[5])],
+      ["رقم المتدرب", value(REGISTRY_HEADER)],
+      ["التخصص", value(HEADERS[5])],
       ["نظام القبول", value("نظام القبول", value("النظام", "غير محدد"))],
-      ["رقم الدفعة والمستوى التدريبي عند الانقطاع", batch + " — " + academicLevel],
-      ["تاريخ بدء الانتظام الفعلي بالتدريب", formatTrainingDate(startDate)],
+      ["الدفعة / المستوى", batch + " — " + academicLevel],
+      ["تاريخ بدء التدريب", formatTrainingDate(startDate)],
       [interruptionDateLabel, withdrawalDate],
-      ["مدة التدريب الفعلية السابقة بالفرع", actualStudyDurationLabel],
+      ["مدة التدريب الفعلية", actualStudyDurationLabel],
     ];
     const interruptionBody = `
       <div class="withdrawal-sheet abrupt-interruption-sheet" dir="rtl">
@@ -1514,7 +1514,7 @@ font-weight:700; }
         </div>
         <p class="memo-intro interruption-intro">${escapeHtml(interruptionIntro)}</p>
         <section class="memo-section interruption-section">
-          <h3>أولاً: البيانات الشخصية والتدريبية لـ${female ? "الطبيبة المتدربة" : "الطبيب المتدرب"} (تُعبأ دفترياً)</h3>
+          <h3>أولاً: بيانات المتدرب والتدريب</h3>
           <div class="memo-details interruption-details">
             ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
           </div>
@@ -1565,6 +1565,12 @@ font-weight:700; }
       '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0; }',
       '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { flex:0 0 40%; max-width:40%; white-space:normal; line-height:1.25; }',
       '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { flex:1 1 60%; min-width:0; text-align:right; line-height:1.3; overflow-wrap:anywhere; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details { border:1px solid #111!important; background:#fff; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { border-bottom:1px solid #111!important; border-left:1px solid #111!important; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0!important; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-last-child(-n+2) { border-bottom:0!important; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { white-space:nowrap!important; flex:0 0 36%; max-width:36%; overflow:hidden; text-overflow:clip; background:#edf2f6; color:#17324d; padding:0.5mm 0.7mm; border:1px solid #c5d0d9; border-radius:0.5mm; font-size:7.5px; line-height:1.1; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { flex:1 1 64%; white-space:nowrap!important; overflow:hidden; text-overflow:clip; font-size:8px; line-height:1.15; }',
       '.withdrawal-sheet .memo-details > div { display:flex; flex-direction:column; gap:0.4mm; min-height:7mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:8px; line-height:1.2; }',
       '.withdrawal-sheet .memo-details > div:nth-child(odd) { border-left:1px solid #c8d4de; }',
       '.withdrawal-sheet .memo-details b { color:#17324d; font-size:8px; font-weight:900; }',
@@ -1616,6 +1622,12 @@ font-weight:700; }
         #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0 !important; }
         #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { line-height:1.3 !important; }
         #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { line-height:1.35 !important; overflow-wrap:anywhere !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details { border:1px solid #111 !important; background:#fff !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { border-bottom:1px solid #111 !important; border-left:1px solid #111 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-child(3n) { border-left:0 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div:nth-last-child(-n+2) { border-bottom:0 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { flex:0 0 36% !important; max-width:36% !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:clip !important; background:#edf2f6 !important; color:#17324d !important; padding:0.5mm 0.7mm !important; border:1px solid #111 !important; font-size:7.5px !important; line-height:1.1 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { flex:1 1 64% !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:clip !important; font-size:8px !important; line-height:1.15 !important; overflow-wrap:normal !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#17324d !important; color:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
