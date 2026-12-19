@@ -1491,14 +1491,28 @@ font-weight:700; }
       " عن الحضور دون تقديم طلب انسحاب خطي أو إشعار رسمي للإدارة الأكاديمية أو المالية بالفرع، مع بيان الالتزامات والمستحقات المالية وفق اللوائح والأحكام المعتمدة بالمجلس.";
     const interruptionDetails = [
       [female ? "اسم المتدربة" : "اسم المتدرب", name],
-      ["رقم المتدرب", value(REGISTRY_HEADER)],
       ["التخصص", value(HEADERS[5])],
+      ["الدفعة", batch],
+      ["رقم المتدرب", value(REGISTRY_HEADER)],
       ["نظام القبول", value("نظام القبول", value("النظام", "غير محدد"))],
-      ["الدفعة / المستوى", batch + " — " + academicLevel],
+      ["المستوى التدريبي", academicLevel],
+      ["الحالة الأكاديمية", "منقطع"],
       ["تاريخ بدء التدريب", formatTrainingDate(startDate)],
       [interruptionDateLabel, withdrawalDate],
       ["مدة التدريب الفعلية", actualStudyDurationLabel],
     ];
+    const interruptionDetailsRowsHtml = Array.from(
+      { length: Math.ceil(interruptionDetails.length / 3) },
+      (_, rowIndex) => {
+        const rowItems = interruptionDetails.slice(rowIndex * 3, rowIndex * 3 + 3);
+        const cells = rowItems.map(([label, content]) =>
+          '<th scope="row">' + escapeHtml(label) + '</th>' +
+          '<td>' + escapeHtml(content) + '</td>'
+        );
+        while (cells.length < 6) cells.push('<th aria-hidden="true"></th><td aria-hidden="true"></td>');
+        return '<tr>' + cells.join('') + '</tr>';
+      }
+    ).join("");
     const interruptionBody = `
       <div class="withdrawal-sheet abrupt-interruption-sheet" dir="rtl">
         ${reportLetterheadHtml()}
@@ -1515,9 +1529,9 @@ font-weight:700; }
         <p class="memo-intro interruption-intro">${escapeHtml(interruptionIntro)}</p>
         <section class="memo-section interruption-section">
           <h3>أولاً: بيانات المتدرب والتدريب</h3>
-          <div class="memo-details interruption-details">
-            ${interruptionDetails.map(([label, content]) => `<div><b>${escapeHtml(label)}</b><span>${escapeHtml(content)}</span></div>`).join("")}
-          </div>
+          <table class="memo-details interruption-details interruption-details-table">
+            <tbody>${interruptionDetailsRowsHtml}</tbody>
+          </table>
         </section>
         <section class="memo-section interruption-section">
           <h3>ثانياً: الحساب والبيان المالي للالتزامات والمستحقات المتأخرة</h3>
@@ -1558,10 +1572,11 @@ font-weight:700; }
       '.withdrawal-sheet .memo-section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }',
       '.withdrawal-sheet .memo-section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,10px); line-height:1.2; font-weight:var(--print-header-font-weight,900); }',
       '.withdrawal-sheet .memo-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #8ea6ba; border-top:0; background:#fff; }',
-      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border:1px solid #111; background:#fff; }',
-      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { display:flex; flex-direction:row; direction:rtl; align-items:baseline; justify-content:flex-start; min-width:0; min-height:7mm; padding:1mm 1.5mm; gap:1mm; border:0; border-bottom:1px solid #c8d4de; background:#fff; white-space:nowrap; }',
-      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { display:inline; order:1; flex:0 0 auto; width:auto; max-width:none; box-sizing:border-box; padding:0; border:0; background:transparent; color:#17324d; text-align:right; white-space:nowrap; overflow:visible; }',
-      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { display:inline; order:0; flex:1 1 0; width:auto; min-width:0; color:#172b3d; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table; width:100%; table-layout:fixed; border-collapse:collapse; direction:rtl; border:1px solid #111; background:#fff; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th,.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table td { border:1px solid #7f8d98; padding:1mm 1.2mm; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; line-height:1.2; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th { width:12%; background:#edf2f6; color:#172b3d; font-weight:900; text-align:right; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table td { width:21.333%; background:#fff; color:#111; font-weight:800; text-align:center; }',
+      '.withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tr:nth-child(even) td { background:#f8fafc; }',
       '.withdrawal-sheet .memo-details > div { display:flex; flex-direction:column; gap:0.4mm; min-height:7mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; }',
       '.withdrawal-sheet .memo-details > div:nth-child(odd) { border-left:1px solid #c8d4de; }',
       '.withdrawal-sheet .memo-details b { color:#17324d; font-weight:var(--print-header-font-weight,900); }',
@@ -1599,10 +1614,12 @@ font-weight:700; }
         #paperContainer #tableContainer .withdrawal-sheet { width:100% !important; min-height:0 !important; height:auto !important; max-height:none !important; box-sizing:border-box !important; border:1.5px solid #17324d !important; padding:2mm 3mm !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-section { margin:1.3mm 0 !important; padding:0 !important; border:0 !important; background:transparent !important; break-inside:avoid !important; page-break-inside:avoid !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-details { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:1px solid #8ea6ba !important; border-top:0 !important; background:#fff !important; }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:0 !important; border:1px solid #111 !important; background:#fff !important; }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details > div { display:flex !important; flex-direction:row !important; direction:rtl !important; align-items:baseline !important; justify-content:flex-start !important; min-width:0 !important; min-height:7mm !important; padding:1mm 1.5mm !important; gap:1mm !important; border:0 !important; border-bottom:1px solid #c8d4de !important; background:#fff !important; white-space:nowrap !important; }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details b { display:inline !important; order:1 !important; flex:0 0 auto !important; width:auto !important; max-width:none !important; padding:0 !important; border:0 !important; background:transparent !important; white-space:nowrap !important; text-align:right !important; }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details span { display:inline !important; order:0 !important; flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; text-align:right !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table !important; width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; direction:rtl !important; border:1px solid #111 !important; background:#fff !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th,
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table td { border:1px solid #7f8d98 !important; padding:1mm 1.2mm !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; line-height:1.2 !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table th { width:12% !important; background:#edf2f6 !important; color:#172b3d !important; font-weight:900 !important; text-align:right !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table td { width:21.333% !important; background:#fff !important; color:#111 !important; font-weight:800 !important; text-align:center !important; }
+        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tr:nth-child(even) td { background:#f8fafc !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table th { border:1px solid #334155 !important; background:#17324d !important; color:#fff !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
