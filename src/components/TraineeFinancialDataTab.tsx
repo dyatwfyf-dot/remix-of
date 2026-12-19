@@ -1849,16 +1849,20 @@ font-weight:700; }
       (lastPaidInstallment.year === 2026 ? `${lastPaidInstallment.month} 2026` : lastPaidInstallment.month) :
       "غير مسجل";
     const specialty = value(HEADERS[5]);
+    const examBalanceNote = (due: number, paid: number) => !financialCalculationComplete
+      ? "غير محسوب قبل استكمال تاريخي التدريب"
+      : `المستحق: ${money(due)} ريال؛ المسدد من هذا الامتحان فقط: ${money(paid)} ريال؛ المتبقي: ${money(Math.max(0, due - Math.min(due, paid)))} ريال`;
     const financialRows: Array<{ cells: string[]; amount: number | null }> = [
       { cells: ["1", "الأقساط الدراسية المستحقة", tuitionNote], amount: financialCalculationComplete ? tuitionDue : null },
       { cells: ["2", "يُخصم: الأقساط المسددة", `المبالغ المثبتة في جداول الأقساط (${money(installmentPaid)})`], amount: -installmentPaid },
       { cells: ["3", "رسوم القيد والتسجيل", registrationNote], amount: registrationDue },
       { cells: ["4", "يُخصم: المسدد من رسوم القيد والتسجيل", "المبالغ المثبتة بسندات القبض"], amount: -feeSummary.registrationPaid },
-      { cells: ["5", "رسوم الامتحانات المنفذة", examNote], amount: financialCalculationComplete ? examDue : null },
-      { cells: ["6", "يُخصم: المسدد من رسوم الامتحانات", "المبالغ المثبتة بسندات القبض"], amount: -feeSummary.examsPaid },
+      { cells: ["5", "رسوم امتحان الكتابي الأول", examBalanceNote(examFeeRule.byExam.firstWrittenDue, feeSummary.firstWrittenPaid), financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.firstWrittenDue : null },
+      { cells: ["6", "رسوم امتحان الكتابي النهائي", examBalanceNote(examFeeRule.byExam.finalWrittenDue, feeSummary.finalWrittenPaid), financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.finalWrittenDue : null },
+      { cells: ["7", "رسوم الامتحان السريري/الشفوي", examBalanceNote(examFeeRule.byExam.clinicalDue, feeSummary.clinicalPaid), financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null], amount: financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null },
       ...(isGraduate ? [
-        { cells: ["7", "رسوم وثائق التخرج", "الشهادة 30,000 ريال + بيان الدرجات 10,000 ريال"], amount: graduationDocumentsDue },
-        { cells: ["8", "يُخصم: المسدد من رسوم وثائق التخرج", "المبالغ المثبتة بسندات القبض"], amount: -graduationDocumentsPaid },
+        { cells: ["8", "الشهادة الكرتونية", `المسدد: ${money(graduationDocumentPayments.certificatePaid)}؛ المتبقي: ${money(graduationCertificateRemaining)} ريال`], amount: graduationCertificateDue },
+        { cells: ["9", "بيان الدرجات النهائي", `المسدد: ${money(graduationDocumentPayments.transcriptPaid)}؛ المتبقي: ${money(graduationTranscriptRemaining)} ريال`], amount: graduationTranscriptDue },
       ] : []),
       { cells: ["—", "إجمالي الالتزامات المستحقة", totalDueNote], amount: financialCalculationComplete ? totalDue : null },
       { cells: ["—", "إجمالي المبالغ المسددة", "كل بند مطابق مع مدفوعاته الخاصة دون مقاصة بين البنود"], amount: -totalPaid },
