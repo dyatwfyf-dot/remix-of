@@ -1586,7 +1586,7 @@ font-weight:700; }
       '.withdrawal-sheet .memo-signatures > div { min-height:16mm; padding:0.8mm 1mm; border:1px solid #d5e0e8; background:#f7fafc; color:#0f172a; text-align:center; }',
       '.withdrawal-sheet .memo-signatures b { display:block; color:#17324d; text-align:center; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-weight:var(--print-header-font-weight,900); }',
       '@media print { @page { size:A4 portrait; margin:2mm; } .withdrawal-sheet,.withdrawal-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .withdrawal-sheet,.withdrawal-sheet .memo-section,.withdrawal-sheet .memo-financial-table tr,.withdrawal-sheet .memo-signatures { break-inside:avoid; page-break-inside:avoid; } .withdrawal-sheet { min-height:0!important; height:auto!important; max-height:none!important; overflow:visible!important; } }',
-    ].join("\\n");
+    ].join("\n");
 
     const opened = openBrowserPrintPreview({
       title: isAbruptInterruptionMemo ? interruptionMemoTitle + " — " + escapeHtml(name) : memoTitle + " — " + escapeHtml(name),
@@ -1607,7 +1607,7 @@ font-weight:700; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .memo-total-row td,
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .interruption-total-row td { background:#e2eef5 !important; color:#17324d !important; font-weight:900 !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; margin-top:1.4mm !important; padding-top:1.4mm !important; border-top:1px solid #8ea6ba !important; }
-        #paperContainer #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
+        #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
         @media print {
           #paperContainer #tableContainer .withdrawal-sheet,
           #paperContainer #tableContainer .withdrawal-sheet .memo-section,
