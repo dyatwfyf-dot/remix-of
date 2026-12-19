@@ -3,6 +3,7 @@ import type { TraineeFinancialRecord } from "@/lib/store";
 import {
   calculateBillableStudyYears,
   calculateFeeBalances,
+  calculateTraineeFeeSchedule,
   recalculateTraineeFinancialRecord,
 } from "@/lib/traineeFinancialCalculations";
 
@@ -22,6 +23,19 @@ describe("actual-duration tuition rules", () => {
     [1081, 4],
   ])("calculates %i actual days as %i billable years", (days, expected) => {
     expect(calculateBillableStudyYears(days)).toBe(expected);
+  });
+
+  it("schedules annual fee due dates using 30-day and 360-day periods", () => {
+    const schedule = calculateTraineeFeeSchedule(
+      "الثانية",
+      "2025-01-01",
+      new Date(2026, 11, 31),
+      2,
+    );
+
+    expect(schedule["مواعيد استحقاق الأقساط السنوية"]).toBe(
+      "31/01/2025، 28/12/2025، 23/12/2026",
+    );
   });
 
   it("does not infer a billable period when its dates are missing", () => {
