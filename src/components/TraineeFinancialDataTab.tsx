@@ -27,7 +27,16 @@ import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { deliverBlobToUser, isNativeFileStorageAvailable, saveBlobToInternalStorage } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateTraineeFeeSchedule, isRegistrationFeeExemptBatch, recalculateTraineeFinancialRecord, STUDY_YEARS_HEADER, TRAINEE_FEE_SCHEDULE_HEADERS } from "@/lib/traineeFinancialCalculations";
+import {
+  calculateBillableStudyYears,
+  calculateFeeBalances,
+  calculateTraineeFeeSchedule,
+  isRegistrationFeeExemptBatch,
+  recalculateTraineeFinancialRecord,
+  STUDY_YEARS_HEADER,
+  TRAINEE_FEE_SCHEDULE_HEADERS,
+  type TrainingFeePeriod,
+} from "@/lib/traineeFinancialCalculations";
 
 const HEADERS = database.headers as string[];
 const WITHDRAWAL_DATE_HEADER = "تاريخ الانسحاب";
@@ -2405,6 +2414,62 @@ font-weight:700; }
     }
     setDraft(row);
   };
+  const resolveTrainingPeriodForRecord = (record: TraineeFinancialRecord): TrainingFeePeriod => {
+    const batchKey = normalizeBatchKey(record[HEADERS[3]]) || "__missing__";
+    const startValue = normalize(batchStudyStartDates[batchKey]) || normalize(record["بداية الدراسة"]);
+    const startDate = parseTrainingDate(startValue);
+    if (!startDate) return null;
+
+    const manualEndValue = normalize(record[WITHDRAWAL_DATE_HEADER]);
+    let endDate: Date | null = null;
+    if (manualEndValue) {
+      // التاريخ اليدوي هو المرجع النهائي؛ إذا كان غير صالح فلا نرجع إلى تاريخ آخر.
+      endDate = parseTrainingDate(manualEndValue);
+      if (!endDate) return null;
+    } else {
+      const status = normalizeAcademicStatus(record["الحالة الأكاديمية"]);
+      const activeStatuses = new Set(["", "مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"]);
+      if (activeStatuses.has(status)) {
+        endDate = new Date();
+        endDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+      } else {
+        const monthIndexes: Record<string, number> = {
+          يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5,
+          يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9,
+          نوفمبر: 10, ديسمبر: 11,
+        };
+        const sources = [
+          { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
+          { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
+        ];
+        const nameKey = normalizeTraineeName(record[HEADERS[2]]);
+        const paidDates = sources.flatMap(({ year, rows, months }) =>
+          rows
+            .filter((item) =>
+              normalizeTraineeName(item.name) === nameKey &&
+              (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
+            )
+            .flatMap((item) => months.map((month) => {
+              const amount = parseAmount(item.payments?.[month]);
+              if (amount <= 0) return null;
+              const monthText = month.replace(/\s*20\d{2}\s*$/, "").trim();
+              const monthIndex = monthIndexes[monthText];
+              const yearMatch = month.match(/(20\d{2})/);
+              const actualYear = yearMatch ? Number(yearMatch[1]) : year;
+              return monthIndex === undefined ? null : new Date(actualYear, monthIndex + 1, 0);
+            }))
+            .filter((date): date is Date => Boolean(date)),
+        );
+        endDate = paidDates.sort((a, b) => b.getTime() - a.getTime())[0] || null;
+      }
+    }
+    if (!endDate || getTrainingDurationDays(startDate, endDate) === null) return null;
+    return { startDate, endDate };
+  };
+
+  const recalculateRecordFromActualPeriod = (record: TraineeFinancialRecord) =>
+    recalculateTraineeFinancialRecord(record, resolveTrainingPeriodForRecord(record));
+
   const saveEdit = () => {
     if (editingIndex === null) return;
     if (!normalize(draft[HEADERS[2]])) {
@@ -2412,7 +2477,7 @@ font-weight:700; }
       return;
     }
     const next = [...records];
-    const nextRow = recalculateTraineeFinancialRecord(
+    const nextRow = recalculateRecordFromActualPeriod(
       Object.fromEntries(columns.map((header) => [header, draft[header] ?? ""])),
     );
     if (editingIndex === next.length) next.push(nextRow);
@@ -3436,7 +3501,7 @@ className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 fle
                     onChange={(event) =>
                       setDraft((current) => EXAM_DATE_HEADER_SET.has(header) || header === WITHDRAWAL_DATE_HEADER
                         ? { ...current, [header]: event.target.value }
-                        : recalculateTraineeFinancialRecord({
+                        : recalculateRecordFromActualPeriod({
                           ...current,
                           [header]:
                             (CURRENCY_COLUMNS.has(header) || header === STUDY_YEARS_HEADER) &&
