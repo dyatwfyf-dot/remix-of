@@ -2318,7 +2318,7 @@ font-weight:700; }
   }, [records, hafiza]);
   
   const feePaymentSummaryByRow = useMemo(() => {
-    const map = new Map <
+    const map = new Map<
       TraineeFinancialRecord,
       {
         registrationPaid: number;
@@ -2330,30 +2330,84 @@ font-weight:700; }
         registrationStatus: string;
         examsStatus: string;
         remaining: number;
-      } >
-      ();
-    const status = (due: number, amountPaid: number) =>
-      due <= 0 ? "غير مستحق" : amountPaid <= 0 ? "غير مسدد" : amountPaid < due ? "مسدد جزئياً" : "مسدد";
+      }
+    >();
+    const status = (due: number, remaining: number, paid: number) =>
+      due <= 0 ? "غير مستحق" : remaining >= due ? "غير مسدد" : remaining > 0 ? "مسدد جزئياً" : paid > 0 ? "مسدد" : "غير مسدد";
+    const monthIndexes: Record<string, number> = {
+      يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5,
+      يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9,
+      نوفمبر: 10, ديسمبر: 11,
+    };
+    const installmentSources = [
+      { year: 2025, rows: installments2025 || [], months: ["يونيو 2024", "يوليو 2024", "أغسطس 2024", "مارس 2025", "ابريل 2025", "مايو 2025", "يونيو 2025", "يوليو 2025", "أغسطس 2025", "سبتمبر 2025", "أكتوبر 2025", "نوفمبر2025", "ديسمبر2025"] },
+      { year: 2026, rows: installments2026 || [], months: ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"] },
+    ];
+    const todayValue = new Date();
+    const today = new Date(todayValue.getFullYear(), todayValue.getMonth(), todayValue.getDate());
+
     (records || []).forEach((row) => {
+      const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
       const paid = feePaymentSummaryByTrainee.get(traineeFinancialKey(row[HEADERS[2]], row[HEADERS[3]])) || {
-        registrationPaid: 0,
-        firstWrittenPaid: 0,
-        finalWrittenPaid: 0,
-        clinicalPaid: 0,
-        examsPaid: 0,
+        registrationPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0, examsPaid: 0,
       };
-      const registrationDue = isRegistrationFeeExemptBatch(row[HEADERS[3]]) ? 0 : parseAmount(row["رسوم القيد والتسجيل"]);
-      const examsDue = parseAmount(row["إجمالي رسوم الامتحانات"]);
+      const firstBatch = isRegistrationFeeExemptBatch(row[HEADERS[3]]);
+      const registrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]) || 10_000;
+      const startValue = normalize(batchStudyStartDates[batchKey]) || normalize(row["بداية الدراسة"]);
+      const startDate = parseTrainingDate(startValue);
+      const manualEnd = normalize(row[WITHDRAWAL_DATE_HEADER]);
+      let endDate: Date | null = null;
+
+      if (manualEnd) {
+        // لا نستخدم آخر قسط بديلاً عن تاريخ يدوي موجود ولكنه غير صالح.
+        endDate = parseTrainingDate(manualEnd);
+      } else {
+        const academicStatus = normalizeAcademicStatus(row["الحالة الأكاديمية"]);
+        const activeStatuses = new Set(["", "مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"]);
+        if (activeStatuses.has(academicStatus)) {
+          endDate = today;
+        } else {
+          const traineeName = normalizeTraineeName(row[HEADERS[2]]);
+          const paidInstallmentDates = installmentSources.flatMap(({ year, rows, months }) =>
+            rows
+              .filter((item) =>
+                normalizeTraineeName(item.name) === traineeName &&
+                (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
+              )
+              .flatMap((item) => months.map((month) => {
+                if (parseAmount(item.payments?.[month]) <= 0) return null;
+                const monthText = month.replace(/\s*20\d{2}\s*$/, "").trim();
+                const monthIndex = monthIndexes[monthText];
+                const yearMatch = month.match(/(20\d{2})/);
+                const paymentYear = yearMatch ? Number(yearMatch[1]) : year;
+                return monthIndex === undefined ? null : new Date(paymentYear, monthIndex + 1, 0);
+              }))
+              .filter((date): date is Date => Boolean(date)),
+          );
+          endDate = paidInstallmentDates.sort((a, b) => b.getTime() - a.getTime())[0] || null;
+        }
+      }
+
+      const normalizedStatus = normalizeAcademicStatus(row["الحالة الأكاديمية"]);
+      const examRule = getExamFeesDueBeforeAcademicStatus(row, normalizedStatus, startDate, endDate);
+      const examFeeBalances = [
+        { due: examRule.byExam.firstWrittenDue, paid: paid.firstWrittenPaid },
+        { due: examRule.byExam.finalWrittenDue, paid: paid.finalWrittenPaid },
+        { due: examRule.byExam.clinicalDue, paid: paid.clinicalPaid },
+      ];
+      const examsRemaining = examFeeBalances.reduce((sum, item) =>
+        sum + Math.max(0, item.due - Math.min(item.due, item.paid)), 0);
+      const registrationRemaining = Math.max(0, registrationDue - Math.min(registrationDue, paid.registrationPaid));
       map.set(row, {
         ...paid,
         totalPaid: paid.registrationPaid + paid.examsPaid,
-        registrationStatus: status(registrationDue, paid.registrationPaid),
-        examsStatus: status(examsDue, paid.examsPaid),
-        remaining: Math.max(0, registrationDue - paid.registrationPaid) + Math.max(0, examsDue - paid.examsPaid),
+        registrationStatus: status(registrationDue, registrationRemaining, paid.registrationPaid),
+        examsStatus: status(examRule.amount, examsRemaining, paid.examsPaid),
+        remaining: registrationRemaining + examsRemaining,
       });
     });
     return map;
-  }, [records, feePaymentSummaryByTrainee]);
+  }, [records, feePaymentSummaryByTrainee, batchStudyStartDates, installments2025, installments2026]);
   
   const getFeePaymentSummary = (row: TraineeFinancialRecord) =>
     feePaymentSummaryByRow.get(row) || {
