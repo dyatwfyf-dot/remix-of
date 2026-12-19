@@ -27,3 +27,6 @@
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
 -keepattributes *Annotation*,JavascriptInterface
 -dontwarn com.getcapacitor.**
+
+# Keep Capgo's native printer implementation in minified Android release builds.
+-keep class com.capgo.printer.** { *; }
