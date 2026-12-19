@@ -1353,9 +1353,9 @@ font-weight:700; }
       ["9", "رسوم الامتحان السريري/الشفوي", examDueNote, financialCalculationComplete ? examFeeRule.byExam.clinicalDue : null],
       ["10", "يُخصم: المسدد من السريري/الشفوي", "لا يخصم إلا من رسم الامتحان السريري/الشفوي", -feeSummary.clinicalPaid],
       ...(isGraduate ? [
-        ["11", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
-        ["12", "بيان الدرجات النهائي", "10,000 ريال", 10000] as [string, string, string, number],
-        ["13", "يُخصم: المسدد من وثائق التخرج", "المدفوعات المثبتة لهذه الوثائق فقط", -graduationDocumentsPaid] as [string, string, string, number],
+        ["11", "الشهادة الكرتونية", `المسدد: ${money(graduationDocumentPayments.certificatePaid)} ريال؛ المتبقي من الشهادة: ${money(graduationCertificateRemaining)} ريال`, graduationCertificateDue] as [string, string, string, number],
+        ["12", "بيان الدرجات النهائي", `المسدد: ${money(graduationDocumentPayments.transcriptPaid)} ريال؛ المتبقي من بيان الدرجات: ${money(graduationTranscriptRemaining)} ريال`, graduationTranscriptDue] as [string, string, string, number],
+        ["13", "رسوم التعميد", "وفق التعرفة المعتمدة؛ لا تُضاف قيمة غير محددة", 0] as [string, string, string, number],
       ] : []),
       ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, financialCalculationComplete ? totalDue : null],
       ["", "إجمالي المبالغ المسددة (ب)", "الأقساط والقيد وكل امتحان ووثائق التخرج مثبتة كلٌّ في بنده", -totalPaid],
