@@ -3109,53 +3109,83 @@ font-weight:700; }
       );
       const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, examsPaid: 0 };
       const academicLevel = normalize(row[HEADERS[4]]) || "غير محدد";
-      const levelKey = normalizeAcademicStatus(academicLevel).replace(/^المستوى\s*/, "").replace(/^مستوى\s*/, "");
-      const levelYear = levelKey.includes("اول") ? 1 : levelKey.includes("ثان") ? 2 : levelKey.includes("ثال") ? 3 : levelKey.includes("راب") ? 4 : levelKey.includes("خامس") ? 5 : levelKey.includes("سادس") ? 6 : parseAmount(levelKey);
-      const monthIndexes: Record < string, number > = { يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5, يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9, نوفمبر: 10, ديسمبر: 11 };
+      const statusCategory = classifyStatus(academicStatus);
+      const monthIndexes: Record<string, number> = {
+        يناير: 0, فبراير: 1, مارس: 2, ابريل: 3, أبريل: 3, مايو: 4, يونيو: 5,
+        يوليو: 6, أغسطس: 7, اغسطس: 7, سبتمبر: 8, أكتوبر: 9, اكتوبر: 9,
+        نوفمبر: 10, ديسمبر: 11,
+      };
       const startDate = normalize(batchStudyStartDates[batchKey]) || normalize(row["بداية الدراسة"]);
       const startDateObject = parseTrainingDate(startDate);
       const manualWithdrawalDate = normalize(row[WITHDRAWAL_DATE_HEADER]);
-      const installmentWithdrawalDateObject = lastPaidInstallment ?
-        (() => {
-          const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim();
-          const monthIndex = monthIndexes[monthText];
-          const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/);
-          const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year;
-          return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
-        })() :
-        null;
-      const withdrawalDateObject = manualWithdrawalDate ? parseTrainingDate(manualWithdrawalDate) : installmentWithdrawalDateObject;
-      const calendarMonthDifference = startDateObject && withdrawalDateObject ?
-        (withdrawalDateObject.getFullYear() - startDateObject.getFullYear()) * 12 + withdrawalDateObject.getMonth() - startDateObject.getMonth() :
-        0;
-      const hasValidStudyDateRange = Boolean(startDateObject && withdrawalDateObject && calendarMonthDifference >= 0);
-      const shortStudyWithdrawal = isWithdrawn && hasValidStudyDateRange &&
-        isStudyPeriodUnderOneYear(startDateObject, withdrawalDateObject);
-      const shortTrainingPeriod = hasValidStudyDateRange &&
-        isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-      const trainingDurationDays = hasValidStudyDateRange ? getTrainingDurationDays(startDateObject, withdrawalDateObject) : null;
+      const installmentWithdrawalDateObject = lastPaidInstallment
+        ? (() => {
+            const monthText = lastPaidInstallment.month.replace(/\s*\d{4}\s*$/, "").trim();
+            const monthIndex = monthIndexes[monthText];
+            const yearMatch = lastPaidInstallment.month.match(/(20\d{2})/);
+            const year = yearMatch ? Number(yearMatch[1]) : lastPaidInstallment.year;
+            return monthIndex === undefined ? null : new Date(year, monthIndex + 1, 0);
+          })()
+        : null;
+      const reportDate = new Date();
+      const today = new Date(reportDate.getFullYear(), reportDate.getMonth(), reportDate.getDate());
+      const withdrawalDateObject = manualWithdrawalDate
+        ? parseTrainingDate(manualWithdrawalDate)
+        : statusCategory === "active" ? today : installmentWithdrawalDateObject;
+      const trainingDurationDays = getTrainingDurationDays(startDateObject, withdrawalDateObject);
+      const hasValidStudyDateRange = trainingDurationDays !== null;
+      const financialCalculationComplete = hasValidStudyDateRange;
       const actualStudyMonths = trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
-      const studyYears = hasValidStudyDateRange ?
-        Math.max(1, Math.ceil(actualStudyMonths / 12)) :
-        Math.max(1, levelYear || 1);
-      const studyDurationLabel = studyYears === 1 ? "سنة دراسية واحدة" : studyYears === 2 ? "سنتان دراسيتان" : `${studyYears} سنوات دراسية`;
+      const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
+      const billableStudyYears = calculateBillableStudyYears(trainingDurationDays);
+      const studyYears = billableStudyYears ?? 0;
+      const studyDurationLabel = billableStudyYears === null
+        ? "غير محددة"
+        : billableStudyYears === 0
+          ? "أقل من 30 يوماً"
+          : billableStudyYears === 1
+            ? "سنة واحدة"
+            : billableStudyYears === 2
+              ? "سنتان"
+              : `${billableStudyYears} سنوات`;
       const firstBatch = isRegistrationFeeExemptBatch(batch);
-      const tuitionExempt = firstBatch || shortTrainingPeriod;
-      const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]);
-      const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
-      const scheduledExamDue = parseAmount(row["إجمالي رسوم الامتحانات"]) || ["رسم الكتابي الأول", "رسم الكتابي النهائي", "رسم السريري الشفوي"].reduce((sum, header) => sum + parseAmount(row[header]), 0);
-      const registrationDue = isWithdrawn ? feeSummary.registrationPaid : scheduledRegistrationDue;
-      const examDue = shortStudyWithdrawal ? 0 : isWithdrawn ? feeSummary.examsPaid : scheduledExamDue;
-      const totalDue = registrationDue + tuitionDue + examDue;
-      const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
-      const remaining = Math.max(0, totalDue - totalPaid);
-      const withdrawalDate = manualWithdrawalDate ?
-        formatTrainingDate(manualWithdrawalDate) :
-        lastPaidInstallment ?
-        `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}` :
-        "غير مسجل";
+      const tuitionDue = firstBatch || billableStudyYears === null ? 0 : billableStudyYears * 300_000;
+      const registrationDue = firstBatch ? 0 : parseAmount(row["رسوم القيد والتسجيل"]) || 10_000;
+      const examFeeRule = getExamFeesDueBeforeAcademicStatus(row, normalizedStatus, startDateObject, withdrawalDateObject);
+      const examDue = examFeeRule.amount;
+      const isGraduate = statusCategory === "graduate";
+      const graduationDocumentsDue = isGraduate ? 40_000 : 0;
+      const graduationDocumentsPaid = isGraduate ? (hafiza || []).reduce((sum, item) => {
+        const matchesTrainee = normalizeTraineeName(item.name) === traineeNameKey &&
+          (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
+        const description = normalizeDescription(item.description);
+        const isDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(description);
+        const amount = parseAmount(item.notifyAmount);
+        return matchesTrainee && isDocumentReceipt && amount > 0 &&
+          normalize(item.hafizaNo) && normalize(item.notifyNo) ? sum + amount : sum;
+      }, 0) : 0;
+      const feeBalances = calculateFeeBalances({
+        tuitionDue,
+        tuitionPaid: installmentPaid,
+        registrationDue,
+        registrationPaid: feeSummary.registrationPaid,
+        examsDue: examDue,
+        examsPaid: feeSummary.examsPaid,
+        graduationDocumentsDue,
+        graduationDocumentsPaid,
+      });
+      const totalDue = feeBalances.totalDue;
+      const totalPaid = feeBalances.totalPaid;
+      const remaining = feeBalances.remaining;
+      const withdrawalDate = manualWithdrawalDate
+        ? formatTrainingDate(manualWithdrawalDate)
+        : statusCategory === "active"
+          ? `حتى تاريخ التقرير ${today.toLocaleDateString("ar-YE")}`
+          : lastPaidInstallment
+            ? `${lastPaidInstallment.month}${lastPaidInstallment.year === 2026 ? " 2026" : ""}`
+            : "غير مسجل";
       const money = (amount: number) => amount.toLocaleString("en-US");
-      const studyDuration = `${studyDurationLabel} (${actualStudyMonths} شهراً)`;
+      const studyDuration = actualStudyDurationLabel;
       const reportRowClass = getAcademicStatusRowClass(normalizedStatus).split(" ")[0] || "";
       return `<tr class="${reportRowClass}">
         <td class="serial">${index + 1}</td>
