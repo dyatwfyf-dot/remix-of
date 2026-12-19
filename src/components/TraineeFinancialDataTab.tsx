@@ -1453,8 +1453,7 @@ font-weight:700; }
       "الاسترداد وإخلاء الطرف (المادتان 7 و8، وأحكام التحويل وسنة الانتظار بالمادة 12): يقتصر استرداد الرسوم على طلب الانسحاب خلال الثلاثين يوماً الأولى من القبول وفق الضوابط، ولا تُسلّم وثيقة إخلاء الطرف قبل تسوية المتأخرات، وتُخاطب الجهات المختصة بشأن تجميد البطاقة والقيد عند الالتحاق بفرع آخر حتى تسوية مستحقات الفرع.",
     ];
     const interruptionRecommendations = [
-      "الإجراء الإداري الأول – طي القيد الوجوبي: الموافقة على رفع الحالة إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي بصفة نهائية بسبب الانقطاع، مع عدم إتمام إعادة القيد أو تسليم الوثائق قبل تسوية المتبقي المالي إن وجد، وقدره (" + money(remaining) + ") ريال يمني.",
-      "الإجراء الإداري والمالي الثاني – المخاطبات وتجميد القيد: مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد - عند ثبوت التحاق" + (female ? "ها" : "ه") + " به - للنظر في تجميد البطاقة والقيد حتى تسوية المستحقات المالية للفرع.",
+      "الإجراء الإداري والمالي المقترح: الموافقة على رفع حالة الانقطاع إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي نهائياً، مع مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد عند ثبوت التحاق" + (female ? "ها" : "ه") + " به، للنظر في تجميد البطاقة والقيد إلى حين تسوية المستحقات المالية المستحقة للفرع، والبالغ متبقيها (" + money(remaining) + ") ريال يمني إن وجد، وعدم استكمال إعادة القيد أو تسليم الوثائق قبل التسوية وفق اللوائح المعتمدة.",
     ];
     const interruptionDateLabel = manualWithdrawalDate
       ? "تاريخ الانقطاع والترك المفاجئ"
@@ -1507,7 +1506,7 @@ font-weight:700; }
         </section>
         <section class="memo-section recommendation interruption-section interruption-recommendation">
           <h3>رابعاً: التوصيات والقرار المقترح للاعتماد</h3>
-          <p>وبناءً على ما تقدم من وقائع وأسانيد لائحية وبيان مالي، نوصي بالتكرم بالتوجيه باتخاذ الإجراءات الإدارية والمالية الآتية، كلٌّ في نطاق اختصاصه، واستكمال ما يلزم بشأنها وفق اللوائح والأحكام المعتمدة بالمجلس:</p>
+          <p>وبناءً على ما تقدم من وقائع وأسانيد لائحية وبيان مالي، نوصي بالتكرم بالموافقة على الإجراء الإداري والمالي الموحد الآتي، واستكمال ما يلزم بشأنه وفق اللوائح والأحكام المعتمدة بالمجلس:</p>
           <ol class="interruption-actions">${interruptionRecommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
         <p class="memo-closing interruption-closing">وتقبلوا خالص الشكر والتقدير ،،،</p>
@@ -1544,9 +1543,9 @@ font-weight:700; }
       '.withdrawal-sheet .memo-details > div:nth-child(odd) { border-left:1px solid #c8d4de; }',
       '.withdrawal-sheet .memo-details b { color:#17324d; font-size:8px; font-weight:900; }',
       '.withdrawal-sheet .memo-details span { color:#0f172a; font-weight:800; text-align:right; }',
-      '.withdrawal-sheet .memo-financial-table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:clamp(7px,calc(var(--print-cell-font-size,9px)*0.88),10px); line-height:1.2; border:1.4px solid #294b68; border-radius:1.2mm; overflow:hidden; }',
-      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:0; border-left:1px solid #c5d3df; border-bottom:1px solid #c5d3df; padding:clamp(0.55mm, var(--print-cell-padding, 0.8mm), 1.2mm); text-align:center; vertical-align:middle; white-space:nowrap!important; overflow:hidden!important; overflow-wrap:normal!important; word-break:normal!important; text-overflow:clip; line-height:1.2; font-size:clamp(7px,calc(var(--print-cell-font-size,9px)*0.88),10px); }',
-      '.withdrawal-sheet .memo-financial-table th { background:#173b59; color:#fff; font-family:"Cairo",Tahoma,sans-serif; font-size:clamp(7.2px,calc(var(--print-header-font-size,9px)*0.86),10px); font-weight:900; border-bottom:2px solid #c69b45; padding-top:1.1mm; padding-bottom:1.1mm; }',
+      '.withdrawal-sheet .memo-financial-table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:clamp(7.5px,calc(var(--print-cell-font-size,9px)*1.02),11.5px); line-height:1.22; border:1.4px solid #294b68; border-radius:1.2mm; overflow:hidden; }',
+      '.withdrawal-sheet .memo-financial-table th,.withdrawal-sheet .memo-financial-table td { border:0; border-left:1px solid #c5d3df; border-bottom:1px solid #c5d3df; padding:clamp(0.55mm, var(--print-cell-padding, 0.8mm), 1.2mm); text-align:center; vertical-align:middle; white-space:nowrap!important; overflow:hidden!important; overflow-wrap:normal!important; word-break:normal!important; text-overflow:clip; line-height:1.2; font-size:clamp(7.5px,calc(var(--print-cell-font-size,9px)*1.02),11.5px); }',
+      '.withdrawal-sheet .memo-financial-table th { background:#173b59; color:#fff; font-family:"Cairo",Tahoma,sans-serif; font-size:clamp(7.5px,calc(var(--print-header-font-size,9px)*0.96),11px); font-weight:900; border-bottom:2px solid #c69b45; padding-top:1.1mm; padding-bottom:1.1mm; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(1),.withdrawal-sheet .memo-financial-table td:nth-child(1) { width:32%; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(2),.withdrawal-sheet .memo-financial-table td:nth-child(2) { width:48%; }',
       '.withdrawal-sheet .memo-financial-table th:nth-child(3),.withdrawal-sheet .memo-financial-table td:nth-child(3) { width:20%; direction:ltr; border-left:0; font-variant-numeric:tabular-nums; }',
