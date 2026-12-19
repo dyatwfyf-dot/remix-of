@@ -115,33 +115,21 @@ export default function CustomTab({ tabId }: { tabId: string }) {
         <table className="w-max w-max table-auto text-sm sm:text-base">
           <thead className="bg-secondary text-secondary-foreground">
             <tr>
-              <th className="text-right !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">
-                م
-              </th>
+              <th className="text-right !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">م</th>
               {tab.columns.map((c) => (
-                <th
-                  key={c}
-                  className="text-right whitespace-nowrap !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs"
-                >
+                <th key={c} className="text-right whitespace-nowrap !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs">
                   {c}
                 </th>
               ))}
-              <th className="text-right !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">
-                إجراءات
-              </th>
+              <th className="text-right !px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">إجراءات</th>
             </tr>
           </thead>
           <tbody>
             {tab.rows.map((r, i) => (
               <tr key={i} className="border-t hover:bg-muted/40">
-                <td className="!px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">
-                  {i + 1}
-                </td>
+                <td className="!px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">{i + 1}</td>
                 {tab.columns.map((c) => (
-                  <td
-                    key={c}
-                    className="!px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap"
-                  >
+                  <td key={c} className="!px-0.5 !py-1 sm:!px-1 sm:!py-1 !text-[10px] sm:!text-xs whitespace-nowrap">
                     <input
                       value={String(r[c] ?? "")}
                       onChange={(e) => updateCustomRow(tab.id, i, { ...r, [c]: e.target.value })}

@@ -33,11 +33,7 @@ export const getExcelPalette = (title: string): ExcelPalette => {
   if (title.includes("قيود") || title.includes("اليومية")) {
     return { header: "FF0E2B40", alternate: "FFF8FAFC" };
   }
-  if (
-    title.includes("الحساب الشهري") ||
-    title.includes("كشف الحساب") ||
-    title.includes("تقرير الحساب")
-  ) {
+  if (title.includes("الحساب الشهري") || title.includes("كشف الحساب") || title.includes("تقرير الحساب")) {
     return { header: "FF1E293B", alternate: "FFF8FAFC" };
   }
   if (title.includes("الحساب الجاري") || title.includes("الحساب")) {
@@ -78,10 +74,7 @@ function decodeCellAddress(addr: string): { r: number; c: number } {
   return { c: col - 1, r: parseInt(match[2], 10) - 1 };
 }
 
-function decodeRangeString(ref: string): {
-  s: { r: number; c: number };
-  e: { r: number; c: number };
-} {
+function decodeRangeString(ref: string): { s: { r: number; c: number }; e: { r: number; c: number } } {
   const parts = ref.split(":");
   const s = decodeCellAddress(parts[0] || "A1");
   const e = parts[1] ? decodeCellAddress(parts[1]) : s;
@@ -101,7 +94,9 @@ export async function loadReportLetterhead(workbook: ExcelWorkbook): Promise<num
 
 export function setWorksheetRtl(worksheet: ExcelWorksheet, freezeRow?: number) {
   worksheet.views = [
-    freezeRow ? { rightToLeft: true, state: "frozen", ySplit: freezeRow } : { rightToLeft: true },
+    freezeRow
+      ? { rightToLeft: true, state: "frozen", ySplit: freezeRow }
+      : { rightToLeft: true },
   ];
   worksheet.pageSetup = {
     orientation: "landscape",
@@ -169,12 +164,7 @@ export function addReportHeader(
 
   [titleCell, reportTitleCell, dateCell, countCell].forEach((cell) => {
     cell.border = blackBorder;
-    cell.alignment = {
-      horizontal: "center",
-      vertical: "middle",
-      wrapText: true,
-      shrinkToFit: true,
-    };
+    cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
     cell.font = { name: "Arial", size: 11, bold: true, color: { argb: BLACK } };
     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
   });
@@ -219,12 +209,9 @@ export function formatWorksheet(
     row.eachCell({ includeEmpty: true }, (cell: any) => {
       if (cell.value != null && cell.value !== "") rowHasContent = true;
       const cellText = asText(cell.value);
-      const isNumeric =
-        typeof cell.value === "number" ||
+      const isNumeric = typeof cell.value === "number" ||
         (typeof cell.value === "object" && cell.value?.formula) ||
-        /^[\s\u200e\u200f]*[+-]?(?:(?:\d+)(?:[,.٬٫]\d+)*|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})(?:\s*(?:ر\.?\s*ي|ريال|ر\.?\s*س))?[\s\u200e\u200f]*$/.test(
-          cellText,
-        );
+        /^[\s\u200e\u200f]*[+-]?(?:(?:\d+)(?:[,.٬٫]\d+)*|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})(?:\s*(?:ر\.?\s*ي|ريال|ر\.?\s*س))?[\s\u200e\u200f]*$/.test(cellText);
       cell.border = blackBorder;
       cell.font = {
         name: "Arial",
@@ -247,12 +234,7 @@ export function formatWorksheet(
     worksheet.getRow(headerRow).eachCell({ includeEmpty: true }, (cell: any) => {
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: palette.header } };
       cell.font = { name: "Arial", size: 10, bold: true, color: { argb: BLACK } };
-      cell.alignment = {
-        horizontal: "center",
-        vertical: "middle",
-        wrapText: true,
-        shrinkToFit: true,
-      };
+      cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true, shrinkToFit: true };
       cell.border = blackBorder;
     });
   }
@@ -291,42 +273,29 @@ export function formatWorksheet(
     let maxLength = 0;
     for (let row = 1; row <= worksheet.rowCount; row++) {
       const cell = worksheet.getCell(row, col);
-      const text = asText(
-        cell.value && typeof cell.value === "object"
-          ? (cell.value.result ?? cell.value.formula)
-          : cell.value,
-      );
+      const text = asText(cell.value && typeof cell.value === "object" ? cell.value.result ?? cell.value.formula : cell.value);
       maxLength = Math.max(maxLength, Math.min(text.length, 42));
     }
-    worksheet.getColumn(col).width = Math.min(
-      maxColumnWidth,
-      Math.max(minColumnWidth, maxLength + 2),
-    );
+    worksheet.getColumn(col).width = Math.min(maxColumnWidth, Math.max(minColumnWidth, maxLength + 2));
   }
 
   // Excel-like row auto-fit: wrapped text grows vertically instead of being clipped.
   worksheet.eachRow({ includeEmpty: true }, (row: any, rowNumber: number) => {
     let estimatedLines = 1;
     row.eachCell({ includeEmpty: true }, (cell: any) => {
-      const value =
-        cell.value && typeof cell.value === "object"
-          ? (cell.value.result ?? cell.value.formula)
-          : cell.value;
+      const value = cell.value && typeof cell.value === "object"
+        ? cell.value.result ?? cell.value.formula
+        : cell.value;
       const text = asText(value);
       if (!text) return;
-      const isAtomic =
-        typeof value === "number" ||
-        /^[\s\u200e\u200f]*[+-]?(?:(?:\d+)(?:[,.٬٫]\d+)*|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})(?:\s*(?:ر\.?\s*ي|ريال|ر\.?\s*س))?[\s\u200e\u200f]*$/.test(
-          text,
-        );
+      const isAtomic = typeof value === "number" ||
+        /^[\s\u200e\u200f]*[+-]?(?:(?:\d+)(?:[,.٬٫]\d+)*|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})(?:\s*(?:ر\.?\s*ي|ريال|ر\.?\s*س))?[\s\u200e\u200f]*$/.test(text);
       if (isAtomic) return;
       const width = Math.max(6, (worksheet.getColumn(cell.col).width || minColumnWidth) - 2);
-      const lines = text
-        .split(/\r?\n/)
-        .reduce(
-          (sum: number, line: string) => sum + Math.max(1, Math.ceil(line.length / width)),
-          0,
-        );
+      const lines = text.split(/\r?\n/).reduce(
+        (sum: number, line: string) => sum + Math.max(1, Math.ceil(line.length / width)),
+        0,
+      );
       estimatedLines = Math.max(estimatedLines, lines);
     });
     const minimumHeight = rowNumber === headerRow ? 30 : 21;
@@ -334,7 +303,11 @@ export function formatWorksheet(
   });
 }
 
-export function appendRows(worksheet: ExcelWorksheet, rows: unknown[][], startRow: number): number {
+export function appendRows(
+  worksheet: ExcelWorksheet,
+  rows: unknown[][],
+  startRow: number,
+): number {
   rows.forEach((values, index) => {
     const row = worksheet.getRow(startRow + index);
     values.forEach((value, colIndex) => {
@@ -379,9 +352,7 @@ export function appendXlsxSheet(
   });
 
   formatWorksheet(worksheet, {
-    headerRow:
-      dataStartRow +
-      (meta.sourceHeaderRow ?? Math.max(0, (source["!merges"] || []).length ? 3 : 0)),
+    headerRow: dataStartRow + (meta.sourceHeaderRow ?? Math.max(0, (source["!merges"] || []).length ? 3 : 0)),
     palette: meta.palette,
   });
   return worksheet;

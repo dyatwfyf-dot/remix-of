@@ -85,18 +85,9 @@ const EXPENSE_ITEM_NAMES = (expensesSchemaJson as { rows: { n: string; lv: strin
   .map((row) => row.n);
 
 const EXPENSE_ITEM_OPTIONS = (() => {
-  const rows = (
-    expensesSchemaJson as {
-      rows: {
-        n: string;
-        b: number | "";
-        c: number | "";
-        d: number | "";
-        e: number | "";
-        lv: string;
-      }[];
-    }
-  ).rows;
+  const rows = (expensesSchemaJson as {
+    rows: { n: string; b: number | ""; c: number | ""; d: number | ""; e: number | ""; lv: string }[];
+  }).rows;
   let bab = "";
   let fasl = "";
   let band = "";
@@ -152,6 +143,7 @@ const parseAmount = (val: any): number => {
 
 /* أنماط الطباعة: احتواء تلقائي لنص الخلايا بدل القطع، مع حدود سوداء واضحة */
 
+
 /* ---------- عناصر واجهة أساسية بالهوية الفاتحة ---------- */
 
 const Modal = ({
@@ -173,25 +165,14 @@ const Modal = ({
     >
       <div
         className="rounded-t-2xl sm:rounded-2xl w-full max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto border"
-        style={{
-          borderColor: THEME.softBorder,
-          background: "linear-gradient(180deg, #f7fbfe, #e9f3fa)",
-        }}
+        style={{ borderColor: THEME.softBorder, background: "linear-gradient(180deg, #f7fbfe, #e9f3fa)" }}
       >
-        <div
-          className="flex justify-between items-center px-5 py-4 border-b top-0 z-10"
-          style={{
-            borderColor: THEME.softBorder,
-            background: "linear-gradient(90deg, #eaf4fa, #dcecf5)",
-          }}
-        >
-          <h3 className={`${HEADING_MOBILE} text-[#0f2f44] flex items-center gap-2 tracking-tight`}>
-            {title}
-          </h3>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-blue-100 rounded-xl transition-colors text-[#5b7d90] hover:text-[#0f2f44]"
-            aria-label="إغلاق"
+        <div className="flex justify-between items-center px-5 py-4 border-b top-0 z-10" style={{ borderColor: THEME.softBorder, background: "linear-gradient(90deg, #eaf4fa, #dcecf5)" }}>
+          <h3 className={`${HEADING_MOBILE} text-[#0f2f44] flex items-center gap-2 tracking-tight`}>{title}</h3>
+<button
+ onClick={onClose}
+ className="p-2 hover:bg-blue-100 rounded-xl transition-colors text-[#5b7d90] hover:text-[#0f2f44]"
+aria-label="إغلاق"
           >
             <X className={ICON_MOBILE} />
           </button>
@@ -221,7 +202,7 @@ function Field({
 }) {
   return (
     <div className="w-auto">
-      <label className="block text-sm font-black text-[#000] mb-1.5 mr-0.5 tracking-wide">
+<label className="block text-sm font-black text-[#000] mb-1.5 mr-0.5 tracking-wide">
         {label}
       </label>
       <div className="relative flex items-center">
@@ -262,12 +243,11 @@ function LedgerStat({
       className="relative rounded-2xl px-2 py-2 sm:px-4 sm:py-3 border shadow-sm"
       style={{ background: THEME.cream, borderColor: THEME.softBorder, ...style }}
     >
+
       <div className="flex items-center justify-between">
         <div>
           <span className="text-xs sm:text-sm font-black text-[#000] tracking-wide">{label}</span>
-          <div
-            className={`text-base sm:text-2xl font-black font-mono tabular-nums numeric-cell mt-0.5 sm:mt-1.5 ${t.textClass}`}
-          >
+          <div className={`text-base sm:text-2xl font-black font-mono tabular-nums numeric-cell mt-0.5 sm:mt-1.5 ${t.textClass}`}>
             {fmt(value)}
           </div>
         </div>
@@ -275,9 +255,7 @@ function LedgerStat({
           className="p-2 rounded-xl flex items-center justify-center"
           style={{ background: t.chipBg, color: t.color }}
         >
-          {React.isValidElement(icon)
-            ? React.cloneElement(icon as any, { className: ICON_MOBILE })
-            : icon}
+          {React.isValidElement(icon) ? React.cloneElement(icon as any, { className: ICON_MOBILE }) : icon}
         </div>
       </div>
     </div>
@@ -285,7 +263,14 @@ function LedgerStat({
 }
 
 export default function AccountsTab() {
-  const { accounts, addAccount, updateAccount, deleteAccount, clearAccounts, hafiza } = useStore(
+  const {
+    accounts,
+    addAccount,
+    updateAccount,
+    deleteAccount,
+    clearAccounts,
+    hafiza,
+  } = useStore(
     useShallow((state) => ({
       accounts: state.accounts,
       addAccount: state.addAccount,
@@ -475,7 +460,8 @@ export default function AccountsTab() {
 
   const filteredWithBalance = useMemo(() => {
     // هل بيان الصف يمثّل "رصيد افتتاحي"؟
-    const isOpeningRow = (row: any) => String(row.description ?? "").includes("الرصيد الافتتاحي ");
+const isOpeningRow = (row: any) =>
+String(row.description ?? "").includes("الرصيد الافتتاحي ");
 
     // صف الرصيد الافتتاحي ثابت (يُؤخذ من كل السجلات، لا يتأثر بالفرز/الفلترة)
     const openingRow = accounts.find(isOpeningRow);
@@ -496,9 +482,7 @@ export default function AccountsTab() {
     return [...pinned, ...rest];
   }, [filtered, accounts]);
 
-  const [accountReportMode, setAccountReportMode] = useState<"quarter" | "halfYear" | "year">(
-    "quarter",
-  );
+  const [accountReportMode, setAccountReportMode] = useState<"quarter" | "halfYear" | "year">("quarter");
   const [accountReportYear, setAccountReportYear] = useState(new Date().getFullYear());
   const [accountReportPeriod, setAccountReportPeriod] = useState(1);
 
@@ -522,7 +506,7 @@ export default function AccountsTab() {
         : `السنة المالية ${accountReportYear}م`;
 
   const accountReportRows = useMemo(() => {
-    const isOpeningRow = (row: any) => String(row.description ?? "").includes("الرصيد الافتتاحي");
+const isOpeningRow = (row: any) => String(row.description ?? "").includes("الرصيد الافتتاحي");
     const openingRow = accounts.find(isOpeningRow);
     let openingBalance = openingRow ? Number(openingRow.income) || 0 : 0;
     const periodRows: any[] = [];
@@ -626,48 +610,39 @@ export default function AccountsTab() {
     }
   };
 
-  const accountEntryWebActions: WebActionItem[] = [
-    {
-      label: "مطابقة شاملة ٢٠٢٦",
-      icon: Zap,
-      onSelect: handleSyncFromHafiza,
-    },
-  ];
+ const accountEntryWebActions: WebActionItem[] = [
+  {
+    label: "مطابقة شاملة ٢٠٢٦",
+    icon: Zap,
+    onSelect: handleSyncFromHafiza,
+  },
+];
   return (
     <div
       className="mizan-account-tab accounts-print-scope accounts-ui-light sheet-tabs-ui apk-tabs-ui w-full space-y-4 p-1.5 sm:p-4 rounded-2xl"
       dir="rtl"
       style={{ background: "linear-gradient(160deg, #eef6fb, #d7e7f0)" }}
     >
-      {/*شريط العنوان */}
-      <div
-        className="accounts-print-hide relative flex items-center justify-between p-3 rounded-xl border border-black shadow-sm overflow-hidden"
-        style={{ background: "linear-gradient(120deg, #0055FF, #0EA5E9 60%, #4F46E5)" }}
-      >
-        <span
-          className="absolute inset-x-0 top-0 h-1"
-          style={{ background: "linear-gradient(145deg, #1f5f7a, #6aa5c8)" }}
-        />
-        <div>
-          <h1 className={`${HEADING_MOBILE} text-[#fff] text-xl font-bold tracking-tight`}>
-            تبويب الحساب الجاري
-          </h1>
-          <p className="text-xs text-gold font-bold tracking-wide mt-0.5">
-            سجل حركات الحساب الجاري ومعاملاتها المالية
-          </p>
-        </div>
+      
 
-        <div
-          className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red/70 border border-black shadow-sm"
-          style={{}}
-        >
-          <Landmark className={`${ICON_MOBILE} text-[#white]`} />
-          <span className="text-sm text-[#ffffff] font-bold">عدد القيود</span>
-          <span className="text-[#000] font-mono text-base tabular-nums font-black">
-            {accounts.length}
-          </span>
-        </div>
-      </div>
+ {/*شريط العنوان */}
+  <div className="accounts-print-hide relative flex items-center justify-between p-3 rounded-xl border border-black shadow-sm overflow-hidden" style={{ background: "linear-gradient(120deg, #0055FF, #0EA5E9 60%, #4F46E5)"}}>
+  <span className="absolute inset-x-0 top-0 h-1" style={{ background: "linear-gradient(145deg, #1f5f7a, #6aa5c8)" }} />
+  <div>
+    <h1 className={`${HEADING_MOBILE} text-[#fff] text-xl font-bold tracking-tight`}>
+     تبويب الحساب الجاري 
+    </h1>
+    <p className="text-xs text-gold font-bold tracking-wide mt-0.5">
+      سجل حركات الحساب الجاري ومعاملاتها المالية
+    </p>
+  </div>
+
+  <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red/70 border border-black shadow-sm" style={{ }}>
+    <Landmark className={`${ICON_MOBILE} text-[#white]`} />
+    <span className="text-sm text-[#ffffff] font-bold">عدد القيود</span>
+    <span className="text-[#000] font-mono text-base tabular-nums font-black">{accounts.length}</span>
+  </div>
+</div>
       {/* إجراءات الحساب الجاري: شريط ثابت أسفل شريط التنقل أثناء التمرير */}
       <div className="accounts-print-hide accounts-main-actions flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-[#9fc6d9] bg-white/95 p-2 shadow-md backdrop-blur">
         <div className="px-2 text-sm font-black text-[#0f2f44]">إجراءات الحساب الجاري</div>
@@ -685,371 +660,358 @@ export default function AccountsTab() {
               className="absolute h-px w-px opacity-0 overflow-hidden"
             />
           </label>
-          <TabActions
-            title="كشف الحساب 
+          <TabActions title="كشف الحساب 
 الجاري"
-            rows={filteredWithBalance}
-            columns={COLS.filter((c) => c.key !== "revenueKey")}
-            fileName="الحساب-الجاري"
-            numericKeys={["hafizaAmount", "income", "expense", "balance"]}
-            pdfLayout="wide-centered"
-            pdfOrientation="landscape"
-            printTableClassName="accounts-ledger-table"
-            pdfCss={greenPrintHeaderCss}
-            onClear={clearAccounts}
-            inlineActions
-          />
-        </div>
-      </div>
-      {/* ===== بطاقات الإجماليات ===== */}
-      <div className="accounts-print-hide grid grid-cols-3 gap-2 bg-sky-300 border border-black">
-        <LedgerStat
-          label="إجمالي الإيرادات"
-          style={{
-            background: "linear-gradient(100deg, #e9f7f0, #d3eee2)",
-            borderColor: "#000",
-          }}
-          value={totalIncome}
-          tone="income"
-          icon={<ArrowUpRight />}
-        />
-
-        <LedgerStat
-          label="إجمالي المصروفات"
-          style={{
-            background: "linear-gradient(100deg, #fdeeee, #f7dcdc)",
-            borderColor: "#000",
-          }}
-          value={totalExpense}
-          tone="expense"
-          icon={<ArrowDownLeft />}
-        />
-
-        <LedgerStat
-          label="الرصيد الحالي"
-          style={{
-            background: "linear-gradient(100deg, #e8f2fa, #d5e8f5)",
-            borderColor: "#000",
-          }}
-          value={currentBalance}
-          tone="balance"
-          icon={<Wallet />}
-        />
-      </div>
-      {/* ===== التقارير الدورية ===== */}
-      <div
-        className="accounts-print-hide w-full rounded-2xl overflow-hidden border border-black shadow-sm"
-        style={{
-          background: "linear-gradient(160deg, #eef6fb, #d7e7f0)",
-        }}
-      >
-        <div
-          className="px-4 py-3 flex flex-wrap justify-between items-center gap-3 border border-black"
-          style={{ background: "rgba(255,255,255,200.55)" }}
-        >
-          <div>
-            <h2 className="text-base font-black text-[#1a2a3a] tracking-wide text-lg">
-              تقاريـر الحســاب الدوريـة
-            </h2>
-            <p className="text-xs text-[#5b7d90] font-bold mt-1">
-              اختر الربع أو النصف أو السنة ثم صدّر التقرير
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2 text-center">
-            <label className="text-xs font-black text-[#1a2a3a]">
-              نوع التقرير
-              <select
-                value={accountReportMode}
-                onChange={(e) => {
-                  const nextMode = e.target.value as "quarter" | "halfYear" | "year";
-                  setAccountReportMode(nextMode);
-                  setAccountReportPeriod(1);
-                }}
-                className="block mt-1 px-3 py-2 border border-black text-[#000] text-xs font-bold rounded-lg outline-none transition-all duration-300 hover:shadow-md active:scale-95 cursor-pointer bg-[#F7E7CE]"
-              >
-                <option value="quarter">ربع سنوي</option>
-                <option value="halfYear">نصف سنوي</option>
-                <option value="year">سنوي</option>
-              </select>
-            </label>
-
-            {accountReportMode !== "year" && (
-              <label className="text-xs font-black text-[#1a2a3a]">
-                الفترة
-                <select
-                  value={accountReportPeriod}
-                  onChange={(e) => setAccountReportPeriod(Number(e.target.value))}
-                  className="block mt-1 px-3 py-2 border border-black bg-[#D4AF37] text-[#000] text-xs font-bold rounded-lg outline-none focus:border-[#c5a059]"
-                >
-                  {accountReportMode === "quarter" ? (
-                    <>
-                      <option value={1}>الربع الأول</option>
-                      <option value={2}>الربع الثاني</option>
-                      <option value={3}>الربع الثالث</option>
-                      <option value={4}>الربع الرابع</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value={1}>النصف الأول</option>
-                      <option value={2}>النصف الثاني</option>
-                    </>
-                  )}
-                </select>
-              </label>
-            )}
-
-            <label className="text-xs font-black text-[#1a2a3a]">
-              السنة
-              <input
-                type="number"
-                value={accountReportYear}
-                onChange={(e) => setAccountReportYear(Number(e.target.value) || accountReportYear)}
-                className="block mt-1 w-24 px-2 py-2 border border-black bg-[#FFD700] text-[#000] text-xs font-bold font-mono text-center rounded-lg outline-none focus:border-[#c5a059]"
-              />
-            </label>
-
-            <div
-              className="text-xs font-black text-[#000] px-2 py-2 bg-[#ff595e] rounded-lg border border-black"
-              style={{}}
-            >
-              {accountReportLabel}
-            </div>
-
-            <TabActions
-              title={`تقرير 
-الحساب الجاري - ${accountReportLabel}`}
-              rows={accountReportRows}
+              rows={filteredWithBalance}
               columns={COLS.filter((c) => c.key !== "revenueKey")}
-              fileName={`الحساب-الجاري-${accountReportYear}`}
+              fileName="الحساب-الجاري"
               numericKeys={["hafizaAmount", "income", "expense", "balance"]}
               pdfLayout="wide-centered"
               pdfOrientation="landscape"
               printTableClassName="accounts-ledger-table"
               pdfCss={greenPrintHeaderCss}
+              onClear={clearAccounts}
+              inlineActions
             />
-          </div>
         </div>
       </div>
+      {/* ===== بطاقات الإجماليات ===== */}
+<div className="accounts-print-hide grid grid-cols-3 gap-2 bg-sky-300 border border-black">
+  <LedgerStat
+   label="إجمالي الإيرادات"
+    style={{
+      background: "linear-gradient(100deg, #e9f7f0, #d3eee2)",
+      borderColor: "#000"
+    }}
+    value={totalIncome}
+    tone="income"
+    icon={<ArrowUpRight />}
+  />
+
+  <LedgerStat
+ label="إجمالي المصروفات"
+    style={{
+      background: "linear-gradient(100deg, #fdeeee, #f7dcdc)",
+      borderColor: "#000"
+    }}
+    value={totalExpense}
+    tone="expense"
+    icon={<ArrowDownLeft />}
+  />
+
+  <LedgerStat
+    label="الرصيد الحالي"
+    style={{
+      background: "linear-gradient(100deg, #e8f2fa, #d5e8f5)",
+      borderColor: "#000"
+    }}
+    value={currentBalance}
+    tone="balance"
+    icon={<Wallet />}
+  />
+</div>
+      {/* ===== التقارير الدورية ===== */}
+<div
+  className="accounts-print-hide w-full rounded-2xl overflow-hidden border border-black shadow-sm"
+  style={{
+    background: "linear-gradient(160deg, #eef6fb, #d7e7f0)"
+  }}
+>
+  <div
+    className="px-4 py-3 flex flex-wrap justify-between items-center gap-3 border border-black"
+    style={{ background: "rgba(255,255,255,200.55)"}}
+  >
+    <div>
+      <h2 className="text-base font-black text-[#1a2a3a] tracking-wide text-lg">
+        تقاريـر الحســاب الدوريـة
+      </h2>
+      <p className="text-xs text-[#5b7d90] font-bold mt-1">
+        اختر الربع أو النصف أو السنة ثم صدّر التقرير
+      </p>
+    </div>
+
+    <div className="flex flex-wrap items-end gap-2 text-center">
+      <label className="text-xs font-black text-[#1a2a3a]">
+        نوع التقرير
+        <select
+          value={accountReportMode}
+          onChange={(e) => {
+            const nextMode = e.target.value as "quarter" | "halfYear" | "year";
+            setAccountReportMode(nextMode);
+            setAccountReportPeriod(1);
+          }}
+          className="block mt-1 px-3 py-2 border border-black text-[#000] text-xs font-bold rounded-lg outline-none transition-all duration-300 hover:shadow-md active:scale-95 cursor-pointer bg-[#F7E7CE]">
+          <option value="quarter">ربع سنوي</option>
+          <option value="halfYear">نصف سنوي</option>
+          <option value="year">سنوي</option>
+        </select>
+      </label>
+
+      {accountReportMode !== "year" && (
+        <label className="text-xs font-black text-[#1a2a3a]">
+          الفترة
+          <select
+            value={accountReportPeriod}
+            onChange={(e) => setAccountReportPeriod(Number(e.target.value))}
+            className="block mt-1 px-3 py-2 border border-black bg-[#D4AF37] text-[#000] text-xs font-bold rounded-lg outline-none focus:border-[#c5a059]"
+          >
+            {accountReportMode === "quarter" ? (
+              <>
+                <option value={1}>الربع الأول</option>
+                <option value={2}>الربع الثاني</option>
+                <option value={3}>الربع الثالث</option>
+                <option value={4}>الربع الرابع</option>
+              </>
+            ) : (
+              <>
+                <option value={1}>النصف الأول</option>
+                <option value={2}>النصف الثاني</option>
+              </>
+            )}
+          </select>
+        </label>
+      )}
+
+      <label className="text-xs font-black text-[#1a2a3a]">
+        السنة
+        <input
+          type="number"
+          value={accountReportYear}
+          onChange={(e) => setAccountReportYear(Number(e.target.value) || accountReportYear)}
+          className="block mt-1 w-24 px-2 py-2 border border-black bg-[#FFD700] text-[#000] text-xs font-bold font-mono text-center rounded-lg outline-none focus:border-[#c5a059]"
+        />
+      </label>
+
+      <div className="text-xs font-black text-[#000] px-2 py-2 bg-[#ff595e] rounded-lg border border-black" style={{ }}>
+        {accountReportLabel}
+      </div>
+
+<TabActions title={`تقرير 
+الحساب الجاري - ${accountReportLabel}`}
+        rows={accountReportRows}
+        columns={COLS.filter((c) => c.key !== "revenueKey")}
+        fileName={`الحساب-الجاري-${accountReportYear}`}
+        numericKeys={["hafizaAmount", "income", "expense", "balance"]}
+        pdfLayout="wide-centered"
+        pdfOrientation="landscape"
+        printTableClassName="accounts-ledger-table"
+        pdfCss={greenPrintHeaderCss}
+      />
+    </div>
+  </div> 
+</div>
       {/* ===== لوحة القيد اليدوي والمطابقة ===== */}
-
+      
+<div
+  className="accounts-print-hide bolder border-black w-full rounded-2xl overflow-hidden border  shadow-sm"
+  style={{
+    background: "linear-gradient(160deg, #eef6fb, #dcecf5)"
+  }}
+>
+<div
+className="px-4 py-3 flex flex-wrap justify-between items-center gap-3 border border-black"
+    style={{ background: "rgba(255,255,255,266.55)" }}
+  >
+    <div className="flex items-center gap-2.5">
       <div
-        className="accounts-print-hide bolder border-black w-full rounded-2xl overflow-hidden border  shadow-sm"
-        style={{
-          background: "linear-gradient(160deg, #eef6fb, #dcecf5)",
-        }}
+        className="p-2 rounded-lg"
+        style={{ background: "linear-gradient(135deg, #2e7496, #1f5f7a)", color: "#ffffff" }}
       >
-        <div
-          className="px-4 py-3 flex flex-wrap justify-between items-center gap-3 border border-black"
-          style={{ background: "rgba(255,255,255,266.55)" }}
-        >
-          <div className="flex items-center gap-2.5">
-            <div
-              className="p-2 rounded-lg"
-              style={{ background: "linear-gradient(135deg, #2e7496, #1f5f7a)", color: "#ffffff" }}
-            >
-              <Plus className={ICON_MOBILE} />
-            </div>
-            <h2 className="text-sm sm:text-base font-black tracking-wide text-[#1a2a3a]">
-              قيد جديد أو ترحيل مطابقة من الحوافظ
-            </h2>
-          </div>
-
-          <div className="web-only-actions">
-            <WebActionMenu
-              label="
-إجراءات الإدخال والمطابقة"
-              actions={accountEntryWebActions}
-            />
-          </div>
-
-          <div className="apk-only-actions flex items-center gap-2.5 flex-wrap">
-            <button
-              onClick={handleSyncFromHafiza}
-              className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-full font-black border shadow-sm transition-all bg-[#B87333] text-[#ffffff]`}
-            >
-              <Zap className={`${ICON_MOBILE} text-[#000]`} />
-              <span className="text-sm">مطابقة شاملة ٢٠٢٦</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="p-2 sm:p-5">
-          {/* شبكة الحقول - حقلين في كل سطر */}
-          <div className="grid grid-cols-3 sm:grid-cols-2.5 gap-2 sm:gap-3 items-end">
-            <Field
-              label="التاريخ"
-              type="date"
-              icon={<Calendar className={`${ICON_MOBILE} text-[#1a2a3a]`} />}
-              v={form.date}
-              on={(v) => setForm({ ...form, date: v })}
-              className="bg-[#f5f5dc] text-white font-bold border-black focus:border-[#c5a059]"
-            />
-            <Field
-              label="رقم الحافظة"
-              icon={<Hash className={`${ICON_MOBILE} text-[#722f37]`} />}
-              v={form.hafizaNo}
-              on={(v) => setForm({ ...form, hafizaNo: v })}
-              className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-
-            {/* السطر الثاني */}
-            <Field
-              label="رقم الإشعار"
-              icon={<Hash className={`${ICON_MOBILE} text-[#c5a059]`} />}
-              v={form.notifyNo}
-              on={(v) => setForm({ ...form, notifyNo: v })}
-              className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-            <Field
-              label="تاريخ التوريد"
-              type="date"
-              icon={<Calendar className={`${ICON_MOBILE} text-[#ffffff]`} />}
-              v={form.notifyDate}
-              on={(v) => setForm({ ...form, notifyDate: v })}
-              className="bg-[#e6d7c3] text-[#1a2a3a] font-bold border-black focus:border-[#c5a059]"
-            />
-
-            {/* السطر الثالث */}
-            <Field
-              label="رقم الشيك"
-              icon={<Ticket className={`${ICON_MOBILE} text-[#722f37]`} />}
-              v={form.checkNo}
-              on={(v) => setForm({ ...form, checkNo: v })}
-              className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-            <Field
-              label="تاريخ الشيك"
-              type="date"
-              icon={<Calendar className={`${ICON_MOBILE} text-[#c5a059]`} />}
-              v={form.checkDate}
-              on={(v) => setForm({ ...form, checkDate: v })}
-              className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-
-            {/* السطر الرابع: البيان والشرح (يأخذ عمودين) */}
-            <div className="sm:col-span-2">
-              <label className="block text-[16px] font-black mb-1.5 mr-0.5 tracking-wide text-[#ffffff]">
-                البيان والشرح
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute right-3 z-10">
-                  <FileText className={`${ICON_MOBILE} text-[#722f37]`} />
-                </span>
-                <input
-                  list="account-descriptions"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="اكتب اسم أو رقم بند المصروف..."
-                  className="w-full pr-9 pl-3 py-2 text-[16px] border border-black rounded-xl outline-none shadow-sm bg-[#f5f5dc] text-[#ffffff] font-bold focus:border-[#c5a059]"
-                />
-              </div>
-              <datalist id="account-descriptions">
-                {Array.from(
-                  new Set([
-                    ...DESCRIPTIONS,
-                    ...EXPENSE_ITEM_NAMES,
-                    ...EXPENSE_ITEM_OPTIONS,
-                    ...accounts.map((a) => a.description).filter(Boolean),
-                  ]),
-                ).map((d) => (
-                  <option key={d} value={d} />
-                ))}
-              </datalist>
-            </div>
-
-            {/* السطر الخامس */}
-            <Field
-              label="التخصص الطبي"
-              icon={<Stethoscope className={`${ICON_MOBILE} text-[#ffffff]`} />}
-              v={form.specialty}
-              on={(v) => setForm({ ...form, specialty: v })}
-              className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-            <Field
-              label="الاسم الكامل"
-              icon={<User className={`${ICON_MOBILE} text-[#ffffff]`} />}
-              v={form.name}
-              on={(v) => setForm({ ...form, name: v })}
-              placeholder="اسم المتدرب..."
-              className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
-            />
-
-            {/* السطر السادس */}
-            <Field
-              label="مبلغ الحافظة"
-              type="number"
-              icon={<span className="text-xs text-[#ffffff] font-black">ر.ي</span>}
-              v={form.hafizaAmount}
-              on={(v) => setForm({ ...form, hafizaAmount: v })}
-              className="font-mono tabular-nums numeric-cell bg-[#e6d7c3] text-[#ffffff] font-black border-black focus:border-[#2a6b6a]"
-            />
-            <Field
-              label="الإيرادات"
-              type="number"
-              icon={<span className="text-xs text-[#c5a059] font-black">ر.ي</span>}
-              v={form.income}
-              on={(v) => setForm({ ...form, income: v })}
-              placeholder="0.00"
-              className="text-[#c5a059] font-black font-mono tabular-nums numeric-cell bg-[#f5f5dc] border-black focus:border-[#c5a059]"
-            />
-
-            {/* السطر السابع */}
-            <Field
-              label="المصروفات"
-              type="number"
-              icon={<span className="text-xs text-[#722f37] font-black">ر.ي</span>}
-              v={form.expense}
-              on={(v) => setForm({ ...form, expense: v })}
-              placeholder="0.00"
-              className="text-[#722f37] font-black font-mono tabular-nums numeric-cell bg-[#e6d7c3] border-black focus:border-[#722f37]"
-            />
-            {/* حقل ربط الدليل (يأخذ عمودين لأنه طويل) */}
-            <div className="sm:col-span-2">
-              <label className="flex items-center gap-1.5 text-[16px] font-black mb-1.5 mr-0.5 tracking-wide text-[#1a2a3a]">
-                <Link className={`${ICON_MOBILE} text-[#c5a059]`} /> ربط بدليل هيكل الإيرادات
-              </label>
-              <select
-                value={form.revenueKey}
-                onChange={(e) => setForm({ ...form, revenueKey: e.target.value })}
-                className="w-full px-3 py-2 text-[15px] border border-black rounded-xl outline-none shadow-sm bg-[#f5f5dc] text-[#1a2a3a] font-bold focus:border-[#c5a059]"
-              >
-                <option value="">-- بدون ربط --</option>
-                {revenueTypes.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.key} | {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* أزرار الإجراءات في سطر منفصل */}
-          <div className="flex gap-2 pt-4 mt-2 border-t border-black">
-            <button
-              onClick={submit}
-              className={`${BTN_MOBILE} flex-1 flex items-center justify-center gap-2 rounded-xl font-black border border-black shadow-sm transition-all bg-gradient-to-r from-[#1a2a3a] to-[#2a6b6a] text-white`}
-            >
-              <Save className={`${ICON_MOBILE} text-white`} /> <span>ترحيل القيد</span>
-            </button>
-            <button
-              onClick={() => setForm(emptyForm)}
-              className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-xl border border-black font-bold shadow-sm transition-all bg-[#f5f5dc] text-[#722f37]`}
-            >
-              <Eraser className={`${ICON_MOBILE} text-[#722f37]`} /> <span>مسح</span>
-            </button>
-          </div>
-        </div>
+        <Plus className={ICON_MOBILE} />
       </div>
-      {/* ===== جدول القيود ===== */}
-      <div
-        className="accounts-print-area w-full rounded-2xl overflow-hidden border shadow-sm"
-        style={{ background: "#fff", borderColor: "rgba(0,0,0,0.08)" }}
-      >
-        <div
-          className="accounts-print-hide px-2 py-2 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2 border-b"
-          style={{ background: THEME.cream, borderColor: "rgba(0,0,0,0.06)" }}
+      <h2 className="text-sm sm:text-base font-black tracking-wide text-[#1a2a3a]">
+        قيد جديد أو ترحيل مطابقة من الحوافظ
+      </h2>
+    </div>
+
+    <div className="web-only-actions">
+<WebActionMenu label="
+إجراءات الإدخال والمطابقة"
+actions={accountEntryWebActions}
+      />
+    </div>
+
+    <div className="apk-only-actions flex items-center gap-2.5 flex-wrap">
+      <button
+        onClick={handleSyncFromHafiza}
+        className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-full font-black border shadow-sm transition-all bg-[#B87333] text-[#ffffff]`}>
+        <Zap className={`${ICON_MOBILE} text-[#000]`} />
+<span className="text-sm">مطابقة شاملة ٢٠٢٦</span>
+      </button>
+
+    </div>
+  </div>
+
+  <div className="p-2 sm:p-5">
+    {/* شبكة الحقول - حقلين في كل سطر */}
+  <div className="grid grid-cols-3 sm:grid-cols-2.5 gap-2 sm:gap-3 items-end">
+      <Field
+        label="التاريخ"
+        type="date"
+        icon={<Calendar className={`${ICON_MOBILE} text-[#1a2a3a]`} />}
+        v={form.date}
+        on={(v) => setForm({ ...form, date: v })}
+        className="bg-[#f5f5dc] text-white font-bold border-black focus:border-[#c5a059]"
+      />
+      <Field
+        label="رقم الحافظة"
+        icon={<Hash className={`${ICON_MOBILE} text-[#722f37]`} />}
+        v={form.hafizaNo}
+        on={(v) => setForm({ ...form, hafizaNo: v })}
+        className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+
+      {/* السطر الثاني */}
+      <Field
+        label="رقم الإشعار"
+        icon={<Hash className={`${ICON_MOBILE} text-[#c5a059]`} />}
+        v={form.notifyNo}
+        on={(v) => setForm({ ...form, notifyNo: v })}
+        className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+      <Field
+        label="تاريخ التوريد"
+        type="date"
+        icon={<Calendar className={`${ICON_MOBILE} text-[#ffffff]`} />}
+        v={form.notifyDate}
+        on={(v) => setForm({ ...form, notifyDate: v })}
+        className="bg-[#e6d7c3] text-[#1a2a3a] font-bold border-black focus:border-[#c5a059]"
+      />
+
+      {/* السطر الثالث */}
+      <Field
+        label="رقم الشيك"
+        icon={<Ticket className={`${ICON_MOBILE} text-[#722f37]`} />}
+        v={form.checkNo}
+        on={(v) => setForm({ ...form, checkNo: v })}
+        className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+      <Field
+        label="تاريخ الشيك"
+        type="date"
+        icon={<Calendar className={`${ICON_MOBILE} text-[#c5a059]`} />}
+        v={form.checkDate}
+        on={(v) => setForm({ ...form, checkDate: v })}
+        className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+
+      {/* السطر الرابع: البيان والشرح (يأخذ عمودين) */}
+      <div className="sm:col-span-2">
+        <label className="block text-[16px] font-black mb-1.5 mr-0.5 tracking-wide text-[#ffffff]">
+          البيان والشرح
+        </label>
+        <div className="relative flex items-center">
+          <span className="absolute right-3 z-10">
+            <FileText className={`${ICON_MOBILE} text-[#722f37]`} />
+          </span>
+          <input
+            list="account-descriptions"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="اكتب اسم أو رقم بند المصروف..."
+            className="w-full pr-9 pl-3 py-2 text-[16px] border border-black rounded-xl outline-none shadow-sm bg-[#f5f5dc] text-[#ffffff] font-bold focus:border-[#c5a059]"
+          />
+        </div>
+        <datalist id="account-descriptions">
+          {Array.from(
+            new Set([
+              ...DESCRIPTIONS,
+              ...EXPENSE_ITEM_NAMES,
+              ...EXPENSE_ITEM_OPTIONS,
+              ...accounts.map((a) => a.description).filter(Boolean),
+            ]),
+          ).map((d) => (
+            <option key={d} value={d} />
+          ))}
+        </datalist>
+      </div>
+
+      {/* السطر الخامس */}
+      <Field
+        label="التخصص الطبي"
+        icon={<Stethoscope className={`${ICON_MOBILE} text-[#ffffff]`} />}
+        v={form.specialty}
+        on={(v) => setForm({ ...form, specialty: v })}
+        className="bg-[#e6d7c3] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+      <Field
+        label="الاسم الكامل"
+        icon={<User className={`${ICON_MOBILE} text-[#ffffff]`} />}
+        v={form.name}
+        on={(v) => setForm({ ...form, name: v })}
+        placeholder="اسم المتدرب..."
+        className="bg-[#f5f5dc] text-[#ffffff] font-bold border-black focus:border-[#c5a059]"
+      />
+
+      {/* السطر السادس */}
+      <Field
+        label="مبلغ الحافظة"
+        type="number"
+        icon={<span className="text-xs text-[#ffffff] font-black">ر.ي</span>}
+        v={form.hafizaAmount}
+        on={(v) => setForm({ ...form, hafizaAmount: v })}
+        className="font-mono tabular-nums numeric-cell bg-[#e6d7c3] text-[#ffffff] font-black border-black focus:border-[#2a6b6a]"
+      />
+      <Field
+        label="الإيرادات"
+        type="number"
+        icon={<span className="text-xs text-[#c5a059] font-black">ر.ي</span>}
+        v={form.income}
+        on={(v) => setForm({ ...form, income: v })}
+        placeholder="0.00"
+        className="text-[#c5a059] font-black font-mono tabular-nums numeric-cell bg-[#f5f5dc] border-black focus:border-[#c5a059]"
+      />
+
+      {/* السطر السابع */}
+      <Field
+        label="المصروفات"
+        type="number"
+        icon={<span className="text-xs text-[#722f37] font-black">ر.ي</span>}
+        v={form.expense}
+        on={(v) => setForm({ ...form, expense: v })}
+        placeholder="0.00"
+        className="text-[#722f37] font-black font-mono tabular-nums numeric-cell bg-[#e6d7c3] border-black focus:border-[#722f37]"
+      />
+      {/* حقل ربط الدليل (يأخذ عمودين لأنه طويل) */}
+      <div className="sm:col-span-2">
+        <label className="flex items-center gap-1.5 text-[16px] font-black mb-1.5 mr-0.5 tracking-wide text-[#1a2a3a]">
+          <Link className={`${ICON_MOBILE} text-[#c5a059]`} /> ربط بدليل هيكل الإيرادات
+        </label>
+        <select
+          value={form.revenueKey}
+          onChange={(e) => setForm({ ...form, revenueKey: e.target.value })}
+ className="w-full px-3 py-2 text-[15px] border border-black rounded-xl outline-none shadow-sm bg-[#f5f5dc] text-[#1a2a3a] font-bold focus:border-[#c5a059]"
         >
+          <option value="">-- بدون ربط --</option>
+          {revenueTypes.map((t) => (
+            <option key={t.key} value={t.key}>
+              {t.key} | {t.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    {/* أزرار الإجراءات في سطر منفصل */}
+    <div className="flex gap-2 pt-4 mt-2 border-t border-black">
+      <button
+        onClick={submit}
+        className={`${BTN_MOBILE} flex-1 flex items-center justify-center gap-2 rounded-xl font-black border border-black shadow-sm transition-all bg-gradient-to-r from-[#1a2a3a] to-[#2a6b6a] text-white`}
+      >
+        <Save className={`${ICON_MOBILE} text-white`} /> <span>ترحيل القيد</span>
+      </button>
+      <button
+        onClick={() => setForm(emptyForm)}
+        className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-xl border border-black font-bold shadow-sm transition-all bg-[#f5f5dc] text-[#722f37]`}
+      >
+        <Eraser className={`${ICON_MOBILE} text-[#722f37]`} /> <span>مسح</span>
+      </button>
+    </div>
+  </div>
+</div>
+      {/* ===== جدول القيود ===== */}
+<div className="accounts-print-area w-full rounded-2xl overflow-hidden border shadow-sm" style={{ background: "#fff", borderColor: "rgba(0,0,0,0.08)" }}>
+<div className="accounts-print-hide px-2 py-2 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2 border-b" style={{ background: THEME.cream, borderColor: "rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-2.5">
             <div className="w-2 h-2 rounded-full bg-[#1E8E5A] animate-pulse"></div>
             <h2 className="text-xs sm:text-sm font-black text-[#0f2f44] tracking-wide">
@@ -1068,109 +1030,94 @@ export default function AccountsTab() {
           </div>
         </div>
 
-        <div className="p-1.5 sm:p-3">
-          <div className="overflow-x-auto overflow-y-auto max-h-[72vh] relative rounded-xl">
-            <table className="accounts-ledger-table w-full table-auto text-xm xm:text-base text-center font-semibold border-collapse border-2 border-black">
-              <thead className="w-auto max-w-0 sticky bg-[#40E0D0] top-0 z-20 text-[#0f2f44] font-black text-[16px] whitespace-normal">
+<div className="p-1.5 sm:p-3">
+<div className="overflow-x-auto overflow-y-auto max-h-[72vh] relative rounded-xl">
+<table className="accounts-ledger-table w-full table-auto text-xm xm:text-base text-center font-semibold border-collapse border-2 border-black">
+<thead className="w-auto max-w-0 sticky bg-[#40E0D0] top-0 z-20 text-[#0f2f44] font-black text-[16px] whitespace-normal">
                 <tr>
-                  <th
-                    className="border border-black text-center
-sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
-                  >
-                    م
-                  </th>
-                  {COLS.map((c) => (
-                    <th
-                      key={c.key}
-                      className={`border border-black cursor-pointer hover: transition-colors select-none sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm ${
-                        c.key === "description" ? "w-[150px] max-w-[140px] min-w-[120px]" : ""
-                      }`}
-                      onClick={() => toggleSort(c.key)}
-                    >
-                      <div className="flex items-center justify-center gap-1.5">
-                        <span>{c.label}</span>
-                        <span className="text-[14px] text-[#1f5f7a] font-mono">
-                          {sortIndicator(sortKey === c.key, sortDir)}
-                        </span>
-                      </div>
-                    </th>
-                  ))}
+<th className="border border-black text-center
+sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">م</th>
+{COLS.map((c) => (
+  <th key={c.key}
+    className={`border border-black cursor-pointer hover: transition-colors select-none sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm ${
+      c.key === "description" ? "w-[150px] max-w-[140px] min-w-[120px]" : ""
+    }`}
+    onClick={() => toggleSort(c.key)}
+  >
+    <div className="flex items-center justify-center gap-1.5">
+      <span>{c.label}</span>
+      <span className="text-[14px] text-[#1f5f7a] font-mono">
+        {sortIndicator(sortKey === c.key, sortDir)}
+      </span>
+    </div>
+  </th>
+))}
 
-                  <th className="border border-black text-center sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
-                    إجراءات
-                  </th>
-                </tr>
-                <tr className="accounts-print-hide bg-[#cfe4ef]">
-                  <th className="border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal"></th>
-                  {COLS.map((c) => (
-                    <th
-                      key={c.key}
-                      className="border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal"
-                    >
-                      <input
-                        value={filters[c.key] || ""}
-                        onChange={(e) => setFilter(c.key, e.target.value)}
-                        placeholder="تصفية..."
-                        className="w-5 min-w-0 max-w-auto px-1 py-1 text-xs border rounded bg-white text-[#0f2f44] outline-none focus:border-[#0f2f44] font-bold transition-colors"
+<th className="border border-black text-center sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">إجراءات
+</th>
+</tr>
+<tr className="accounts-print-hide bg-[#cfe4ef]">
+ <th className="border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal"></th>
+{COLS.map((c) => (
+ <th key={c.key} className="border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
+  <input value={filters[c.key] || ""}
+onChange={(e) => setFilter(c.key, e.target.value)}
+placeholder="تصفية..."
+ className="w-5 min-w-0 max-w-auto px-1 py-1 text-xs border rounded bg-white text-[#0f2f44] outline-none focus:border-[#0f2f44] font-bold transition-colors"
                       />
                     </th>
                   ))}
-                  <th className="bg-[#0F52BA] border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-lg whitespace-normal"></th>
+<th className="bg-[#0F52BA] border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-lg whitespace-normal"></th>
                 </tr>
               </thead>
 
-              <tbody className="text-[#0f2f44] font-bolder whitespace-normal">
-                {filteredWithBalance.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={COLS.length + 2}
-                      className="text-center font-black border border-black bg-white px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal"
+<tbody className="text-[#0f2f44] font-bolder whitespace-normal">
+  {filteredWithBalance.length === 0 ? (
+  <tr>
+     <td colSpan={COLS.length + 2}
+className="text-center font-black border border-black bg-white px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal"
                     >
                       لا توجد بيانات تطابق مرشحات البحث.
                     </td>
                   </tr>
                 ) : (
-                  filteredWithBalance.map((acc, index) => (
-                    <tr
-                      key={acc.id}
-                      className="odd:bg-white even:bg-[#f4fafd] hover:bg-[#e3f0f7] transition-colors group"
-                    >
-                      <td className="border border-black text-center font-mono tabular-nums numeric-cell px-1 py-1.5 sm:px-2 sm:py-2 text-xm sm:text-base whitespace-nowrap">
+filteredWithBalance.map((acc, index) => (
+<tr key={acc.id} 
+className ="odd:bg-white even:bg-[#f4fafd] hover:bg-[#e3f0f7] transition-colors group">
+<td className="border border-black text-center font-mono tabular-nums numeric-cell px-1 py-1.5 sm:px-2 sm:py-2 text-xm sm:text-base whitespace-nowrap">
                         {index + 1}
-                      </td>
-                      <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+ </td>
+ <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.date}
                       </td>
-                      <td className="border border-black font-mono tabular-nums numeric-cell font-black text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+<td className="border border-black font-mono tabular-nums numeric-cell font-black text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.hafizaNo || "—"}
                       </td>
-                      <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+<td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.notifyNo || "—"}
                       </td>
-                      <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+ <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.notifyDate || "—"}
                       </td>
                       <td className="border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.checkNo || "—"}
                       </td>
-                      <td className="border border-black : tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+ <td className="border border-black : tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                         {acc.checkDate || "—"}
                       </td>
-                      <td className="w-[200px] max-w-[180px] min-w-[170px] border border-black font-bold text-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm">
-                        <div
-                          className="line-clamp-2 leading-snug break-words"
-                          title={acc.description}
-                        >
-                          {acc.description || "—"}
-                        </div>
-                      </td>
-                      <td className="w-auto border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
+<td className="w-[200px] max-w-[180px] min-w-[170px] border border-black font-bold text-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm">
+<div className="line-clamp-2 leading-snug break-words" 
+    title={acc.description}>
+    {acc.description || "—"}
+  </div>
+  </td>
+ <td className="w-auto border border-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
                         {acc.specialty || "—"}
                       </td>
-                      <td className="w-auto border border-black font-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
+<td className="w-auto border border-black font-black px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
                         {acc.name || "—"}
                       </td>
-                      <td className="w-auto border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
+<td className="w-auto border border-black font-mono tabular-nums numeric-cell text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-normal">
                         {Number(acc.hafizaAmount) > 0 ? fmt(Number(acc.hafizaAmount)) : "—"}
                       </td>
                       <td className="border border-black font-mono tabular-nums numeric-cell font-black text-center bg-[#808000]/[0.09] px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
@@ -1188,7 +1135,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                             updateAccount(acc.id, { ...acc, revenueKey: newKey || undefined });
                             toast.success("تم ربط رمز الإيراد بنجاح");
                           }}
-                          className="w-full p-1 text-[13px] font-black text-[#7C3AED] bg-[#7C3AED]/5 border rounded outline-none focus:border-[#7C3AED] cursor-pointer"
+ className="w-full p-1 text-[13px] font-black text-[#7C3AED] bg-[#7C3AED]/5 border rounded outline-none focus:border-[#7C3AED] cursor-pointer"
                         >
                           <option value="">— ربط الرمز —</option>
                           {revenueTypes.map((t) => (
@@ -1199,7 +1146,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                         </select>
                       </td>
 
-                      <td className="border border-black font-bold tabular-nums numeric-cell font-bold text-center text-white bg-[#FA8072] px-1 py-1.5 sm:px-2 sm:py-2 text-xm whitespace-nowrap">
+<td className="border border-black font-bold tabular-nums numeric-cell font-bold text-center text-white bg-[#FA8072] px-1 py-1.5 sm:px-2 sm:py-2 text-xm whitespace-nowrap">
                         {fmt(acc.balance)}
                       </td>
                       <td className="accounts-print-hide border border-black text-center px-1 py-1.5 sm:px-2 sm:py-2 text-xs whitespace-nowrap">
@@ -1229,11 +1176,8 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
               {filteredWithBalance.length > 0 && (
                 <tfoot>
                   <tr className="bg-[#E7E2D8]">
-                    <td
-                      colSpan={11}
-                      className="border border-black text-right font-extrabold px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
-                    >
-                      الاجمـــــــــالي:
+<td colSpan={11} className="border border-black text-right font-extrabold px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
+  الاجمـــــــــالي: 
                     </td>
                     <td className="border border-black font-mono tabular-nums numeric-cell font-black text-center px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap">
                       {fmt(totalIncome)}
@@ -1261,12 +1205,10 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
         onClose={() => setEditingRow(null)}
       >
         {editingRow && (
-          <form onSubmit={handleEditSave} className="space-y-30">
-            <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  التاريخ
-                </label>
+<form onSubmit={handleEditSave} className="space-y-30">
+<div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
+   <div>
+  <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">التاريخ</label>
                 <input
                   type="date"
                   value={editingRow.date}
@@ -1276,9 +1218,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  رقم الحافظة
-                </label>
+                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">رقم الحافظة</label>
                 <input
                   value={editingRow.hafizaNo}
                   onChange={(e) => setEditingRow({ ...editingRow, hafizaNo: e.target.value })}
@@ -1286,9 +1226,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  رقم الإشعار
-                </label>
+                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">رقم الإشعار</label>
                 <input
                   value={editingRow.notifyNo}
                   onChange={(e) => setEditingRow({ ...editingRow, notifyNo: e.target.value })}
@@ -1296,9 +1234,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  تاريخ التوريد
-                </label>
+                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">تاريخ التوريد</label>
                 <input
                   type="date"
                   value={editingRow.notifyDate}
@@ -1306,10 +1242,8 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                   className="w-full p-2 text-[15px] border rounded-xl outline-none bg-white text-[#0f2f44] font-bold focus:border-[#0f2f44]"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="w-full  block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  البيان والشرح
-                </label>
+<div className="sm:col-span-2">
+ <label className="w-full  block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">البيان والشرح</label>
                 <input
                   value={editingRow.description}
                   onChange={(e) => setEditingRow({ ...editingRow, description: e.target.value })}
@@ -1317,9 +1251,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  الاسم
-                </label>
+                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">الاسم</label>
                 <input
                   value={editingRow.name}
                   onChange={(e) => setEditingRow({ ...editingRow, name: e.target.value })}
@@ -1327,9 +1259,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">
-                  مبلغ الحافظة
-                </label>
+                <label className="block text-sm font-black text-[#0f2f44]/70 mb-1 tracking-wide">مبلغ الحافظة</label>
                 <input
                   type="number"
                   value={editingRow.hafizaAmount}
@@ -1338,9 +1268,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#1E8E5A] mb-1 tracking-wide">
-                  الإيرادات
-                </label>
+                <label className="block text-sm font-black text-[#1E8E5A] mb-1 tracking-wide">الإيرادات</label>
                 <input
                   type="number"
                   value={editingRow.income}
@@ -1349,9 +1277,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
               <div>
-                <label className="block text-sm font-black text-[#D14343] mb-1 tracking-wide">
-                  المصروفات
-                </label>
+                <label className="block text-sm font-black text-[#D14343] mb-1 tracking-wide">المصروفات</label>
                 <input
                   type="number"
                   value={editingRow.expense}
@@ -1360,10 +1286,7 @@ sticky top-0 z-20 px-1 py-1.5 sm:px-2 sm:py-2 text-sm whitespace-nowrap"
                 />
               </div>
             </div>
-            <div
-              className="flex justify-end gap-3 pt-4 border-t"
-              style={{ borderColor: "rgba(0,0,0,0.06)" }}
-            >
+            <div className="flex justify-end gap-3 pt-4 border-t" style={{ borderColor: "rgba(0,0,0,0.06)" }}>
               <button
                 type="button"
                 onClick={() => setEditingRow(null)}

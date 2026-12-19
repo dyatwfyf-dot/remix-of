@@ -12,11 +12,7 @@ export default function YearSelector() {
   const nextYear = years[years.length - 1] + 1;
 
   const handleAddYear = () => {
-    if (
-      !confirm(
-        `إنشاء السنة المالية ${nextYear}؟\nسيتم نسخ المتدربين وترحيل المتبقي، وتبقى بيانات السنوات السابقة كما هي.`,
-      )
-    ) {
+    if (!confirm(`إنشاء السنة المالية ${nextYear}؟\nسيتم نسخ المتدربين وترحيل المتبقي، وتبقى بيانات السنوات السابقة كما هي.`)) {
       return;
     }
     startNewYear(nextYear);
@@ -25,9 +21,7 @@ export default function YearSelector() {
 
   return (
     <div className="flex shrink-0 items-center gap-1" dir="rtl">
-      <label className="whitespace-nowrap text-[10px] font-bold text-white/90 sm:text-[11px]">
-        السنة
-      </label>
+      <label className="whitespace-nowrap text-[10px] font-bold text-white/90 sm:text-[11px]">السنة</label>
       <select
         value={selectedYear}
         onChange={(e) => setSelectedYear(Number(e.target.value))}

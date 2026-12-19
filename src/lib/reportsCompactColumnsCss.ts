@@ -10,14 +10,8 @@ export function tagSerialColumns(root: ParentNode) {
     const rowCount = table.rows.length;
     if (taggedSerialTables.get(table) === rowCount) return;
     taggedSerialTables.set(table, rowCount);
-    const headers = Array.from(
-      table.querySelectorAll(
-        "thead tr:first-child th, thead tr:first-child td, tr:first-child th, tr:first-child td",
-      ),
-    );
-    const index = headers.findIndex((cell) =>
-      serialHeader.test((cell.textContent || "").replace(/[\s.]/g, "").trim()),
-    );
+    const headers = Array.from(table.querySelectorAll("thead tr:first-child th, thead tr:first-child td, tr:first-child th, tr:first-child td"));
+    const index = headers.findIndex((cell) => serialHeader.test((cell.textContent || "").replace(/[\s.]/g, "").trim()));
     if (index < 0) return;
     table.querySelectorAll("tr").forEach((row) => {
       const cell = row.children.item(index) as HTMLElement | null;
@@ -31,21 +25,15 @@ export const tagSerialColumnsScript = `((root)=>{const serialHeader=/^(?:م|#|ا
 
 /** Classifies each cell of report tables under `root` as numeric (no wrap) or text (wrap). */
 export function tagReportCells(root: ParentNode) {
-  const numRe =
-    /^[\s\-+()]*[\d\u0660-\u0669\u06F0-\u06F9][\d\u0660-\u0669\u06F0-\u06F9\s.,٫٬،%\-/:+()]*$/;
-  root
-    .querySelectorAll("table.reports-data-table td, table.reports-data-table th")
-    .forEach((cell) => {
-      const el = cell as HTMLElement;
-      if (el.closest("tr.signature-block-row")) return;
-      const text = (el.textContent || "").trim();
-      el.classList.remove("rc-num", "rc-text");
-      if (el.tagName === "TH") {
-        el.classList.add(text.length > 12 ? "rc-text" : "rc-num");
-        return;
-      }
-      el.classList.add(!text || numRe.test(text) ? "rc-num" : "rc-text");
-    });
+  const numRe = /^[\s\-+()]*[\d\u0660-\u0669\u06F0-\u06F9][\d\u0660-\u0669\u06F0-\u06F9\s.,٫٬،%\-/:+()]*$/;
+  root.querySelectorAll("table.reports-data-table td, table.reports-data-table th").forEach((cell) => {
+    const el = cell as HTMLElement;
+    if (el.closest("tr.signature-block-row")) return;
+    const text = (el.textContent || "").trim();
+    el.classList.remove("rc-num", "rc-text");
+    if (el.tagName === "TH") { el.classList.add(text.length > 12 ? "rc-text" : "rc-num"); return; }
+    el.classList.add(!text || numRe.test(text) ? "rc-num" : "rc-text");
+  });
 }
 
 /** Same logic as an inline script for the standalone preview window. */

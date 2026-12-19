@@ -1,18 +1,13 @@
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { openBrowserPrintPreview } from "./browserPrintPreview";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
-import { escapeHtml, reportLetterheadHtml } from "./printTableHtml";
-import { reportTableThemeCss } from "./reportTheme";
+import { escapeHtml, reportLetterheadHtml } from './printTableHtml';
+import { reportTableThemeCss } from './reportTheme';
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
-import {
-  reportArabicFontFacesCss,
-  reportArabicFontStack,
-  reportDataFontStack,
-  reportHeadingFontStack,
-} from "./reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
 
-export type ReportPaperSize = "A4" | "A3" | "Letter";
-export type ReportOrientation = "portrait" | "landscape";
+export type ReportPaperSize = 'A4' | 'A3' | 'Letter';
+export type ReportOrientation = 'portrait' | 'landscape';
 
 export const reportDocumentCss = `
   ${reportArabicFontFacesCss}
@@ -604,35 +599,18 @@ table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report
 /** All PDF entry points use the same persistent Chrome preview and print settings.
  * The browser's Save as PDF preserves searchable Arabic text, not screenshots.
  */
-export async function downloadRenderedReportPdf(
-  source: HTMLElement,
-  options: {
-    fileName: string;
-    pageSize?: ReportPaperSize;
-    orientation?: ReportOrientation;
-    marginMm?: number;
-    fitToContent?: boolean;
-  },
-) {
+export async function downloadRenderedReportPdf(source: HTMLElement, options: {
+  fileName: string; pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
+  fitToContent?: boolean;
+}) {
   const css = Array.from(source.ownerDocument.querySelectorAll("style"))
-    .map((style) => style.textContent || "")
-    .join("\n");
-  await downloadReportPdf({
-    ...options,
-    title: options.fileName.replace(/\.pdf$/i, ""),
-    body: source.outerHTML,
-    css,
-  });
+    .map((style) => style.textContent || "").join("\n");
+  await downloadReportPdf({ ...options, title: options.fileName.replace(/\.pdf$/i, ""), body: source.outerHTML, css });
 }
 
 export async function downloadReportPdf(options: {
-  title: string;
-  body: string;
-  css?: string;
-  fileName: string;
-  pageSize?: ReportPaperSize;
-  orientation?: ReportOrientation;
-  marginMm?: number;
+  title: string; body: string; css?: string; fileName: string;
+  pageSize?: ReportPaperSize; orientation?: ReportOrientation; marginMm?: number;
   fitToContent?: boolean;
   /** نافذة محجوزة أثناء نقرة المستخدم لتجنب حظر التقارير الكبيرة كنافذة منبثقة. */
   preopenedWindow?: Window | null;
@@ -642,10 +620,8 @@ export async function downloadReportPdf(options: {
   const tables = Array.from(parsed.querySelectorAll("table"));
   const columnCount = tables.reduce((maximum, table) => {
     const rows = Array.from(table.tHead?.rows ?? table.rows);
-    return Math.max(
-      maximum,
-      ...rows.map((row) => Array.from(row.cells).reduce((count, cell) => count + cell.colSpan, 0)),
-    );
+    return Math.max(maximum, ...rows.map((row) => Array.from(row.cells)
+      .reduce((count, cell) => count + cell.colSpan, 0)));
   }, 1);
   const settings = resolveReportPrintSettings(options, columnCount);
   const opened = openBrowserPrintPreview({
@@ -664,20 +640,12 @@ export async function downloadReportPdf(options: {
   if (!opened) throw new Error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
 }
 
-export async function downloadReportDocumentPdf(
-  html: string,
-  title: string,
-  orientation?: ReportOrientation,
-) {
+export async function downloadReportDocumentPdf(html: string, title: string, orientation?: ReportOrientation) {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script").forEach((script) => script.remove());
-  const css = Array.from(parsed.querySelectorAll("style"))
-    .map((style) => style.textContent || "")
-    .join("\n");
+  const css = Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n");
   await downloadReportPdf({
-    title,
-    body: parsed.body.innerHTML,
-    css,
+    title, body: parsed.body.innerHTML, css,
     ...(orientation === undefined ? {} : { orientation }),
     fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
   });

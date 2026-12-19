@@ -11,11 +11,7 @@ type WorkerResponse<T> = WorkerSuccess<T> | WorkerFailure;
 
 const WORKER_TIMEOUT_MS = 60_000;
 
-function runWorker<T>(
-  request: ExcelWorkerRequest,
-  transfer: ArrayBuffer,
-  timeoutMessage = "استغرق تحليل ملف Excel وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
-): Promise<T> {
+function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer, timeoutMessage = "استغرق تحليل ملف Excel وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف."): Promise<T> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
     try {
@@ -38,7 +34,11 @@ function runWorker<T>(
       callback();
     };
     const timeoutId = setTimeout(() => {
-      finish(() => reject(new WorkerUnavailableError(timeoutMessage)));
+      finish(() =>
+        reject(
+          new WorkerUnavailableError(timeoutMessage),
+        ),
+      );
     }, WORKER_TIMEOUT_MS);
 
     worker.onmessage = (event: MessageEvent<WorkerResponse<T>>) => {
@@ -77,12 +77,11 @@ async function runWithLegacyFallback<T>(
     file,
     typeof Worker === "undefined"
       ? null
-      : (buffer) =>
-          runWorker<T>(
-            request(buffer),
-            buffer,
-            options.timeoutMessage || "استغرق تحليل ملف Excel وقتاً أطول من المتوقع.",
-          ),
+      : (buffer) => runWorker<T>(
+          request(buffer),
+          buffer,
+          options.timeoutMessage || "استغرق تحليل ملف Excel وقتاً أطول من المتوقع.",
+        ),
     fallback,
     {
       maxFileBytes: options.maxFileBytes,
@@ -106,19 +105,11 @@ function runWithFallback<T>(
 }
 
 export function importExcelInWorker(file: File, kind: ImportKind) {
-  const run =
-    kind === "account" || kind === "journal" || kind === "hafiza"
-      ? runWithLegacyFallback
-      : runWithFallback;
+  const run = kind === "account" || kind === "journal" || kind === "hafiza" ? runWithLegacyFallback : runWithFallback;
   return run(
     file,
-    (buffer) => ({
-      mode: "shared",
-      buffer,
-      name: file.name,
-      kind,
-      ...(kind === "journal" ? { journalImportMode: "legacy" as const } : {}),
-    }),
+    (buffer) => ({ mode: "shared", buffer, name: file.name, kind,
+      ...(kind === "journal" ? { journalImportMode: "legacy" as const } : {}) }),
     async (buffer) => {
       const { importFromExcel } = await import("./exportImport");
       return importFromExcel(buffer, kind, file.name, {
@@ -162,9 +153,5 @@ export function importTraineeFinancialsInWorker(file: File) {
       const { parseTraineeFinancialExcel } = await import("./parseTraineeFinancialExcel");
       return parseTraineeFinancialExcel(buffer);
     },
-  ) as Promise<{
-    records: TraineeFinancialRecord[];
-    customColumns: string[];
-    sourceSheets: number;
-  }>;
+  ) as Promise<{ records: TraineeFinancialRecord[]; customColumns: string[]; sourceSheets: number }>;
 }

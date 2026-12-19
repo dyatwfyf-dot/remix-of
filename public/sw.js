@@ -34,41 +34,31 @@ async function warmAppShell(cache) {
     if (isSameOrigin(match[1])) urls.add(new URL(match[1], APP_ROOT).href);
   }
 
-  await Promise.all(
-    [...urls].map(async (url) => {
-      if (url === APP_ROOT) return;
-      try {
-        const response = await fetch(new Request(url, { cache: "reload" }));
-        if (response.ok && response.type !== "opaque") await cache.put(url, response);
-      } catch (error) {
-        console.warn("[Mizan SW] Could not precache optional app asset", url, error);
-      }
-    }),
-  );
+  await Promise.all([...urls].map(async (url) => {
+    if (url === APP_ROOT) return;
+    try {
+      const response = await fetch(new Request(url, { cache: "reload" }));
+      if (response.ok && response.type !== "opaque") await cache.put(url, response);
+    } catch (error) {
+      console.warn("[Mizan SW] Could not precache optional app asset", url, error);
+    }
+  }));
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      await warmAppShell(cache);
-      await self.skipWaiting();
-    })(),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await warmAppShell(cache);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key)),
-      );
-      await self.clients.claim();
-    })(),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -80,49 +70,40 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset = ["script", "style", "font", "image"].includes(request.destination);
 
   if (isNavigation) {
-    event.respondWith(
-      (async () => {
-        try {
-          const response = await fetch(request);
-          if (response.ok) {
-            const cache = await caches.open(CACHE_NAME);
-            await cache.put(request, response.clone());
-            if (url.pathname === new URL(APP_ROOT).pathname)
-              await cache.put(APP_ROOT, response.clone());
-          }
-          return response;
-        } catch {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          return (await cache.match(request)) || (await cache.match(APP_ROOT)) || Response.error();
+          await cache.put(request, response.clone());
+          if (url.pathname === new URL(APP_ROOT).pathname) await cache.put(APP_ROOT, response.clone());
         }
-      })(),
-    );
+        return response;
+      } catch {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(request)) || (await cache.match(APP_ROOT)) || Response.error();
+      }
+    })());
     return;
   }
 
-  if (
-    isStaticAsset ||
-    url.pathname === new URL(APP_ROOT).pathname ||
-    url.pathname === new URL("manifest.json", APP_ROOT).pathname
-  ) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(request);
-        const network = fetch(request).then((response) => {
-          if (response.ok) void cache.put(request, response.clone());
-          return response;
-        });
-        if (cached) {
-          event.waitUntil(network.catch(() => undefined));
-          return cached;
-        }
-        try {
-          return await network;
-        } catch {
-          return Response.error();
-        }
-      })(),
-    );
+  if (isStaticAsset || url.pathname === new URL(APP_ROOT).pathname || url.pathname === new URL("manifest.json", APP_ROOT).pathname) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      const network = fetch(request).then((response) => {
+        if (response.ok) void cache.put(request, response.clone());
+        return response;
+      });
+      if (cached) {
+        event.waitUntil(network.catch(() => undefined));
+        return cached;
+      }
+      try {
+        return await network;
+      } catch {
+        return Response.error();
+      }
+    })());
   }
 });

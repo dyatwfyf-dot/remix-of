@@ -14,8 +14,7 @@ import { excelLikePrintTablesCss } from "@/lib/excelLikePrintTablesCss";
 function ensurePrintLetterhead(html: string, forceTable: boolean = true): string {
   if (!html) return html;
 
-  const letterheadRow = (columnCount: number) =>
-    `<tr class="report-letterhead-row" data-report-letterhead-injected="true"><th class="report-letterhead-cell" colspan="${Math.max(1, columnCount)}">${reportLetterheadHtml()}</th></tr>`;
+  const letterheadRow = (columnCount: number) => `<tr class="report-letterhead-row" data-report-letterhead-injected="true"><th class="report-letterhead-cell" colspan="${Math.max(1, columnCount)}">${reportLetterheadHtml()}</th></tr>`;
   const standaloneLetterhead = `<div data-report-letterhead-injected="true">${reportLetterheadHtml()}</div>`;
   const printCss = `<style data-report-letterhead-styles="true">
     thead { display: table-header-group !important; }
@@ -25,36 +24,29 @@ function ensurePrintLetterhead(html: string, forceTable: boolean = true): string
     ${excelLikePrintTablesCss}
   </style>`;
 
-  const printableHtml = html.includes("</head>")
-    ? html.replace("</head>", `${printCss}</head>`)
-    : `${printCss}${html}`;
+  let printableHtml = html.includes("</head>") ? html.replace("</head>", `${printCss}</head>`) : `${printCss}${html}`;
 
   // إذا كان الشعار المستقل موجودًا بالفعل (letterheadPlacement: "top")، لا نحذفه
   // ولا نقحم نسخة إضافية داخل الجدول — نتركه كما بُني في الصفحة الأصلية.
-  const hasStandaloneLetterhead =
-    /<div[^>]*class=["'][^"']*report-letterhead-block[^"']*["']/i.test(printableHtml);
+  const hasStandaloneLetterhead = /<div[^>]*class=["'][^"']*report-letterhead-block[^"']*["']/i.test(printableHtml);
   if (hasStandaloneLetterhead) {
     return printableHtml;
   }
 
   if (forceTable && /<table\b[^>]*>/i.test(printableHtml)) {
     return printableHtml.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
-      const hasLetterheadRow = /<tr\b[^>]*class=["'][^"']*report-letterhead-row[^"']*["']/i.test(
-        tableHtml,
-      );
+      const hasLetterheadRow = /<tr\b[^>]*class=["'][^"']*report-letterhead-row[^"']*["']/i.test(tableHtml);
       if (hasLetterheadRow) return tableHtml;
 
       const theadMatch = tableHtml.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i);
-      const firstRowHtml =
-        theadMatch?.[1]?.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0] ??
-        tableHtml.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0] ??
-        "";
+      const firstRowHtml = theadMatch?.[1]?.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0]
+        ?? tableHtml.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i)?.[0]
+        ?? "";
       const cells = firstRowHtml.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
-      const columnCount =
-        cells.reduce((sum, cell) => {
-          const span = Number(cell.match(/\bcolspan\s*=\s*["']?(\d+)/i)?.[1] ?? 1);
-          return sum + (Number.isFinite(span) && span > 0 ? span : 1);
-        }, 0) || 1;
+      const columnCount = cells.reduce((sum, cell) => {
+        const span = Number(cell.match(/\bcolspan\s*=\s*["']?(\d+)/i)?.[1] ?? 1);
+        return sum + (Number.isFinite(span) && span > 0 ? span : 1);
+      }, 0) || 1;
       const row = letterheadRow(columnCount);
 
       if (theadMatch) return tableHtml.replace(/(<thead\b[^>]*>)/i, `$1${row}`);
@@ -131,7 +123,7 @@ function waitForElementLoad(
     element.addEventListener("load", finish, { once: true });
     element.addEventListener("error", finish, { once: true });
     // Recheck after registering listeners to avoid missing a fast resource event.
-    if ((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet) finish();
+    if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
   });
 }
 
@@ -192,10 +184,7 @@ async function printWithNativePrinter(name: string, html: string): Promise<void>
       } catch (iframeError) {
         // printIframe can fail on some Android WebView/plugin combinations.
         // Retry the small/medium report through the plugin's HTML API.
-        console.warn(
-          "[Print] Native iframe printing failed; retrying with printHtml:",
-          iframeError,
-        );
+        console.warn("[Print] Native iframe printing failed; retrying with printHtml:", iframeError);
       }
     }
     await Printer.printHtml({ name, html });
@@ -208,9 +197,7 @@ async function printWithNativePrinter(name: string, html: string): Promise<void>
 
 /** يحذف سكربتات الطباعة التلقائية المضمنة لمنع الطباعة المزدوجة */
 function stripAutoPrintScripts(html: string): string {
-  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (s) =>
-    /print\s*\(/.test(s) ? "" : s,
-  );
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (s) => (/print\s*\(/.test(s) ? "" : s));
 }
 
 /** طباعة عبر إطار مخفي داخل الصفحة لتفادي حظر النوافذ المنبثقة */
@@ -272,7 +259,7 @@ function printViaIframe(html: string): boolean {
         const timeoutId = window.setTimeout(finish, 1500);
         element.addEventListener("load", finish, { once: true });
         element.addEventListener("error", finish, { once: true });
-        if ((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet) finish();
+        if (Boolean((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet)) finish();
       });
 
     const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
@@ -311,19 +298,14 @@ function printViaIframe(html: string): boolean {
     void Promise.race([
       Promise.all([fontsReady, ...stylesheets, ...images]),
       new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
-    ])
-      .then(() => {
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(trigger);
-        });
-      })
-      .catch((error) => {
-        console.error(
-          "[Print] Resource preparation failed; continuing with available assets:",
-          error,
-        );
-        trigger();
+    ]).then(() => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(trigger);
       });
+    }).catch((error) => {
+      console.error("[Print] Resource preparation failed; continuing with available assets:", error);
+      trigger();
+    });
     return true;
   } catch (err) {
     console.error("[Print] Failed via iframe:", err);

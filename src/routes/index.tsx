@@ -49,7 +49,8 @@ export const Route = createFileRoute("/")({
       { title: "المجلس الطبي" },
       {
         name: "description",
-        content: "المجلس الطبي — النظام الإداري والمالي للمجلس اليمني للاختصاصات الطبية",
+        content:
+          "المجلس الطبي — النظام الإداري والمالي للمجلس اليمني للاختصاصات الطبية",
       },
       { property: "og:title", content: "المجلس الطبي" },
       {
@@ -182,8 +183,8 @@ const tabs: TabItem[] = [
   },
 ];
 
-// تحميل مكوّن التبويب مسبقاً عند الاقتراب من زرّه، حتى يبدأ تنزيل الشيفرة قبل النقر.
-// يستفيد الاستيراد الكسول من ذاكرة وحدات JavaScript نفسها ولا ينشئ نسخة ثانية من المكوّن.
+ // تحميل مكوّن التبويب مسبقاً عند الاقتراب من زرّه، حتى يبدأ تنزيل الشيفرة قبل النقر.
+ // يستفيد الاستيراد الكسول من ذاكرة وحدات JavaScript نفسها ولا ينشئ نسخة ثانية من المكوّن.
 const tabPreloaders: Record<Tab, () => Promise<unknown>> = {
   "trainee-data": () => import("@/components/TraineeFinancialDataTab"),
   installments: () => import("@/components/InstallmentsTab"),
@@ -234,12 +235,7 @@ function Index() {
   const traineeBatchStudyStartDates = useStore((state) => state.traineeBatchStudyStartDates);
   const hafiza = useStore((state) => state.hafiza);
   const feeNotifications = useMemo(
-    () =>
-      buildTraineeFeeNotifications(
-        traineeFinancialRecords || [],
-        hafiza || [],
-        traineeBatchStudyStartDates || {},
-      ),
+    () => buildTraineeFeeNotifications(traineeFinancialRecords || [], hafiza || [], traineeBatchStudyStartDates || {}),
     [traineeFinancialRecords, hafiza, traineeBatchStudyStartDates],
   );
   const notificationYear = new Date().getFullYear();
@@ -302,7 +298,7 @@ function Index() {
 
           const table = element.matches("table")
             ? element
-            : (element.closest("table") ?? element.querySelector("table"));
+            : element.closest("table") ?? element.querySelector("table");
 
           if (table) {
             pendingRoots.add(table.parentElement ?? document);
@@ -332,9 +328,7 @@ function Index() {
 
   useEffect(() => {
     const handleStorageError = () => {
-      toast.error(
-        "تعذر الوصول إلى التخزين المحلي. تحقق من مساحة الجهاز ولا تغلق التطبيق قبل حفظ نسخة احتياطية.",
-      );
+      toast.error("تعذر الوصول إلى التخزين المحلي. تحقق من مساحة الجهاز ولا تغلق التطبيق قبل حفظ نسخة احتياطية.");
     };
     window.addEventListener("mizan:storage-error", handleStorageError);
     return () => window.removeEventListener("mizan:storage-error", handleStorageError);
@@ -364,7 +358,7 @@ function Index() {
         tabHistoryRef.current = [tab];
       }
       activeTabRef.current = tab;
-      setMountedTabs((current) => (current.has(tab) ? current : new Set(current).add(tab)));
+      setMountedTabs((current) => current.has(tab) ? current : new Set(current).add(tab));
       setActiveTab(tab);
     };
 
@@ -384,9 +378,7 @@ function Index() {
 
     activeTabRef.current = "trainee-data";
     tabHistoryRef.current = ["trainee-data"];
-    setMountedTabs((current) =>
-      current.has("trainee-data") ? current : new Set(current).add("trainee-data"),
-    );
+    setMountedTabs((current) => current.has("trainee-data") ? current : new Set(current).add("trainee-data"));
     setActiveTab("trainee-data");
     const url = new URL(window.location.href);
     url.searchParams.delete("tab");
@@ -414,7 +406,7 @@ function Index() {
     if (tab === activeTabRef.current) return;
 
     preloadTab(tab);
-    setMountedTabs((current) => (current.has(tab) ? current : new Set(current).add(tab)));
+    setMountedTabs((current) => current.has(tab) ? current : new Set(current).add(tab));
     activeTabRef.current = tab;
     tabHistoryRef.current = [...tabHistoryRef.current, tab];
     setActiveTab(tab);
@@ -445,11 +437,7 @@ function Index() {
         {/* الشعار واسم المجلس، وشريط السنة المالية بحجم مدمج في يسار الاسم */}
         <div className="flex min-w-0 flex-nowrap items-center gap-2">
           <div className="app-brand-logo relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/35 bg-white/15 p-1 shadow-lg shadow-[#102f46]/20 sm:h-11 sm:w-11">
-            <img
-              src="/app-logo.svg"
-              alt="شعار المجلس الطبي"
-              className="h-full w-full object-contain"
-            />
+            <img src="/app-logo.svg" alt="شعار المجلس الطبي" className="h-full w-full object-contain" />
           </div>
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -463,11 +451,7 @@ function Index() {
                 </span>
               </p>
             </div>
-            {isMounted && (
-              <div className="shrink-0">
-                <YearSelector />
-              </div>
-            )}
+            {isMounted && <div className="shrink-0"><YearSelector /></div>}
           </div>
         </div>
 
@@ -481,9 +465,7 @@ function Index() {
           >
             <Bell className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
             <span className="hidden sm:inline">امتحانات هذا العام</span>
-            <span className="min-w-5 rounded-full bg-white px-1.5 py-0.5 text-center text-[10px] font-black text-red-700">
-              {feeNotifications.length}
-            </span>
+            <span className="min-w-5 rounded-full bg-white px-1.5 py-0.5 text-center text-[10px] font-black text-red-700">{feeNotifications.length}</span>
           </button>
           {pwaInstallable && (
             <button
@@ -521,19 +503,11 @@ function Index() {
                   aria-label={tab.label}
                   className={`app-tab-nav-item relative flex min-h-[104px] w-[100px] shrink-0 flex-col items-center justify-start gap-2 overflow-hidden rounded-[22px] border-[3px] border-[#c49a3a] px-2 pb-3 pt-2 text-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#b88b2c] focus:ring-offset-2 sm:min-h-[116px] sm:w-[116px] ${isActive ? "is-active" : ""}`}
                 >
-                  <span
-                    className="app-tab-medical-strip flex h-6 w-full items-center justify-center rounded-t-[13px]"
-                    aria-hidden="true"
-                  >
+                  <span className="app-tab-medical-strip flex h-6 w-full items-center justify-center rounded-t-[13px]" aria-hidden="true">
                     <Plus className="h-4 w-4 stroke-[3.5] text-white" />
                   </span>
                   <span className="app-tab-ecg" aria-hidden="true" />
-                  <span
-                    className="app-tab-icon relative z-[2] flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 shadow-inner"
-                    aria-hidden="true"
-                  >
-                    {tab.icon}
-                  </span>
+                  <span className="app-tab-icon relative z-[2] flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 shadow-inner" aria-hidden="true">{tab.icon}</span>
                   <span className="relative z-[2] whitespace-nowrap text-[11px] font-extrabold leading-tight sm:text-xs">
                     <span className="sm:hidden">{tab.shortLabel}</span>
                     <span className="hidden sm:inline">{tab.label}</span>
@@ -557,300 +531,103 @@ function Index() {
           </div>
         ) : (
           <>
-            {mountedTabs.has("trainee-data") && (
-              <div
-                style={{ display: activeTab === "trainee-data" ? "block" : "none" }}
-                aria-hidden={activeTab !== "trainee-data"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل بيانات المتدربين…
-                    </div>
-                  }
-                >
-                  <TraineeFinancialDataTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("installments") && (
-              <div
-                style={{ display: activeTab === "installments" ? "block" : "none" }}
-                aria-hidden={activeTab !== "installments"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل الأقساط…
-                    </div>
-                  }
-                >
-                  <InstallmentsTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("hafiza") && (
-              <div
-                style={{ display: activeTab === "hafiza" ? "block" : "none" }}
-                aria-hidden={activeTab !== "hafiza"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل الحوافظ…
-                    </div>
-                  }
-                >
-                  <HafizaTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("account") && (
-              <div
-                style={{ display: activeTab === "account" ? "block" : "none" }}
-                aria-hidden={activeTab !== "account"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل الحساب الجاري…
-                    </div>
-                  }
-                >
-                  <AccountTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("journal") && (
-              <div
-                style={{ display: activeTab === "journal" ? "block" : "none" }}
-                aria-hidden={activeTab !== "journal"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل القيود اليومية…
-                    </div>
-                  }
-                >
-                  <JournalTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("monthly") && (
-              <div
-                style={{ display: activeTab === "monthly" ? "block" : "none" }}
-                aria-hidden={activeTab !== "monthly"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل الكشف الشهري…
-                    </div>
-                  }
-                >
-                  <MonthlyStatementTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("revenue") && (
-              <div
-                style={{ display: activeTab === "revenue" ? "block" : "none" }}
-                aria-hidden={activeTab !== "revenue"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل الإيرادات…
-                    </div>
-                  }
-                >
-                  <RevenueTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("expenses-table") && (
-              <div
-                style={{ display: activeTab === "expenses-table" ? "block" : "none" }}
-                aria-hidden={activeTab !== "expenses-table"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل المصروفات…
-                    </div>
-                  }
-                >
-                  <ExpensesTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("reports") && (
-              <div
-                style={{ display: activeTab === "reports" ? "block" : "none" }}
-                aria-hidden={activeTab !== "reports"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل التقارير…
-                    </div>
-                  }
-                >
-                  <ReportsTab />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("general-expenses-ledger") && (
-              <div
-                style={{ display: activeTab === "general-expenses-ledger" ? "block" : "none" }}
-                aria-hidden={activeTab !== "general-expenses-ledger"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل سجل النفقات…
-                    </div>
-                  }
-                >
-                  <AppTabs />
-                </Suspense>
-              </div>
-            )}
-            {mountedTabs.has("fixed-assets") && (
-              <div
-                style={{ display: activeTab === "fixed-assets" ? "block" : "none" }}
-                aria-hidden={activeTab !== "fixed-assets"}
-              >
-                <Suspense
-                  fallback={
-                    <div
-                      className="p-6 text-center text-xs font-semibold text-[#2e6b8a]"
-                      role="status"
-                    >
-                      جارٍ تحميل سجل الأصول الثابتة…
-                    </div>
-                  }
-                >
-                  <FixedAssetsTab />
-                </Suspense>
-              </div>
-            )}
+          {mountedTabs.has("trainee-data") && (
+            <div style={{ display: activeTab === "trainee-data" ? "block" : "none" }} aria-hidden={activeTab !== "trainee-data"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل بيانات المتدربين…</div>}><TraineeFinancialDataTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("installments") && (
+            <div style={{ display: activeTab === "installments" ? "block" : "none" }} aria-hidden={activeTab !== "installments"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل الأقساط…</div>}><InstallmentsTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("hafiza") && (
+            <div style={{ display: activeTab === "hafiza" ? "block" : "none" }} aria-hidden={activeTab !== "hafiza"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل الحوافظ…</div>}><HafizaTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("account") && (
+            <div style={{ display: activeTab === "account" ? "block" : "none" }} aria-hidden={activeTab !== "account"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل الحساب الجاري…</div>}><AccountTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("journal") && (
+            <div style={{ display: activeTab === "journal" ? "block" : "none" }} aria-hidden={activeTab !== "journal"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل القيود اليومية…</div>}><JournalTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("monthly") && (
+            <div style={{ display: activeTab === "monthly" ? "block" : "none" }} aria-hidden={activeTab !== "monthly"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل الكشف الشهري…</div>}><MonthlyStatementTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("revenue") && (
+            <div style={{ display: activeTab === "revenue" ? "block" : "none" }} aria-hidden={activeTab !== "revenue"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل الإيرادات…</div>}><RevenueTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("expenses-table") && (
+            <div style={{ display: activeTab === "expenses-table" ? "block" : "none" }} aria-hidden={activeTab !== "expenses-table"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل المصروفات…</div>}><ExpensesTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("reports") && (
+            <div style={{ display: activeTab === "reports" ? "block" : "none" }} aria-hidden={activeTab !== "reports"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل التقارير…</div>}><ReportsTab /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("general-expenses-ledger") && (
+            <div style={{ display: activeTab === "general-expenses-ledger" ? "block" : "none" }} aria-hidden={activeTab !== "general-expenses-ledger"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل سجل النفقات…</div>}><AppTabs /></Suspense>
+            </div>
+          )}
+          {mountedTabs.has("fixed-assets") && (
+            <div style={{ display: activeTab === "fixed-assets" ? "block" : "none" }} aria-hidden={activeTab !== "fixed-assets"}>
+              <Suspense fallback={<div className="p-6 text-center text-xs font-semibold text-[#2e6b8a]" role="status">جارٍ تحميل سجل الأصول الثابتة…</div>}><FixedAssetsTab /></Suspense>
+            </div>
+          )}
           </>
         )}
       </div>
+
 
       {feeNotificationsOpen && (
         <div
           className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/70 p-2 sm:p-5"
           role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setFeeNotificationsOpen(false);
-          }}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setFeeNotificationsOpen(false); }}
         >
-          <section
-            className="flex max-h-[96dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-red-200 bg-white shadow-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="fee-notifications-title"
-            dir="rtl"
-          >
+          <section className="flex max-h-[96dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-red-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="fee-notifications-title" dir="rtl">
             <header className="flex items-center justify-between gap-3 border-b border-red-100 bg-gradient-to-l from-red-800 via-red-700 to-rose-600 px-4 py-3 text-white sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <Bell className="h-6 w-6 shrink-0" />
                 <div className="min-w-0">
-                  <h2
-                    id="fee-notifications-title"
-                    className="truncate text-base font-black sm:text-lg"
-                  >
-                    الامتحانات غير المسددة لعام {notificationYear}
-                  </h2>
-                  <p className="text-xs font-semibold text-red-100">
-                    مواعيد الامتحانات خلال عام {notificationYear} — حالة السداد حتى{" "}
-                    {notificationDateLabel}
-                  </p>
+                  <h2 id="fee-notifications-title" className="truncate text-base font-black sm:text-lg">الامتحانات غير المسددة لعام {notificationYear}</h2>
+                  <p className="text-xs font-semibold text-red-100">مواعيد الامتحانات خلال عام {notificationYear} — حالة السداد حتى {notificationDateLabel}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setFeeNotificationsOpen(false)}
-                className="rounded-lg p-2 text-white transition hover:bg-white/15"
-                aria-label="إغلاق"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <button type="button" onClick={() => setFeeNotificationsOpen(false)} className="rounded-lg p-2 text-white transition hover:bg-white/15" aria-label="إغلاق"><X className="h-5 w-5" /></button>
             </header>
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700">
               <span>المتدربون الذين لم يسددوا رسوم امتحانات هذا العام</span>
-              <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">
-                {feeNotifications.length} متدرب
-              </span>
+              <span className="rounded-full bg-red-100 px-3 py-1 text-red-800">{feeNotifications.length} متدرب</span>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
               {feeNotifications.length === 0 ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center font-bold text-emerald-800">
-                  لا توجد امتحانات خلال هذا العام برسوم غير مسددة للمتدربين النشطين.
-                </div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center font-bold text-emerald-800">لا توجد امتحانات خلال هذا العام برسوم غير مسددة للمتدربين النشطين.</div>
               ) : (
                 <div className="space-y-3">
                   {feeNotifications.map((trainee, index) => (
-                    <article
-                      key={trainee.name}
-                      className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
-                    >
+                    <article key={trainee.name} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-xs font-black text-red-700">
-                            {index + 1}
-                          </span>
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-xs font-black text-red-700">{index + 1}</span>
                           <h3 className="font-black text-slate-900">{trainee.name}</h3>
                         </div>
-                        {trainee.batch && (
-                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
-                            الدفعة: {trainee.batch}
-                          </span>
-                        )}
+                        {trainee.batch && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">الدفعة: {trainee.batch}</span>}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {trainee.unpaidExams.map((exam) => (
-                          <span
-                            key={exam.fee}
-                            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-red-100 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800"
-                          >
-                            <span>{exam.fee}</span>
-                            <span className="text-red-600">— موعد الامتحان: {exam.date}</span>
-                          </span>
-                        ))}
+                        {trainee.unpaidExams.map((exam) => <span key={exam.fee} className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-red-100 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800"><span>{exam.fee}</span><span className="text-red-600">— موعد الامتحان: {exam.date}</span></span>)}
                       </div>
                     </article>
                   ))}
@@ -858,13 +635,7 @@ function Index() {
               )}
             </div>
             <footer className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-left">
-              <button
-                type="button"
-                onClick={() => setFeeNotificationsOpen(false)}
-                className="rounded-lg bg-slate-800 px-5 py-2 text-sm font-bold text-white hover:bg-slate-900"
-              >
-                إغلاق
-              </button>
+              <button type="button" onClick={() => setFeeNotificationsOpen(false)} className="rounded-lg bg-slate-800 px-5 py-2 text-sm font-bold text-white hover:bg-slate-900">إغلاق</button>
             </footer>
           </section>
         </div>

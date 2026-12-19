@@ -12,17 +12,8 @@ function workbook(sheets: [string, unknown[][]][]): ArrayBuffer {
 }
 
 const headers = [
-  "م",
-  "الاسم",
-  "الدفعة",
-  "التخصص",
-  "التاريخ",
-  "رقم الحافظة",
-  "البيان",
-  "مبلغ الحافظة",
-  "تاريخ التوريد",
-  "رقم الاشعار",
-  "مبلغ التوريد",
+  "م", "الاسم", "الدفعة", "التخصص", "التاريخ", "رقم الحافظة", "البيان",
+  "مبلغ الحافظة", "تاريخ التوريد", "رقم الاشعار", "مبلغ التوريد",
 ];
 
 const originalHafiza = useStore.getState().hafiza;
@@ -32,30 +23,11 @@ afterEach(() => {
 
 describe("November 4 legacy Hafiza Excel import", () => {
   it("imports the standard Hafiza template fields and skips rows without name and number", async () => {
-    const result = await importLegacyHafizaExcel(
-      workbook([
-        [
-          "حوافظ",
-          [
-            headers,
-            [
-              1,
-              "سارة",
-              "السادسة",
-              "باطنة",
-              "06/12/2026",
-              "H-9",
-              "رسوم دراسية",
-              1250.5,
-              "07/12/2026",
-              "N-9",
-              1100.25,
-            ],
-            [2, "", "", "", "", "", "", 500, "", "", 400],
-          ],
-        ],
-      ]),
-    );
+    const result = await importLegacyHafizaExcel(workbook([["حوافظ", [
+      headers,
+      [1, "سارة", "السادسة", "باطنة", "06/12/2026", "H-9", "رسوم دراسية", 1250.5, "07/12/2026", "N-9", 1100.25],
+      [2, "", "", "", "", "", "", 500, "", "", 400],
+    ]]]));
 
     expect(result.hafiza).toHaveLength(1);
     expect(result.hafiza[0]).toMatchObject({
@@ -75,20 +47,12 @@ describe("November 4 legacy Hafiza Excel import", () => {
   });
 
   it("keeps old multi-sheet classification and monthly-name precedence", async () => {
-    const result = await importLegacyHafizaExcel(
-      workbook([
-        ["كشف حوافظ 2026", [headers, [1, "مستبعد", "", "", "", "X-1", "", 10, "", "", 10]]],
-        [
-          "قيود اليومية",
-          [
-            ["التاريخ", "البيان", "مدين", "دائن"],
-            ["2026-12-06", "قيد", 100, 100],
-          ],
-        ],
-        ["حوافظ 2026", [headers, [1, "سارة", "", "", "", "H-1", "", 100, "", "", 90]]],
-        ["Sheet1", [headers, [1, "أحمد", "", "", "", "H-2", "", 200, "", "", 180]]],
-      ]),
-    );
+    const result = await importLegacyHafizaExcel(workbook([
+      ["كشف حوافظ 2026", [headers, [1, "مستبعد", "", "", "", "X-1", "", 10, "", "", 10]]],
+      ["قيود اليومية", [["التاريخ", "البيان", "مدين", "دائن"], ["2026-12-06", "قيد", 100, 100]]],
+      ["حوافظ 2026", [headers, [1, "سارة", "", "", "", "H-1", "", 100, "", "", 90]]],
+      ["Sheet1", [headers, [1, "أحمد", "", "", "", "H-2", "", 200, "", "", 180]]],
+    ]));
 
     expect(result.hafiza.map((row) => [row.name, row.hafizaNo, row.hafizaAmount])).toEqual([
       ["سارة", "H-1", 100],
@@ -101,12 +65,8 @@ describe("November 4 legacy Hafiza Excel import", () => {
     const beyondLimit = Array.from({ length: 15 }, (_, index) => [`غلاف ${index + 1}`]);
     const dataRow = [1, "سارة", "", "", "", "H-15", "", 300, "", "", 250];
 
-    const accepted = await importLegacyHafizaExcel(
-      workbook([["حوافظ", [...withinLimit, headers, dataRow]]]),
-    );
-    const rejected = await importLegacyHafizaExcel(
-      workbook([["حوافظ", [...beyondLimit, headers, dataRow]]]),
-    );
+    const accepted = await importLegacyHafizaExcel(workbook([["حوافظ", [...withinLimit, headers, dataRow]]]));
+    const rejected = await importLegacyHafizaExcel(workbook([["حوافظ", [...beyondLimit, headers, dataRow]]]));
 
     expect(accepted.hafiza).toHaveLength(1);
     expect(accepted.hafiza[0]?.hafizaNo).toBe("H-15");
@@ -114,18 +74,11 @@ describe("November 4 legacy Hafiza Excel import", () => {
   });
 
   it("uses the old Number conversion without normalized Arabic or grouped amounts", async () => {
-    const result = await importLegacyHafizaExcel(
-      workbook([
-        [
-          "حوافظ",
-          [
-            headers,
-            [1, "منسق", "", "", "", "F-1", "", "١٬٢٥٠٫٥٠", "", "", "1,100.25"],
-            [2, "عادي", "", "", "", "F-2", "", "1250.50", "", "", "1100.25"],
-          ],
-        ],
-      ]),
-    );
+    const result = await importLegacyHafizaExcel(workbook([["حوافظ", [
+      headers,
+      [1, "منسق", "", "", "", "F-1", "", "١٬٢٥٠٫٥٠", "", "", "1,100.25"],
+      [2, "عادي", "", "", "", "F-2", "", "1250.50", "", "", "1100.25"],
+    ]]]));
 
     expect(result.hafiza[0]).toMatchObject({ hafizaAmount: 0, notifyAmount: 0 });
     expect(result.hafiza[1]).toMatchObject({ hafizaAmount: 1250.5, notifyAmount: 1100.25 });
@@ -145,25 +98,12 @@ describe("November 4 legacy Hafiza Excel import", () => {
 
   it("appends imported Hafiza rows without replacing existing records", () => {
     const existing: Hafiza = {
-      id: "existing",
-      name: "موجود",
-      batch: "",
-      specialty: "",
-      date: "2026-12-01",
-      hafizaNo: "OLD-1",
-      description: "",
-      hafizaAmount: 50,
+      id: "existing", name: "موجود", batch: "", specialty: "", date: "2026-12-01",
+      hafizaNo: "OLD-1", description: "", hafizaAmount: 50,
     };
     const imported: Hafiza = {
-      id: "imported",
-      name: "مستورد",
-      batch: "",
-      specialty: "",
-      date: "2026-12-06",
-      hafizaNo: "NEW-1",
-      description: "",
-      hafizaAmount: 75,
-      notifyAmount: 70,
+      id: "imported", name: "مستورد", batch: "", specialty: "", date: "2026-12-06",
+      hafizaNo: "NEW-1", description: "", hafizaAmount: 75, notifyAmount: 70,
     };
     useStore.setState({ hafiza: [existing], hafizas: [existing] });
 

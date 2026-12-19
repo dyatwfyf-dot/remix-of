@@ -9,11 +9,7 @@ import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } fr
 import "./RevenueTab.css";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
-import {
-  reportArabicFontFacesCss,
-  reportArabicFontStack,
-  reportHeadingFontStack,
-} from "@/lib/reportArabicFonts";
+import { reportArabicFontFacesCss, reportArabicFontStack, reportHeadingFontStack } from "@/lib/reportArabicFonts";
 
 const MONTH_NAMES = [
   "يناير",
@@ -138,11 +134,7 @@ export default function RevenueTab() {
             iCur += v.cur;
             iPrev += v.prev;
           });
-          itemsAgg[`${codeNum(ch.no)}-${codeNum(sec.no)}-${codeNum(it.no)}`] = {
-            cur: iCur,
-            prev: iPrev,
-            tot: iCur + iPrev,
-          };
+          itemsAgg[`${codeNum(ch.no)}-${codeNum(sec.no)}-${codeNum(it.no)}`] = { cur: iCur, prev: iPrev, tot: iCur + iPrev };
           sCur += iCur;
           sPrev += iPrev;
         });
@@ -159,65 +151,26 @@ export default function RevenueTab() {
   }, [get, year, month]);
 
   // دالة تنسيق عرض الأرقام المالية مع استبدال الصفر بشرطة مقروءة محاسبياً
-  const cellNum = (n: number) =>
-    n
-      ? Number(n).toLocaleString("en-US", {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 0,
-          useGrouping: true,
-        })
-      : "-";
+  const cellNum = (n: number) => (n ? Number(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: true }) : "-");
 
   const printRevenue = () => {
     const source = document.getElementById("revenue-report-content");
     if (!source) return;
     const printContent = source.cloneNode(true) as HTMLElement;
-    const sourceAmountValues = Array.from(
-      source.querySelectorAll<HTMLInputElement>(".revenue-main-table input"),
-      (input) => input.value,
-    );
+    const sourceAmountValues = Array.from(source.querySelectorAll<HTMLInputElement>(".revenue-main-table input"), (input) => input.value);
     // Hide the decorative currency icon in the print copy only; keep it on screen.
     const sourceRows = Array.from(source.querySelectorAll("tr"));
     const printRows = Array.from(printContent.querySelectorAll("tr"));
     const visualProperties = [
-      "background-color",
-      "background-image",
-      "background-repeat",
-      "background-position",
-      "background-size",
-      "color",
-      "border-top-color",
-      "border-right-color",
-      "border-bottom-color",
-      "border-left-color",
-      "border-top-width",
-      "border-right-width",
-      "border-bottom-width",
-      "border-left-width",
-      "border-top-style",
-      "border-right-style",
-      "border-bottom-style",
-      "border-left-style",
-      "font-style",
-      "text-align",
-      "vertical-align",
-      "padding-top",
-      "padding-right",
-      "padding-bottom",
-      "padding-left",
-      "white-space",
-      "word-break",
-      "overflow-wrap",
-      "border-radius",
-      "box-shadow",
-      "opacity",
-      "letter-spacing",
+      "background-color", "background-image", "background-repeat", "background-position", "background-size", "color", "border-top-color", "border-right-color",
+      "border-bottom-color", "border-left-color", "border-top-width", "border-right-width",
+      "border-bottom-width", "border-left-width", "border-top-style", "border-right-style",
+      "border-bottom-style", "border-left-style",
+      "font-style", "text-align", "vertical-align", "padding-top", "padding-right",
+      "padding-bottom", "padding-left", "white-space", "word-break", "overflow-wrap", "border-radius", "box-shadow", "opacity", "letter-spacing",
     ];
     const sourceElements = [source, ...Array.from(source.querySelectorAll<HTMLElement>("*"))];
-    const targetElements = [
-      printContent,
-      ...Array.from(printContent.querySelectorAll<HTMLElement>("*")),
-    ];
+    const targetElements = [printContent, ...Array.from(printContent.querySelectorAll<HTMLElement>("*"))];
     sourceElements.forEach((sourceElement, index) => {
       const targetElement = targetElements[index];
       if (!targetElement) return;
@@ -242,76 +195,42 @@ export default function RevenueTab() {
     printTable?.querySelectorAll<HTMLElement>("thead tr").forEach((row, rowIndex) => {
       row.querySelectorAll<HTMLElement>("th").forEach((cell, cellIndex) => {
         const label = cell.textContent?.trim() ?? "";
-        const palette =
-          label.includes("الشهر الجاري") || (rowIndex === 1 && cellIndex < 2)
-            ? ["#dce8ef", "#000000"]
-            : label.includes("الأشهر السابقة") ||
-                (rowIndex === 1 && cellIndex >= 2 && cellIndex < 4)
-              ? ["#e7ecef", "#000000"]
-              : label.includes("التراكمي") || (rowIndex === 1 && cellIndex >= 4)
-                ? ["#e4ece5", "#000000"]
-                : ["#dbe4ea", "#000000"];
+        const palette = label.includes("الشهر الجاري") || (rowIndex === 1 && cellIndex < 2)
+          ? ["#dce8ef", "#000000"]
+          : label.includes("الأشهر السابقة") || (rowIndex === 1 && cellIndex >= 2 && cellIndex < 4)
+            ? ["#e7ecef", "#000000"]
+            : label.includes("التراكمي") || (rowIndex === 1 && cellIndex >= 4)
+              ? ["#e4ece5", "#000000"]
+              : ["#dbe4ea", "#000000"];
         setPrintColors(cell, palette[0], palette[1]);
         cell.style.setProperty("font-weight", "800", "important");
         cell.style.setProperty("border-color", "#334155", "important");
       });
     });
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-grand-summary-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#e8eef2", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-chapter-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#dbe6ed", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-section-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-item-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#f7f9fa", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-detail-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#ffffff", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-summary-heading-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#dbe4ea", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-chapter-total-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-grand-total-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#e5d8ad", "#000000")),
-      );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-summary-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#e8eef2", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#dbe6ed", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-section-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-item-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#f7f9fa", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-detail-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#ffffff", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-summary-heading-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#dbe4ea", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-total-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) =>
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#e5d8ad", "#000000")),
+    );
     // Remove the decorative currency icon only after index-aligned styles have been copied.
     printContent.querySelectorAll(".revenue-currency-icon").forEach((icon) => icon.remove());
     const printHeading = printContent.querySelector<HTMLElement>(".revenue-report-heading");
@@ -331,9 +250,7 @@ export default function RevenueTab() {
         heading.style.setProperty("font-size", "18px", "important");
         heading.style.setProperty("font-weight", "900", "important");
       }
-      printHeading
-        .querySelectorAll<HTMLElement>('[aria-hidden="true"]')
-        .forEach((decoration) => decoration.remove());
+      printHeading.querySelectorAll<HTMLElement>('[aria-hidden="true"]').forEach((decoration) => decoration.remove());
       const headingLayout = printHeading.querySelector<HTMLElement>(".revenue-heading-layout");
       if (headingLayout) {
         headingLayout.style.setProperty("display", "flex", "important");
@@ -356,9 +273,7 @@ export default function RevenueTab() {
         headingCopy.style.setProperty("flex-wrap", "wrap", "important");
         headingCopy.style.setProperty("align-items", "baseline", "important");
         headingCopy.style.setProperty("gap", "2px 10px", "important");
-        headingCopy
-          .querySelectorAll<HTMLElement>("p")
-          .forEach((paragraph) => paragraph.style.setProperty("margin", "0", "important"));
+        headingCopy.querySelectorAll<HTMLElement>("p").forEach((paragraph) => paragraph.style.setProperty("margin", "0", "important"));
       }
       const headingMeta = printHeading.querySelector<HTMLElement>(".revenue-heading-meta");
       if (headingMeta) {
@@ -377,42 +292,15 @@ export default function RevenueTab() {
         const targetCell = targetRow.cells[cellIndex];
         if (!targetCell) return;
         const cellStyle = window.getComputedStyle(sourceCell);
-        if (
-          cellStyle.backgroundColor === "rgba(0, 0, 0, 0)" &&
-          rowStyle.backgroundColor !== "rgba(0, 0, 0, 0)"
-        ) {
+        if (cellStyle.backgroundColor === "rgba(0, 0, 0, 0)" && rowStyle.backgroundColor !== "rgba(0, 0, 0, 0)") {
           targetCell.style.setProperty("background-color", rowStyle.backgroundColor, "important");
         }
         const isHeaderCell = sourceCell.tagName === "TH";
-        targetCell.style.setProperty(
-          "font-family",
-          isHeaderCell
-            ? `var(--print-header-font-family, ${reportHeadingFontStack})`
-            : `var(--print-data-font-family, ${reportArabicFontStack})`,
-          "important",
-        );
-        targetCell.style.setProperty(
-          "font-size",
-          isHeaderCell ? "var(--print-header-font-size,16px)" : "var(--print-cell-font-size,16px)",
-          "important",
-        );
-        targetCell.style.setProperty(
-          "font-weight",
-          isHeaderCell
-            ? "var(--print-header-font-weight,900)"
-            : "var(--print-data-font-weight,800)",
-          "important",
-        );
-        targetCell.style.setProperty(
-          "font-style",
-          "var(--print-table-font-style,normal)",
-          "important",
-        );
-        targetCell.style.setProperty(
-          "line-height",
-          "var(--print-cell-line-height,1.45)",
-          "important",
-        );
+        targetCell.style.setProperty("font-family", isHeaderCell ? `var(--print-header-font-family, ${reportHeadingFontStack})` : `var(--print-data-font-family, ${reportArabicFontStack})`, "important");
+        targetCell.style.setProperty("font-size", isHeaderCell ? "var(--print-header-font-size,16px)" : "var(--print-cell-font-size,16px)", "important");
+        targetCell.style.setProperty("font-weight", isHeaderCell ? "var(--print-header-font-weight,900)" : "var(--print-data-font-weight,800)", "important");
+        targetCell.style.setProperty("font-style", "var(--print-table-font-style,normal)", "important");
+        targetCell.style.setProperty("line-height", "var(--print-cell-line-height,1.45)", "important");
         targetCell.style.setProperty("white-space", "nowrap", "important");
         targetCell.style.setProperty("overflow-wrap", "normal", "important");
         targetCell.style.setProperty("word-break", "keep-all", "important");
@@ -420,88 +308,56 @@ export default function RevenueTab() {
         targetCell.style.setProperty("vertical-align", "middle", "important");
       });
     });
-    Array.from(
-      printContent.querySelectorAll<HTMLInputElement>(".revenue-main-table input"),
-    ).forEach((input, index) => {
+    Array.from(printContent.querySelectorAll<HTMLInputElement>(".revenue-main-table input")).forEach((input, index) => {
       const amount = Number(sourceAmountValues[index] ?? input.value);
       const display = document.createElement("span");
       display.className = "numeric-cell revenue-print-value";
-      display.textContent =
-        Number.isFinite(amount) && amount !== 0
-          ? amount.toLocaleString("en-US", { maximumFractionDigits: 0 })
-          : "-";
+      display.textContent = Number.isFinite(amount) && amount !== 0
+        ? amount.toLocaleString("en-US", { maximumFractionDigits: 0 })
+        : "-";
       display.style.setProperty("display", "block", "important");
       display.style.setProperty("width", "100%", "important");
       display.style.setProperty("text-align", "center", "important");
       input.replaceWith(display);
     });
-    printContent
-      .querySelectorAll<HTMLElement>("*")
-      .forEach((element) => element.style.setProperty("color", "#000000", "important"));
+    printContent.querySelectorAll<HTMLElement>("*").forEach((element) =>
+      element.style.setProperty("color", "#000000", "important"),
+    );
     printContent.style.setProperty("color", "#000000", "important");
     const title = "كشف الإيرادات - " + MONTH_NAMES[month - 1] + " - " + year;
-    const css =
-      reportArabicFontFacesCss +
-      "@page { size: A4 landscape; margin: 5mm; }" +
-      "* { box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }" +
-      "html,body { margin:0; padding:0; direction:rtl; color:#000; font-family:" +
-      reportArabicFontStack +
-      " !important; font-size:16px; font-weight:800; }" +
-      "#revenue-print { width:100%; }" +
-      "#revenue-print .revenue-report-heading { display:block !important; width:100% !important; margin:0 auto 3mm !important; padding:1.5mm 0 !important; border-bottom:1.5px solid #334b5e !important; border-radius:0 !important; text-align:right !important; page-break-after:avoid !important; box-shadow:none !important; font-family:" +
-      reportHeadingFontStack +
-      " !important; font-weight:900 !important; }" +
-      "#revenue-print .revenue-heading-layout { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:space-between !important; gap:2px 12px !important; }" +
-      "#revenue-print .revenue-heading-main { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:2px 8px !important; }" +
-      "#revenue-print .revenue-heading-copy { display:flex !important; flex-wrap:wrap !important; align-items:baseline !important; gap:2px 9px !important; }" +
-      "#revenue-print .revenue-heading-copy p { margin:0 !important; color:#334b5e !important; font-family:" +
-      reportArabicFontStack +
-      " !important; font-size:12px !important; font-weight:800 !important; }" +
-      "#revenue-print .revenue-report-heading h2 { margin:0 !important; color:#142b3d !important; font-family:" +
-      reportHeadingFontStack +
-      " !important; font-size:18px !important; line-height:1.4 !important; font-weight:900 !important; }" +
-      "#revenue-print .revenue-heading-meta { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:2px 8px !important; }" +
-      "#revenue-print .revenue-heading-meta > div { padding:0 !important; box-shadow:none !important; font-family:" +
-      reportArabicFontStack +
-      " !important; font-size:11px !important; font-weight:800 !important; }" +
-      "#revenue-print .revenue-report-heading svg { display:none !important; }" +
-      "#revenue-print .overflow-auto,#revenue-print .overflow-x-auto { overflow:visible !important; max-height:none !important; }" +
-      "#revenue-print .sticky { position:static !important; }" +
-      "#revenue-print table { width:100% !important; min-width:0 !important; table-layout:fixed !important; border-collapse:collapse !important; font-family:" +
-      reportArabicFontStack +
-      " !important; }" +
-      "#revenue-print table col.revenue-resource-col { width:24% !important; }" +
-      "#revenue-print table col.revenue-code-col { width:7% !important; }" +
-      "#revenue-print table col.revenue-value-col { width:8% !important; }" +
-      "#revenue-print table th { font-family:" +
-      reportHeadingFontStack +
-      " !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; }" +
-      "#revenue-print table td { font-family:" +
-      reportArabicFontStack +
-      " !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }" +
-      "#revenue-print table td:first-child { text-align:center !important; padding-right:6px !important; line-height:1.5 !important; }" +
-      "#revenue-print th:nth-child(2),#revenue-print th:nth-child(3),#revenue-print th:nth-child(4),#revenue-print th:nth-child(5),#revenue-print td.numeric-cell { direction:ltr !important; font-variant-numeric:tabular-nums !important; }" +
-      "#revenue-print td:first-child { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-weight:800 !important; }" +
-      "#revenue-print th,#revenue-print td { border:1px solid #000 !important; text-align:center !important; vertical-align:middle !important; padding:4px 3px !important; line-height:var(--print-cell-line-height,1.45) !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }" +
-      "#revenue-print th { font-family:" +
-      reportHeadingFontStack +
-      " !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; }" +
-      "#revenue-print td { font-family:" +
-      reportArabicFontStack +
-      " !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }" +
-      "#revenue-print th *,#revenue-print td * { font-family:inherit !important; font-size:inherit !important; font-weight:inherit !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }" +
-      "#revenue-print td.numeric-cell { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }" +
-      "#revenue-print .numeric-cell { direction:ltr; font-variant-numeric:tabular-nums; }" +
-      "#revenue-print .shadow,#revenue-print .shadow-sm,#revenue-print .shadow-xl { box-shadow:none !important; }" +
-      "@media print { #revenue-print table { page-break-inside:auto; } #revenue-print thead { display:table-header-group; } #revenue-print tr { page-break-inside:avoid; } }";
-    const html =
-      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' +
-      title +
-      "</title><style>" +
-      css +
-      '</style></head><body><div id="revenue-print">' +
-      printContent.innerHTML +
-      "</div></body></html>";
+    const css = reportArabicFontFacesCss +
+      '@page { size: A4 landscape; margin: 5mm; }' +
+      '* { box-sizing:border-box; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }' +
+      'html,body { margin:0; padding:0; direction:rtl; color:#000; font-family:' + reportArabicFontStack + ' !important; font-size:16px; font-weight:800; }' +
+      '#revenue-print { width:100%; }' +      '#revenue-print .revenue-report-heading { display:block !important; width:100% !important; margin:0 auto 3mm !important; padding:1.5mm 0 !important; border-bottom:1.5px solid #334b5e !important; border-radius:0 !important; text-align:right !important; page-break-after:avoid !important; box-shadow:none !important; font-family:' + reportHeadingFontStack + ' !important; font-weight:900 !important; }' +
+      '#revenue-print .revenue-heading-layout { display:flex !important; flex-wrap:wrap !important; align-items:center !important; justify-content:space-between !important; gap:2px 12px !important; }' +
+      '#revenue-print .revenue-heading-main { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:2px 8px !important; }' +
+      '#revenue-print .revenue-heading-copy { display:flex !important; flex-wrap:wrap !important; align-items:baseline !important; gap:2px 9px !important; }' +
+      '#revenue-print .revenue-heading-copy p { margin:0 !important; color:#334b5e !important; font-family:' + reportArabicFontStack + ' !important; font-size:12px !important; font-weight:800 !important; }' +
+      '#revenue-print .revenue-report-heading h2 { margin:0 !important; color:#142b3d !important; font-family:' + reportHeadingFontStack + ' !important; font-size:18px !important; line-height:1.4 !important; font-weight:900 !important; }' +
+      '#revenue-print .revenue-heading-meta { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:2px 8px !important; }' +
+      '#revenue-print .revenue-heading-meta > div { padding:0 !important; box-shadow:none !important; font-family:' + reportArabicFontStack + ' !important; font-size:11px !important; font-weight:800 !important; }' +
+      '#revenue-print .revenue-report-heading svg { display:none !important; }' +
+      '#revenue-print .overflow-auto,#revenue-print .overflow-x-auto { overflow:visible !important; max-height:none !important; }' +
+      '#revenue-print .sticky { position:static !important; }' +
+      '#revenue-print table { width:100% !important; min-width:0 !important; table-layout:fixed !important; border-collapse:collapse !important; font-family:' + reportArabicFontStack + ' !important; }' +
+      '#revenue-print table col.revenue-resource-col { width:24% !important; }' +
+      '#revenue-print table col.revenue-code-col { width:7% !important; }' +
+      '#revenue-print table col.revenue-value-col { width:8% !important; }' +
+      '#revenue-print table th { font-family:' + reportHeadingFontStack + ' !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; }' +
+      '#revenue-print table td { font-family:' + reportArabicFontStack + ' !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }' +
+      '#revenue-print table td:first-child { text-align:center !important; padding-right:6px !important; line-height:1.5 !important; }' +
+      '#revenue-print th:nth-child(2),#revenue-print th:nth-child(3),#revenue-print th:nth-child(4),#revenue-print th:nth-child(5),#revenue-print td.numeric-cell { direction:ltr !important; font-variant-numeric:tabular-nums !important; }' +
+      '#revenue-print td:first-child { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; font-weight:800 !important; }' +
+      '#revenue-print th,#revenue-print td { border:1px solid #000 !important; text-align:center !important; vertical-align:middle !important; padding:4px 3px !important; line-height:var(--print-cell-line-height,1.45) !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
+      '#revenue-print th { font-family:' + reportHeadingFontStack + ' !important; font-size:var(--print-header-font-size,16px) !important; font-weight:900 !important; }' +
+      '#revenue-print td { font-family:' + reportArabicFontStack + ' !important; font-size:var(--print-cell-font-size,16px) !important; font-weight:800 !important; }' +
+      '#revenue-print th *,#revenue-print td * { font-family:inherit !important; font-size:inherit !important; font-weight:inherit !important; white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
+      '#revenue-print td.numeric-cell { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }' +
+      '#revenue-print .numeric-cell { direction:ltr; font-variant-numeric:tabular-nums; }' +
+      '#revenue-print .shadow,#revenue-print .shadow-sm,#revenue-print .shadow-xl { box-shadow:none !important; }' +
+      '@media print { #revenue-print table { page-break-inside:auto; } #revenue-print thead { display:table-header-group; } #revenue-print tr { page-break-inside:avoid; } }';
+    const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + title + '</title><style>' + css + '</style></head><body><div id="revenue-print">' + printContent.innerHTML + '</div></body></html>';
     const parsed = new DOMParser().parseFromString(html, "text/html");
     const opened = openBrowserPrintPreview({
       title,
@@ -520,24 +376,14 @@ export default function RevenueTab() {
   };
 
   const revenueWebActions: WebActionItem[] = [
-    {
-      label: "طباعة التقرير / حفظ PDF",
-      onSelect: () => triggerRevenueAction("revenue-print-action"),
-    },
+    { label: "طباعة التقرير / حفظ PDF", onSelect: () => triggerRevenueAction("revenue-print-action") },
     { label: "تصدير Excel", onSelect: () => triggerRevenueAction("revenue-excel-action") },
-    {
-      label: "مسح بيانات الإيرادات",
-      destructive: true,
-      onSelect: () => triggerRevenueAction("revenue-clear-action"),
-    },
+    { label: "مسح بيانات الإيرادات", destructive: true, onSelect: () => triggerRevenueAction("revenue-clear-action") },
   ];
 
   return (
     // الحاوية الخارجية: فرض الاتجاه العربي العام وضمان التباعد العمودي
-    <div
-      className="mizan-revenue-tab sheet-tabs-ui w-full space-y-3 p-1.5 text-center sm:space-y-5 sm:p-3"
-      dir="rtl"
-    >
+    <div className="mizan-revenue-tab sheet-tabs-ui w-full space-y-3 p-1.5 text-center sm:space-y-5 sm:p-3" dir="rtl">
       <style>{`
         ${reportArabicFontFacesCss}
         .mizan-revenue-tab { --revenue-report-font:${reportArabicFontStack}; --revenue-heading-font:${reportHeadingFontStack}; --revenue-body-size:14px; --revenue-header-size:14px; --revenue-mobile-size:13px; }
@@ -573,44 +419,19 @@ export default function RevenueTab() {
         <div className="web-only-actions sm:w-auto">
           <WebActionMenu label="إجراءات الإيرادات" actions={revenueWebActions} />
         </div>
-        <div
-          className="apk-only-actions revenue-actions-toolbar rounded-xl border border-slate-200 bg-white p-2 shadow-sm"
-          role="group"
-          aria-label="إجراءات الإيرادات"
-        >
+        <div className="apk-only-actions revenue-actions-toolbar rounded-xl border border-slate-200 bg-white p-2 shadow-sm" role="group" aria-label="إجراءات الإيرادات">
           <div className="revenue-actions-buttons">
-            <button
-              type="button"
-              id="revenue-print-action"
-              title="طباعة التقرير أو حفظه بصيغة PDF"
-              onClick={printRevenue}
-              className="revenue-action-button bg-sky-700 text-white hover:bg-sky-800"
-            >
-              <Printer className="h-4 w-4" />
-              <span>طباعة / PDF</span>
+            <button type="button" id="revenue-print-action" title="طباعة التقرير أو حفظه بصيغة PDF" onClick={printRevenue} className="revenue-action-button bg-sky-700 text-white hover:bg-sky-800">
+              <Printer className="h-4 w-4" /><span>طباعة / PDF</span>
             </button>
-            <button
-              type="button"
-              id="revenue-excel-action"
-              title="تصدير بيانات الإيرادات إلى Excel"
-              onClick={() => exportRevenueStatement(revenueWithoutOpeningBalance, year, reportDate)}
-              className="revenue-action-button border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            >
-              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
-              <span>تصدير Excel</span>
+            <button type="button" id="revenue-excel-action" title="تصدير بيانات الإيرادات إلى Excel" onClick={() => exportRevenueStatement(revenueWithoutOpeningBalance, year, reportDate)} className="revenue-action-button border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600" /><span>تصدير Excel</span>
             </button>
-            <button
-              type="button"
-              id="revenue-clear-action"
-              title="مسح جميع بيانات الإيرادات"
-              onClick={() => {
-                if (!confirm("هل أنت متأكد من مسح جميع بيانات الإيرادات؟ لا يمكن التراجع.")) return;
-                useStore.setState({ revenue: {} });
-              }}
-              className="revenue-action-button bg-rose-600 text-white hover:bg-rose-700"
-            >
-              <Trash2 className="h-4 w-4" />
-              <span>مسح البيانات</span>
+            <button type="button" id="revenue-clear-action" title="مسح جميع بيانات الإيرادات" onClick={() => {
+              if (!confirm("هل أنت متأكد من مسح جميع بيانات الإيرادات؟ لا يمكن التراجع.")) return;
+              useStore.setState({ revenue: {} });
+            }} className="revenue-action-button bg-rose-600 text-white hover:bg-rose-700">
+              <Trash2 className="h-4 w-4" /><span>مسح البيانات</span>
             </button>
           </div>
         </div>
@@ -649,40 +470,29 @@ export default function RevenueTab() {
             className="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-center"
           />
         </div>
+
       </div>
 
       {/* لوحة وعاء الجدول الكبيرة الزجاجية بحدود سوداء */}
-      <div
-        id="revenue-report-content"
-        className="revenue-report-content bg-white rounded-2xl shadow-xl shadow-slate-100/50 border-2 border-black overflow-hidden"
-      >
+      <div id="revenue-report-content" className="revenue-report-content bg-white rounded-2xl shadow-xl shadow-slate-100/50 border-2 border-black overflow-hidden">
         {/* العنوان الرئيسي الاحترافي لتقرير الإيرادات */}
         <header className="revenue-report-heading relative overflow-hidden border-b-2 border-black bg-slate-100 px-3 py-3 text-black sm:px-6 sm:py-4">
-          <div
-            className="pointer-events-none absolute -left-8 -top-12 h-36 w-36 rounded-full border-[18px] border-slate-500/10"
-            aria-hidden="true"
-          />
+          <div className="pointer-events-none absolute -left-8 -top-12 h-36 w-36 rounded-full border-[18px] border-slate-500/10" aria-hidden="true" />
           <div className="revenue-heading-layout relative">
             <div className="revenue-heading-main min-w-0 text-right">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-500 bg-white shadow-inner sm:h-12 sm:w-12">
                 <LayoutGrid className="h-5 w-5 text-slate-900 sm:h-6 sm:w-6" />
               </div>
               <div className="revenue-heading-copy">
-                <p className="text-[11px] font-bold tracking-wide text-sky-100 sm:text-xs">
-                  التقارير المالية
-                </p>
-                <h2 className="font-cairo text-lg font-black leading-tight tracking-wide sm:text-2xl">
-                  {SCHEMA.title}
-                </h2>
+                <p className="text-[11px] font-bold tracking-wide text-sky-100 sm:text-xs">التقارير المالية</p>
+                <h2 className="font-cairo text-lg font-black leading-tight tracking-wide sm:text-2xl">{SCHEMA.title}</h2>
                 <p className="text-xs font-semibold text-sky-100 sm:text-sm">{SCHEMA.office}</p>
               </div>
             </div>
             <div className="revenue-heading-meta">
               <div className="flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold shadow-sm sm:text-sm">
                 <Calendar className="h-4 w-4 shrink-0 text-cyan-100" />
-                <span>
-                  عن شهر {MONTH_NAMES[month - 1]} {year}م
-                </span>
+                <span>عن شهر {MONTH_NAMES[month - 1]} {year}م</span>
               </div>
               <div className="rounded-lg border border-white/25 bg-white px-3 py-2 text-xs font-extrabold text-sky-950 shadow-sm sm:text-sm">
                 تاريخ التقرير: {String(reportDate)}
@@ -693,47 +503,30 @@ export default function RevenueTab() {
 
         {/* صندوق الحماية من الضيق: الجدول والحدود كلها سوداء واحتواء الخلايا تلقائي */}
         <div className="revenue-table-scroll w-full overflow-auto max-h-[72vh] [-ms-overflow-style:none] [scrollbar-width:thin] relative">
-          <table className="revenue-main-table min-w-full table-auto text-center border-collapse text-sm sm:text-base font-bold border border-black">
-            <colgroup>
-              <col className="revenue-resource-col" />
-              <col className="revenue-code-col" />
-              <col className="revenue-code-col" />
-              <col className="revenue-code-col" />
-              <col className="revenue-code-col" />
-              {Array.from({ length: 6 }, (_, index) => (
-                <col key={`revenue-value-${index}`} className="revenue-value-col" />
-              ))}
-            </colgroup>
-            <thead className="sticky top-0 z-20 shadow-sm">
+<table className="revenue-main-table min-w-full table-auto text-center border-collapse text-sm sm:text-base font-bold border border-black">
+<colgroup>
+  <col className="revenue-resource-col" />
+  <col className="revenue-code-col" />
+  <col className="revenue-code-col" />
+  <col className="revenue-code-col" />
+  <col className="revenue-code-col" />
+  {Array.from({ length: 6 }, (_, index) => <col key={`revenue-value-${index}`} className="revenue-value-col" />)}
+</colgroup>
+<thead className="sticky top-0 z-20 shadow-sm">
               <tr className="bg-slate-100 text-slate-700 font-bold border-b-2 border-black">
-                <th
-                  rowSpan={2}
-                  className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                >
-                  بيان الموارد
+<th rowSpan={2} className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+  بيان الموارد 
                 </th>
-                <th
-                  rowSpan={2}
-                  className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                >
+<th rowSpan={2} className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                   الباب
                 </th>
-                <th
-                  rowSpan={2}
-                  className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                >
+                <th rowSpan={2} className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                   الفصل
                 </th>
-                <th
-                  rowSpan={2}
-                  className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                >
+                <th rowSpan={2} className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                   البند
                 </th>
-                <th
-                  rowSpan={2}
-                  className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                >
+                <th rowSpan={2} className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                   النوع
                 </th>
                 <th
@@ -756,37 +549,20 @@ export default function RevenueTab() {
                 </th>
               </tr>
               <tr className="bg-slate-50 text-slate-500 font-bold border-b-2 border-black">
-                <th className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ف
-                </th>
-                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ريال
-                </th>
-                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ف
-                </th>
-                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ريال
-                </th>
-                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ف
-                </th>
-                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  ريال
-                </th>
+                <th className="border border-black text-center whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ف</th>
+                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ريال</th>
+                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ف</th>
+                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ريال</th>
+                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ف</th>
+                <th className="border border-black text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">ريال</th>
               </tr>
             </thead>
             <tbody className="font-medium">
               {/* السطر الإجمالي العلوي السريع */}
-              <tr className="revenue-grand-summary-row bg-sky-700/[0.04] font-bold text-sky-950 border-b-2 border-black">
-                {" "}
-                <td className="border border-black text-center font-cairo whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                  إجمالي الموارد العامة للوحدة
+              <tr className="revenue-grand-summary-row bg-sky-700/[0.04] font-bold text-sky-950 border-b-2 border-black"> <td className="border border-black text-center font-cairo whitespace-normal !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+ إجمالي الموارد العامة للوحدة
                 </td>
-                <td
-                  colSpan={4}
-                  className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-normal"
-                ></td>
+<td colSpan={4} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-normal"></td>
                 <td className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-normal"></td>
                 <td className="border border-black numeric-cell font-mono text-center text-sky-700 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                   {cellNum(data.grandCur)}
@@ -806,18 +582,13 @@ export default function RevenueTab() {
                   <Fragment key={`ch-${ch.no}`}>
                     {/* مستوى الأبواب الرئيسية */}
                     <tr className="revenue-chapter-row bg-slate-100/80 font-bold text-slate-900 border-b border-black">
-                      <td
-                        className={`revenue-chapter-name border border-black text-center text-sky-950 font-cairo font-black whitespace-nowrap ${ch.no === 1 ? "bg-slate-100" : "bg-gradient-to-l from-amber-100 via-yellow-50 to-sky-100"} !px-2 !py-2 sm:!px-3 sm:!py-2.5 !text-base sm:!text-lg`}
-                      >
+                      <td className={`revenue-chapter-name border border-black text-center text-sky-950 font-cairo font-black whitespace-nowrap ${ch.no === 1 ? "bg-slate-100" : "bg-gradient-to-l from-amber-100 via-yellow-50 to-sky-100"} !px-2 !py-2 sm:!px-3 sm:!py-2.5 !text-base sm:!text-lg`}>
                         {ch.longTitle || ch.title}
                       </td>
                       <td className="border border-black text-center numeric-cell font-bold text-sky-800 bg-sky-50/20 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                         {ch.no}
                       </td>
-                      <td
-                        colSpan={3}
-                        className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
-                      ></td>
+                      <td colSpan={3} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                       <td className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                       <td className="border border-black numeric-cell font-mono text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                         {cellNum(data.chaptersAgg[ch.no].cur)}
@@ -843,10 +614,7 @@ export default function RevenueTab() {
                           <td className="border border-black text-center numeric-cell text-slate-600 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                             {sec.no}
                           </td>
-                          <td
-                            colSpan={2}
-                            className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
-                          ></td>
+                          <td colSpan={2} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                           <td className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                           <td className="border border-black numeric-cell font-mono text-center text-slate-600 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                             {cellNum(data.sectionsAgg[`${ch.no}-${sec.no}`].cur)}
@@ -868,10 +636,7 @@ export default function RevenueTab() {
                               <td className="border border-black text-center text-indigo-800 font-bold whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                 {it.title}
                               </td>
-                              <td
-                                colSpan={2}
-                                className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
-                              ></td>
+                              <td colSpan={2} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                               <td className="border border-black text-center numeric-cell text-slate-500 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                 {it.no}
                               </td>
@@ -902,10 +667,7 @@ export default function RevenueTab() {
                                   <td className="border border-black text-center text-slate-500 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                     {t.title}
                                   </td>
-                                  <td
-                                    colSpan={3}
-                                    className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
-                                  ></td>
+                                  <td colSpan={3} className="border border-black !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"></td>
                                   <td className="border border-black text-center numeric-cell text-slate-400 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
                                     {codeNum(t.no)}
                                   </td>
@@ -952,12 +714,9 @@ export default function RevenueTab() {
                   colSpan={5}
                   className="text-center font-cairo bg-slate-200/50 text-slate-900 border-l border-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
                 >
-                  ملخص مجاميع الحسابات والأبواب
+ ملخص  مجاميع الحسابات والأبواب
                 </td>
-                <td
-                  colSpan={6}
-                  className="border border-black px-0.5 py-1 sm:px-1 sm:py-1 !text-[10px] sm:!text-xs !whitespace-nowrap"
-                ></td>
+                <td colSpan={6} className="border border-black px-0.5 py-1 sm:px-1 sm:py-1 !text-[10px] sm:!text-xs !whitespace-nowrap"></td>
               </tr>
               {SCHEMA.chapters.map((ch) => {
                 const agg = data.chaptersAgg[ch.no] || { cur: 0, prev: 0, tot: 0 };

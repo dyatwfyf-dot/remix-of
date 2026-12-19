@@ -14,9 +14,7 @@ export async function runExcelWithFallback<T>(
 ): Promise<T> {
   const maxFallbackBytes = options.maxFallbackBytes ?? 256 * 1024;
   if (options.maxFileBytes !== undefined && file.size > options.maxFileBytes) {
-    throw new Error(
-      `حجم الملف يتجاوز الحد الآمن (${Math.round(options.maxFileBytes / (1024 * 1024))} ميجابايت). قسّم الملف ثم أعد الاستيراد.`,
-    );
+    throw new Error(`حجم الملف يتجاوز الحد الآمن (${Math.round(options.maxFileBytes / (1024 * 1024))} ميجابايت). قسّم الملف ثم أعد الاستيراد.`);
   }
   const buffer = await file.arrayBuffer();
   if (!buffer.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");

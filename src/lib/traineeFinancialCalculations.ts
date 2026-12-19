@@ -23,12 +23,11 @@ const normalize = (value: unknown) =>
     .replace(/[إأآ]/g, "ا")
     .replace(/\s+/g, " ");
 
-const parseAmount = (value: unknown) => Number(String(value ?? 0).replace(/[,٬\s]/g, "")) || 0;
+const parseAmount = (value: unknown) =>
+  Number(String(value ?? 0).replace(/[,٬\s]/g, "")) || 0;
 
 export const isRegistrationFeeExemptBatch = (value: unknown) => {
-  const batch = normalize(value)
-    .replace(/^الدفعة\s*/, "")
-    .replace(/^دفعة\s*/, "");
+  const batch = normalize(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "");
   return ["الاولى", "اولى", "الاول", "اول", "1", "١"].includes(batch);
 };
 
@@ -36,24 +35,14 @@ const isFirstBatch = isRegistrationFeeExemptBatch;
 
 const parseLevel = (value: unknown): number | null => {
   const level = normalize(value).replace(/^المستوى\s*/, "");
-  const arabicDigits = level.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+  const arabicDigits = level.replace(/[٠-٩]/g, (digit) =>
+    String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)),
+  );
   const words: Record<string, number> = {
-    الاولى: 1,
-    اولى: 1,
-    الاول: 1,
-    اول: 1,
-    الثانية: 2,
-    ثانيه: 2,
-    الثاني: 2,
-    ثاني: 2,
-    الثالثة: 3,
-    ثالثه: 3,
-    الثالث: 3,
-    ثالث: 3,
-    الرابعة: 4,
-    رابعه: 4,
-    الرابع: 4,
-    رابع: 4,
+    "الاولى": 1, "اولى": 1, "الاول": 1, "اول": 1,
+    "الثانية": 2, "ثانيه": 2, "الثاني": 2, "ثاني": 2,
+    "الثالثة": 3, "ثالثه": 3, "الثالث": 3, "ثالث": 3,
+    "الرابعة": 4, "رابعه": 4, "الرابع": 4, "رابع": 4,
   };
   const parts = arabicDigits.split(/[\/،,\s]+/).filter(Boolean);
   const values = parts.map((part) => words[part] ?? (/^[1-4]$/.test(part) ? Number(part) : null));
@@ -86,8 +75,10 @@ export const recalculateTraineeFinancialRecord = (
 
   const level = parseLevel(next["المستوى الحالي"]);
   if (level !== null) {
-    const firstStatus = level >= 3 ? "تم" : level === 2 ? "السنة الحالية" : "السنة القادمة";
-    const laterStatus = level >= 4 ? "السنة الحالية" : level === 3 ? "السنة القادمة" : "مستقبلي";
+    const firstStatus =
+      level >= 3 ? "تم" : level === 2 ? "السنة الحالية" : "السنة القادمة";
+    const laterStatus =
+      level >= 4 ? "السنة الحالية" : level === 3 ? "السنة القادمة" : "مستقبلي";
 
     next[FIRST_WRITTEN_STATUS] = nextStatus(next[FIRST_WRITTEN_STATUS], firstStatus);
     next[FINAL_WRITTEN_STATUS] = nextStatus(next[FINAL_WRITTEN_STATUS], laterStatus);
@@ -128,8 +119,7 @@ const parseStudyStartDate = (value: string): Date | null => {
   const month = Number(match[2]);
   const day = Number(match[3]);
   const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day)
-    return null;
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
   date.setHours(0, 0, 0, 0);
   return date;
 };
@@ -142,16 +132,11 @@ const addStudyYears = (date: Date, years: number): Date => {
 };
 
 const formatStudyDate = (date: Date): string =>
-  String(date.getDate()).padStart(2, "0") +
-  "/" +
-  String(date.getMonth() + 1).padStart(2, "0") +
-  "/" +
-  date.getFullYear();
+  String(date.getDate()).padStart(2, "0") + "/" +
+  String(date.getMonth() + 1).padStart(2, "0") + "/" + date.getFullYear();
 
 const isTuitionExemptBatch = (value: unknown): boolean => {
-  const batch = normalize(value)
-    .replace(/^الدفعة\s*/, "")
-    .replace(/^دفعة\s*/, "");
+  const batch = normalize(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "");
   return ["الاولى", "اولى", "الاول", "اول", "1", "١"].includes(batch);
 };
 
@@ -174,11 +159,7 @@ export const calculateTraineeFeeSchedule = (
   const firstWrittenDate = addStudyYears(startDate, 1);
   const studyYears = parseAmount(studyYearsValue);
   const finalWrittenDate = studyYears > 0 ? addStudyYears(startDate, studyYears) : null;
-  const today = new Date(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate(),
-  );
+  const today = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
   const tuitionDates: string[] = [];
   if (isTuitionExemptBatch(batch)) {
     tuitionDates.push("معفى من الأقساط الدراسية");

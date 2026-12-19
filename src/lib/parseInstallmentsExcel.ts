@@ -150,7 +150,11 @@ const headersForRow = (
   const headers = toHeaders(grid[rowIndex] || []);
   const originalRow = originalRowIndices[rowIndex];
   for (const merge of worksheet["!merges"] || []) {
-    if (merge.s.c !== merge.e.c || originalRow < merge.s.r || originalRow > merge.e.r) continue;
+    if (
+      merge.s.c !== merge.e.c ||
+      originalRow < merge.s.r ||
+      originalRow > merge.e.r
+    ) continue;
     const compactColumn = originalColumnIndices.indexOf(merge.s.c);
     if (compactColumn < 0) continue;
     const mergedHeader = String(worksheet[XLSX.utils.encode_cell(merge.s)]?.v ?? "").trim();
@@ -216,9 +220,7 @@ export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): 
     imported.push(...parseInstallmentsSheet(worksheet, year));
   }
   if (!imported.length) {
-    throw new Error(
-      "لم يتم العثور على صفوف متدربين متوافقة في أوراق الملف؛ تأكد من وجود عمود الاسم وعناوين أشهر الأقساط.",
-    );
+    throw new Error("لم يتم العثور على صفوف متدربين متوافقة في أوراق الملف؛ تأكد من وجود عمود الاسم وعناوين أشهر الأقساط.");
   }
   return imported;
 }
@@ -356,10 +358,9 @@ function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: 2025 | 2026): I
         fees,
         prevDue,
         totalPaid: calculatedTotalPaid,
-        remaining:
-          remainingColumn >= 0 && remainingValue !== ""
-            ? cleanNumber(remainingValue)
-            : calculatedRemaining,
+        remaining: remainingColumn >= 0 && remainingValue !== ""
+          ? cleanNumber(remainingValue)
+          : calculatedRemaining,
         notes: String(valueAt(row, notesColumn)).trim(),
         phone: String(valueAt(row, phoneColumn)).trim(),
         payments,

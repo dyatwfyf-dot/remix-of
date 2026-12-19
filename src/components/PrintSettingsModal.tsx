@@ -32,10 +32,7 @@ const STORAGE_PREFIX = "installments-print-settings";
 export const marginToCss = (m: PrintMargin) =>
   m === "narrow" ? "1mm 1mm" : m === "wide" ? "3mm 3mm" : "3mm 3mm";
 
-export function loadPrintSettings(
-  year: number,
-  storageKey = STORAGE_PREFIX,
-): InstallmentsPrintSettings {
+export function loadPrintSettings(year: number, storageKey = STORAGE_PREFIX): InstallmentsPrintSettings {
   try {
     const raw = localStorage.getItem(`${storageKey}-${year}`);
     if (!raw) return DEFAULT_PRINT_SETTINGS;
@@ -45,11 +42,7 @@ export function loadPrintSettings(
   }
 }
 
-export function savePrintSettings(
-  year: number,
-  s: InstallmentsPrintSettings,
-  storageKey = STORAGE_PREFIX,
-) {
+export function savePrintSettings(year: number, s: InstallmentsPrintSettings, storageKey = STORAGE_PREFIX) {
   try {
     localStorage.setItem(`${storageKey}-${year}`, JSON.stringify(s));
   } catch {
@@ -145,19 +138,11 @@ export default function PrintSettingsModal({
       const settings = { ...loadPrintSettings(year, storageKey) };
       // Apply auto-orientation only when the user has not saved a preference.
       let hasSavedSettings = false;
-      try {
-        hasSavedSettings = localStorage.getItem(`${storageKey}-${year}`) !== null;
-      } catch {}
+      try { hasSavedSettings = localStorage.getItem(`${storageKey}-${year}`) !== null; } catch {}
       if (!hasSavedSettings && defaultOrientation) {
-        const nextOrientation =
-          defaultOrientation === "auto"
-            ? columnOptions.filter((column) => !settings.hiddenColumns.includes(column.key))
-                .length +
-                1 >
-              7
-              ? "landscape"
-              : "portrait"
-            : defaultOrientation;
+        const nextOrientation = defaultOrientation === "auto"
+          ? (columnOptions.filter((column) => !settings.hiddenColumns.includes(column.key)).length + 1 > 7 ? "landscape" : "portrait")
+          : defaultOrientation;
         settings.orientation = nextOrientation;
       }
       if (manualFontMax !== undefined) {
@@ -193,12 +178,8 @@ export default function PrintSettingsModal({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-gradient-to-l from-sky-700 via-sky-600 to-sky-600 text-white">
           <div className="min-w-auto">
-            <h3 className="text-sm sm:text-base font-extrabold truncate">
-              إعدادات الطباعة والتوسيط التلقائي
-            </h3>
-            <p className="text-[13px] text-sky-100">
-              {contextLabel} {year}م
-            </p>
+            <h3 className="text-sm sm:text-base font-extrabold truncate">إعدادات الطباعة والتوسيط التلقائي</h3>
+            <p className="text-[13px] text-sky-100">{contextLabel} {year}م</p>
           </div>
           <button
             onClick={onClose}

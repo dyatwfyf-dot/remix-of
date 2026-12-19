@@ -8,8 +8,7 @@ type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
 };
 
-const entry =
-  (serverEntry as unknown as { default?: ServerEntry }).default ?? (serverEntry as ServerEntry);
+const entry = (serverEntry as unknown as { default?: ServerEntry }).default ?? (serverEntry as ServerEntry);
 
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
