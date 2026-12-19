@@ -2409,9 +2409,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tr, tr.total-row, tr.report-grand-total-row, tr.signature-block-row { break-inside:avoid !important; page-break-inside:avoid !important; }
         table { max-width: 100% !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }
-        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:10px !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }
-        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:10px !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }
-        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { text-align:center !important; padding-right:1mm !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }
         @media print { html, body { background: #fff !important; } }
       `;
