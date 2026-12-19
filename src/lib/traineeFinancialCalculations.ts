@@ -8,11 +8,6 @@ const TUITION_FEES = "الأقساط الدراسية المستحقة";
 const FIRST_WRITTEN_STATUS = "موعد الكتابي الأول";
 const FINAL_WRITTEN_STATUS = "موعد الكتابي النهائي";
 const CLINICAL_STATUS = "موعد السريري الشفوي";
-const EXAM_FEE_COLUMNS = [
-  "رسم الكتابي الأول",
-  "رسم الكتابي النهائي",
-  "رسم السريري الشفوي",
-] as const;
 const EXAM_TOTAL = "إجمالي رسوم الامتحانات";
 const GRAND_TOTAL = "إجمالي المستحق الكلي (ريال)";
 
