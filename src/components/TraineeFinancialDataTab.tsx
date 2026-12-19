@@ -2521,7 +2521,7 @@ font-weight:700; }
   };
   const updateExamField = (index: number, header: string, value: string) => {
     const next = [...records];
-    next[index] = { ...(next[index] || {}), [header]: value };
+    next[index] = recalculateRecordFromActualPeriod({ ...(next[index] || {}), [header]: value });
     setRecords(next);
   };
   
@@ -3270,7 +3270,7 @@ font-weight:700; }
         )) return;
       const nextCustomColumns = [...new Set([...customColumns, ...result.customColumns])];
       setCustomColumns(nextCustomColumns);
-      setRecords(result.records);
+      setRecords(result.records.map((record) => recalculateRecordFromActualPeriod(record)));
       setEditingIndex(null);
       toast.success(`تم استيراد ${result.records.length} سجلًا من ${result.sourceSheets} ورقة إلى بيانات المتدربين`);
     } catch (error) {
