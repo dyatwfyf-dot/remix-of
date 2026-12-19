@@ -15,22 +15,47 @@ const PAYMENT_SUMMARY_HEADERS = [
   "إجمالي المسدد من رسوم القيد والامتحانات",
   "المتبقي من رسوم القيد والامتحانات",
 ];
-const normalizeHeader = (value: unknown) => String(value ?? "")
-  .normalize("NFKC")
-  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, "")
-  .replace(/[أإآٱ]/g, "ا")
-  .replace(/ى/g, "ي")
-  .replace(/ة/g, "ه")
-  .replace(/[^\p{L}\p{N}]/gu, "")
-  .toLocaleLowerCase("ar");
+const normalizeHeader = (value: unknown) =>
+  String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}]/gu, "")
+    .toLocaleLowerCase("ar");
 
 const aliases = new Map<string, string>();
-const addAliases = (target: string, values: string[]) => values.forEach((value) => aliases.set(normalizeHeader(value), target));
+const addAliases = (target: string, values: string[]) =>
+  values.forEach((value) => aliases.set(normalizeHeader(value), target));
 HEADERS.forEach((header) => addAliases(header, [header]));
 [
   [HEADERS[0], ["م", "مسلسل", "تسلسل", "no", "number"]],
-  [HEADERS[1], ["رقم السجل", "رقم التسجيل", "الرقم الأكاديمي", "رقم المتدرب", "registry number", "registration number", "record number"]],
-  [HEADERS[2], ["الاسم", "اسم المتدرب", "اسم الطالب", "اسم المتدرب حسب الشهادة", "اسم الطالب حسب الشهادة", "trainee name", "student name", "name"]],
+  [
+    HEADERS[1],
+    [
+      "رقم السجل",
+      "رقم التسجيل",
+      "الرقم الأكاديمي",
+      "رقم المتدرب",
+      "registry number",
+      "registration number",
+      "record number",
+    ],
+  ],
+  [
+    HEADERS[2],
+    [
+      "الاسم",
+      "اسم المتدرب",
+      "اسم الطالب",
+      "اسم المتدرب حسب الشهادة",
+      "اسم الطالب حسب الشهادة",
+      "trainee name",
+      "student name",
+      "name",
+    ],
+  ],
   [HEADERS[3], ["الدفعة", "رقم الدفعة", "batch", "batch number"]],
   [HEADERS[4], ["المستوى", "المستوى الحالي", "level"]],
   [HEADERS[5], ["التخصص", "المساق", "المساق الطبي", "specialty", "course"]],
@@ -56,7 +81,11 @@ export type TraineeFinancialImportResult = {
 
 export function parseTraineeFinancialExcel(buffer: ArrayBuffer): TraineeFinancialImportResult {
   if (!buffer.byteLength) throw new Error("الملف فارغ أو تعذر قراءة محتواه.");
-  const workbook = XLSX.read(new Uint8Array(buffer), { type: "array", cellDates: true, dense: false });
+  const workbook = XLSX.read(new Uint8Array(buffer), {
+    type: "array",
+    cellDates: true,
+    dense: false,
+  });
   const records: TraineeFinancialRecord[] = [];
   const customColumns = new Set<string>();
   let sourceSheets = 0;
@@ -64,7 +93,12 @@ export function parseTraineeFinancialExcel(buffer: ArrayBuffer): TraineeFinancia
   for (const sheetName of workbook.SheetNames) {
     const sheet = workbook.Sheets[sheetName];
     if (!sheet) continue;
-    const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "", raw: true, blankrows: false });
+    const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+      header: 1,
+      defval: "",
+      raw: true,
+      blankrows: false,
+    });
     let headerIndex = -1;
     let resolved = new Map<number, string>();
     let bestScore = -1;
@@ -114,7 +148,8 @@ export function parseTraineeFinancialExcel(buffer: ArrayBuffer): TraineeFinancia
       records.push(record);
     }
   }
-  if (!sourceSheets) throw new Error("لم أجد ورقة بيانات تحتوي أعمدة اسم المتدرب ورسوم القيد والتسجيل.");
+  if (!sourceSheets)
+    throw new Error("لم أجد ورقة بيانات تحتوي أعمدة اسم المتدرب ورسوم القيد والتسجيل.");
   if (!records.length) throw new Error("لم يتم العثور على صفوف متدربين بعد صف العناوين.");
   return { records, customColumns: [...customColumns], sourceSheets };
 }

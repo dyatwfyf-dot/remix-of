@@ -118,7 +118,8 @@ function Field({
   );
 }
 
-const inputCls = "journal-3d-input w-full min-w-0 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold outline-none transition-all";
+const inputCls =
+  "journal-3d-input w-full min-w-0 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold outline-none transition-all";
 
 const journalClampCls =
   "block w-auto overflow-hidden text-ellipsis whitespace-normal leading-snug sm:max-w-auto";
@@ -219,19 +220,21 @@ function AccountDropdownCell({
             </div>
 
             <div className="border-b border-indigo-50 bg-indigo-50/50 px-3 py-1.5 text-right text-xs font-bold text-indigo-900/70">
- {filtered.length} حساب متاح
+              {filtered.length} حساب متاح
             </div>
 
             <div className="overflow-y-auto overscroll-contain" style={{ maxHeight: "56vh" }}>
               {filtered.length === 0 ? (
-                <p className="p-8 text-center text-sm font-bold text-slate-400">لا توجد نتائج مطابقة</p>
+                <p className="p-8 text-center text-sm font-bold text-slate-400">
+                  لا توجد نتائج مطابقة
+                </p>
               ) : (
                 filtered.map((acc, i) => (
                   <button
                     key={acc}
                     type="button"
                     onClick={() => pick(acc)}
-className={`block w-full min-w-0 break-words border-b border-slate-100 px-3 py-3 text-right text-xs sm:text-sm font-semibold leading-relaxed transition-colors last:border-0
+                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-3 py-3 text-right text-xs sm:text-sm font-semibold leading-relaxed transition-colors last:border-0
                       ${
                         value === acc
                           ? isDebit
@@ -305,7 +308,10 @@ export default function JournalTab() {
     filters: journalFilters,
     setFilter: setJournalFilter,
     clearFilters: clearJournalFilters,
-  } = useTableControls(journal, JOURNAL_COLS.map((c) => c.key));
+  } = useTableControls(
+    journal,
+    JOURNAL_COLS.map((c) => c.key),
+  );
 
   const grandDebit = filteredJournal.reduce((s, j) => s + (Number(j.debit) || 0), 0);
   const grandCredit = filteredJournal.reduce((s, j) => s + (Number(j.credit) || 0), 0);
@@ -342,8 +348,15 @@ export default function JournalTab() {
     const debitTotalCents = debitRemaining.reduce((sum, amount) => sum + amount, 0);
     const creditTotalCents = creditRemaining.reduce((sum, amount) => sum + amount, 0);
 
-    if (!debitLines.length || !creditLines.length || debitTotalCents <= 0 || debitTotalCents !== creditTotalCents) {
-      toast.error("تعذر ترحيل القيد: يجب أن تتساوى مبالغ المدين والدائن بعد التقريب إلى أصغر وحدة نقدية");
+    if (
+      !debitLines.length ||
+      !creditLines.length ||
+      debitTotalCents <= 0 ||
+      debitTotalCents !== creditTotalCents
+    ) {
+      toast.error(
+        "تعذر ترحيل القيد: يجب أن تتساوى مبالغ المدين والدائن بعد التقريب إلى أصغر وحدة نقدية",
+      );
       return;
     }
 
@@ -383,7 +396,10 @@ export default function JournalTab() {
       debitRemaining[debitIndex] = debitLeft;
     });
 
-    if (debitRemaining.some((amount) => amount > 0) || creditRemaining.some((amount) => amount > 0)) {
+    if (
+      debitRemaining.some((amount) => amount > 0) ||
+      creditRemaining.some((amount) => amount > 0)
+    ) {
       toast.error("تعذر توزيع القيد المركب بالكامل؛ لم يتم حفظ أي تغيير");
       return;
     }
@@ -527,7 +543,11 @@ export default function JournalTab() {
       dir="rtl"
     >
       {/* شريط الإجراءات الرئيسية أعلى تبويب القيود اليومية */}
-      <div className="mizan-journal-actions-toolbar" role="group" aria-label="الإجراءات الرئيسية للقيود اليومية">
+      <div
+        className="mizan-journal-actions-toolbar"
+        role="group"
+        aria-label="الإجراءات الرئيسية للقيود اليومية"
+      >
         <div
           className="journal-import-action"
           title="يدعم الترويسات العربية والإنجليزية، والترويسات المدمجة، والجداول التي لا تحتوي على عمود تاريخ"
@@ -560,13 +580,13 @@ export default function JournalTab() {
                   )}
                 </div>
                 <p className="journal-entry-subtitle text-xs font-semibold">
-                  إدخال أطراف متعددة مع احتساب<br />وتوزيع آلي متوازن
+                  إدخال أطراف متعددة مع احتساب
+                  <br />
+                  وتوزيع آلي متوازن
                 </p>
               </div>
             </div>
-
           </div>
-
         </div>
 
         {/* جسم النموذج: حقلين في كل سطر بدقة */}
@@ -612,18 +632,24 @@ export default function JournalTab() {
           </div>
 
           {/* جدول أطراف القيد (المدين والدائن) */}
-<div className="journal-entry-table-frame overflow-hidden rounded-2xl border shadow-sm">
-<div className="journal-entry-table-caption">إدخال أطراف متعددة مع احتساب</div>
+          <div className="journal-entry-table-frame overflow-hidden rounded-2xl border shadow-sm">
+            <div className="journal-entry-table-caption">إدخال أطراف متعددة مع احتساب</div>
 
-<div className="overflow-auto max-h-[80vh]">
-<table className="journal-entry-table w-full table-fixed border-separate border-spacing-0 text-center text-xs sm:text-sm font-bold">
-<colgroup><col style={{ width: "12%" }} /><col style={{ width: "35%" }} /><col style={{ width: "26%" }} /><col style={{ width: "19%" }} /><col style={{ width: "8%" }} /></colgroup>
-<thead className="bg-gradient-to-l from-indigo-950 to-purple-900 text-white">
+            <div className="overflow-auto max-h-[80vh]">
+              <table className="journal-entry-table w-full table-fixed border-separate border-spacing-0 text-center text-xs sm:text-sm font-bold">
+                <colgroup>
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "35%" }} />
+                  <col style={{ width: "26%" }} />
+                  <col style={{ width: "19%" }} />
+                  <col style={{ width: "8%" }} />
+                </colgroup>
+                <thead className="bg-gradient-to-l from-indigo-950 to-purple-900 text-white">
                   <tr>
-<th className="whitespace-normal text-center font-bold !px-2 !py-2.5 !text-xs sm:!text-sm">
-    الطرف
-   </th>
-<th className="whitespace-normal text-center font-bold !px-2 !py-2.5 !text-xs sm:!text-sm">
+                    <th className="whitespace-normal text-center font-bold !px-2 !py-2.5 !text-xs sm:!text-sm">
+                      الطرف
+                    </th>
+                    <th className="whitespace-normal text-center font-bold !px-2 !py-2.5 !text-xs sm:!text-sm">
                       الحساب
                     </th>
                     <th className="!whitespace-normal text-center font-bold !px-2 !py-2.5 !text-xs sm:!text-sm">
@@ -643,12 +669,12 @@ export default function JournalTab() {
             </div>
 
             {/* أزرار إضافة الأطراف: زرين في سطر واحد بدقة */}
-<div className="border-t border-indigo-100 bg-indigo-50/40 p-2.5">
+            <div className="border-t border-indigo-100 bg-indigo-50/40 p-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => addLine("debit")}
- className="journal-3d-button journal-add-debit flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl px-2 text-xs sm:text-sm font-black transition-all active:translate-y-1"
+                  className="journal-3d-button journal-add-debit flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl px-2 text-xs sm:text-sm font-black transition-all active:translate-y-1"
                 >
                   <Plus className="h-4 w-4" /> + إضافة حساب مدين
                 </button>
@@ -757,12 +783,12 @@ export default function JournalTab() {
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-purple-500/20 text-purple-200">
               <Sparkles className="h-4 w-4" />
             </span>
-<h3 className="truncate text-xs sm:text-base font-black text-white">
+            <h3 className="truncate text-xs sm:text-base font-black text-white">
               سجل القيود اليومية
             </h3>
           </div>
 
-<div className="flex min-w-auto items-center justify-end gap-1.5 sm:gap-2">
+          <div className="flex min-w-auto items-center justify-end gap-1.5 sm:gap-2">
             {Object.values(journalFilters).some(Boolean) && (
               <button
                 type="button"
@@ -780,29 +806,31 @@ export default function JournalTab() {
 
         {journal.length === 0 ? (
           <div className="flex flex-col items-center gap-3 p-10 text-center">
-<span className="grid h-16 w-10 place-items-center rounded-2xl bg-indigo-50 text-indigo-400">
+            <span className="grid h-16 w-10 place-items-center rounded-2xl bg-indigo-50 text-indigo-400">
               <Inbox className="h-8 w-8" />
             </span>
             <p className="text-base font-bold text-slate-700">لا توجد قيود يومية مسجلة بعد</p>
-            <p className="text-xs text-slate-400">ابدأ بإدخال أول قيد أعلاه أو استورد ملف Excel مباشر</p>
+            <p className="text-xs text-slate-400">
+              ابدأ بإدخال أول قيد أعلاه أو استورد ملف Excel مباشر
+            </p>
             <div className="[&>label]:border-purple-600 [&>label]:bg-purple-600 [&>label]:text-white [&>label]:hover:bg-purple-700 [&>label]:rounded-xl [&>label]:px-3 [&>label]:py-2 [&>label]:text-xs [&>label]:font-bold">
               <ImportButton kind="journal" />
             </div>
           </div>
         ) : (
-<div className="journal-ledger-scroll overflow-auto max-h-[75vh]">
-<table className="journal-ledger-table w-full table-auto border-collapse text-center text-xs sm:text-sm font-bold">
- <thead className="w-auto sticky top-0 z-20 bg-gradient-to-l from-slate-900 via-indigo-950 to-purple-900 text-white shadow-md whitespace-normal">
-<tr>
-{JOURNAL_COLS.map((c) => (
- <th
- key={c.key}
-className="w-auto whitespace-nowrap border-b border-black text-center font-bold leading-tight !px-2 !py-2.5 !text-xs sm:!text-sm"
+          <div className="journal-ledger-scroll overflow-auto max-h-[75vh]">
+            <table className="journal-ledger-table w-full table-auto border-collapse text-center text-xs sm:text-sm font-bold">
+              <thead className="w-auto sticky top-0 z-20 bg-gradient-to-l from-slate-900 via-indigo-950 to-purple-900 text-white shadow-md whitespace-normal">
+                <tr>
+                  {JOURNAL_COLS.map((c) => (
+                    <th
+                      key={c.key}
+                      className="w-auto whitespace-nowrap border-b border-black text-center font-bold leading-tight !px-2 !py-2.5 !text-xs sm:!text-sm"
                     >
                       {c.label}
                     </th>
                   ))}
- <th className="w-auto min-w-auto whitespace-normal border-b border-black text-center font-bold leading-tight !px-2 !py-2.5 !text-xs sm:!text-sm">
+                  <th className="w-auto min-w-auto whitespace-normal border-b border-black text-center font-bold leading-tight !px-2 !py-2.5 !text-xs sm:!text-sm">
                     الإجراءات
                   </th>
                 </tr>
@@ -815,7 +843,7 @@ className="w-auto whitespace-nowrap border-b border-black text-center font-bold 
                         onChange={(e) => setJournalFilter(c.key, e.target.value)}
                         placeholder="تصفية..."
                         aria-label={`تصفية ${c.label}`}
-className="w-10  rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xm font-bold text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
+                        className="w-10  rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xm font-bold text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
                       />
                     </th>
                   ))}
@@ -836,49 +864,56 @@ className="w-10  rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xm 
                   filteredJournal.map((j) => (
                     <tr
                       key={j.id}
-className="border-b border-indigo-50/70 odd:bg-white even:bg-indigo-50/20 transition-colors hover:bg-purple-50/60"
+                      className="border-b border-indigo-50/70 odd:bg-white even:bg-indigo-50/20 transition-colors hover:bg-purple-50/60"
                     >
-<td className="w-auto min-w-0 font-bold text-black !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
+                      <td className="w-auto min-w-0 font-bold text-black !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
                         <span className={journalClampCls}>{j.formNo || "—"}</span>
                       </td>
- <td className="w-auto min-w-0 text-slate-600 !px-1.5 !py-2 !text-xs sm:!text-sm">
+                      <td className="w-auto min-w-0 text-slate-600 !px-1.5 !py-2 !text-xs sm:!text-sm">
                         <span className={journalClampCls}>{j.settlement || "—"}</span>
                       </td>
-<td className="w-auto min-w-0 font-bold text-black !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
+                      <td className="w-auto min-w-0 font-bold text-black !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
                         <span className={journalClampCls}>{j.date || "—"}</span>
-                      </td> <td
-className="journal-ledger-description w-auto min-w-0 font-bold text-black !px-2 !py-2 !text-xs sm:!text-sm whitespace-nowrap"
+                      </td>{" "}
+                      <td
+                        className="journal-ledger-description w-auto min-w-0 font-bold text-black !px-2 !py-2 !text-xs sm:!text-sm whitespace-nowrap"
                         title={j.description}
                       >
                         <span className={journalClampCls}>{j.description || "—"}</span>
                       </td>
-<td className="w-auto min-w-auto !px-1.5 !py-2 !text-xs sm:!text-sm
-whitespace-normal">
-<span className={`${journalClampCls} rounded-full bg-emerald-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-emerald-950 border border-emerald-200/60`}>
+                      <td
+                        className="w-auto min-w-auto !px-1.5 !py-2 !text-xs sm:!text-sm
+whitespace-normal"
+                      >
+                        <span
+                          className={`${journalClampCls} rounded-full bg-emerald-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-emerald-950 border border-emerald-200/60`}
+                        >
                           {j.debitAccount || "—"}
                         </span>
                       </td>
-<td className="w-auto min-w-0 !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-normal">
-                        <span className={`${journalClampCls} rounded-full bg-rose-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-rose-950 border border-rose-200/60`}>
+                      <td className="w-auto min-w-0 !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-normal">
+                        <span
+                          className={`${journalClampCls} rounded-full bg-rose-50 px-2.5 py-1 text-xs sm:text-sm font-bold text-rose-950 border border-rose-200/60`}
+                        >
                           {j.creditAccount || "—"}
                         </span>
                       </td>
- <td className="w-auto min-w-0 font-bold font-black text-emerald-800 numeric-cell !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
+                      <td className="w-auto min-w-0 font-bold font-black text-emerald-800 numeric-cell !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
                         <span className={journalClampCls}>
                           {j.debit ? j.debit.toLocaleString("en-US") : "—"}
                         </span>
                       </td>
-<td className="w-auto min-w-0 font-bold font-black text-black numeric-cell !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
+                      <td className="w-auto min-w-0 font-bold font-black text-black numeric-cell !px-1.5 !py-2 !text-xs sm:!text-sm whitespace-nowrap">
                         <span className={journalClampCls}>
                           {j.credit ? j.credit.toLocaleString("en-US") : "—"}
                         </span>
                       </td>
- <td className="min-w-0 !px-1.5 !py-2 !text-xs sm:!text-sm">
+                      <td className="min-w-0 !px-1.5 !py-2 !text-xs sm:!text-sm">
                         <div className="flex justify-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => startEdit(j)}
-className="grid h-8 w-8 place-items-center rounded-xl bg-purple-50 text-purple-700 shadow-xs transition-all hover:bg-purple-600 hover:text-white active:scale-95"
+                            className="grid h-8 w-8 place-items-center rounded-xl bg-purple-50 text-purple-700 shadow-xs transition-all hover:bg-purple-600 hover:text-white active:scale-95"
                             title="تعديل القيد"
                           >
                             <Edit className="h-3.5 w-3.5" />
@@ -899,7 +934,10 @@ className="grid h-8 w-8 place-items-center rounded-xl bg-purple-50 text-purple-7
               </tbody>
               <tfoot className="sticky bottom-0 z-10 bg-indigo-50/95 backdrop-blur-md">
                 <tr className="border-t-2 border-indigo-200/80">
-                  <td colSpan={6} className="text-center font-black text-indigo-950 !px-2 !py-2.5 !text-xs sm:!text-sm whitespace-nowrap">
+                  <td
+                    colSpan={6}
+                    className="text-center font-black text-indigo-950 !px-2 !py-2.5 !text-xs sm:!text-sm whitespace-nowrap"
+                  >
                     إجمالي القيود المعروضة
                   </td>
                   <td className="font-mono font-black text-emerald-900 numeric-cell !px-2 !py-2.5 !text-xs sm:!text-sm whitespace-nowrap">

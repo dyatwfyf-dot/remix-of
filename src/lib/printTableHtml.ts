@@ -1,7 +1,11 @@
 import { fmt } from "./format";
 import { formatReportDate } from "@/lib/reportDate";
 import { noteRowClass, noteRowCss } from "@/lib/notesColors";
-import { reportArabicFontFacesCss, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
+import {
+  reportArabicFontFacesCss,
+  reportDataFontStack,
+  reportHeadingFontStack,
+} from "./reportArabicFonts";
 export type TableCol = { key: string; label: string };
 
 /**
@@ -83,17 +87,21 @@ const extractSignatureName = (val: unknown): string => {
  * أو من قيم أعمدة الصف المدمجة بصيغة "<العنوان> - <الاسم>".
  */
 const buildReportSignatureGroup = (rows: Record<string, any>[], columns: TableCol[]): string => {
-  const signatureRows = rows
-    .filter((row) => row && row.summaryLevel === "signature")
-    .slice(0, 3);
+  const signatureRows = rows.filter((row) => row && row.summaryLevel === "signature").slice(0, 3);
   if (!signatureRows.length) return "";
 
-  const titles = signatureRows.map((row) =>
-    `<div class="sig-title">${escapeHtml(String(row.description || "المسمى / الإدارة"))}</div>`
-  ).join("");
-  const names = signatureRows.map((row) =>
-    `<div class="sig-name">${escapeHtml(String(row.name || "...................."))}</div>`
-  ).join("");
+  const titles = signatureRows
+    .map(
+      (row) =>
+        `<div class="sig-title">${escapeHtml(String(row.description || "المسمى / الإدارة"))}</div>`,
+    )
+    .join("");
+  const names = signatureRows
+    .map(
+      (row) =>
+        `<div class="sig-name">${escapeHtml(String(row.name || "...................."))}</div>`,
+    )
+    .join("");
 
   return `<tr aria-hidden="true" class="signature-spacer-row"><td colspan="${columns.length + 1}"></td></tr>
   <tr class="signature-block-row report-signature-group">
@@ -666,7 +674,18 @@ export function buildTableHtml(opts: {
   tableClassName?: string;
   rowStyleResolver?: (row: Record<string, any>) => string;
 }) {
-  const { title, columns, rows, numericKeys = [], subtitle, reportDate, includeTotalRow = true, includeIndexColumn = true, tableClassName, rowStyleResolver } = opts;
+  const {
+    title,
+    columns,
+    rows,
+    numericKeys = [],
+    subtitle,
+    reportDate,
+    includeTotalRow = true,
+    includeIndexColumn = true,
+    tableClassName,
+    rowStyleResolver,
+  } = opts;
   const indexColumnCount = includeIndexColumn ? 1 : 0;
 
   const isDescriptionColumn = (c: TableCol) =>
@@ -685,8 +704,7 @@ export function buildTableHtml(opts: {
   const isSpecialtyColumn = (c: TableCol) =>
     c.key === "specialty" || /^(التخصص|المساق)$/i.test(c.label.trim());
 
-  const isBatchColumn = (c: TableCol) =>
-    c.key === "batch" || /^(الدفعة)$/i.test(c.label.trim());
+  const isBatchColumn = (c: TableCol) => c.key === "batch" || /^(الدفعة)$/i.test(c.label.trim());
 
   const getCellClass = (c: TableCol, val?: any) => {
     if (isDescriptionColumn(c)) {
@@ -722,8 +740,10 @@ export function buildTableHtml(opts: {
     if (level === "trainee-name-total") return "report-trainee-name-total-row";
     if (level === "trainee-fee-total") {
       if (row?.category === "رسوم الامتحانات") return "reports-fee-row reports-exam-fee-total-row";
-      if (row?.category === "الأقساط الدراسية السنوية") return "reports-fee-row reports-tuition-fee-total-row";
-      if (row?.category === "رسوم القيد والتسجيل") return "reports-fee-row reports-registration-fee-total-row";
+      if (row?.category === "الأقساط الدراسية السنوية")
+        return "reports-fee-row reports-tuition-fee-total-row";
+      if (row?.category === "رسوم القيد والتسجيل")
+        return "reports-fee-row reports-registration-fee-total-row";
       return "reports-fee-row";
     }
     const noteClass = noteRowClass(row?.notes);
@@ -736,15 +756,26 @@ export function buildTableHtml(opts: {
       level === "trainee-name-total" ? "report-trainee-name-total-row" : "",
       level === "month-total" ? "report-subtotal-row" : "",
       level === "year-total" ? "report-subtotal-row" : "",
-      level === "total" || (row?.total === "نعم" && String(row?.description ?? row?.category ?? row?.item ?? "").includes("الإجمالي الكلي")) || row?.description === "الإجمالي الكلي" ? "report-grand-total-row" : "",
+      level === "total" ||
+      (row?.total === "نعم" &&
+        String(row?.description ?? row?.category ?? row?.item ?? "").includes("الإجمالي الكلي")) ||
+      row?.description === "الإجمالي الكلي"
+        ? "report-grand-total-row"
+        : "",
       row?.displayType === "تفصيلي" ? "trainee-detail-row" : "",
       row?.displayType && row?.displayType !== "تفصيلي" ? "trainee-summary-row" : "",
       index % 2 === 1 ? "report-row-striped" : "report-row-plain",
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
   };
 
   const formatCellContent = (value: any, isNumeric: boolean) => {
-    if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+    if (
+      value === undefined ||
+      value === null ||
+      (typeof value === "string" && value.trim() === "")
+    ) {
       return "—";
     }
     return isNumeric ? escapeHtml(fmt(Number(value) || 0)) : escapeHtml(value);
@@ -752,7 +783,9 @@ export function buildTableHtml(opts: {
 
   const buildReportDataRow = (row: Record<string, any>, index: number) => {
     const grandTotalLabel = String(row?.description ?? row?.category ?? row?.item ?? "").trim();
-    const isGrandTotal = (row?.summaryLevel === "total" || row?.total === "نعم") && grandTotalLabel.includes("الإجمالي الكلي");
+    const isGrandTotal =
+      (row?.summaryLevel === "total" || row?.total === "نعم") &&
+      grandTotalLabel.includes("الإجمالي الكلي");
     const amountIndex = columns.findIndex((column) => column.key === "amount");
 
     if (isGrandTotal && amountIndex >= 0) {
@@ -806,8 +839,8 @@ export function buildTableHtml(opts: {
     .map(
       (c) =>
         `<th class="${getCellClass(c)}" data-col-key="${escapeHtml(c.key)}" data-col-name="${escapeHtml(
-          c.label
-        )}"><span class="pdf-cell-text">${escapeHtml(c.label)}</span></th>`
+          c.label,
+        )}"><span class="pdf-cell-text">${escapeHtml(c.label)}</span></th>`,
     )
     .join("")}</tr>`;
 
@@ -823,7 +856,8 @@ export function buildTableHtml(opts: {
       r.summaryLevel === "opening" ||
       r.summaryLevel === "signature" ||
       r.total === "نعم"
-    ) return false;
+    )
+      return false;
     if (hasDetailRows) return r.summaryLevel === "detail";
     if (hasFeeSummaryRows) return r.summaryLevel === "fee";
     if (hasPeriodSummaryRows) return r.summaryLevel === "period";
@@ -836,15 +870,17 @@ export function buildTableHtml(opts: {
     }
   });
 
-  const totalRow = includeTotalRow ? `<tr class="total-row">${includeIndexColumn ? '<td class="idx numeric-cell">الإجمالي</td>' : ""}${columns
-    .map((c) =>
-      numericKeys.includes(c.key)
-        ? `<td class="num numeric-cell amount-cell" data-col-key="${escapeHtml(c.key)}"><span class="pdf-cell-text">${escapeHtml(
-            fmt(totals[c.key] || 0)
-          )}</span></td>`
-        : `<td class="${isDateColumn(c) ? "date-cell" : ""}" data-col-key="${escapeHtml(c.key)}"><span class="pdf-cell-text"></span></td>`
-    )
-    .join("")}</tr>` : "";
+  const totalRow = includeTotalRow
+    ? `<tr class="total-row">${includeIndexColumn ? '<td class="idx numeric-cell">الإجمالي</td>' : ""}${columns
+        .map((c) =>
+          numericKeys.includes(c.key)
+            ? `<td class="num numeric-cell amount-cell" data-col-key="${escapeHtml(c.key)}"><span class="pdf-cell-text">${escapeHtml(
+                fmt(totals[c.key] || 0),
+              )}</span></td>`
+            : `<td class="${isDateColumn(c) ? "date-cell" : ""}" data-col-key="${escapeHtml(c.key)}"><span class="pdf-cell-text"></span></td>`,
+        )
+        .join("")}</tr>`
+    : "";
 
   // بناء صفوف البيانات مع تجميع توقيعات تقريري العهد في كتلة واحدة
   const firstSignatureIndex = rows.findIndex((row) => row && row.summaryLevel === "signature");
@@ -882,10 +918,14 @@ export function buildTableHtml(opts: {
 
   // إدراج فاصل قبل صفوف الملخص إن وُجدت
   const bodyWithSpacer = (() => {
-    const hasSummary = rows.some((r) => r && (r.__summaryCard || r.summaryLevel === "summary-card"));
+    const hasSummary = rows.some(
+      (r) => r && (r.__summaryCard || r.summaryLevel === "summary-card"),
+    );
     if (!hasSummary) return body;
 
-    const summaryIndex = rows.findIndex((r) => r && (r.__summaryCard || r.summaryLevel === "summary-card"));
+    const summaryIndex = rows.findIndex(
+      (r) => r && (r.__summaryCard || r.summaryLevel === "summary-card"),
+    );
     if (summaryIndex <= 0) return body;
 
     const spacerHtml = `<tr class="summary-spacer-row"><td colspan="${columns.length + indexColumnCount}"></td></tr>`;
@@ -893,25 +933,28 @@ export function buildTableHtml(opts: {
     const afterRows = rows.slice(summaryIndex);
 
     const buildRows = (arr: Record<string, any>[], startIndex: number) =>
-      arr.map((r, i) => {
-        const globalIndex = startIndex + i;
+      arr
+        .map((r, i) => {
+          const globalIndex = startIndex + i;
 
-        if (r && r.summaryLevel === "signature") {
-          return globalIndex === firstSignatureIndex ? buildReportSignatureGroup(rows, columns) : "";
-        }
-        if (r && r.signature) {
-          return buildSignatureBlockRow(r, columns);
-        }
+          if (r && r.summaryLevel === "signature") {
+            return globalIndex === firstSignatureIndex
+              ? buildReportSignatureGroup(rows, columns)
+              : "";
+          }
+          if (r && r.signature) {
+            return buildSignatureBlockRow(r, columns);
+          }
 
-        if (r && (r.__summaryCard || r.summaryLevel === "summary-card")) {
-          const cardIndex = Number(r.__summaryCard?.index ?? r.summaryCardIndex ?? 0) || 0;
-          const label = String(r.__summaryCard?.label ?? r.description ?? "");
-          const value = Number(r.__summaryCard?.value ?? r.credit ?? 0) || 0;
-          const colorClass = `summary-card-${cardIndex % 3}`;
-          const labelSpan = Math.max(1, columns.length - 1);
-          const valueSpan = 2;
+          if (r && (r.__summaryCard || r.summaryLevel === "summary-card")) {
+            const cardIndex = Number(r.__summaryCard?.index ?? r.summaryCardIndex ?? 0) || 0;
+            const label = String(r.__summaryCard?.label ?? r.description ?? "");
+            const value = Number(r.__summaryCard?.value ?? r.credit ?? 0) || 0;
+            const colorClass = `summary-card-${cardIndex % 3}`;
+            const labelSpan = Math.max(1, columns.length - 1);
+            const valueSpan = 2;
 
-          return `<tr class="summary-card-row ${colorClass}">
+            return `<tr class="summary-card-row ${colorClass}">
             <td class="summary-label-cell" colspan="${labelSpan}">
               <span class="pdf-cell-text">${escapeHtml(label)}</span>
             </td>
@@ -919,19 +962,20 @@ export function buildTableHtml(opts: {
               <span class="pdf-cell-text">${escapeHtml(fmt(value))}</span>
             </td>
           </tr>`;
-        }
+          }
 
-        return buildReportDataRow(r, globalIndex);
-      }).join("");
+          return buildReportDataRow(r, globalIndex);
+        })
+        .join("");
 
     return buildRows(beforeRows, 0) + spacerHtml + buildRows(afterRows, summaryIndex);
   })();
 
   // ضع الإجمالي بعد آخر حركة وقبل كتلة التوقيعات، وليس بعدها.
   const bodyWithTotal = includeTotalRow
-    ? (bodyWithSpacer.includes('<tr class="signature-block-row')
-        ? bodyWithSpacer.replace(/(?=<tr class="signature-block-row)/, totalRow)
-        : bodyWithSpacer + totalRow)
+    ? bodyWithSpacer.includes('<tr class="signature-block-row')
+      ? bodyWithSpacer.replace(/(?=<tr class="signature-block-row)/, totalRow)
+      : bodyWithSpacer + totalRow
     : bodyWithSpacer;
 
   return `${titleBlock}<table class="reports-data-table${tableClassName ? " " + tableClassName : ""}"><thead>${head}</thead><tbody>${bodyWithTotal}</tbody></table>`;

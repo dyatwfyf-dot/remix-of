@@ -5,7 +5,11 @@ import { reportTableThemeCss } from "./reportTheme";
 import { printReportHtmlAsync } from "./nativePrinter";
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
 import { ledgerPrintIsolationCss } from "./ledgerPrintIsolationCss";
-import { reportArabicFontFacesCss, reportDataFontStack, reportHeadingFontStack } from "./reportArabicFonts";
+import {
+  reportArabicFontFacesCss,
+  reportDataFontStack,
+  reportHeadingFontStack,
+} from "./reportArabicFonts";
 
 const pageNumberMarginBoxCss = `@bottom-center {
   content: "صفحة " counter(page) " من " counter(pages);
@@ -48,7 +52,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   } = options;
   // Reserve before parsing/generating a potentially large document.
   const nativePrinting = Capacitor.isNativePlatform();
-  const previewWindow = nativePrinting ? null : options.preopenedWindow ?? window.open("", "_blank");
+  const previewWindow = nativePrinting
+    ? null
+    : (options.preopenedWindow ?? window.open("", "_blank"));
   // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
@@ -56,14 +62,21 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
     const key = cell.dataset.colKey || "";
     if (cell.closest("table.revenue-main-table")) return true;
-    return cell.matches(
-      ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell"
-    ) || /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(key);
+    return (
+      cell.matches(
+        ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell",
+      ) ||
+      /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(
+        key,
+      )
+    );
   };
-  const absolutizeRootAssetUrls = (value: string) => value.replace(
-    /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
-    (_match, quote: string, path: string) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
-  );
+  const absolutizeRootAssetUrls = (value: string) =>
+    value.replace(
+      /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
+      (_match, quote: string, path: string) =>
+        `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
+    );
   parsedContent.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
     const inlineStyle = element.getAttribute("style");
     if (inlineStyle) element.setAttribute("style", absolutizeRootAssetUrls(inlineStyle));
@@ -82,8 +95,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("hyphens", "none", "important");
     }
     const cell = element.closest<HTMLTableCellElement>("td, th");
-    if (element.style.getPropertyValue("white-space").trim().toLowerCase() === "nowrap" &&
-      (!cell || cell.tagName === "TH" || !isNumericOrIdentifierCell(cell))) {
+    if (
+      element.style.getPropertyValue("white-space").trim().toLowerCase() === "nowrap" &&
+      (!cell || cell.tagName === "TH" || !isNumericOrIdentifierCell(cell))
+    ) {
       element.style.setProperty("white-space", "normal", "important");
     }
   });
@@ -91,7 +106,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // report labels are intentionally single-line; other prose follows the shared
   // word-wrap policy while numeric/date/reference values remain atomic.
   parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
-    const preserveNoWrap = Boolean(cell.closest("table.revenue-main-table")) ||
+    const preserveNoWrap =
+      Boolean(cell.closest("table.revenue-main-table")) ||
       (cell.tagName === "TD" && isNumericOrIdentifierCell(cell));
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
@@ -103,7 +119,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   });
   parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
     const source = image.getAttribute("src");
-    if (!source || source.startsWith("//") || /^(?:data:|blob:|[a-z][a-z\d+.-]*:)/i.test(source)) return;
+    if (!source || source.startsWith("//") || /^(?:data:|blob:|[a-z][a-z\d+.-]*:)/i.test(source))
+      return;
     try {
       const resolved = new URL(source, document.baseURI);
       if (resolved.origin === window.location.origin) image.src = resolved.href;
@@ -123,7 +140,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // Never move headings into tbody: browsers always paint thead before tbody.
   parsedContent.querySelectorAll("table").forEach((table) => {
     const headingRows = Array.from(table.rows).filter((row) =>
-      row.matches(".report-letterhead-row, .doc-title-row, .custody-date-row, .reports-custody-title-row, .reports-custody-date-row"));
+      row.matches(
+        ".report-letterhead-row, .doc-title-row, .custody-date-row, .reports-custody-title-row, .reports-custody-date-row",
+      ),
+    );
     if (!headingRows.length) return;
     const caption = table.caption ?? table.createCaption();
     caption.classList.add("report-first-page-heading");
@@ -140,27 +160,37 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   });
   const tableHtml = parsedContent.body.innerHTML;
   const requestedFileName = options.downloadFileName?.trim();
-  const documentTitle = (requestedFileName
-    ? requestedFileName.replace(/\.pdf$/i, "")
-    : title
-  ).replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").slice(0, 80) || "report";
-  const escapeDocumentTitle = (value: string) => value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] || character);
+  const documentTitle =
+    (requestedFileName ? requestedFileName.replace(/\.pdf$/i, "") : title)
+      .replace(/[\\/:*?"<>|]/g, "-")
+      .replace(/\s+/g, " ")
+      .slice(0, 80) || "report";
+  const escapeDocumentTitle = (value: string) =>
+    value.replace(
+      /[&<>"']/g,
+      (character) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[character] || character,
+    );
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
-  const defaultMargin = options.defaultMarginMm !== undefined
-    ? `${options.defaultMarginMm}mm`
-    : options.margin === "normal" ? "8mm" : "3mm";
+  const defaultMargin =
+    options.defaultMarginMm !== undefined
+      ? `${options.defaultMarginMm}mm`
+      : options.margin === "normal"
+        ? "8mm"
+        : "3mm";
   // Reserve enough page-bottom space for the automatic page-number footer.
-  const defaultPageBottomMargin = options.defaultBottomMarginMm !== undefined
-    ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
-    : `${Math.max(6, Number.parseFloat(defaultMargin) || 0)}mm`;
+  const defaultPageBottomMargin =
+    options.defaultBottomMarginMm !== undefined
+      ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
+      : `${Math.max(6, Number.parseFloat(defaultMargin) || 0)}mm`;
   const defaultPageMargins = `${defaultMargin} ${defaultMargin} ${defaultPageBottomMargin} ${defaultMargin}`;
   const hasEmbeddedLetterhead = tableHtml.includes("report-letterhead");
   // The toolbar owns page geometry; ignore conflicting declarations from tab CSS.
@@ -1468,8 +1498,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       <div class="toolbar-control">
         <label>الهامش:</label>
         <select id="selMargin">
-          ${Array.from(new Set(["0mm", "2mm", "3mm", "6mm", "10mm", defaultMargin])).map((value) =>
-            `<option value="${value}" ${defaultMargin === value ? "selected" : ""}>${value === "0mm" ? "بدون هامش" : value.replace("mm", " مم")}</option>`).join("")}
+          ${Array.from(new Set(["0mm", "2mm", "3mm", "6mm", "10mm", defaultMargin]))
+            .map(
+              (value) =>
+                `<option value="${value}" ${defaultMargin === value ? "selected" : ""}>${value === "0mm" ? "بدون هامش" : value.replace("mm", " مم")}</option>`,
+            )
+            .join("")}
         </select>
       </div>
 
@@ -1615,9 +1649,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const buildDynamicPageRule = function(pageSize, orientation, pageMargin, important) {
         const priority = important ? ' !important' : '';
         const requestedMargin = Number.parseFloat(pageMargin);
-        const footerMargin = ${JSON.stringify(options.defaultBottomMarginMm !== undefined
-          ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
-          : null)} || (Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm');
+        const footerMargin = ${JSON.stringify(
+          options.defaultBottomMarginMm !== undefined
+            ? `${Math.max(0, options.defaultBottomMarginMm)}mm`
+            : null,
+        )} || (Math.max(6, Number.isFinite(requestedMargin) ? requestedMargin : 3) + 'mm');
         const pageMargins = pageMargin + ' ' + pageMargin + ' ' + footerMargin + ' ' + pageMargin;
         return '@page { size: ' + pageSize + ' ' + orientation + '; margin: ' + pageMargins + priority + '; ' + pageNumberMarginRule + ' }';
       };
@@ -2383,14 +2419,29 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         // Android prints without the preview script, so size dense ledger
         // tables up front. Keep this native-only so web fallback retains its CSS.
         parsed
-          .querySelectorAll<HTMLTableElement>("table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table")
+          .querySelectorAll<HTMLTableElement>(
+            "table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table",
+          )
           .forEach((ledger) => {
             const headRows = ledger.tHead?.rows;
-            const columnCount = headRows && headRows.length ? headRows[headRows.length - 1]?.cells.length ?? 1 : 1;
+            const columnCount =
+              headRows && headRows.length ? (headRows[headRows.length - 1]?.cells.length ?? 1) : 1;
             const landscape = defaultOrientation === "landscape";
             const size = landscape
-              ? (columnCount > 13 ? 10 : columnCount > 10 ? 12 : columnCount > 7 ? 14 : 15)
-              : (columnCount > 13 ? 8 : columnCount > 10 ? 9 : columnCount > 7 ? 11 : 13);
+              ? columnCount > 13
+                ? 10
+                : columnCount > 10
+                  ? 12
+                  : columnCount > 7
+                    ? 14
+                    : 15
+              : columnCount > 13
+                ? 8
+                : columnCount > 10
+                  ? 9
+                  : columnCount > 7
+                    ? 11
+                    : 13;
             if (size <= 10) ledger.classList.add("ledger-fit-tight");
             ledger.style.setProperty("--print-cell-font-size", `${size}px`);
             ledger.style.setProperty("--print-header-font-size", `${size}px`);
@@ -2416,28 +2467,31 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         @media print { html, body { background: #fff !important; } }
       `;
       parsed.head.appendChild(printOverrides);
-      void printReportHtmlAsync(
-        `<!DOCTYPE html>${parsed.documentElement.outerHTML}`,
-        documentTitle,
-      ).then((printed) => {
-        if (!printed) {
-          const message = nativePrinting
-            ? "تعذر فتح خدمة الطباعة في Android. تحقق من إعدادات الطباعة ثم أعد المحاولة."
-            : "تعذرت معاينة PDF والطباعة البديلة. أعد المحاولة بعد السماح بالطباعة في المتصفح.";
-          window.alert(message);
-        }
-      }).catch((error) => {
-        console.error("[Print] Print fallback failed", error);
-        window.alert(nativePrinting
-          ? "تعذر فتح خدمة الطباعة في Android. أعد المحاولة بعد التحقق من إعدادات الطباعة."
-          : "تعذرت الطباعة البديلة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.");
-      });
+      void printReportHtmlAsync(`<!DOCTYPE html>${parsed.documentElement.outerHTML}`, documentTitle)
+        .then((printed) => {
+          if (!printed) {
+            const message = nativePrinting
+              ? "تعذر فتح خدمة الطباعة في Android. تحقق من إعدادات الطباعة ثم أعد المحاولة."
+              : "تعذرت معاينة PDF والطباعة البديلة. أعد المحاولة بعد السماح بالطباعة في المتصفح.";
+            window.alert(message);
+          }
+        })
+        .catch((error) => {
+          console.error("[Print] Print fallback failed", error);
+          window.alert(
+            nativePrinting
+              ? "تعذر فتح خدمة الطباعة في Android. أعد المحاولة بعد التحقق من إعدادات الطباعة."
+              : "تعذرت الطباعة البديلة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.",
+          );
+        });
       return true;
     } catch (error) {
       console.error("[Print] Unable to prepare Android report", error);
-      window.alert(nativePrinting
-        ? "تعذر تجهيز التقرير للطباعة على Android."
-        : "تعذر تجهيز التقرير للطباعة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.");
+      window.alert(
+        nativePrinting
+          ? "تعذر تجهيز التقرير للطباعة على Android."
+          : "تعذر تجهيز التقرير للطباعة في المتصفح. أعد المحاولة أو اسمح بالنوافذ المنبثقة.",
+      );
       return false;
     }
   }
@@ -2460,7 +2514,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     return true;
   } catch (error) {
     console.error("[Print] Failed to populate preview window", error);
-    try { newWin.close(); } catch {}
+    try {
+      newWin.close();
+    } catch {}
     return false;
   }
 }

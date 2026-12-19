@@ -100,24 +100,62 @@ export type CustomTab = {
   rows: Record<string, string | number>[];
 };
 
-export type FixedAssetStatus = "active" | "maintenance" | "damaged" | "out-of-service" | "disposed" | "missing";
-export type FixedAssetAcquisitionType = "purchase" | "donation" | "grant" | "transfer" | "inventory";
+export type FixedAssetStatus =
+  "active" | "maintenance" | "damaged" | "out-of-service" | "disposed" | "missing";
+export type FixedAssetAcquisitionType =
+  "purchase" | "donation" | "grant" | "transfer" | "inventory";
 export type FixedAssetValueBasis = "invoice" | "estimated" | "unknown";
 export type FixedAsset = {
-  id: string; code: string; name: string; category: string; serialNumber: string;
-  acquisitionDate: string; acquisitionType: FixedAssetAcquisitionType; quantity: number; acquisitionValue: number;
-  unitType?: string; unitPrice?: number; supplierName?: string; supplierPhone?: string; supplierAddress?: string;
-  purchaseMethod?: "bank_check" | "cash_custody" | "credit" | "unspecified"; checkNumber?: string;
-  cashCustodyHolder?: string; creditDueDate?: string; creditTerms?: string;
-  valueBasis: FixedAssetValueBasis; sourceDocument: string; department: string; section: string;
-  location: string; custodian: string; status: FixedAssetStatus; notes: string;
-  createdAt: string; updatedAt: string;
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  serialNumber: string;
+  acquisitionDate: string;
+  acquisitionType: FixedAssetAcquisitionType;
+  quantity: number;
+  acquisitionValue: number;
+  unitType?: string;
+  unitPrice?: number;
+  supplierName?: string;
+  supplierPhone?: string;
+  supplierAddress?: string;
+  purchaseMethod?: "bank_check" | "cash_custody" | "credit" | "unspecified";
+  checkNumber?: string;
+  cashCustodyHolder?: string;
+  creditDueDate?: string;
+  creditTerms?: string;
+  valueBasis: FixedAssetValueBasis;
+  sourceDocument: string;
+  department: string;
+  section: string;
+  location: string;
+  custodian: string;
+  status: FixedAssetStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
 };
-export type NewFixedAsset = Omit<FixedAsset, "id" | "code" | "createdAt" | "updatedAt"> & { code?: string };
+export type NewFixedAsset = Omit<FixedAsset, "id" | "code" | "createdAt" | "updatedAt"> & {
+  code?: string;
+};
 export type FixedAssetEvent = {
-  id: string; assetId: string;
-  type: "created" | "updated" | "custody-change" | "status-change" | "inventory" | "maintenance" | "disposed" | "handover" | "transfer";
-  date: string; summary: string; notes: string; referenceNumber?: string;
+  id: string;
+  assetId: string;
+  type:
+    | "created"
+    | "updated"
+    | "custody-change"
+    | "status-change"
+    | "inventory"
+    | "maintenance"
+    | "disposed"
+    | "handover"
+    | "transfer";
+  date: string;
+  summary: string;
+  notes: string;
+  referenceNumber?: string;
 };
 
 // ==========================================
@@ -363,12 +401,14 @@ export const useStore = create<State>()(
       traineeFinancialCustomColumns: ["الحالة الأكاديمية"],
       traineeFinancialHiddenColumns: [],
       // بداية الدفعة الأولى المسجلة سابقاً؛ بقية الدفعات يحدد تاريخها من واجهة التبويب.
-      traineeBatchStudyStartDates: { "الاولى": "2022-11-01" },
+      traineeBatchStudyStartDates: { الاولى: "2022-11-01" },
       hafiza: [],
       hafizas: [],
       accounts: [],
       journal: [],
-      installments: (seedInstallments as Installment[]).map((item) => recalcInstallment(item, "2026")),
+      installments: (seedInstallments as Installment[]).map((item) =>
+        recalcInstallment(item, "2026"),
+      ),
       installments2025: [],
       openingBalance: 811664,
       revenue: {},
@@ -657,8 +697,7 @@ export const useStore = create<State>()(
         set({ traineeFinancialCustomColumns: columns }),
       setTraineeFinancialHiddenColumns: (columns) =>
         set({ traineeFinancialHiddenColumns: columns }),
-      setTraineeBatchStudyStartDates: (dates) =>
-        set({ traineeBatchStudyStartDates: dates }),
+      setTraineeBatchStudyStartDates: (dates) => set({ traineeBatchStudyStartDates: dates }),
 
       addHafiza: (h) => {
         const item: Hafiza = {
@@ -769,12 +808,15 @@ export const useStore = create<State>()(
       clearJournal: () => set({ journal: [] }),
 
       addInstallment: (i, year) => {
-        const newInst = recalcInstallment({
-          ...i,
-          payments: {},
-          totalPaid: 0,
-          remaining: Number(i.prevDue) || 0,
-        } as Installment, year === "2025" ? "2025" : "2026");
+        const newInst = recalcInstallment(
+          {
+            ...i,
+            payments: {},
+            totalPaid: 0,
+            remaining: Number(i.prevDue) || 0,
+          } as Installment,
+          year === "2025" ? "2025" : "2026",
+        );
         set((s) => {
           const key = year === "2025" ? "installments2025" : "installments";
           return { [key]: [...s[key], newInst] };
@@ -785,7 +827,9 @@ export const useStore = create<State>()(
           const key = year === "2025" ? "installments2025" : "installments";
           return {
             [key]: s[key].map((inst, idx) =>
-              idx === index ? recalcInstallment({ ...inst, ...i }, year === "2025" ? "2025" : "2026") : inst,
+              idx === index
+                ? recalcInstallment({ ...inst, ...i }, year === "2025" ? "2025" : "2026")
+                : inst,
             ),
           };
         }),
@@ -795,7 +839,10 @@ export const useStore = create<State>()(
           return {
             [key]: s[key].map((inst, idx) =>
               idx === index
-                ? recalcInstallment({ ...inst, payments: { ...inst.payments, [month]: amount } }, year === "2025" ? "2025" : "2026")
+                ? recalcInstallment(
+                    { ...inst, payments: { ...inst.payments, [month]: amount } },
+                    year === "2025" ? "2025" : "2026",
+                  )
                 : inst,
             ),
           };
@@ -825,22 +872,31 @@ export const useStore = create<State>()(
       addFixedAsset: (asset) => {
         const today = getToday();
         const item: FixedAsset = {
-          ...asset, id: uid(),
+          ...asset,
+          id: uid(),
           code: asset.code?.trim() || `FA-${String(get().fixedAssets.length + 1).padStart(6, "0")}`,
           name: asset.name.trim(),
           quantity: Math.max(1, Math.floor(Number(asset.quantity) || 1)),
           acquisitionValue: Math.max(0, Number(asset.acquisitionValue) || 0),
-          createdAt: today, updatedAt: today,
+          createdAt: today,
+          updatedAt: today,
         };
         set((state) => ({
           fixedAssets: [...state.fixedAssets, item],
-          fixedAssetEvents: [...state.fixedAssetEvents, {
-            id: uid(), assetId: item.id, type: "created", date: today,
-            summary: "إثبات الأصل في سجل الأصول الثابتة",
-            notes: item.acquisitionType === "inventory"
-              ? "تم تسجيل الأصل من خلال حصر الأصول الموجودة."
-              : "تم إنشاء بطاقة أصل جديدة.",
-          }],
+          fixedAssetEvents: [
+            ...state.fixedAssetEvents,
+            {
+              id: uid(),
+              assetId: item.id,
+              type: "created",
+              date: today,
+              summary: "إثبات الأصل في سجل الأصول الثابتة",
+              notes:
+                item.acquisitionType === "inventory"
+                  ? "تم تسجيل الأصل من خلال حصر الأصول الموجودة."
+                  : "تم إنشاء بطاقة أصل جديدة.",
+            },
+          ],
         }));
         return item;
       },
@@ -849,14 +905,17 @@ export const useStore = create<State>()(
           const current = state.fixedAssets.find((asset) => asset.id === id);
           if (!current) return state;
           const next: FixedAsset = {
-            ...current, ...changes,
+            ...current,
+            ...changes,
             name: changes.name !== undefined ? changes.name.trim() : current.name,
-            quantity: changes.quantity !== undefined
-              ? Math.max(1, Math.floor(Number(changes.quantity) || 1))
-              : Math.max(1, Math.floor(Number(current.quantity) || 1)),
-            acquisitionValue: changes.acquisitionValue !== undefined
-              ? Math.max(0, Number(changes.acquisitionValue) || 0)
-              : current.acquisitionValue,
+            quantity:
+              changes.quantity !== undefined
+                ? Math.max(1, Math.floor(Number(changes.quantity) || 1))
+                : Math.max(1, Math.floor(Number(current.quantity) || 1)),
+            acquisitionValue:
+              changes.acquisitionValue !== undefined
+                ? Math.max(0, Number(changes.acquisitionValue) || 0)
+                : current.acquisitionValue,
             updatedAt: getToday(),
           };
           const events: FixedAssetEvent[] = [];
@@ -865,30 +924,50 @@ export const useStore = create<State>()(
             .filter((key) => changes[key] !== undefined && changes[key] !== current[key])
             .map((key) => `${key}: ${current[key] || "غير محدد"} ← ${changes[key] || "غير محدد"}`);
           const statusChanged = changes.status !== undefined && changes.status !== current.status;
-          const otherChanged = Object.keys(changes).some((key) =>
-            ![...custodyFields, "status"].includes(key as typeof custodyFields[number] | "status") &&
-            changes[key as keyof NewFixedAsset] !== current[key as keyof FixedAsset],
+          const otherChanged = Object.keys(changes).some(
+            (key) =>
+              ![...custodyFields, "status"].includes(
+                key as (typeof custodyFields)[number] | "status",
+              ) && changes[key as keyof NewFixedAsset] !== current[key as keyof FixedAsset],
           );
-          if (custodyChanges.length) events.push({
-            id: uid(), assetId: id, type: "custody-change", date: getToday(),
-            summary: "تغيير بيانات العهدة أو موقع الأصل", notes: custodyChanges.join("؛ "),
-          });
-          if (statusChanged) events.push({
-            id: uid(), assetId: id, type: next.status === "disposed" ? "disposed" : "status-change",
-            date: getToday(), summary: `تغيير حالة الأصل إلى ${next.status}`, notes: changes.notes || "",
-          });
-          if (otherChanged && !custodyChanges.length && !statusChanged) events.push({
-            id: uid(), assetId: id, type: "updated", date: getToday(),
-            summary: "تحديث بيانات بطاقة الأصل", notes: "تم تعديل بيانات الأصل.",
-          });
+          if (custodyChanges.length)
+            events.push({
+              id: uid(),
+              assetId: id,
+              type: "custody-change",
+              date: getToday(),
+              summary: "تغيير بيانات العهدة أو موقع الأصل",
+              notes: custodyChanges.join("؛ "),
+            });
+          if (statusChanged)
+            events.push({
+              id: uid(),
+              assetId: id,
+              type: next.status === "disposed" ? "disposed" : "status-change",
+              date: getToday(),
+              summary: `تغيير حالة الأصل إلى ${next.status}`,
+              notes: changes.notes || "",
+            });
+          if (otherChanged && !custodyChanges.length && !statusChanged)
+            events.push({
+              id: uid(),
+              assetId: id,
+              type: "updated",
+              date: getToday(),
+              summary: "تحديث بيانات بطاقة الأصل",
+              notes: "تم تعديل بيانات الأصل.",
+            });
           return {
-            fixedAssets: state.fixedAssets.map((asset) => asset.id === id ? next : asset),
+            fixedAssets: state.fixedAssets.map((asset) => (asset.id === id ? next : asset)),
             fixedAssetEvents: [...state.fixedAssetEvents, ...events],
           };
         }),
       recordFixedAssetEvent: (event) =>
         set((state) => ({
-          fixedAssetEvents: [...state.fixedAssetEvents, { ...event, id: uid(), date: event.date || getToday() }],
+          fixedAssetEvents: [
+            ...state.fixedAssetEvents,
+            { ...event, id: uid(), date: event.date || getToday() },
+          ],
         })),
 
       importData: (d) =>
@@ -919,31 +998,37 @@ export const useStore = create<State>()(
 
           return {
             trainees: d.trainees ? [...s.trainees, ...d.trainees] : s.trainees,
-            traineeBatchStudyStartDates: d.traineeBatchStudyStartDates ?? s.traineeBatchStudyStartDates,
-            traineeFinancialRecords: (d.traineeFinancialRecords ?? s.traineeFinancialRecords).map((record: TraineeFinancialRecord) => {
-              const name = String(record["اسم المتدرب حسب الشهادة"] ?? "")
-                .trim()
-                .replace(/[ًٌٍَُِّْـ]/g, "")
-                .replace(/[إأآ]/g, "ا")
-                .replace(/\s+/g, " ");
-              const batch = String(record["رقم الدفعة"] ?? "").trim();
-              const unclearNames = [
-                "امجد امين غانم الشويع",
-                "ابتسام قراص علي ناصر القهالي",
-                "معين محمد محمد مجمل",
-                "مهيب احمد قاسم الحكيمي",
-                "نجيب محمد علي مقبل",
-              ];
-              if (unclearNames.includes(name) && (!batch || batch === "غير محدد")) {
-                return { ...record, "المستوى الحالي": "" };
-              }
-              return record;
-            }),
-            traineeFinancialCustomColumns: Array.from(new Set([
-              ...(d.traineeFinancialCustomColumns ?? s.traineeFinancialCustomColumns),
-              "الحالة الأكاديمية",
-            ])),
-            traineeFinancialHiddenColumns: d.traineeFinancialHiddenColumns ?? s.traineeFinancialHiddenColumns,
+            traineeBatchStudyStartDates:
+              d.traineeBatchStudyStartDates ?? s.traineeBatchStudyStartDates,
+            traineeFinancialRecords: (d.traineeFinancialRecords ?? s.traineeFinancialRecords).map(
+              (record: TraineeFinancialRecord) => {
+                const name = String(record["اسم المتدرب حسب الشهادة"] ?? "")
+                  .trim()
+                  .replace(/[ًٌٍَُِّْـ]/g, "")
+                  .replace(/[إأآ]/g, "ا")
+                  .replace(/\s+/g, " ");
+                const batch = String(record["رقم الدفعة"] ?? "").trim();
+                const unclearNames = [
+                  "امجد امين غانم الشويع",
+                  "ابتسام قراص علي ناصر القهالي",
+                  "معين محمد محمد مجمل",
+                  "مهيب احمد قاسم الحكيمي",
+                  "نجيب محمد علي مقبل",
+                ];
+                if (unclearNames.includes(name) && (!batch || batch === "غير محدد")) {
+                  return { ...record, "المستوى الحالي": "" };
+                }
+                return record;
+              },
+            ),
+            traineeFinancialCustomColumns: Array.from(
+              new Set([
+                ...(d.traineeFinancialCustomColumns ?? s.traineeFinancialCustomColumns),
+                "الحالة الأكاديمية",
+              ]),
+            ),
+            traineeFinancialHiddenColumns:
+              d.traineeFinancialHiddenColumns ?? s.traineeFinancialHiddenColumns,
             journal: d.journal
               ? [
                   ...s.journal,
@@ -965,10 +1050,16 @@ export const useStore = create<State>()(
                 ? { ...s.revenue, ...d.revenue }
                 : s.revenue,
             installments: d.installments
-              ? [...s.installments, ...d.installments.map((item: Installment) => recalcInstallment(item, "2026"))]
+              ? [
+                  ...s.installments,
+                  ...d.installments.map((item: Installment) => recalcInstallment(item, "2026")),
+                ]
               : s.installments,
             installments2025: d.installments2025
-              ? [...s.installments2025, ...d.installments2025.map((item: Installment) => recalcInstallment(item, "2025"))]
+              ? [
+                  ...s.installments2025,
+                  ...d.installments2025.map((item: Installment) => recalcInstallment(item, "2025")),
+                ]
               : s.installments2025,
             openingBalance: d.openingBalance ?? s.openingBalance,
             installmentCustomColumns2026:
@@ -1015,7 +1106,11 @@ export const useStore = create<State>()(
                   const merged = [...s.fixedAssetEvents];
                   const ids = new Set(merged.map((event) => event.id));
                   d.fixedAssetEvents.forEach((event: any) => {
-                    const normalized = { ...event, id: event.id || uid(), date: event.date || getToday() };
+                    const normalized = {
+                      ...event,
+                      id: event.id || uid(),
+                      date: event.date || getToday(),
+                    };
                     if (ids.has(normalized.id)) return;
                     ids.add(normalized.id);
                     merged.push(normalized);
@@ -1059,7 +1154,7 @@ export const useStore = create<State>()(
           traineeFinancialRecords: [],
           traineeFinancialCustomColumns: [],
           traineeFinancialHiddenColumns: [],
-          traineeBatchStudyStartDates: { "الاولى": "2022-11-01" },
+          traineeBatchStudyStartDates: { الاولى: "2022-11-01" },
           installments: [],
           installments2025: [],
           installmentsByYear: {},
@@ -1078,7 +1173,7 @@ export const useStore = create<State>()(
               traineeFinancialRecords: [],
               traineeFinancialCustomColumns: [],
               traineeFinancialHiddenColumns: [],
-              traineeBatchStudyStartDates: { "الاولى": "2022-11-01" },
+              traineeBatchStudyStartDates: { الاولى: "2022-11-01" },
             };
           return { ...s, [tab]: [] };
         }),

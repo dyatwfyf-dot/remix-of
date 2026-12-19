@@ -40,12 +40,17 @@ export default function ImportButton({ kind }: { kind: ImportKind }) {
     try {
       const data = await importExcelInWorker(file, kind);
       const count =
-        kind === "account" ? data.accounts.length :
-        kind === "revenue" ? Object.keys(data.revenue).length :
-        kind === "monthly" ? data.journal.length :
-        kind === "hafiza" ? data.hafiza.length :
-        kind === "journal" ? data.journal.length :
-        data.installments.length;
+        kind === "account"
+          ? data.accounts.length
+          : kind === "revenue"
+            ? Object.keys(data.revenue).length
+            : kind === "monthly"
+              ? data.journal.length
+              : kind === "hafiza"
+                ? data.hafiza.length
+                : kind === "journal"
+                  ? data.journal.length
+                  : data.installments.length;
 
       if (!count) {
         if (kind === "journal") {

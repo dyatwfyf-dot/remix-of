@@ -1,17 +1,22 @@
 import * as XLSX from "xlsx";
 import type { Account, Hafiza, Installment, Journal } from "./store";
-import {
-  DEBIT_FIRST,
-  DEBIT_LAST,
-  CREDIT_FIRST,
-  CREDIT_LAST,
-} from "./journalTemplate";
+import { DEBIT_FIRST, DEBIT_LAST, CREDIT_FIRST, CREDIT_LAST } from "./journalTemplate";
 
 // This module intentionally preserves the November 4, 2026 Hafiza behavior.
 // Keep it independent from the adaptive shared importer used by the other tabs.
 const INSTALLMENT_MONTHS = [
-  "يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو",
-  "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر",
+  "يناير",
+  "فبراير",
+  "مارس",
+  "ابريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "اغسطس",
+  "سبتمبر",
+  "اكتوبر",
+  "نوفمبر",
+  "ديسمبر",
 ];
 
 export type LegacyHafizaImportResult = {
@@ -65,7 +70,10 @@ export async function importLegacyHafizaExcel(
     if (dmy) return `${dmy[3]}-${dmy[2]!.padStart(2, "0")}-${dmy[1]!.padStart(2, "0")}`;
     return text;
   };
-  const norm = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const norm = (value: unknown) =>
+    String(value ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
   const cellStr = (value: unknown): string => {
     if (value == null || value === "") return "";
     return String(value).trim();
@@ -79,7 +87,8 @@ export async function importLegacyHafizaExcel(
       n.includes("حساب المدة") ||
       n.includes("شهر يناير") ||
       n.includes("شهر فبراير")
-    ) return "monthly";
+    )
+      return "monthly";
     if (n.includes("قسط") || n.includes("الأقساط") || n.includes("الاقساط")) return "installments";
     if (n.includes("حافظ") || n.includes("حوافظ")) return "hafiza";
     if (n.includes("يومية") || n.includes("اليومية") || n.includes("قيود")) return "journal";
@@ -94,8 +103,16 @@ export async function importLegacyHafizaExcel(
 
   const findHeaderRow = (aoa: unknown[][]): number => {
     const markers = [
-      "الاسم", "البيان", "رقم الحافظة", "مبلغ الحافظة", "مدين",
-      "دائن", "الإيرادات", "المصروفات", "رقم الاستمارة", "رسوم الدراسة",
+      "الاسم",
+      "البيان",
+      "رقم الحافظة",
+      "مبلغ الحافظة",
+      "مدين",
+      "دائن",
+      "الإيرادات",
+      "المصروفات",
+      "رقم الاستمارة",
+      "رسوم الدراسة",
     ];
     for (let i = 0; i < Math.min(aoa.length, 15); i++) {
       const row = (aoa[i] || []).map(norm);

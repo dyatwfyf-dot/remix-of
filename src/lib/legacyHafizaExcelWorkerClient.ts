@@ -22,9 +22,11 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
     try {
       worker = new ExcelImportWorker();
     } catch (error) {
-      reject(new WorkerUnavailableError(
-        error instanceof Error ? error.message : "تعذر تشغيل عامل استيراد Excel",
-      ));
+      reject(
+        new WorkerUnavailableError(
+          error instanceof Error ? error.message : "تعذر تشغيل عامل استيراد Excel",
+        ),
+      );
       return;
     }
 
@@ -37,9 +39,13 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
       callback();
     };
     const timeoutId = setTimeout(() => {
-      finish(() => reject(new Error(
-        "استغرق تحليل ملف الأقساط وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
-      )));
+      finish(() =>
+        reject(
+          new Error(
+            "استغرق تحليل ملف الأقساط وقتاً أطول من المتوقع. تم إيقاف المهمة لحماية التطبيق؛ جرّب حفظ الورقة المطلوبة فقط أو تقسيم الملف.",
+          ),
+        ),
+      );
     }, WORKER_TIMEOUT_MS);
 
     worker.onmessage = (event: MessageEvent<WorkerResponse<T>>) => {
@@ -50,9 +56,11 @@ function runWorker<T>(request: ExcelWorkerRequest, transfer: ArrayBuffer): Promi
     };
     worker.onerror = (event) => {
       event.preventDefault();
-      finish(() => reject(new WorkerUnavailableError(
-        event.message || "توقف عامل قراءة Excel قبل إكمال المهمة",
-      )));
+      finish(() =>
+        reject(
+          new WorkerUnavailableError(event.message || "توقف عامل قراءة Excel قبل إكمال المهمة"),
+        ),
+      );
     };
     worker.onmessageerror = () => {
       finish(() => reject(new Error("تعذر نقل نتيجة تحليل Excel إلى التطبيق")));
@@ -81,23 +89,34 @@ export function importLegacyHafizaExcelInWorker(file: File): Promise<LegacyHafiz
     }
 
     try {
-      return await runWorker<LegacyHafizaImportResult>({
-        mode: "shared",
+      return await runWorker<LegacyHafizaImportResult>(
+        {
+          mode: "shared",
+          buffer,
+          name: file.name,
+          kind: "hafiza",
+          hafizaImportMode: "legacy",
+        },
         buffer,
-        name: file.name,
-        kind: "hafiza",
-        hafizaImportMode: "legacy",
-      }, buffer);
+      );
     } catch (error) {
-      if (error instanceof WorkerUnavailableError && originalSize <= MAX_MAIN_THREAD_FALLBACK_BYTES) {
-        console.warn("[Excel] Legacy Hafiza worker unavailable; using bounded small-file fallback", error);
+      if (
+        error instanceof WorkerUnavailableError &&
+        originalSize <= MAX_MAIN_THREAD_FALLBACK_BYTES
+      ) {
+        console.warn(
+          "[Excel] Legacy Hafiza worker unavailable; using bounded small-file fallback",
+          error,
+        );
         // Transfer can detach the first buffer. Re-read only a bounded small file
         // so the historical fallback never loses the selected input data.
         const readableBuffer = buffer.byteLength ? buffer : await file.arrayBuffer();
         return fallback(readableBuffer);
       }
       if (error instanceof WorkerUnavailableError) {
-        throw new Error("تعذر تشغيل محلل Excel بالخلفية. حدّث Android System WebView ثم أعد المحاولة.");
+        throw new Error(
+          "تعذر تشغيل محلل Excel بالخلفية. حدّث Android System WebView ثم أعد المحاولة.",
+        );
       }
       throw error;
     }

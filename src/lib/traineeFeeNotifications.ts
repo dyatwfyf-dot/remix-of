@@ -9,19 +9,21 @@ export const REQUIRED_TRAINEE_FEE_LABELS = [
   "رسوم البحث العلمي",
 ] as const;
 
-const normalize = (value: unknown) => String(value ?? "")
-  .normalize("NFKC")
-  .replace(/[ًٌٍَُِّْـ]/g, "")
-  .replace(/[إأآٱ]/g, "ا")
-  .replace(/ى/g, "ي")
-  .replace(/ة/g, "ه")
-  .replace(/\s+/g, " ")
-  .trim()
-  .toLocaleLowerCase("ar");
+const normalize = (value: unknown) =>
+  String(value ?? "")
+    .normalize("NFKC")
+    .replace(/[ًٌٍَُِّْـ]/g, "")
+    .replace(/[إأآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase("ar");
 
 const nameKey = (value: unknown) => normalize(value).replace(/[^\p{L}\p{N}]/gu, "");
 const parseAmount = (value: unknown) => {
-  const amount = typeof value === "number" ? value : Number(String(value ?? "").replace(/[,،٬\s]/g, ""));
+  const amount =
+    typeof value === "number" ? value : Number(String(value ?? "").replace(/[,،٬\s]/g, ""));
   return Number.isFinite(amount) ? amount : 0;
 };
 const parseDate = (value: unknown): Date | null => {
@@ -32,14 +34,17 @@ const parseDate = (value: unknown): Date | null => {
 
 export const isInactiveTraineeStatus = (value: unknown) => {
   const status = normalize(value);
-  return /(انسحاب\s*اختياري|انقطاع\s*عن\s*التدريب|انقطاع|منسحب|منقطع|انسحب|مستقيل|مفصول|متخرج|خريج)/.test(status);
+  return /(انسحاب\s*اختياري|انقطاع\s*عن\s*التدريب|انقطاع|منسحب|منقطع|انسحب|مستقيل|مفصول|متخرج|خريج)/.test(
+    status,
+  );
 };
 
 const feeCategory = (value: unknown): number => {
   const description = normalize(value);
   if (!description) return -1;
   if (/(بحث\s*علمي|رساله|اطروحه)/.test(description)) return 4;
-  if (/(قيد|تسجيل)/.test(description) && !/(كتابي|شفوي|شفهي|سريري|امتحان)/.test(description)) return 0;
+  if (/(قيد|تسجيل)/.test(description) && !/(كتابي|شفوي|شفهي|سريري|امتحان)/.test(description))
+    return 0;
   if (/(كتابي|كتابه|تحريري)/.test(description)) {
     if (/(نهائي|الاخير|ختامي)/.test(description)) return 2;
     if (/(الاول|اول|1)/.test(description)) return 1;
@@ -93,13 +98,20 @@ const parseScheduleDate = (value: unknown): Date | null => {
   const day = ymd ? Number(ymd[3]) : dmy ? Number(dmy[1]) : NaN;
   if (![year, month, day].every(Number.isFinite)) return null;
   const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+    ? date
+    : null;
 };
 
 const getBatchStartDate = (batch: string, dates: Record<string, string>) => {
-  const normalizedBatch = normalize(batch).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "");
-  const match = Object.entries(dates || {}).find(([key]) =>
-    normalize(key).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "") === normalizedBatch
+  const normalizedBatch = normalize(batch)
+    .replace(/^الدفعة\s*/, "")
+    .replace(/^دفعة\s*/, "");
+  const match = Object.entries(dates || {}).find(
+    ([key]) =>
+      normalize(key)
+        .replace(/^الدفعة\s*/, "")
+        .replace(/^دفعة\s*/, "") === normalizedBatch,
   );
   return match?.[1] || "";
 };
@@ -111,10 +123,22 @@ export function buildTraineeFeeNotifications(
   asOf = new Date(),
 ): TraineeFeeNotification[] {
   const paidByTrainee = new Map<string, Set<number>>();
-  const roster: Array<{ name: string; batch: string; record: TraineeFinancialRecord; key: string }> = [];
+  const roster: Array<{
+    name: string;
+    batch: string;
+    record: TraineeFinancialRecord;
+    key: string;
+  }> = [];
 
   (records || []).forEach((record) => {
-    const name = recordValue(record, ["اسم المتدرب حسب الشهادة", "اسم المتدرب", "اسم المتدرب ", "اسم الطالب", "الاسم الكامل", "الاسم"]);
+    const name = recordValue(record, [
+      "اسم المتدرب حسب الشهادة",
+      "اسم المتدرب",
+      "اسم المتدرب ",
+      "اسم الطالب",
+      "الاسم الكامل",
+      "الاسم",
+    ]);
     if (!String(name).trim()) return;
     const status = recordValue(record, ["الحالة الأكاديمية", "الحالة", "وضع المتدرب"]);
     if (isInactiveTraineeStatus(status)) return;
@@ -132,11 +156,12 @@ export function buildTraineeFeeNotifications(
     if (!paid) return;
     const date = parseDate(receipt.notifyDate || receipt.date);
     if (!date || date > cutoff) return;
-    const amount = parseAmount(receipt.notifyAmount) > 0
-      ? parseAmount(receipt.notifyAmount)
-      : String(receipt.hafizaNo || "").trim() && parseAmount(receipt.hafizaAmount) > 0
-        ? parseAmount(receipt.hafizaAmount)
-        : 0;
+    const amount =
+      parseAmount(receipt.notifyAmount) > 0
+        ? parseAmount(receipt.notifyAmount)
+        : String(receipt.hafizaNo || "").trim() && parseAmount(receipt.hafizaAmount) > 0
+          ? parseAmount(receipt.hafizaAmount)
+          : 0;
     if (amount <= 0) return;
     const category = feeCategory(receipt.description);
     if (category >= 0) paid.add(category);
