@@ -391,6 +391,34 @@ const normalizeDescription = (value: unknown) =>
 const normalizeBatchKey = (value: unknown) => normalizeAcademicStatus(value).replace(/^الدفعة\s*/, "").replace(/^دفعة\s*/, "").replace(/\s+/g, "");
 const traineeFinancialKey = (name: unknown, batch: unknown) =>
   `${normalizeTraineeName(name)}\u0000${normalizeBatchKey(batch) || "__missing__"}`;
+
+const getGraduationDocumentPaymentSummary = (
+  receipts: Array<{
+    name?: unknown;
+    batch?: unknown;
+    description?: unknown;
+    notifyAmount?: unknown;
+    hafizaNo?: unknown;
+    notifyNo?: unknown;
+  }> | undefined,
+  traineeNameKey: string,
+  batchKey: string,
+) => {
+  const summary = { certificatePaid: 0, transcriptPaid: 0 };
+  (receipts || []).forEach((item) => {
+    const matchesTrainee = normalizeTraineeName(item.name) === traineeNameKey &&
+      (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
+    const amount = parseAmount(item.notifyAmount);
+    if (!matchesTrainee || amount <= 0 || !normalize(item.hafizaNo) || !normalize(item.notifyNo)) return;
+    const description = normalizeDescription(item.description);
+    if (/(بيان\\s*الدرجات|بيان\\s*درجات|كشف\\s*الدرجات|كشف\\s*درجات)/.test(description)) {
+      summary.transcriptPaid += amount;
+    } else if (/شهادة/.test(description)) {
+      summary.certificatePaid += amount;
+    }
+  });
+  return { ...summary, totalPaid: summary.certificatePaid + summary.transcriptPaid };
+};
 const displayColumnHeader = (header: string) => ({
   "اسم المتدرب حسب الشهادة": "اسم المتدرب",
   "رقم الدفعة": "الدفعة",
