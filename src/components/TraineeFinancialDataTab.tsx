@@ -411,7 +411,7 @@ const getGraduationDocumentPaymentSummary = (
     const amount = parseAmount(item.notifyAmount);
     if (!matchesTrainee || amount <= 0 || !normalize(item.hafizaNo) || !normalize(item.notifyNo)) return;
     const description = normalizeDescription(item.description);
-    if (/(بيان\\s*الدرجات|بيان\\s*درجات|كشف\\s*الدرجات|كشف\\s*درجات)/.test(description)) {
+    if (/(بيان\s*الدرجات|بيان\s*درجات|كشف\s*الدرجات|كشف\s*درجات)/.test(description)) {
       summary.transcriptPaid += amount;
     } else if (/شهادة/.test(description)) {
       summary.certificatePaid += amount;
