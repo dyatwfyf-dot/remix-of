@@ -304,9 +304,9 @@ const ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES = new Set([
   "مؤجل", "مؤجله", "مؤجلين", "مؤجلون",
 ]);
 const EXAM_FEE_DATE_RULES = [
-  { feeHeader: "رسم الكتابي الأول", resultHeaders: ["نتيجة الكتابي الأول"], actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
-  { feeHeader: "رسم الكتابي النهائي", resultHeaders: ["نتيجة الكتابي النهائي"], actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
-  { feeHeader: "رسم السريري الشفوي", resultHeaders: ["نتيجة الامتحان الشفوي", "نتيجة الامتحان العملي"], actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
+  { key: "firstWrittenDue", feeHeader: "رسم الكتابي الأول", resultHeaders: ["نتيجة الكتابي الأول"], actualDateHeaders: ["تاريخ الكتابي الأول الفعلي"], label: "الكتابي الأول" },
+  { key: "finalWrittenDue", feeHeader: "رسم الكتابي النهائي", resultHeaders: ["نتيجة الكتابي النهائي"], actualDateHeaders: ["تاريخ الكتابي النهائي الفعلي"], label: "الكتابي النهائي" },
+  { key: "clinicalDue", feeHeader: "رسم السريري الشفوي", resultHeaders: ["نتيجة الامتحان الشفوي", "نتيجة الامتحان العملي"], actualDateHeaders: ["تاريخ الامتحان الشفوي الفعلي", "تاريخ الامتحان العملي الفعلي"], label: "السريري الشفوي/العملي" },
 ] as const;
 const getExamFeesDueBeforeAcademicStatus = (
   trainee: TraineeFinancialRecord,
@@ -317,9 +317,10 @@ const getExamFeesDueBeforeAcademicStatus = (
   const appliesExitCutoff = ACADEMIC_STATUS_WITHOUT_FUTURE_EXAM_FEES.has(academicStatus) ||
     isTemporarySuspensionStatus(academicStatus) || academicStatus.includes("ايقاف قيد") || academicStatus.includes("وقف القيد");
   const excluded: string[] = [];
-  const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
+  const byExam = { firstWrittenDue: 0, finalWrittenDue: 0, clinicalDue: 0 };
+  EXAM_FEE_DATE_RULES.forEach((rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
-    if (!fee) return sum;
+    if (!fee) return;
     const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
       const result = normalize(trainee[resultHeader]);
       if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم", "لم تتقدم", "غير مختبر", "غير مختبرة"].includes(result)) return false;
@@ -327,10 +328,14 @@ const getExamFeesDueBeforeAcademicStatus = (
       const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
       return Boolean(startDate && statusDate && actualDate && actualDate.getTime() >= startDate.getTime() && actualDate.getTime() <= statusDate.getTime());
     });
-    if (!eligibleAttemptExists) { excluded.push(rule.label); return sum; }
-    return sum + fee;
-  }, 0);
-  return { amount, excluded, appliesExitCutoff };
+    if (!eligibleAttemptExists) {
+      excluded.push(rule.label);
+      return;
+    }
+    byExam[rule.key] = fee;
+  });
+  const amount = byExam.firstWrittenDue + byExam.finalWrittenDue + byExam.clinicalDue;
+  return { amount, byExam, excluded, appliesExitCutoff };
 };
 const formatTrainingDurationPart = (
   count: number,
