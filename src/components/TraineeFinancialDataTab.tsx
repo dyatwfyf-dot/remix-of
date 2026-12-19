@@ -1323,11 +1323,6 @@ font-weight:700; }
     const registrationNote = firstBatch
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
-    const examNote = !financialCalculationComplete
-      ? "غير محسوب: يلزم تاريخا بداية ونهاية صالحان للتحقق من وقوع الامتحان خلال التدريب"
-      : examFeeRule.excluded.length
-        ? "احتُسبت فقط الامتحانات ذات النتيجة والتاريخ الفعليين داخل مدة التدريب؛ واستُبعد: " + examFeeRule.excluded.join("، ")
-        : "احتُسبت رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة التدريب";
     const totalDueNote = !financialCalculationComplete
       ? "الإجمالي النهائي غير قابل للتأكيد قبل استكمال تاريخي التدريب"
       : shortTrainingPeriod
@@ -1810,11 +1805,6 @@ font-weight:700; }
     const registrationNote = firstBatch
       ? "إعفاء كامل للدفعة الأولى من رسوم القيد والتسجيل طوال مدة الدراسة"
       : "رسوم القيد والتسجيل (10,000 ريال) مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
-    const examNote = !financialCalculationComplete
-      ? `غير محسوب: يلزم تاريخا بداية ونهاية صالحان للتحقق من نتيجة الامتحان وتاريخه؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
-      : examFeeRule.excluded.length > 0
-        ? `استُبعدت الامتحانات التي لا تملك نتيجة وتاريخاً فعلياً داخل مدة التدريب (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
-        : `احتُسبت فقط رسوم الامتحانات ذات النتيجة والتاريخ الفعليين داخل مدة التدريب — المسدد: ${money(feeSummary.examsPaid)} ريال`;
     const totalDueNote = !financialCalculationComplete
       ? "الإجمالي النهائي غير محسوب لعدم اكتمال تواريخ التدريب"
       : shortTrainingPeriod
@@ -1836,7 +1826,6 @@ font-weight:700; }
         : female
           ? "تُحتسب على المتدربة رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة تدريبها فقط"
           : "تُحتسب على المتدرب رسوم الامتحانات التي ثبتت نتيجتها وتاريخها الفعلي داخل مدة تدريبه فقط";
-    const annualTuition = tuitionDue ? Math.round(tuitionDue / studyYears) : 0;
     const withdrawalDate = manualWithdrawalDate ?
       formatTrainingDate(manualWithdrawalDate) :
       lastPaidInstallment ?
