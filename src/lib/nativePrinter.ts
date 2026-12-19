@@ -178,11 +178,16 @@ async function printWithNativePrinter(name: string, html: string): Promise<void>
 
     const { Printer } = await import("@capgo/capacitor-printer");
     if (typeof Printer.printIframe === "function") {
-      await Printer.printIframe({ selector: `#${frame.id}`, name });
-    } else {
-      // Compatibility fallback for an older printer plugin build.
-      await Printer.printHtml({ name, html });
+      try {
+        await Printer.printIframe({ selector: `#${frame.id}`, name });
+        return;
+      } catch (iframeError) {
+        // printIframe can fail on some Android WebView/plugin combinations.
+        // Retry the small/medium report through the plugin's HTML API.
+        console.warn("[Print] Native iframe printing failed; retrying with printHtml:", iframeError);
+      }
     }
+    await Printer.printHtml({ name, html });
   } finally {
     // Android's print adapter may continue paginating after the dialog opens.
     // Keep the source frame available briefly instead of removing it eagerly.
