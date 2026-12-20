@@ -2225,9 +2225,27 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('--trainee-cell-padding', traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px');
           contentTable.style.setProperty('--trainee-header-padding', scaledHeaderVerticalPadding * traineeOrientationScale + 'px ' + traineeHorizontalPadding + 'px');
           contentTable.querySelectorAll('th, td').forEach(function(cell) {
-            cell.style.setProperty('white-space', 'normal', 'important');
-            cell.style.setProperty('overflow-wrap', 'anywhere', 'important');
-            cell.style.setProperty('word-break', 'normal', 'important');
+            cell.style.setProperty('white-space', 'nowrap', 'important');
+            cell.style.setProperty('overflow', 'hidden', 'important');
+            cell.style.setProperty('text-overflow', 'clip', 'important');
+            cell.style.setProperty('overflow-wrap', 'normal', 'important');
+            cell.style.setProperty('word-break', 'keep-all', 'important');
+            cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
+            cell.style.removeProperty('font-size');
+          });
+          // Excel-like shrink-to-fit: keep column widths fixed and reduce only overflowing cells.
+          contentTable.querySelectorAll('th, td').forEach(function(cell) {
+            const baseSize = parseFloat(window.getComputedStyle(cell).fontSize) || traineeFontSize;
+            let fittedSize = baseSize;
+            const minimumSize = cell.tagName === 'TH' ? 4.6 : 4.2;
+            cell.style.setProperty('font-size', fittedSize + 'px', 'important');
+            let attempts = 0;
+            while (cell.scrollWidth > cell.clientWidth + 1 && fittedSize > minimumSize && attempts < 36) {
+              fittedSize = Math.max(minimumSize, fittedSize - 0.25);
+              cell.style.setProperty('font-size', fittedSize + 'px', 'important');
+              attempts += 1;
+            }
+            cell.dataset.shrinkToFit = fittedSize < baseSize ? 'true' : 'false';
           });
           contentTable.dataset.printOrientation = orientation;
         } else if (!isLedgerTable) {
