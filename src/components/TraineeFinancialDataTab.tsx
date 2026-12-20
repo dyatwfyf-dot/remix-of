@@ -1645,13 +1645,6 @@ font-weight:700; }
         ],
       },
     ];
-    const matchingInstallments = installmentYears
-      .flatMap(({ rows }) => rows)
-      .filter(
-        (item) =>
-          normalizeTraineeName(item.name) === nameKey &&
-          (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
-      );
     const paidInstallmentEntries = installmentYears.flatMap(({ year, rows, months }) =>
       rows
         .filter(
@@ -2474,13 +2467,6 @@ font-weight:700; }
         ],
       },
     ];
-    const matchingInstallments = installmentYears
-      .flatMap(({ rows }) => rows)
-      .filter(
-        (item) =>
-          normalizeTraineeName(item.name) === nameKey &&
-          (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
-      );
     const paidInstallmentEntries = installmentYears.flatMap(({ year, rows, months }) =>
       rows
         .filter(
