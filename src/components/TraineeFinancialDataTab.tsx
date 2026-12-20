@@ -3697,7 +3697,7 @@ font-weight:700; }
               const isDateColumn = /تاريخ|موعد|date/i.test(header);
               const numericValue = typeof rawValue === "number"
                 ? rawValue
-                : typeof rawValue === "string" && /^-?[\\d,٬]+(?:\\.\\d+)?$/.test(rawValue.trim())
+                : typeof rawValue === "string" && /^-?[\d,٬]+(?:\.\d+)?$/.test(rawValue.trim())
                   ? Number(rawValue.replace(/[,٬]/g, ""))
                   : null;
               const displayValue = isDateColumn
