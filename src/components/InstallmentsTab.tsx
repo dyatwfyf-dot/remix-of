@@ -1077,6 +1077,7 @@ export default function InstallmentsTab() {
             blue: "#e0f2fe",
             emerald: "#ecfdf5",
             violet: "#ddd6fe",
+            pink: "#fbcfe8",
           };
           const notesStatusPrintColor = notesTone ? notesStatusPrintColors[notesTone] : undefined;
           const tds = cols
