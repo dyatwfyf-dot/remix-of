@@ -62,8 +62,6 @@ export interface UnifiedTraineeFinancialInput {
   installmentPaid?: number;
   examDue?: number;
   examPaid?: number;
-  graduationDocumentsDue?: number;
-  graduationDocumentsPaid?: number;
 }
 
 export interface FeeLineBalance {
@@ -81,7 +79,6 @@ export interface UnifiedTraineeFinancialResult {
   registration: FeeLineBalance;
   tuition: FeeLineBalance;
   exams: FeeLineBalance;
-  graduationDocuments: FeeLineBalance;
   totalDue: number | null;
   totalPaid: number;
   totalRemaining: number | null;
@@ -129,7 +126,6 @@ export const calculateUnifiedTraineeFinancials = (
     input.registrationPaid,
   );
   const exams = line(input.examDue, input.examPaid);
-  const graduationDocuments = line(input.graduationDocumentsDue, input.graduationDocumentsPaid);
 
   if (!validDates) {
     return {
@@ -140,9 +136,8 @@ export const calculateUnifiedTraineeFinancials = (
       registration,
       tuition: line(0, input.installmentPaid),
       exams,
-      graduationDocuments,
       totalDue: null,
-      totalPaid: registration.paid + amount(input.installmentPaid) + exams.paid + graduationDocuments.paid,
+      totalPaid: registration.paid + amount(input.installmentPaid) + exams.paid,
       totalRemaining: null,
     };
   }
@@ -154,10 +149,9 @@ export const calculateUnifiedTraineeFinancials = (
   );
   const billableStudyYears = calculateBillableStudyYears(startDate, endDate);
   const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
-  const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
-  const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;
-  const totalRemaining =
-    registration.remaining + tuition.remaining + exams.remaining + graduationDocuments.remaining;
+  const totalDue = registration.due + tuition.due + exams.due;
+  const totalPaid = registration.paid + tuition.paid + exams.paid;
+  const totalRemaining = registration.remaining + tuition.remaining + exams.remaining;
 
   return {
     calculated: true,
@@ -167,7 +161,6 @@ export const calculateUnifiedTraineeFinancials = (
     registration,
     tuition,
     exams,
-    graduationDocuments,
     totalDue,
     totalPaid,
     totalRemaining,
