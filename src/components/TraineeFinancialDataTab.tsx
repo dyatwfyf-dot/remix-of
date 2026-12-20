@@ -4062,7 +4062,7 @@ font-weight:700; }
       .report-summary strong { color:#17324d; font-size:15px; font-weight:900; }
       .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; }
       .exam-schedule-table { border:1px solid #000 !important; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center!important; vertical-align:middle!important; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { 
@@ -4121,8 +4121,7 @@ font-weight:700; }
   const printAcademicStatusReport = () => {
     const statusLabels: Record<string, string> = {
       all: "جميع الحالات الأكاديمية",
-      withdrawn: "انسحاب اختياري",
-      interruption: "انقطاع عن التدريب/انسحاب",
+      withdrawalGroup: "الانسحاب والانقطاع ووقف القيد المؤقت",
       dismissed: "مفصول",
       graduate: "متخرج",
       active: "مستمر",
@@ -4133,8 +4132,7 @@ font-weight:700; }
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status)) return "withdrawn";
-      if (isTrainingInterruptionStatus(status)) return "interruption";
+      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)) return "withdrawalGroup";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
         return "dismissed";
       if (
@@ -4143,7 +4141,6 @@ font-weight:700; }
         )
       )
         return "graduate";
-      if (isTemporarySuspensionStatus(status)) return "suspendedYear";
       if (["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(status))
         return "paused";
       if (["مؤجل", "مؤجله"].includes(status)) return "postponed";
@@ -4401,7 +4398,7 @@ font-weight:700; }
       .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
-      .exam-schedule-table td.name { text-align:right; font-weight:900; }
+      .exam-schedule-table td.name { text-align:center!important; font-weight:900; }
       .exam-schedule-table td.serial { color:#68798a; }
       .exam-schedule-table td.date { direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap; }
       .exam-schedule-table td.amount { direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:900; }
@@ -4424,10 +4421,10 @@ font-weight:700; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
         #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; white-space:normal!important; overflow-wrap:anywhere!important; font-size:8px!important; }
+        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:anywhere!important; font-size:8px!important; }
         #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
-        #tableContainer table.academic-status-table tbody td.name { text-align:right!important; font-weight:900!important; }
+        #tableContainer table.academic-status-table tbody td.name { text-align:center!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody td.amount { direction:ltr!important; white-space:nowrap!important; font-variant-numeric:tabular-nums!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
@@ -5562,13 +5559,11 @@ font-weight:700; }
                   className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-bold text-slate-900 outline-none focus:border-rose-600"
                 >
                   <option value="all">جميع الحالات الأكاديمية</option>
-                  <option value="withdrawn">انسحاب اختياري</option>
-                  <option value="interruption">انقطاع عن التدريب/انسحاب</option>
+                  <option value="withdrawalGroup">الانسحاب والانقطاع ووقف القيد المؤقت</option>
                   <option value="dismissed">مفصول</option>
                   <option value="graduate">متخرج</option>
                   <option value="active">مستمر</option>
                   <option value="paused">موقوف</option>
-                  <option value="suspendedYear">إيقاف قيد مؤقت (سنة)</option>
                   <option value="postponed">مؤجل</option>
                   <option value="other">حالات أخرى</option>
                 </select>
@@ -5580,10 +5575,8 @@ font-weight:700; }
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
-                    const category = isOptionalWithdrawalStatus(status)
-                      ? "withdrawn"
-                      : isTrainingInterruptionStatus(status)
-                        ? "interruption"
+                    const category = isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)
+                       ? "withdrawalGroup"
                         : [
                               "مفصول",
                               "مفصوله",
@@ -5605,9 +5598,7 @@ font-weight:700; }
                                 "خريجون",
                               ].includes(status)
                             ? "graduate"
-                            : isTemporarySuspensionStatus(status)
-                              ? "suspendedYear"
-                              : [
+                            : [
                                     "موقوف",
                                     "موقوفه",
                                     "موقوفين",
