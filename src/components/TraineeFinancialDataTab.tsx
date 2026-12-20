@@ -4036,15 +4036,23 @@ font-weight:700; }
       group.push(row);
       groupedRows.set(specialtyKey, group);
     });
-    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) => a.localeCompare(b, "ar"));
+    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) =>
+      a.localeCompare(b, "ar"),
+    );
     let serial = 0;
-    const bodyRows = orderedGroups.map(([specialty, specialtyRows]) => {
-      const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
-      const groupItems = specialtyRows
-        .sort((a, b) => a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar") || a.exam.localeCompare(b.exam, "ar"))
-        .map((row) => {
-          serial += 1;
-          return `<tr>
+    const bodyRows = orderedGroups
+      .map(([specialty, specialtyRows]) => {
+        const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
+        const groupItems = specialtyRows
+          .sort(
+            (a, b) =>
+              a.date.localeCompare(b.date) ||
+              a.trainee.localeCompare(b.trainee, "ar") ||
+              a.exam.localeCompare(b.exam, "ar"),
+          )
+          .map((row) => {
+            serial += 1;
+            return `<tr>
             <td class="serial">${serial}</td>
             <td class="name">${escapeHtml(row.trainee)}</td>
             <td>${escapeHtml(row.batch || "—")}</td>
@@ -4053,9 +4061,11 @@ font-weight:700; }
             <td class="date">${escapeHtml(row.date)}</td>
             <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
           </tr>`;
-        }).join("");
-      return groupHeading + groupItems;
-    }).join("");
+          })
+          .join("");
+        return groupHeading + groupItems;
+      })
+      .join("");
     const body = `${reportLetterheadHtml()}<main class="exam-report">
       <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
       <h1>كشف مواعيد الامتحانات</h1>
@@ -4152,7 +4162,12 @@ font-weight:700; }
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)) return "withdrawalGroup";
+      if (
+        isOptionalWithdrawalStatus(status) ||
+        isTrainingInterruptionStatus(status) ||
+        isTemporarySuspensionStatus(status)
+      )
+        return "withdrawalGroup";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
         return "dismissed";
       if (
@@ -5595,8 +5610,11 @@ font-weight:700; }
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
-                    const category = isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)
-                       ? "withdrawalGroup"
+                    const category =
+                      isOptionalWithdrawalStatus(status) ||
+                      isTrainingInterruptionStatus(status) ||
+                      isTemporarySuspensionStatus(status)
+                        ? "withdrawalGroup"
                         : [
                               "مفصول",
                               "مفصوله",
@@ -5618,27 +5636,22 @@ font-weight:700; }
                                 "خريجون",
                               ].includes(status)
                             ? "graduate"
-                            : [
-                                    "موقوف",
-                                    "موقوفه",
-                                    "موقوفين",
-                                    "موقوفون",
-                                    "معتذر",
-                                    "معتذره",
-                                  ].includes(status)
-                                ? "paused"
-                                : ["مؤجل", "مؤجله"].includes(status)
-                                  ? "postponed"
-                                  : !status ||
-                                      [
-                                        "مستمر",
-                                        "مستمره",
-                                        "منتظم",
-                                        "منتظمه",
-                                        "على راس العمل",
-                                      ].includes(status)
-                                    ? "active"
-                                    : "other";
+                            : ["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(
+                                  status,
+                                )
+                              ? "paused"
+                              : ["مؤجل", "مؤجله"].includes(status)
+                                ? "postponed"
+                                : !status ||
+                                    [
+                                      "مستمر",
+                                      "مستمره",
+                                      "منتظم",
+                                      "منتظمه",
+                                      "على راس العمل",
+                                    ].includes(status)
+                                  ? "active"
+                                  : "other";
                     return academicReportStatus === "all" || category === academicReportStatus;
                   }).length
                 }{" "}
