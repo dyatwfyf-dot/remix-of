@@ -1773,6 +1773,18 @@ font-weight:700; }
       statusDateObject,
     );
     const examDue = examFeeRule.amount;
+    const passedExamPayments = includePassedExamFeesAsPaid({
+      firstWrittenDue: examFeeRule.passedFees.firstWritten,
+      finalWrittenDue: examFeeRule.passedFees.finalWritten,
+      clinicalDue: examFeeRule.passedFees.clinical,
+      firstWrittenPaid: feeSummary.firstWrittenPaid,
+      finalWrittenPaid: feeSummary.finalWrittenPaid,
+      clinicalPaid: feeSummary.clinicalPaid,
+      examsPaid: feeSummary.examsPaid,
+      firstWrittenPassed: examFeeRule.passedFees.firstWritten > 0,
+      finalWrittenPassed: examFeeRule.passedFees.finalWritten > 0,
+      clinicalPassed: examFeeRule.passedFees.clinical > 0,
+    });
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -1781,7 +1793,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       installmentPaid,
       examDue,
-      examPaid: feeSummary.examsPaid,
+      examPaid: passedExamPayments.examsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -2562,8 +2574,20 @@ font-weight:700; }
         : isWithdrawn
           ? feeSummary.registrationPaid
           : scheduledRegistrationDue;
-    const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const examDue = examFeeRule.amount;
+    const passedExamPayments = includePassedExamFeesAsPaid({
+      firstWrittenDue: examFeeRule.passedFees.firstWritten,
+      finalWrittenDue: examFeeRule.passedFees.finalWritten,
+      clinicalDue: examFeeRule.passedFees.clinical,
+      firstWrittenPaid: feeSummary.firstWrittenPaid,
+      finalWrittenPaid: feeSummary.finalWrittenPaid,
+      clinicalPaid: feeSummary.clinicalPaid,
+      examsPaid: feeSummary.examsPaid,
+      firstWrittenPassed: examFeeRule.passedFees.firstWritten > 0,
+      finalWrittenPassed: examFeeRule.passedFees.finalWritten > 0,
+      clinicalPassed: examFeeRule.passedFees.clinical > 0,
+    });
+    const regularExamPaid = Math.min(passedExamPayments.examsPaid, examFeeRule.amount);
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -2572,7 +2596,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       installmentPaid,
       examDue,
-      examPaid: feeSummary.examsPaid,
+      examPaid: passedExamPayments.examsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -3450,30 +3474,14 @@ font-weight:700; }
         ? 0
         : parseAmount(row["رسوم القيد والتسجيل"]);
       const examsDue = parseAmount(row["إجمالي رسوم الامتحانات"]);
-      const passedExamPayments = includePassedExamFeesAsPaid({
-        firstWrittenDue: parseAmount(row["رسم الكتابي الأول"]),
-        finalWrittenDue: parseAmount(row["رسم الكتابي النهائي"]),
-        clinicalDue: parseAmount(row["رسم السريري الشفوي"]),
-        firstWrittenPaid: paid.firstWrittenPaid,
-        finalWrittenPaid: paid.finalWrittenPaid,
-        clinicalPaid: paid.clinicalPaid,
-        examsPaid: paid.examsPaid,
-        firstWrittenPassed: normalize(row["نتيجة الكتابي الأول"]) === "ناجح",
-        finalWrittenPassed: normalize(row["نتيجة الكتابي النهائي"]) === "ناجح",
-        clinicalPassed: normalize(row["نتيجة الامتحان الشفوي"]) === "ناجح",
-      });
-      const effectivePaid = {
-        ...paid,
-        ...passedExamPayments,
-      };
       map.set(row, {
-        ...effectivePaid,
-        totalPaid: effectivePaid.registrationPaid + effectivePaid.examsPaid,
-        registrationStatus: status(registrationDue, effectivePaid.registrationPaid),
-        examsStatus: status(examsDue, effectivePaid.examsPaid),
+        ...paid,
+        totalPaid: paid.registrationPaid + paid.examsPaid,
+        registrationStatus: status(registrationDue, paid.registrationPaid),
+        examsStatus: status(examsDue, paid.examsPaid),
         remaining:
-          Math.max(0, registrationDue - effectivePaid.registrationPaid) +
-          Math.max(0, examsDue - effectivePaid.examsPaid),
+          Math.max(0, registrationDue - paid.registrationPaid) +
+          Math.max(0, examsDue - paid.examsPaid),
       });
     });
     return map;
