@@ -25,26 +25,29 @@ export const calculateBillableStudyYears = (
   const startUtc = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
   const endUtc = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
   const durationDays = Math.floor((endUtc - startUtc) / 86_400_000);
-
-  // القاعدة الثابتة: أول سنة دراسية تستحق بعد إكمال 30 يوماً؛
-  // 29 يوماً أو أقل معفاة تماماً من الرسوم الدراسية السنوية.
   if (durationDays < 30) return 0;
 
-  // تُحتسب سنة دراسية واحدة عند بلوغ الحد الأدنى، ثم سنة إضافية
-  // عند كل ذكرى سنوية مكتملة من تاريخ بداية التدريب.
-  let years = 1;
+  // تستحق سنة دراسية عند إكمال 30 يوماً من بداية كل سنة تدريبية:
+  // 30 يوماً = سنة واحدة، وسنة + 29 يوماً = سنة واحدة،
+  // وسنة + 30 يوماً = سنتان، ويتكرر ذلك لبقية السنوات.
+  let years = 0;
   while (years < 100) {
     const anniversaryYear = startDate.getFullYear() + years;
     const anniversaryDay = Math.min(
       startDate.getDate(),
       new Date(anniversaryYear, startDate.getMonth() + 1, 0).getDate(),
     );
-    const anniversary = new Date(
+    const annualStart = new Date(
       anniversaryYear,
       startDate.getMonth(),
       anniversaryDay,
     );
-    if (endDate.getTime() < anniversary.getTime()) break;
+    const billingThreshold = new Date(
+      annualStart.getFullYear(),
+      annualStart.getMonth(),
+      annualStart.getDate() + 30,
+    );
+    if (endDate.getTime() < billingThreshold.getTime()) break;
     years += 1;
   }
   return years;
