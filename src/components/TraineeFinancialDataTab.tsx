@@ -1799,7 +1799,7 @@ font-weight:700; }
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number) => amount.toLocaleString("en-US");
+    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
       ? formatTrainingDate(manualWithdrawalDate)
       : lastPaidInstallment
@@ -2826,7 +2826,7 @@ font-weight:700; }
           "</td></tr>",
       )
       .join("");
-    const remainingText = remaining.toLocaleString("en-US") + " ريال يمني";
+    const remainingText = remaining === null ? "غير محسوب لعدم اكتمال التواريخ" : remaining.toLocaleString("en-US") + " ريال يمني";
     const academicStatusDescription =
       statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
     const introText =
@@ -2839,14 +2839,14 @@ font-weight:700; }
       ? "ثبت استكمال " +
         traineeNoun +
         " متطلبات التخرج، وتوصي الإدارة بإثبات التخرج دون تعليق الحالة الأكاديمية، وعدم تسليم الشهادة الكرتونية وبيان الدرجات إلا بعد إتمام الإخلاء المالي. " +
-        (remaining > 0
+        (remaining === null || remaining > 0
           ? "ويبلغ صافي المبلغ المتبقي (" +
             remainingText +
             ")، ويوصى بإشعار " +
             traineeLabel +
             " ومتابعة السداد والتوريد."
           : "ولا يظهر رصيد مالي متبقٍ بعد مطابقة الرسوم بالمبالغ المسددة فعلاً؛ ويوصى باستكمال إجراءات الإخلاء المالي.")
-      : remaining > 0
+      : remaining === null || remaining > 0
         ? "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية بعدم إصدار إفادة الإخلاء المالي أو تسليم وثائق إخلاء الطرف لـ" +
           traineeNoun +
           " إلا بعد استيفاء وسداد صافي المبلغ المتبقي بذمة " +
