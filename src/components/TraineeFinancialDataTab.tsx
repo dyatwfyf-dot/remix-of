@@ -32,7 +32,7 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
+import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials, includePassedExamFeesAsPaid } from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -540,30 +540,37 @@ const getExamFeesDueBeforeAcademicStatus = (
     academicStatus.includes("ايقاف قيد") ||
     academicStatus.includes("وقف القيد");
   const excluded: string[] = [];
+  const passedFees = { firstWritten: 0, finalWritten: 0, clinical: 0 };
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
+    const eligibleAttempts = rule.resultHeaders.map((resultHeader, index) => {
       const result = normalize(trainee[resultHeader]);
-      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result))
-        return false;
       const dateHeader = rule.actualDateHeaders[index];
       const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
-      return Boolean(
+      const eligible = Boolean(
+        result &&
+        !["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result) &&
         startDate &&
         statusDate &&
         actualDate &&
         actualDate.getTime() >= startDate.getTime() &&
         actualDate.getTime() <= statusDate.getTime(),
       );
+      return { result, eligible };
     });
-    if (!eligibleAttemptExists) {
+    if (!eligibleAttempts.some((attempt) => attempt.eligible)) {
       excluded.push(rule.label);
       return sum;
     }
+    if (eligibleAttempts.some((attempt) => attempt.eligible && attempt.result === "ناجح")) {
+      if (rule.feeHeader === "رسم الكتابي الأول") passedFees.firstWritten = fee;
+      else if (rule.feeHeader === "رسم الكتابي النهائي") passedFees.finalWritten = fee;
+      else passedFees.clinical = fee;
+    }
     return sum + fee;
   }, 0);
-  return { amount, excluded, appliesExitCutoff };
+  return { amount, excluded, appliesExitCutoff, passedFees };
 };
 const addTrainingYears = (date: Date, years: number): Date => {
   const year = date.getFullYear() + years;
@@ -1766,6 +1773,18 @@ font-weight:700; }
       statusDateObject,
     );
     const examDue = examFeeRule.amount;
+    const passedExamPayments = includePassedExamFeesAsPaid({
+      firstWrittenDue: examFeeRule.passedFees.firstWritten,
+      finalWrittenDue: examFeeRule.passedFees.finalWritten,
+      clinicalDue: examFeeRule.passedFees.clinical,
+      firstWrittenPaid: feeSummary.firstWrittenPaid,
+      finalWrittenPaid: feeSummary.finalWrittenPaid,
+      clinicalPaid: feeSummary.clinicalPaid,
+      examsPaid: feeSummary.examsPaid,
+      firstWrittenPassed: examFeeRule.passedFees.firstWritten > 0,
+      finalWrittenPassed: examFeeRule.passedFees.finalWritten > 0,
+      clinicalPassed: examFeeRule.passedFees.clinical > 0,
+    });
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -1774,7 +1793,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       installmentPaid,
       examDue,
-      examPaid: feeSummary.examsPaid,
+      examPaid: passedExamPayments.examsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -1787,7 +1806,7 @@ font-weight:700; }
           ? lastPaidInstallment.month + " 2026"
           : lastPaidInstallment.month
         : "غير مسجل";
-    const paidStatement = totalPaid ? money(totalPaid) + " ريال" : "لا يوجد مبلغ مثبت";
+    const paidStatement = totalPaid ? money(totalPaid) + " ريال (يشمل رسوم الامتحانات التي نتيجتها ناجح والمحتسبة مسددة)" : "لا توجد مبالغ محتسبة مسددة";
     const remainingNote =
       remaining === 0
         ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
@@ -1820,8 +1839,8 @@ font-weight:700; }
       ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, totalDue ?? 0],
       [
         "",
-        "إجمالي المبالغ المسددة (ب)",
-        "الأقساط والقيد والامتحانات المثبتة",
+        "إجمالي المبالغ المحتسبة مسددة (ب)",
+        "الأقساط والقيد ومدفوعات الامتحانات المثبتة ورسوم الامتحانات الناجحة المحتسبة مسددة",
         -(totalPaid ?? 0),
       ],
       ["", "صافي المتبقي بعد المطابقة", remainingNote, remaining ?? 0],
@@ -2091,7 +2110,7 @@ font-weight:700; }
       },
       {
         label: "إجمالي المسدد (ب)",
-        note: "المبالغ المثبتة بسندات القبض",
+        note: "المبالغ المثبتة بسندات القبض ورسوم الامتحانات الناجحة المحتسبة مسددة",
         amount: totalPaid,
         total: true,
       },
@@ -2555,8 +2574,20 @@ font-weight:700; }
         : isWithdrawn
           ? feeSummary.registrationPaid
           : scheduledRegistrationDue;
-    const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const examDue = examFeeRule.amount;
+    const passedExamPayments = includePassedExamFeesAsPaid({
+      firstWrittenDue: examFeeRule.passedFees.firstWritten,
+      finalWrittenDue: examFeeRule.passedFees.finalWritten,
+      clinicalDue: examFeeRule.passedFees.clinical,
+      firstWrittenPaid: feeSummary.firstWrittenPaid,
+      finalWrittenPaid: feeSummary.finalWrittenPaid,
+      clinicalPaid: feeSummary.clinicalPaid,
+      examsPaid: feeSummary.examsPaid,
+      firstWrittenPassed: examFeeRule.passedFees.firstWritten > 0,
+      finalWrittenPassed: examFeeRule.passedFees.finalWritten > 0,
+      clinicalPassed: examFeeRule.passedFees.clinical > 0,
+    });
+    const regularExamPaid = Math.min(passedExamPayments.examsPaid, examFeeRule.amount);
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -2565,7 +2596,7 @@ font-weight:700; }
       registrationPaid: feeSummary.registrationPaid,
       installmentPaid,
       examDue,
-      examPaid: feeSummary.examsPaid,
+      examPaid: passedExamPayments.examsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -2581,8 +2612,8 @@ font-weight:700; }
       : "رسوم القيد والتسجيل (10,000 ريال) واجبة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote =
       examFeeRule.excluded.length > 0
-        ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
-        : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد: ${money(feeSummary.examsPaid)} ريال`;
+        ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد والمحتسب للامتحانات الناجحة: ${money(passedExamPayments.examsPaid)} ريال`
+        : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد والمحتسب للامتحانات الناجحة: ${money(passedExamPayments.examsPaid)} ريال`;
     const totalDueNote = shortTrainingPeriod
       ? "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من 30 يوماً؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق"
       : firstBatch
@@ -2614,7 +2645,7 @@ font-weight:700; }
     const specialty = value(HEADERS[5]);
     const tuitionBalance = tuitionDue - installmentPaid;
     const registrationBalance = registrationDue - feeSummary.registrationPaid;
-    const examBalance = examDue - feeSummary.examsPaid;
+    const examBalance = examDue - passedExamPayments.examsPaid;
     const financialRows = [
       {
         cells: ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote],
@@ -2665,7 +2696,7 @@ font-weight:700; }
       {
         cells: [
           "—",
-          "يُخصم: إجمالي الرسوم المسددة بالفعل",
+          "يُخصم: إجمالي الرسوم المسددة أو المحتسبة مسددة",
           `الأقساط (${money(installmentPaid)}) + القيد والامتحانات من بيانات ${traineeLabel}`,
         ],
         amount: -totalPaid,
@@ -2779,7 +2810,7 @@ font-weight:700; }
       },
       {
         label: "يُخصم: المسدد من رسوم الامتحانات",
-        note: "المدفوعات المثبتة والمصنفة كرسوم امتحانات",
+        note: "مدفوعات الحوافظ المثبتة، مضافاً إليها رسوم الامتحانات التي نتيجتها ناجح",
         amount: -unifiedFinancials.exams.paid,
       },
       {
@@ -2794,7 +2825,7 @@ font-weight:700; }
       },
       {
         label: "يُخصم: إجمالي المبالغ المسددة",
-        note: "الأقساط والتسجيل والامتحانات كلٌ في بنده",
+        note: "الأقساط والتسجيل والامتحانات كلٌ في بنده، مع احتساب الناجح مسدداً",
         amount: -totalPaid,
       },
       {

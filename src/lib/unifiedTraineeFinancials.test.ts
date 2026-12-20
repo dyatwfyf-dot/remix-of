@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials } from "./unifiedTraineeFinancials";
+import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials, includePassedExamFeesAsPaid } from "./unifiedTraineeFinancials";
 
 const date = (value: string) => new Date(`${value}T00:00:00`);
 
@@ -86,6 +86,26 @@ describe("calculateUnifiedTraineeFinancials", () => {
     expect(result.totalPaid).toBe(280_000);
     expect(result.totalRemaining).toBe(360_000);
     expect(result).not.toHaveProperty("graduationDocuments");
+  });
+
+  it("counts each passed exam fee as fully paid without double-counting receipts", () => {
+    const result = includePassedExamFeesAsPaid({
+      firstWrittenDue: 30_000,
+      finalWrittenDue: 30_000,
+      clinicalDue: 30_000,
+      firstWrittenPaid: 5_000,
+      finalWrittenPaid: 0,
+      clinicalPaid: 10_000,
+      examsPaid: 20_000,
+      firstWrittenPassed: true,
+      finalWrittenPassed: false,
+      clinicalPassed: true,
+    });
+
+    expect(result.firstWrittenPaid).toBe(30_000);
+    expect(result.finalWrittenPaid).toBe(0);
+    expect(result.clinicalPaid).toBe(30_000);
+    expect(result.examsPaid).toBe(65_000);
   });
 
   it("returns an uncalculated total when either date is missing or invalid", () => {

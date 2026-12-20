@@ -53,6 +53,44 @@ export const calculateBillableStudyYears = (
   return years;
 };
 
+export interface PassedExamFeePaymentInput {
+  firstWrittenDue: number;
+  finalWrittenDue: number;
+  clinicalDue: number;
+  firstWrittenPaid: number;
+  finalWrittenPaid: number;
+  clinicalPaid: number;
+  examsPaid: number;
+  firstWrittenPassed: boolean;
+  finalWrittenPassed: boolean;
+  clinicalPassed: boolean;
+}
+
+/**
+ * يعامل رسم الامتحان الناجح كسداد كامل لذلك الامتحان في حساب المذكرات،
+ * مع الاحتفاظ بمدفوعات الحوافظ وعدم مضاعفتها أو نقل الفائض بين أنواع الرسوم.
+ */
+export const includePassedExamFeesAsPaid = (input: PassedExamFeePaymentInput) => {
+  const firstWrittenPaid = input.firstWrittenPassed
+    ? Math.max(input.firstWrittenPaid, amount(input.firstWrittenDue))
+    : amount(input.firstWrittenPaid);
+  const finalWrittenPaid = input.finalWrittenPassed
+    ? Math.max(input.finalWrittenPaid, amount(input.finalWrittenDue))
+    : amount(input.finalWrittenPaid);
+  const clinicalPaid = input.clinicalPassed
+    ? Math.max(input.clinicalPaid, amount(input.clinicalDue))
+    : amount(input.clinicalPaid);
+  const categorizedReceiptPayments =
+    amount(input.firstWrittenPaid) + amount(input.finalWrittenPaid) + amount(input.clinicalPaid);
+  const uncategorizedPaid = Math.max(0, amount(input.examsPaid) - categorizedReceiptPayments);
+  return {
+    firstWrittenPaid,
+    finalWrittenPaid,
+    clinicalPaid,
+    examsPaid: uncategorizedPaid + firstWrittenPaid + finalWrittenPaid + clinicalPaid,
+  };
+};
+
 export interface UnifiedTraineeFinancialInput {
   batch: unknown;
   startDate: Date | null;
