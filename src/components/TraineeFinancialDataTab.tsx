@@ -4236,9 +4236,12 @@ font-weight:700; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; }
         #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:2mm!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:12px!important; }
         #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
-        #tableContainer table.exam-schedule-table tbody td.name { text-align:right!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.date { direction:ltr!important; font-variant-numeric:tabular-nums!important; }
+        /* Keep every appointment cell centered in preview and print, including specialty group headings. */
+        #tableContainer table.exam-schedule-table th,
+        #tableContainer table.exam-schedule-table td { text-align:center!important; vertical-align:middle!important; }
         #tableContainer .year-label { border:1px solid #d3bd91!important; background:#fff7e8!important; color:#725321!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
