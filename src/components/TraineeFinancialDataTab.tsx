@@ -1788,7 +1788,7 @@ font-weight:700; }
       batch,
       startDate: startDateObject,
       endDate: statusDateObject,
-      registrationDue,
+      registrationDue: registrationDue || (firstBatch ? 0 : 10000),
       registrationPaid: feeSummary.registrationPaid,
       installmentPaid,
       examDue,
@@ -2602,7 +2602,7 @@ font-weight:700; }
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number) => amount.toLocaleString("en-US");
+    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر"
       : firstBatch
