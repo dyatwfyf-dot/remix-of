@@ -2574,7 +2574,7 @@ font-weight:700; }
           : `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || shortTrainingPeriod;
-    const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]);
+    const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]) || 10_000;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(
       trainee,
