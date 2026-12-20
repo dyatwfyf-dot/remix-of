@@ -3832,7 +3832,6 @@ font-weight:700; }
       .trainee-data-print-table .fee-group-start,
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
         border-right:2.5px solid #0f172a !important;
-        border-inline-start:0 !important;
         box-shadow:none !important;
       }
       .trainee-data-print-table thead th.fee-category-group.fee-group-start,
