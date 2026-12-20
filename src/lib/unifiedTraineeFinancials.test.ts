@@ -20,7 +20,7 @@ describe("calculateUnifiedTraineeFinancials", () => {
     expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-10-31") }).tuition.due).toBe(600_000);
   });
 
-  it("exempts the first batch from registration and tuition", () => {
+  it("exempts the first batch from registration but charges annual tuition", () => {
     const result = calculateUnifiedTraineeFinancials({
       batch: "الأولى",
       startDate: date("2024-01-01"),
@@ -29,9 +29,9 @@ describe("calculateUnifiedTraineeFinancials", () => {
       installmentPaid: 25_000,
     });
     expect(result.registration.due).toBe(0);
-    expect(result.tuition.due).toBe(0);
+    expect(result.tuition.due).toBe(300_000);
     expect(result.registration.remaining).toBe(0);
-    expect(result.tuition.remaining).toBe(0);
+    expect(result.tuition.remaining).toBe(275_000);
   });
 
   it("keeps each payment category separate and does not transfer overpayments", () => {

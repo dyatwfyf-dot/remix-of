@@ -1672,13 +1672,10 @@ font-weight:700; }
     const lastPaidInstallment = paidInstallmentEntries.sort(
       (a, b) => b.year - a.year || b.index - a.index,
     )[0];
-    const installmentPaid = matchingInstallments.reduce(
-      (sum, item) =>
-        sum +
-        Object.values(item.payments || {}).reduce(
-          (itemSum, amount) => itemSum + parseAmount(amount),
-          0,
-        ),
+    // يجمع الأقساط الدراسية المسددة من جدولي 2025 و2026 فقط.
+    // تبقى رسوم القيد والتسجيل والامتحانات مستقلة ولا تدخل ضمن هذا الرصيد.
+    const installmentPaid = paidInstallmentEntries.reduce(
+      (sum, entry) => sum + entry.amount,
       0,
     );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
@@ -1753,7 +1750,7 @@ font-weight:700; }
       : 0;
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const tuitionExempt = firstBatch || shortTrainingPeriod;
+    const tuitionExempt = shortTrainingPeriod;
     // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
     const scheduledRegistrationDue = firstBatch
