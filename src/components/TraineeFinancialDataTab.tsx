@@ -1672,25 +1672,12 @@ font-weight:700; }
     const lastPaidInstallment = paidInstallmentEntries.sort(
       (a, b) => b.year - a.year || b.index - a.index,
     )[0];
-    // يخصم من الرسوم الدراسية فقط ما سُدد في كشف حساب المتدرب بجدول 2026.
-    // لا تدخل مدفوعات جدول 2025 أو أي بنود رسوم أخرى في هذا الرصيد.
-    const tuitionInstallmentMonths =
-      installmentYears.find(({ year }) => year === 2026)?.months || [];
-    const installmentPaid = (installments2026 || [])
-      .filter(
-        (item) =>
-          normalizeTraineeName(item.name) === nameKey &&
-          (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
-      )
-      .reduce(
-        (sum, item) =>
-          sum +
-          tuitionInstallmentMonths.reduce(
-            (itemSum, month) => itemSum + parseAmount(item.payments?.[month]),
-            0,
-          ),
-        0,
-      );
+    // يجمع الأقساط الدراسية المسددة من جدولي 2025 و2026 فقط.
+    // تبقى رسوم القيد والتسجيل والامتحانات مستقلة ولا تدخل ضمن هذا الرصيد.
+    const installmentPaid = paidInstallmentEntries.reduce(
+      (sum, entry) => sum + entry.amount,
+      0,
+    );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
