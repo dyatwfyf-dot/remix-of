@@ -2120,14 +2120,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const table = paperContainer.querySelector('table');
         const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
         const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
-        // The trainee table keeps its 4-Dec sizing rule: count cells in the final header row.
-        // Other reports retain the newer span-aware column calculation.
-        const traineeHeaderRow = isTraineeDataTable && headerRows.length ? headerRows[headerRows.length - 1] : null;
-        const columnCount = isTraineeDataTable
-          ? (traineeHeaderRow ? traineeHeaderRow.cells.length : 1)
-          : Math.max(1, ...headerRows.map(function(row) {
-              return Array.from(row.cells).reduce(function(total, cell) { return total + (cell.colSpan || 1); }, 0);
-            }));
+        // Count the full width of every header row, including columns whose
+        // header cells span multiple rows. Using only the final row omits those
+        // row-spanned identity columns and miscalculates the base font size.
+        const columnCount = Math.max(1, ...headerRows.map(function(row) {
+          return Array.from(row.cells).reduce(function(total, cell) {
+            return total + (cell.colSpan || 1);
+          }, 0);
+        }));
         const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
           'table.hafiza-ledger-table, table.accounts-ledger-table, table.journal-ledger-table'
@@ -2211,12 +2211,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           const traineeTables = contentTables;
           traineeTables.forEach(function(reportTable) {
             const headerRows = reportTable.tHead ? Array.from(reportTable.tHead.rows) : [];
-            const finalHeaderRow = headerRows.length ? headerRows[headerRows.length - 1] : null;
-            const tableColumnCount = finalHeaderRow
-              ? Math.max(1, Array.from(finalHeaderRow.cells).reduce(function(total, cell) {
-                  return total + (cell.colSpan || 1);
-                }, 0))
-              : 1;
+            const tableColumnCount = Math.max(1, ...headerRows.map(function(row) {
+              return Array.from(row.cells).reduce(function(total, cell) {
+                return total + (cell.colSpan || 1);
+              }, 0);
+            }));
             const tableAutomaticFontSize = tableColumnCount > 16
               ? 9
               : tableColumnCount > 13
@@ -2259,6 +2258,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
+              if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
               cell.style.setProperty('white-space', 'nowrap', 'important');
               cell.style.setProperty('overflow', 'hidden', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
@@ -2273,6 +2273,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             if (assetsReady) {
               const shrinkAdjustments = new Map();
               cells.forEach(function(cell) {
+                if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
                 const computedStyle = window.getComputedStyle(cell);
                 const baseSize = parseFloat(computedStyle.fontSize) ||
                   (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
