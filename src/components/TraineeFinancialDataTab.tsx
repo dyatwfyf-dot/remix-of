@@ -3703,7 +3703,7 @@ font-weight:700; }
               const displayValue = isDateColumn
                 ? formatTrainingDate(rawValue) || String(rawValue ?? "")
                 : numericValue !== null && Number.isFinite(numericValue)
-                  ? numericValue.toLocaleString("en-US", { maximumFractionDigits: 2 })
+                  ? numericValue.toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 })
                   : String(rawValue ?? "");
               const cellTypeClass = isDateColumn ? " excel-date-cell" : numericValue !== null ? " excel-numeric-cell" : " excel-text-cell";
               return `<td class="${groupClass}-cell${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
@@ -3729,7 +3729,7 @@ font-weight:700; }
           (sum, item) => sum + parseAmount(getDisplayValue(item.row, header)),
           0,
         );
-        return `<td class="amount excel-numeric-cell${separatorClass}">${total.toLocaleString("en-US", { maximumFractionDigits: 2 })}</td>`;
+        return `<td class="amount excel-numeric-cell${separatorClass}">${total.toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 })}</td>`;
       })
       .join("");
     const printColumnWeights = printColumns.map((header) => {
