@@ -10,14 +10,22 @@ describe("calculateUnifiedTraineeFinancials", () => {
       startDate: date("2025-01-01"),
       registrationDue: 10_000,
     };
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2025-01-30") }).tuition.due).toBe(0);
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2025-01-31") }).tuition.due).toBe(300_000);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2025-01-30") }).tuition.due,
+    ).toBe(0);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2025-01-31") }).tuition.due,
+    ).toBe(300_000);
   });
 
   it("rounds every started 360-day period up to a full annual fee", () => {
     const base = { batch: "الثانية", startDate: date("2024-01-01"), registrationDue: 10_000 };
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-12-26") }).tuition.due).toBe(300_000);
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-12-27") }).tuition.due).toBe(600_000);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-12-26") }).tuition.due,
+    ).toBe(300_000);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-12-27") }).tuition.due,
+    ).toBe(600_000);
   });
 
   it("exempts the first batch from registration and tuition", () => {

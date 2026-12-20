@@ -94,7 +94,8 @@ export const calculateUnifiedTraineeFinancials = (
       exams,
       graduationDocuments,
       totalDue: null,
-      totalPaid: registration.paid + amount(input.installmentPaid) + exams.paid + graduationDocuments.paid,
+      totalPaid:
+        registration.paid + amount(input.installmentPaid) + exams.paid + graduationDocuments.paid,
       totalRemaining: null,
     };
   }
@@ -105,7 +106,10 @@ export const calculateUnifiedTraineeFinancials = (
       86_400_000,
   );
   const billableStudyYears = durationDays < 30 ? 0 : Math.ceil(durationDays / 360);
-  const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
+  const tuition = line(
+    isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE,
+    input.installmentPaid,
+  );
   const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
   const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;
   const totalRemaining =
