@@ -3042,13 +3042,17 @@ font-weight:700; }
       .details-table th,.details-table td,.financial-table th,.financial-table td { border:1px solid #334155; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
       .details-table th { width:18%; background:#eef3f7; color:#17324d; font-weight:900; }
       .details-table td { width:32%; font-weight:800; }
-      .financial-table th,.financial-table td { border:1px solid #334155; padding:0.8mm 1mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:1.16; font-size:var(--financial-table-font-size,8.8px); }
-      .financial-table th { background:#17324d; color:#fff; font-weight:900; }
-      .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:34%; }
-      .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:46%; }
-      .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:20%; }
-      .financial-table tbody tr:nth-child(even) { background:#f8fafc; }
-      .financial-table .negative-amount { color:#b91c1c; font-weight:900; direction:ltr; }
+      /* Match the financial table in the withdrawal memo across every other memo type. */
+      .financial-table { border:1px solid #294b68; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); }
+      .financial-table th,.financial-table td { border:1px solid #9aa9b7; padding:var(--print-cell-padding,0.8mm); text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:var(--print-cell-line-height,1.25); }
+      .financial-table th { background:#173b59; color:#fff; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,10px); font-weight:var(--print-header-font-weight,900); border-bottom:2px solid #c69b45; }
+      .financial-table td { color:#0f172a; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:var(--print-cell-font-size,9px); font-weight:var(--print-data-font-weight,800); font-style:var(--print-table-font-style,normal); }
+      .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:31%; }
+      .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:47%; }
+      .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:22%; direction:ltr; font-variant-numeric:tabular-nums; }
+      .financial-table tbody tr:nth-child(even) td { background:#f6f8fa; }
+      .financial-table tbody td:first-child { background:#edf3f8; color:#173b59; font-weight:900; }
+      .financial-table .negative-amount { color:#b42318; font-weight:900; direction:ltr; }
       .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:10px; font-weight:900; }
       .memo-date { margin-top:1mm; font-size:9px; font-weight:800; }
       .memo-signature { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm; margin-top:2mm; padding-top:2mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; }
@@ -3101,9 +3105,20 @@ font-weight:700; }
         #paperContainer #tableContainer .clearance-sheet .details div,
         #paperContainer #tableContainer .clearance-sheet .details span { font-size:var(--print-cell-font-size,9px) !important; }
         #paperContainer #tableContainer .clearance-sheet .details b { font-size:calc(var(--print-header-font-size,9px) * .96) !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table td { white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; font-size:max(calc(var(--print-cell-font-size,8px) * 1.08),var(--financial-table-font-size,8.2px)) !important; line-height:1.16 !important; padding:0.8mm 1mm !important; }
-        #paperContainer #tableContainer .clearance-sheet .financial-table th { white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:max(calc(var(--print-header-font-size,8px) * 1.08),var(--financial-table-font-size,8.2px)) !important; font-weight:var(--print-header-font-weight,900) !important; line-height:1.16 !important; padding:0.8mm 1mm !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; border:1px solid #294b68 !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th,
+        #paperContainer #tableContainer .clearance-sheet .financial-table td { border:1px solid #9aa9b7 !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; padding:var(--print-cell-padding,0.8mm) !important; line-height:var(--print-cell-line-height,1.25) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th { background:#173b59 !important; color:#fff !important; border-bottom:2px solid #c69b45 !important; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif) !important; font-size:var(--print-header-font-size,10px) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td { background:#fff !important; color:#0f172a !important; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table tbody tr:nth-child(even) td { background:#f6f8fa !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table tbody td:first-child { background:#edf3f8 !important; color:#173b59 !important; font-weight:var(--print-header-font-weight,900) !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table td.negative-amount { color:#b42318 !important; font-weight:900 !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(1),
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(1) { width:31% !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(2),
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(2) { width:47% !important; }
+        #paperContainer #tableContainer .clearance-sheet .financial-table th:nth-child(3),
+        #paperContainer #tableContainer .clearance-sheet .financial-table td:nth-child(3) { width:22% !important; direction:ltr !important; font-variant-numeric:tabular-nums !important; }
         #paperContainer #tableContainer .clearance-sheet .financial-table tfoot td { font-size:calc(var(--print-cell-font-size,9px) * 1.02) !important; }
         #paperContainer #tableContainer .clearance-sheet :is(.financial-note,.legal p,.recommendation p,.signatures) { font-size:var(--print-cell-font-size,9px) !important; }
         #paperContainer #tableContainer .clearance-sheet .closing { font-family:var(--print-header-font-family,"Cairo",sans-serif) !important; font-size:calc(var(--print-header-font-size,9px) * 1.05) !important; font-weight:var(--print-header-font-weight,900) !important; }
