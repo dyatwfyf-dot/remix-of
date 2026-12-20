@@ -4132,7 +4132,12 @@ font-weight:700; }
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)) return "withdrawalGroup";
+      if (
+        isOptionalWithdrawalStatus(status) ||
+        isTrainingInterruptionStatus(status) ||
+        isTemporarySuspensionStatus(status)
+      )
+        return "withdrawalGroup";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
         return "dismissed";
       if (
@@ -5575,8 +5580,11 @@ font-weight:700; }
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
-                    const category = isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)
-                       ? "withdrawalGroup"
+                    const category =
+                      isOptionalWithdrawalStatus(status) ||
+                      isTrainingInterruptionStatus(status) ||
+                      isTemporarySuspensionStatus(status)
+                        ? "withdrawalGroup"
                         : [
                               "مفصول",
                               "مفصوله",
@@ -5598,27 +5606,22 @@ font-weight:700; }
                                 "خريجون",
                               ].includes(status)
                             ? "graduate"
-                            : [
-                                    "موقوف",
-                                    "موقوفه",
-                                    "موقوفين",
-                                    "موقوفون",
-                                    "معتذر",
-                                    "معتذره",
-                                  ].includes(status)
-                                ? "paused"
-                                : ["مؤجل", "مؤجله"].includes(status)
-                                  ? "postponed"
-                                  : !status ||
-                                      [
-                                        "مستمر",
-                                        "مستمره",
-                                        "منتظم",
-                                        "منتظمه",
-                                        "على راس العمل",
-                                      ].includes(status)
-                                    ? "active"
-                                    : "other";
+                            : ["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(
+                                  status,
+                                )
+                              ? "paused"
+                              : ["مؤجل", "مؤجله"].includes(status)
+                                ? "postponed"
+                                : !status ||
+                                    [
+                                      "مستمر",
+                                      "مستمره",
+                                      "منتظم",
+                                      "منتظمه",
+                                      "على راس العمل",
+                                    ].includes(status)
+                                  ? "active"
+                                  : "other";
                     return academicReportStatus === "all" || category === academicReportStatus;
                   }).length
                 }{" "}
