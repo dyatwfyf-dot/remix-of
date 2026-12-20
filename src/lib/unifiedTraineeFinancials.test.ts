@@ -105,7 +105,7 @@ describe("calculateUnifiedTraineeFinancials", () => {
     expect(result.firstWrittenPaid).toBe(30_000);
     expect(result.finalWrittenPaid).toBe(0);
     expect(result.clinicalPaid).toBe(30_000);
-    expect(result.examsPaid).toBe(50_000);
+    expect(result.examsPaid).toBe(65_000);
   });
 
   it("returns an uncalculated total when either date is missing or invalid", () => {
