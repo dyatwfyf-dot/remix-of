@@ -2612,8 +2612,8 @@ font-weight:700; }
       : "رسوم القيد والتسجيل (10,000 ريال) واجبة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote =
       examFeeRule.excluded.length > 0
-        ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد المثبت: ${money(feeSummary.examsPaid)} ريال`
-        : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد: ${money(feeSummary.examsPaid)} ريال`;
+        ? `استُبعدت الامتحانات الواقعة خارج مدة التدريب الفعلية أو التي لم يثبت موعدها (${examFeeRule.excluded.join("، ")})؛ المسدد والمحتسب للامتحانات الناجحة: ${money(passedExamPayments.examsPaid)} ريال`
+        : `احتُسبت رسوم الامتحانات الواقعة خلال مدة التدريب الفعلية فقط — المسدد والمحتسب للامتحانات الناجحة: ${money(passedExamPayments.examsPaid)} ريال`;
     const totalDueNote = shortTrainingPeriod
       ? "لا تُسجل رسوم دراسية سنوية لأن مدة التدريب أقل من 30 يوماً؛ وتُطبق أحكام رسوم الامتحانات بحسب الاستحقاق"
       : firstBatch
@@ -2645,7 +2645,7 @@ font-weight:700; }
     const specialty = value(HEADERS[5]);
     const tuitionBalance = tuitionDue - installmentPaid;
     const registrationBalance = registrationDue - feeSummary.registrationPaid;
-    const examBalance = examDue - feeSummary.examsPaid;
+    const examBalance = examDue - passedExamPayments.examsPaid;
     const financialRows = [
       {
         cells: ["1", `القسط الدراسي السنوي — ${studyDurationLabel}`, tuitionNote],
