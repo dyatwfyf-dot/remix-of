@@ -3697,11 +3697,11 @@ font-weight:700; }
               const isDateColumn = /تاريخ|موعد|date/i.test(header);
               const numericValue = typeof rawValue === "number"
                 ? rawValue
-                : typeof rawValue === "string" && /^-?\\d+(?:[.,]\\d+)?$/.test(rawValue.trim())
-                  ? Number(rawValue.replace(",", "."))
+                : typeof rawValue === "string" && /^-?[\\d,٬]+(?:\\.\\d+)?$/.test(rawValue.trim())
+                  ? Number(rawValue.replace(/[,٬]/g, ""))
                   : null;
               const displayValue = isDateColumn
-                ? String(rawValue ?? "")
+                ? formatTrainingDate(rawValue) || String(rawValue ?? "")
                 : numericValue !== null && Number.isFinite(numericValue)
                   ? numericValue.toLocaleString("en-US", { maximumFractionDigits: 2 })
                   : String(rawValue ?? "");
