@@ -1672,15 +1672,25 @@ font-weight:700; }
     const lastPaidInstallment = paidInstallmentEntries.sort(
       (a, b) => b.year - a.year || b.index - a.index,
     )[0];
-    const installmentPaid = matchingInstallments.reduce(
-      (sum, item) =>
-        sum +
-        Object.values(item.payments || {}).reduce(
-          (itemSum, amount) => itemSum + parseAmount(amount),
-          0,
-        ),
-      0,
-    );
+    // يخصم من الرسوم الدراسية فقط ما سُدد في كشف حساب المتدرب بجدول 2026.
+    // لا تدخل مدفوعات جدول 2025 أو أي بنود رسوم أخرى في هذا الرصيد.
+    const tuitionInstallmentMonths =
+      installmentYears.find(({ year }) => year === 2026)?.months || [];
+    const installmentPaid = (installments2026 || [])
+      .filter(
+        (item) =>
+          normalizeTraineeName(item.name) === nameKey &&
+          (normalizeBatchKey(item.batch) || "__missing__") === batchKey,
+      )
+      .reduce(
+        (sum, item) =>
+          sum +
+          tuitionInstallmentMonths.reduce(
+            (itemSum, month) => itemSum + parseAmount(item.payments?.[month]),
+            0,
+          ),
+        0,
+      );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
@@ -1753,7 +1763,7 @@ font-weight:700; }
       : 0;
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
-    const tuitionExempt = firstBatch || shortTrainingPeriod;
+    const tuitionExempt = shortTrainingPeriod;
     // رسوم القيد والتسجيل 10,000 ريال مرة واحدة، مع الإبقاء على إعفاء الدفعة الأولى المعتمد.
     const registrationValue = normalize(trainee["رسوم القيد والتسجيل"]);
     const scheduledRegistrationDue = firstBatch
