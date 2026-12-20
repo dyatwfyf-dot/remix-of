@@ -2233,20 +2233,43 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
             cell.style.removeProperty('font-size');
           });
-          // Excel-like shrink-to-fit: keep column widths fixed and reduce only overflowing cells.
-          contentTable.querySelectorAll('th, td').forEach(function(cell) {
-            const baseSize = parseFloat(window.getComputedStyle(cell).fontSize) || traineeFontSize;
-            let fittedSize = baseSize;
-            const minimumSize = cell.tagName === 'TH' ? 4.6 : 4.2;
-            cell.style.setProperty('font-size', fittedSize + 'px', 'important');
-            let attempts = 0;
-            while (cell.scrollWidth > cell.clientWidth + 1 && fittedSize > minimumSize && attempts < 36) {
-              fittedSize = Math.max(minimumSize, fittedSize - 0.25);
-              cell.style.setProperty('font-size', fittedSize + 'px', 'important');
-              attempts += 1;
-            }
-            cell.dataset.shrinkToFit = fittedSize < baseSize ? 'true' : 'false';
-          });
+          // Excel-like shrink-to-fit without repeated forced layouts.
+          // Read every cell's dimensions first, then apply all font changes together.
+          // This avoids dozens of synchronous reflows per cell on large trainee registers.
+          if (assetsReady) {
+            const cells = Array.from(contentTable.querySelectorAll('th, td'));
+            const shrinkAdjustments = new Map();
+            cells.forEach(function(cell) {
+              const computedStyle = window.getComputedStyle(cell);
+              const baseSize = parseFloat(computedStyle.fontSize) ||
+                (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
+              const minimumSize = cell.tagName === 'TH' ? 4.6 : 4.2;
+              const clientWidth = cell.clientWidth;
+              const scrollWidth = cell.scrollWidth;
+              if (clientWidth <= 0 || scrollWidth <= clientWidth + 1) return;
+
+              const horizontalPadding =
+                (parseFloat(computedStyle.paddingLeft) || 0) +
+                (parseFloat(computedStyle.paddingRight) || 0);
+              const availableTextWidth = Math.max(1, clientWidth - horizontalPadding);
+              const measuredTextWidth = Math.max(1, scrollWidth - horizontalPadding);
+              const fitRatio = Math.min(1, availableTextWidth / measuredTextWidth);
+              const fittedSize = Math.max(
+                minimumSize,
+                Math.floor(baseSize * fitRatio * 0.96 * 10) / 10
+              );
+              if (fittedSize < baseSize - 0.05) shrinkAdjustments.set(cell, fittedSize);
+            });
+            cells.forEach(function(cell) {
+              const fittedSize = shrinkAdjustments.get(cell);
+              if (fittedSize !== undefined) {
+                cell.style.setProperty('font-size', fittedSize + 'px', 'important');
+                cell.dataset.shrinkToFit = 'true';
+              } else {
+                cell.dataset.shrinkToFit = 'false';
+              }
+            });
+          }
           contentTable.dataset.printOrientation = orientation;
         } else if (!isLedgerTable) {
           contentTable.style.setProperty('width', '100%', 'important');
@@ -2443,9 +2466,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         btnDownloadPdf.disabled = true;
         btnDownloadPdf.innerText = 'جارٍ تجهيز التقرير…';
         waitForPdfAssets().then(function() {
-          // Re-measure with the real Arabic fonts so wide ledgers fit the paper.
-          try { updatePageSettings(); } catch (error) { console.warn('[Print] Re-fit failed:', error); }
+          // Run the one-pass trainee-cell fit only after the selected Arabic fonts settle.
           assetsReady = true;
+          try { updatePageSettings(); } catch (error) { console.warn('[Print] Re-fit failed:', error); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
           btnDownloadPdf.innerText = '📄 تصدير PDF';
@@ -2457,6 +2480,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // Resource failures are non-fatal: keep export available and let the browser
           // use its local Arabic/system fallback fonts for any unavailable asset.
           assetsReady = true;
+          try { updatePageSettings(); } catch (fitError) { console.warn('[Print] Fallback re-fit failed:', fitError); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
           btnDownloadPdf.innerText = '📄 تصدير PDF';
