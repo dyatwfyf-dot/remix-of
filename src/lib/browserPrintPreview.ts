@@ -2196,8 +2196,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const denseTable = columnCount > 9;
         contentTable.classList.toggle('a4-dense-table', denseTable);
 
-        // Preserve the ordinary report fallback without imposing it on ledgers.
-        if (!isLedgerTable) {
+        // Ledgers retain their own width rules; the trainee register must keep its
+        // explicit colgroup widths and fixed layout in both preview and print.
+        if (isTraineeDataTable) {
+          contentTable.style.setProperty('width', '100%', 'important');
+          contentTable.style.setProperty('min-width', '0', 'important');
+          contentTable.style.setProperty('max-width', '100%', 'important');
+          contentTable.style.setProperty('margin-inline', 'auto', 'important');
+          contentTable.style.setProperty('table-layout', 'fixed', 'important');
+          contentTable.style.setProperty('box-sizing', 'border-box', 'important');
+        } else if (!isLedgerTable) {
           contentTable.style.setProperty('width', '100%', 'important');
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
