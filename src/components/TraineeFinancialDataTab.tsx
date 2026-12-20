@@ -1734,9 +1734,9 @@ font-weight:700; }
     const actualStudyMonths =
       trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, statusDateObject);
-    const studyYears = trainingDurationDays === null || trainingDurationDays < 30
-      ? 0
-      : calculateBillableStudyYears(trainingDurationDays);
+    const studyYears = hasValidStudyDateRange
+      ? calculateBillableStudyYears(startDateObject, statusDateObject)
+      : 0;
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || shortTrainingPeriod;
@@ -2552,16 +2552,16 @@ font-weight:700; }
     );
     const shortTrainingPeriod =
       hasValidStudyDateRange && isStudyPeriodUnderOneMonth(startDateObject, withdrawalDateObject);
-    // تُحسب مدة التدريب بالأيام الفعلية؛ كل 30 يوماً شهر وكل 12 شهراً سنة دراسية.
+    // تُحسب السنوات الدراسية من الذكرى السنوية لتاريخ بداية التدريب.
     const trainingDurationDays = hasValidStudyDateRange
       ? getTrainingDurationDays(startDateObject, withdrawalDateObject)
       : null;
     const actualStudyMonths =
       trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
-    const studyYears = trainingDurationDays === null || trainingDurationDays < 30
-      ? 0
-      : Math.ceil(trainingDurationDays / 360);
+    const studyYears = hasValidStudyDateRange
+      ? calculateBillableStudyYears(startDateObject, withdrawalDateObject)
+      : 0;
     const studyDurationLabel =
       studyYears === 1
         ? "سنة دراسية واحدة"
@@ -4530,8 +4530,8 @@ font-weight:700; }
         const actualStudyMonths =
           trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
         const studyYears = hasValidStudyDateRange
-          ? Math.max(1, Math.ceil(actualStudyMonths / 12))
-          : Math.max(1, levelYear || 1);
+          ? calculateBillableStudyYears(startDateObject, withdrawalDateObject)
+          : 0;
         const studyDurationLabel =
           studyYears === 1
             ? "سنة دراسية واحدة"

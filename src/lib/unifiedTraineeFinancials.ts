@@ -5,12 +5,42 @@
 export const ANNUAL_TUITION_FEE = 300_000;
 export const REGISTRATION_FEE = 10_000;
 
-/** تحسب سنة عن كل 360 يوماً مكتملة، ولا تحتسب سنة إضافية إلا إذا بلغ المتبقي 30 يوماً. */
-export const calculateBillableStudyYears = (durationDays: number): number => {
-  if (!Number.isFinite(durationDays) || durationDays < 30) return 0;
-  const fullYears = Math.floor(durationDays / 360);
-  const remainingDays = durationDays % 360;
-  return fullYears + (remainingDays >= 30 ? 1 : 0);
+/**
+ * تحتسب السنوات الدراسية وفق الذكرى السنوية لتاريخ بداية التدريب.
+ * السنة الأولى من تاريخ البداية حتى اليوم السابق للذكرى السنوية التالية،
+ * وتبدأ كل سنة لاحقة بالطريقة نفسها. تبقى مدة أقل من 30 يوماً معفاة.
+ */
+export const calculateBillableStudyYears = (
+  startDate: Date | null,
+  endDate: Date | null,
+): number => {
+  if (
+    !(startDate instanceof Date) ||
+    !(endDate instanceof Date) ||
+    !Number.isFinite(startDate.getTime()) ||
+    !Number.isFinite(endDate.getTime()) ||
+    endDate.getTime() < startDate.getTime()
+  ) return 0;
+
+  const startUtc = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+  const endUtc = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+  const durationDays = Math.floor((endUtc - startUtc) / 86_400_000);
+  if (durationDays < 30) return 0;
+
+  let years = 0;
+  while (years < 100) {
+    const anniversaryYear = startDate.getFullYear() + years + 1;
+    const anniversaryDay = Math.min(
+      startDate.getDate(),
+      new Date(anniversaryYear, startDate.getMonth() + 1, 0).getDate(),
+    );
+    const anniversary = new Date(anniversaryYear, startDate.getMonth(), anniversaryDay);
+    // تُستحق السنة عند اليوم السابق للذكرى السنوية، شاملاً ذلك اليوم.
+    anniversary.setDate(anniversary.getDate() - 1);
+    if (endDate.getTime() < anniversary.getTime()) break;
+    years += 1;
+  }
+  return years;
 };
 
 export interface UnifiedTraineeFinancialInput {
@@ -70,7 +100,7 @@ const line = (dueValue: unknown, paidValue: unknown): FeeLineBalance => {
 };
 
 /**
- * مدة الفوترة: أقل من 30 يوماً = صفر؛ وتضاف سنة جديدة بعد كل 360 يوماً فقط إذا بلغ الجزء الزائد 30 يوماً على الأقل.
+ * مدة الفوترة وفق السنوات التقويمية المرتبطة بتاريخ بداية التدريب.
  * لا يستنتج المدة من المستوى التدريبي إذا كانت التواريخ ناقصة أو غير صالحة.
  */
 export const calculateUnifiedTraineeFinancials = (
@@ -112,7 +142,7 @@ export const calculateUnifiedTraineeFinancials = (
       Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
       86_400_000,
   );
-  const billableStudyYears = calculateBillableStudyYears(durationDays);
+  const billableStudyYears = calculateBillableStudyYears(startDate, endDate);
   const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
   const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
   const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;
