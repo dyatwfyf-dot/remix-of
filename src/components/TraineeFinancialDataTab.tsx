@@ -4028,19 +4028,34 @@ font-weight:700; }
       toast.info(`لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}`);
       return;
     }
-    const bodyRows = rows
-      .map(
-        (row, index) => `<tr>
-      <td class="serial">${index + 1}</td>
-      <td class="name">${escapeHtml(row.trainee)}</td>
-      <td>${escapeHtml(row.batch || "—")}</td>
-      <td>${escapeHtml(row.specialty || "—")}</td>
-      <td class="exam-type">${escapeHtml(row.exam)}</td>
-      <td class="date">${escapeHtml(row.date)}</td>
-      <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
-    </tr>`,
-      )
-      .join("");
+    // Group all exam appointments by specialty inside one continuous table.
+    const groupedRows = new Map<string, typeof rows>();
+    rows.forEach((row) => {
+      const specialtyKey = normalize(row.specialty) || "غير محدد";
+      const group = groupedRows.get(specialtyKey) || [];
+      group.push(row);
+      groupedRows.set(specialtyKey, group);
+    });
+    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) => a.localeCompare(b, "ar"));
+    let serial = 0;
+    const bodyRows = orderedGroups.map(([specialty, specialtyRows]) => {
+      const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
+      const groupItems = specialtyRows
+        .sort((a, b) => a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar") || a.exam.localeCompare(b.exam, "ar"))
+        .map((row) => {
+          serial += 1;
+          return `<tr>
+            <td class="serial">${serial}</td>
+            <td class="name">${escapeHtml(row.trainee)}</td>
+            <td>${escapeHtml(row.batch || "—")}</td>
+            <td>${escapeHtml(row.specialty || "—")}</td>
+            <td class="exam-type">${escapeHtml(row.exam)}</td>
+            <td class="date">${escapeHtml(row.date)}</td>
+            <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
+          </tr>`;
+        }).join("");
+      return groupHeading + groupItems;
+    }).join("");
     const body = `${reportLetterheadHtml()}<main class="exam-report">
       <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
       <h1>كشف مواعيد الامتحانات</h1>
@@ -4064,6 +4079,7 @@ font-weight:700; }
       .exam-schedule-table { border:1px solid #000 !important; }
       .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center!important; vertical-align:middle!important; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table .specialty-group-row th { padding:2mm!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:12px!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { 
       text-align:center; 
@@ -4103,6 +4119,10 @@ font-weight:700; }
         #tableContainer table.exam-schedule-table { border:1px solid #000!important; }
         #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:2.2mm 1.2mm!important; white-space:normal!important; overflow-wrap:break-word!important; }
         #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
+        #tableContainer table.exam-schedule-table th,
+        #tableContainer table.exam-schedule-table td { text-align:center!important; vertical-align:middle!important; }
+        #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; }
+        #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:2mm!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:12px!important; }
         #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:right!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
