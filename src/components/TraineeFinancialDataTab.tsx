@@ -2425,6 +2425,16 @@ font-weight:700; }
     const nameKey = normalizeTraineeName(name);
     const academicStatus = normalizeAcademicStatus(trainee["الحالة الأكاديمية"]);
     const isWithdrawn = isOptionalWithdrawalStatus(academicStatus);
+    const isGraduate = [
+      "متخرج",
+      "متخرجه",
+      "متخرجين",
+      "متخرجون",
+      "خريج",
+      "خريجه",
+      "خريجين",
+      "خريجون",
+    ].includes(academicStatus);
     const installmentYears = [
       {
         year: 2025,
@@ -2491,13 +2501,10 @@ font-weight:700; }
     const lastPaidInstallment = paidInstallmentEntries.sort(
       (a, b) => b.year - a.year || b.index - a.index,
     )[0];
-    const installmentPaid = matchingInstallments.reduce(
-      (sum, item) =>
-        sum +
-        Object.values(item.payments || {}).reduce(
-          (itemSum, amount) => itemSum + parseAmount(amount),
-          0,
-        ),
+    // لا تُحتسب إلا أشهر الأقساط المعتمدة من جدولي 2025 و2026؛
+    // يمنع ذلك احتساب مفاتيح إضافية أو مبالغ غير شهرية ضمن الرسوم الدراسية.
+    const installmentPaid = paidInstallmentEntries.reduce(
+      (sum, entry) => sum + entry.amount,
       0,
     );
     const feeSummary = feePaymentSummaryByRow.get(trainee) || {
@@ -2600,6 +2607,27 @@ font-weight:700; }
           : scheduledRegistrationDue;
     const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const examDue = examFeeRule.amount;
+    // رسوم وثائق التخرج مستقلة عن الرسوم الدراسية والتسجيل والامتحانات.
+    const graduationDocumentsDue = isGraduate ? 40_000 : 0;
+    const graduationDocumentsPaid = isGraduate
+      ? (hafiza || []).reduce((sum, item) => {
+          const matchesTrainee =
+            normalizeTraineeName(item.name) === nameKey &&
+            (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
+          const description = normalizeDescription(item.description);
+          const isGraduationDocumentReceipt = /(شهادة|بيان\\s*الدرجات|بيان\\s*درجات)/.test(
+            description,
+          );
+          const amount = parseAmount(item.notifyAmount);
+          return matchesTrainee &&
+            isGraduationDocumentReceipt &&
+            amount > 0 &&
+            normalize(item.hafizaNo) &&
+            normalize(item.notifyNo)
+            ? sum + amount
+            : sum;
+        }, 0)
+      : 0;
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -2609,6 +2637,8 @@ font-weight:700; }
       installmentPaid,
       examDue,
       examPaid: feeSummary.examsPaid,
+      graduationDocumentsDue,
+      graduationDocumentsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -2734,16 +2764,6 @@ font-weight:700; }
     const unpaidStatement = unpaidItems
       ? `وتبين من المطابقة المالية أن ${unpaidItems} مازالت مستحقة على ${duePronoun} ولم يثبت سدادها بالكامل.`
       : `وتبين من المطابقة المالية عدم وجود مبالغ مستحقة غير مسددة على ${duePronoun} بعد خصم جميع المدفوعات المثبتة.`;
-    const isGraduate = [
-      "متخرج",
-      "متخرجه",
-      "متخرجين",
-      "متخرجون",
-      "خريج",
-      "خريجه",
-      "خريجين",
-      "خريجون",
-    ].includes(academicStatus);
     const isDismissed = ["مفصول", "مفصوله", "فصل", "راسب", "راسبه"].includes(academicStatus);
     const isTemporarilySuspended = isTemporarySuspensionStatus(academicStatus);
     const isPausedOrPostponed = ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(
@@ -2790,35 +2810,89 @@ font-weight:700; }
       return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين لـ${traineeLabel}، ومتابعة استكمال متطلبات البرنامج التدريبي والالتزامات المالية وفق لوائح المجلس اليمني للاختصاصات الطبية. ${financialNotice}`;
     })();
     const systemLabel = value("نظام التسجيل والقبول", "النظام الموازي (على النفقة الخاصة)");
-    const annualFinancialRows = Array.from({ length: studyYears }, (_, index) => ({
-      label: `القسط السنوي - السنة ${["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"][index] || index + 1}`,
-      note: firstBatch
-        ? "إعفاء الدفعة الأولى طوال مدة الدراسة"
-        : shortTrainingPeriod
-          ? "لا يستحق؛ مدة التدريب أقل من 30 يوماً"
-          : "300,000 ريال عن سنة تدريبية مستحقة",
-      amount: tuitionExempt ? 0 : 300000,
-    }));
     const memoFinancialRows = [
-      ...annualFinancialRows,
       {
-        label: "رسوم القيد والتسجيل (مرة واحدة)",
-        note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال عند الالتحاق؛ يخصم المسدد",
-        amount: registrationDue,
+        label: "إجمالي الرسوم الدراسية السنوية المستحقة",
+        note: firstBatch
+          ? "إعفاء الدفعة الأولى من الرسوم الدراسية السنوية"
+          : `${unifiedFinancials.billableStudyYears ?? 0} سنة مستحقة × 300,000 ريال`,
+        amount: unifiedFinancials.tuition.due,
       },
       {
-        label: "رسوم الامتحانات المنفذة",
-        note:
-          examDue > 0
-            ? "نتيجة وتاريخ فعلي مثبتان خلال التدريب"
-            : "لا رسم؛ لا نتيجة وتاريخ فعلي مثبتان",
-        amount: examDue,
+        label: "يُخصم: الأقساط الدراسية المسددة",
+        note: "مجموع الأقساط المسجلة فعلياً في جدولي 2025 و2026 فقط",
+        amount: -unifiedFinancials.tuition.appliedPaid,
       },
-      { label: "إجمالي الرسوم المستحقة", note: "مجموع الأقساط والرسوم المستحقة", amount: totalDue },
       {
-        label: "إجمالي المبالغ المسددة",
-        note: "المبالغ الموردة بسندات القبض وجداول السداد",
-        amount: totalPaid,
+        label: "المتبقي من الرسوم الدراسية",
+        note: "بعد خصم الأقساط الدراسية المسددة دون ترحيل فائضها إلى رسوم أخرى",
+        amount: unifiedFinancials.tuition.remaining,
+      },
+      {
+        label: "رسوم القيد والتسجيل المستحقة",
+        note: firstBatch ? "إعفاء الدفعة الأولى" : "10,000 ريال مرة واحدة عند الالتحاق",
+        amount: unifiedFinancials.registration.due,
+      },
+      {
+        label: "يُخصم: المسدد من رسوم القيد والتسجيل",
+        note: "المدفوعات المثبتة والمصنفة كرسوم قيد وتسجيل",
+        amount: -unifiedFinancials.registration.appliedPaid,
+      },
+      {
+        label: "المتبقي من رسوم القيد والتسجيل",
+        note: "لا تُخصم الزيادة من الأقساط أو رسوم الامتحانات",
+        amount: unifiedFinancials.registration.remaining,
+      },
+      {
+        label: "رسوم الامتحانات المستحقة",
+        note: examFeeRule.excluded.length
+          ? `الامتحانات الفعلية فقط؛ المستبعد: ${examFeeRule.excluded.join("، ")}`
+          : "الامتحانات التي ثبتت نتيجتها وتاريخها خلال مدة التدريب",
+        amount: unifiedFinancials.exams.due,
+      },
+      {
+        label: "يُخصم: المسدد من رسوم الامتحانات",
+        note: "المدفوعات المثبتة والمصنفة كرسوم امتحانات",
+        amount: -unifiedFinancials.exams.appliedPaid,
+      },
+      {
+        label: "المتبقي من رسوم الامتحانات",
+        note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
+        amount: unifiedFinancials.exams.remaining,
+      },
+      ...(isGraduate
+        ? [
+            {
+              label: "رسوم وثائق التخرج",
+              note: "الشهادة الكرتونية 30,000 ريال وبيان الدرجات 10,000 ريال",
+              amount: unifiedFinancials.graduationDocuments.due,
+            },
+            {
+              label: "يُخصم: المسدد من وثائق التخرج",
+              note: "التوريدات المثبتة والمصنفة لوثائق التخرج",
+              amount: -unifiedFinancials.graduationDocuments.appliedPaid,
+            },
+            {
+              label: "المتبقي من رسوم وثائق التخرج",
+              note: "لا تُخلط برسوم الدراسة أو الامتحانات",
+              amount: unifiedFinancials.graduationDocuments.remaining,
+            },
+          ]
+        : []),
+      {
+        label: "إجمالي الرسوم المستحقة",
+        note: "مجموع الرسوم الدراسية والتسجيل والامتحانات ووثائق التخرج إن وجدت",
+        amount: totalDue ?? 0,
+      },
+      {
+        label: "يُخصم: إجمالي المبالغ المسددة",
+        note: "الأقساط والتسجيل والامتحانات ووثائق التخرج كلٌ في بنده",
+        amount: -totalPaid,
+      },
+      {
+        label: "صافي المتبقي بعد المطابقة",
+        note: "الرصيد النهائي دون نقل فائض أي بند إلى بند آخر",
+        amount: remaining ?? 0,
       },
     ];
     const financialTableMaxLength = memoFinancialRows.reduce(
@@ -2835,7 +2909,7 @@ font-weight:700; }
           "</td><td>" +
           escapeHtml(item.note) +
           "</td><td>" +
-          money(item.amount) +
+          (item.amount < 0 ? "(" + money(Math.abs(item.amount)) + ")" : money(item.amount)) +
           "</td></tr>",
       )
       .join("");
