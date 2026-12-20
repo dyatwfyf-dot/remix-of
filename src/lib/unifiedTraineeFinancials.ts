@@ -5,6 +5,14 @@
 export const ANNUAL_TUITION_FEE = 300_000;
 export const REGISTRATION_FEE = 10_000;
 
+/** تحسب سنة عن كل 360 يوماً مكتملة، ولا تحتسب سنة إضافية إلا إذا بلغ المتبقي 30 يوماً. */
+export const calculateBillableStudyYears = (durationDays: number): number => {
+  if (!Number.isFinite(durationDays) || durationDays < 30) return 0;
+  const fullYears = Math.floor(durationDays / 360);
+  const remainingDays = durationDays % 360;
+  return fullYears + (remainingDays >= 30 ? 1 : 0);
+};
+
 export interface UnifiedTraineeFinancialInput {
   batch: unknown;
   startDate: Date | null;
@@ -62,7 +70,7 @@ const line = (dueValue: unknown, paidValue: unknown): FeeLineBalance => {
 };
 
 /**
- * مدة الفوترة: أقل من 30 يوماً = صفر؛ وبعدها سنة كاملة لكل 360 يوماً أو جزء منها.
+ * مدة الفوترة: أقل من 30 يوماً = صفر؛ وتضاف سنة جديدة بعد كل 360 يوماً فقط إذا بلغ الجزء الزائد 30 يوماً على الأقل.
  * لا يستنتج المدة من المستوى التدريبي إذا كانت التواريخ ناقصة أو غير صالحة.
  */
 export const calculateUnifiedTraineeFinancials = (
@@ -104,7 +112,7 @@ export const calculateUnifiedTraineeFinancials = (
       Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate())) /
       86_400_000,
   );
-  const billableStudyYears = durationDays < 30 ? 0 : Math.ceil(durationDays / 360);
+  const billableStudyYears = calculateBillableStudyYears(durationDays);
   const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
   const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
   const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;

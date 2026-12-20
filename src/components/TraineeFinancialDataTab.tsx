@@ -32,7 +32,7 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
+import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -1736,7 +1736,7 @@ font-weight:700; }
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, statusDateObject);
     const studyYears = trainingDurationDays === null || trainingDurationDays < 30
       ? 0
-      : Math.ceil(trainingDurationDays / 360);
+      : calculateBillableStudyYears(trainingDurationDays);
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || shortTrainingPeriod;
