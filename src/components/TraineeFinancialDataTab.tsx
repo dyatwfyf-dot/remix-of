@@ -3764,6 +3764,8 @@ font-weight:700; }
         )
         .join("");
       const tableHead =
+        '<tr class="trainee-print-letterhead-row"><th colspan="' + sectionColumns.length +
+        '">' + reportLetterheadHtml() + "</th></tr>" +
         '<tr class="trainee-print-section-title"><th colspan="' + sectionColumns.length +
         '">' + escapeHtml(section.title) + "</th></tr>" +
         "<tr>" + metaHeaderHtml + feeGroupHeaderHtml +
@@ -3870,7 +3872,6 @@ font-weight:700; }
     const reportTitle = TITLE;
     const sectionTables = sections.map(renderSectionTable).join("");
     const tableHtml =
-      reportLetterheadHtml() +
       "<h1>" + escapeHtml(reportTitle) + "</h1>" +
       '<p class="rule-line">' + escapeHtml(RULES) + "</p>" +
       '<p class="record-count">عدد السجلات المعروضة: ' + printableRows.length + "</p>" +
@@ -3894,7 +3895,8 @@ font-weight:700; }
       ".trainee-data-print-table thead { display:table-header-group !important; }",
       "#paperContainer #tableContainer table.trainee-data-print-table tfoot { display:table-row-group !important; }",
       ".trainee-data-print-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }",
-      ".trainee-data-print-table thead tr.trainee-print-section-title th { background:linear-gradient(180deg,#17324d 0%,#0d253c 100%) !important; color:#fff !important; font-size:11px !important; font-weight:900 !important; padding:1.5mm !important; }",
+      ".trainee-data-print-table thead tr.trainee-print-letterhead-row th { border:0 !important; background:#fff !important; padding:0 0 1mm !important; }",
+      "#paperContainer #tableContainer table.trainee-data-print-table thead tr.trainee-print-section-title th { background:linear-gradient(180deg,#17324d 0%,#0d253c 100%) !important; color:#fff !important; font-size:11px !important; font-weight:900 !important; padding:1.5mm !important; }",
       ".trainee-data-print-table thead tr:nth-child(2) th:not(.fee-category-group) { background:#e7edf3 !important; color:#17212b !important; font-weight:900 !important; }",
       ".trainee-data-print-table thead tr:nth-child(3) th { background:#f4e4b5 !important; color:#17212b !important; font-weight:900 !important; }",
       ".trainee-data-print-table thead th.fee-group-registration { background:linear-gradient(180deg,#168b83,#075c59) !important; color:#fff !important; }",
