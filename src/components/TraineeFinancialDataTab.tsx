@@ -362,6 +362,18 @@ const isTemporarySuspensionStatus = (value: unknown) => {
   return status.includes("قيد") && hasTemporaryMarker && hasSuspensionMarker;
 };
 
+const getTraineeMemoButtonLabel = (row: TraineeFinancialRecord): string => {
+  const rawStatus = row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
+  const normalized = normalizeAcademicStatus(canonicalAcademicStatusLabel(rawStatus));
+  if (isOptionalWithdrawalStatus(normalized)) return "مذكرة انسحاب";
+  if (isTrainingInterruptionStatus(normalized)) return "مذكرة انقطاع";
+  if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalized)) return "مذكرة تخرج";
+  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(normalized)) return "مذكرة فصل";
+  if (isTemporarySuspensionStatus(normalized)) return "مذكرة وقف قيد";
+  if (["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalized)) return "مذكرة وقف/تأجيل";
+  return "مذكرة مالية";
+};
+
 const getAcademicStatusRowClass = (value: unknown) => {
   const status = normalizeAcademicStatus(value);
   if (!status) return "";
@@ -1836,9 +1848,9 @@ font-weight:700; }
           ? "حتى تاريخ قرار طي القيد الوجوبي"
           : "مجموع الرسوم المستحقة وفق الضوابط";
     const financialRows: Array<[string, string, string, number]> = [
-      ["1", "الأقساط الدراسية السنوية", tuitionNote, tuitionDue],
-      ["2", "رسوم القيد والتسجيل", registrationNote, registrationDue],
-      ["3", "رسوم الامتحانات", examNote, examDue],
+      ["1", "الأقساط الدراسية السنوية", tuitionNote, tuitionDue ?? 0],
+      ["2", "رسوم القيد والتسجيل", registrationNote, registrationDue ?? 0],
+      ["3", "رسوم الامتحانات", examNote, examDue ?? 0],
       ...(isGraduate
         ? [
             ["4", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
@@ -1851,14 +1863,14 @@ font-weight:700; }
             ],
           ]
         : []),
-      ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, totalDue],
+      ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, totalDue ?? 0],
       [
         "",
         "إجمالي المبالغ المسددة (ب)",
         "الأقساط والقيد والامتحانات ووثائق التخرج المثبتة",
-        -totalPaid,
+        -(totalPaid ?? 0),
       ],
-      ["", "صافي المتبقي بعد المطابقة", remainingNote, remaining],
+      ["", "صافي المتبقي بعد المطابقة", remainingNote, remaining ?? 0],
     ];
     const longestFinancialCellLength = financialRows.reduce(
       (longest, row) =>
@@ -2707,8 +2719,10 @@ font-weight:700; }
     ];
     const rowsHtml = financialRows
       .map(
-        ({ cells, amount }) =>
-          `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${amount < 0 ? "negative-amount" : ""}">${amount < 0 ? `(${money(Math.abs(amount))})` : money(amount)}</td></tr>`,
+        ({ cells, amount }) => {
+          const safeAmount = amount ?? 0;
+          return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${safeAmount < 0 ? "negative-amount" : ""}">${safeAmount < 0 ? `(${money(Math.abs(safeAmount))})` : money(safeAmount)}</td></tr>`;
+        },
       )
       .join("");
     const unpaidItems = [
@@ -5500,7 +5514,7 @@ font-weight:700; }
                     onClick={() => printAcademicFinancialMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> {memoButtonLabel}
+                    <FileText className="h-4 w-4" /> {getTraineeMemoButtonLabel(row)}
                   </button>
                 </td>
               </tr>
