@@ -4375,9 +4375,28 @@ font-weight:700; }
           row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
         const academicStatus = canonicalAcademicStatusLabel(rawAcademicStatus) || "غير محدد";
         const normalizedStatus = normalizeAcademicStatus(academicStatus);
-        const isWithdrawn =
-          isOptionalWithdrawalStatus(normalizedStatus) ||
-          isTrainingInterruptionStatus(normalizedStatus);
+        const isOptionalWithdrawal = isOptionalWithdrawalStatus(normalizedStatus);
+        const isTrainingInterruption = isTrainingInterruptionStatus(normalizedStatus);
+        const isWithdrawn = isOptionalWithdrawal || isTrainingInterruption;
+        const isGraduate = [
+          "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
+        ].includes(normalizedStatus);
+        const isDismissed = [
+          "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
+        ].includes(normalizedStatus);
+        const memoButtonLabel = isOptionalWithdrawal
+          ? "مذكرة انسحاب"
+          : isTrainingInterruption
+            ? "مذكرة انقطاع"
+            : isGraduate
+              ? "مذكرة تخرج"
+              : isDismissed
+                ? "مذكرة فصل"
+                : isTemporarySuspensionStatus(normalizedStatus)
+                  ? "مذكرة وقف قيد"
+                  : ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalizedStatus)
+                    ? "مذكرة وقف/تأجيل"
+                    : "مذكرة مالية";
         const batch = normalize(row[HEADERS[3]]);
         const batchKey = normalizeBatchKey(batch) || "__missing__";
         const traineeNameKey = normalizeTraineeName(row[HEADERS[2]]);
@@ -5479,7 +5498,7 @@ font-weight:700; }
                     onClick={() => printAcademicFinancialMemo(row)}
                     className="mx-0.5 inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-1.5 font-extrabold !text-white"
                   >
-                    <FileText className="h-4 w-4" /> مذكرة مالية
+                    <FileText className="h-4 w-4" /> {memoButtonLabel}
                   </button>
                 </td>
               </tr>
