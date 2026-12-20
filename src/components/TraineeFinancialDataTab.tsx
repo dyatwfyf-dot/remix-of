@@ -32,6 +32,7 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
+import { calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -1733,9 +1734,9 @@ font-weight:700; }
     const actualStudyMonths =
       trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, statusDateObject);
-    const studyYears = hasValidStudyDateRange
-      ? Math.max(1, Math.ceil(actualStudyMonths / 12))
-      : Math.max(1, levelYear || 1);
+    const studyYears = trainingDurationDays === null || trainingDurationDays < 30
+      ? 0
+      : Math.ceil(trainingDurationDays / 360);
 
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || shortTrainingPeriod;
@@ -1783,18 +1784,21 @@ font-weight:700; }
         }, 0)
       : 0;
 
-    const totalDue = registrationDue + tuitionDue + examDue + graduationDocumentsDue;
-    const totalPaid =
-      installmentPaid +
-      feeSummary.registrationPaid +
-      feeSummary.examsPaid +
-      graduationDocumentsPaid;
-    // تتم المطابقة لكل بند على حدة، حتى لا تسدد زيادة بندٍ آخر التزاماً معفى أو غير مرتبط به.
-    const remaining =
-      Math.max(0, tuitionDue - installmentPaid) +
-      Math.max(0, registrationDue - feeSummary.registrationPaid) +
-      Math.max(0, examDue - Math.min(examDue, feeSummary.examsPaid)) +
-      Math.max(0, graduationDocumentsDue - graduationDocumentsPaid);
+    const unifiedFinancials = calculateUnifiedTraineeFinancials({
+      batch,
+      startDate: startDateObject,
+      endDate: statusDateObject,
+      registrationDue,
+      registrationPaid: feeSummary.registrationPaid,
+      installmentPaid,
+      examDue,
+      examPaid: feeSummary.examsPaid,
+      graduationDocumentsDue,
+      graduationDocumentsPaid,
+    });
+    const totalDue = unifiedFinancials.totalDue;
+    const totalPaid = unifiedFinancials.totalPaid;
+    const remaining = unifiedFinancials.totalRemaining;
     const money = (amount: number) => amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
       ? formatTrainingDate(manualWithdrawalDate)
@@ -2555,9 +2559,9 @@ font-weight:700; }
     const actualStudyMonths =
       trainingDurationDays === null ? 0 : Math.floor(trainingDurationDays / 30);
     const actualStudyDurationLabel = formatTrainingDuration(startDateObject, withdrawalDateObject);
-    const studyYears = hasValidStudyDateRange
-      ? Math.max(1, Math.ceil(actualStudyMonths / 12))
-      : Math.max(1, levelYear || 1);
+    const studyYears = trainingDurationDays === null || trainingDurationDays < 30
+      ? 0
+      : Math.ceil(trainingDurationDays / 360);
     const studyDurationLabel =
       studyYears === 1
         ? "سنة دراسية واحدة"
@@ -2585,9 +2589,19 @@ font-weight:700; }
           : scheduledRegistrationDue;
     const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const examDue = examFeeRule.amount;
-    const totalDue = registrationDue + tuitionDue + examDue;
-    const totalPaid = installmentPaid + feeSummary.registrationPaid + feeSummary.examsPaid;
-    const remaining = Math.max(0, totalDue - totalPaid);
+    const unifiedFinancials = calculateUnifiedTraineeFinancials({
+      batch,
+      startDate: startDateObject,
+      endDate: withdrawalDateObject,
+      registrationDue,
+      registrationPaid: feeSummary.registrationPaid,
+      installmentPaid,
+      examDue,
+      examPaid: feeSummary.examsPaid,
+    });
+    const totalDue = unifiedFinancials.totalDue;
+    const totalPaid = unifiedFinancials.totalPaid;
+    const remaining = unifiedFinancials.totalRemaining;
     const money = (amount: number) => amount.toLocaleString("en-US");
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر"
