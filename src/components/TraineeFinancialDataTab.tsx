@@ -4061,13 +4061,25 @@ font-weight:700; }
       #paperContainer #tableContainer table.trainee-data-print-table tbody tr.row-odd > td {
         background:#ffffff !important;
       }
+      /* Persistent double vertical separators between fee sections.
+         In an RTL table the section boundary is the left edge of its first column. */
       .trainee-data-print-table .fee-group-start,
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
         position:static !important;
         padding-right:0.35mm !important;
-        border-right:2px solid #17324d !important;
-        border-inline-start:0 !important;
+        border-left:3px double #17212b !important;
+        border-inline-start:3px double #17212b !important;
         box-shadow:none !important;
+      }
+      .trainee-data-print-table thead .fee-category-group.fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table thead .fee-category-group.fee-group-start {
+        border-left:4px double #17212b !important;
+        border-inline-start:4px double #17212b !important;
+      }
+      .trainee-data-print-table tfoot .fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table tfoot .fee-group-start {
+        border-left:3px double #b18c4e !important;
+        border-inline-start:3px double #b18c4e !important;
       }
       .trainee-data-print-table .fee-group-start::after,
       #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start::after {
