@@ -1765,7 +1765,7 @@ font-weight:700; }
           ? scheduledRegistrationDue
           : 0
         : scheduledRegistrationDue;
-    const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
+    const tuitionDue = firstBatch || tuitionExempt ? 0 : studyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(
       trainee,
       academicStatus,
