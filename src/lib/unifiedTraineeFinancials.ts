@@ -20,7 +20,8 @@ export const calculateBillableStudyYears = (
     !Number.isFinite(startDate.getTime()) ||
     !Number.isFinite(endDate.getTime()) ||
     endDate.getTime() < startDate.getTime()
-  ) return 0;
+  )
+    return 0;
 
   const startUtc = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
   const endUtc = Date.UTC(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
@@ -37,11 +38,7 @@ export const calculateBillableStudyYears = (
       startDate.getDate(),
       new Date(anniversaryYear, startDate.getMonth() + 1, 0).getDate(),
     );
-    const annualStart = new Date(
-      anniversaryYear,
-      startDate.getMonth(),
-      anniversaryDay,
-    );
+    const annualStart = new Date(anniversaryYear, startDate.getMonth(), anniversaryDay);
     const billingThreshold = new Date(
       annualStart.getFullYear(),
       annualStart.getMonth(),
@@ -142,7 +139,8 @@ export const calculateUnifiedTraineeFinancials = (
       exams,
       graduationDocuments,
       totalDue: null,
-      totalPaid: registration.paid + amount(input.installmentPaid) + exams.paid + graduationDocuments.paid,
+      totalPaid:
+        registration.paid + amount(input.installmentPaid) + exams.paid + graduationDocuments.paid,
       totalRemaining: null,
     };
   }
@@ -153,7 +151,10 @@ export const calculateUnifiedTraineeFinancials = (
       86_400_000,
   );
   const billableStudyYears = calculateBillableStudyYears(startDate, endDate);
-  const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
+  const tuition = line(
+    isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE,
+    input.installmentPaid,
+  );
   const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
   const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;
   const totalRemaining =
