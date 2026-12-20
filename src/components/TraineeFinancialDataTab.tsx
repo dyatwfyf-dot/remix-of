@@ -1766,28 +1766,6 @@ font-weight:700; }
       statusDateObject,
     );
     const examDue = examFeeRule.amount;
-    // يضاف رسم الشهادة الكرتونية وبيان الدرجات للخريج فقط؛ لا تضاف قيمة للتعميد دون تعرفة رقمية.
-    const graduationDocumentsDue = isGraduate ? 40000 : 0;
-    const graduationDocumentsPaid = isGraduate
-      ? (hafiza || []).reduce((sum, item) => {
-          const matchesTrainee =
-            normalizeTraineeName(item.name) === nameKey &&
-            (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-          const description = normalizeDescription(item.description);
-          const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(
-            description,
-          );
-          const amount = parseAmount(item.notifyAmount);
-          return matchesTrainee &&
-            isGraduationDocumentReceipt &&
-            amount > 0 &&
-            normalize(item.hafizaNo) &&
-            normalize(item.notifyNo)
-            ? sum + amount
-            : sum;
-        }, 0)
-      : 0;
-
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -1797,8 +1775,6 @@ font-weight:700; }
       installmentPaid,
       examDue,
       examPaid: feeSummary.examsPaid,
-      graduationDocumentsDue,
-      graduationDocumentsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -1841,23 +1817,11 @@ font-weight:700; }
       ["1", "الأقساط الدراسية السنوية", tuitionNote, tuitionDue ?? 0],
       ["2", "رسوم القيد والتسجيل", registrationNote, registrationDue ?? 0],
       ["3", "رسوم الامتحانات", examNote, examDue ?? 0],
-      ...(isGraduate
-        ? [
-            ["4", "الشهادة الكرتونية", "30,000 ريال", 30000] as [string, string, string, number],
-            ["5", "بيان الدرجات النهائي", "10,000 ريال", 10000] as [string, string, string, number],
-            ["6", "رسوم التعميد", "وفق التعرفة المعتمدة؛ القيمة غير محددة", 0] as [
-              string,
-              string,
-              string,
-              number,
-            ],
-          ]
-        : []),
       ["", "إجمالي الالتزامات المستحقة (أ)", totalDueNote, totalDue ?? 0],
       [
         "",
         "إجمالي المبالغ المسددة (ب)",
-        "الأقساط والقيد والامتحانات ووثائق التخرج المثبتة",
+        "الأقساط والقيد والامتحانات المثبتة",
         -(totalPaid ?? 0),
       ],
       ["", "صافي المتبقي بعد المطابقة", remainingNote, remaining ?? 0],
@@ -1904,7 +1868,7 @@ font-weight:700; }
         ? "تُعفى الدفعة الأولى من الأقساط الدراسية السنوية وفق الضابط المعتمد."
         : "تُحتسب رسوم سنة دراسية كاملة بمبلغ 300,000 ريال عن كل سنة مستحقة بحسب مدة التدريب الفعلية.";
     const legalText = isGraduate
-      ? "تثبت الحالة الأكاديمية بالتخرج بعد استكمال المتطلبات؛ ولا تسلّم الشهادة الكرتونية (30,000 ريال) وبيان الدرجات النهائي (10,000 ريال) إلا بعد إخلاء الطرف المالي. رسوم التعميد وفق التعرفة المعتمدة. " +
+      ? "تثبت الحالة الأكاديمية بالتخرج بعد استكمال المتطلبات، وتُستكمل إجراءات تسليم وثائق التخرج وفق الإجراءات الإدارية المعتمدة. " +
         tuitionLegalText
       : isUnexcusedInterruption
         ? "يطبق طي القيد الوجوبي عند انقطاع 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول؛ وتحتسب الالتزامات حتى تاريخ صدور القرار. " +
@@ -2593,27 +2557,6 @@ font-weight:700; }
           : scheduledRegistrationDue;
     const regularExamPaid = Math.min(feeSummary.examsPaid, examFeeRule.amount);
     const examDue = examFeeRule.amount;
-    // رسوم وثائق التخرج مستقلة عن الرسوم الدراسية والتسجيل والامتحانات.
-    const graduationDocumentsDue = isGraduate ? 40_000 : 0;
-    const graduationDocumentsPaid = isGraduate
-      ? (hafiza || []).reduce((sum, item) => {
-          const matchesTrainee =
-            normalizeTraineeName(item.name) === nameKey &&
-            (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
-          const description = normalizeDescription(item.description);
-          const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(
-            description,
-          );
-          const amount = parseAmount(item.notifyAmount);
-          return matchesTrainee &&
-            isGraduationDocumentReceipt &&
-            amount > 0 &&
-            normalize(item.hafizaNo) &&
-            normalize(item.notifyNo)
-            ? sum + amount
-            : sum;
-        }, 0)
-      : 0;
     const unifiedFinancials = calculateUnifiedTraineeFinancials({
       batch,
       startDate: startDateObject,
@@ -2623,8 +2566,6 @@ font-weight:700; }
       installmentPaid,
       examDue,
       examPaid: feeSummary.examsPaid,
-      graduationDocumentsDue,
-      graduationDocumentsPaid,
     });
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
@@ -2744,9 +2685,6 @@ font-weight:700; }
         : "",
       examBalance > 0 ? `رسوم الامتحانات المتبقية (${money(examBalance)} ريال)` : "",
       tuitionBalance > 0 ? `أقساط دراسية متبقية (${money(tuitionBalance)} ريال)` : "",
-      unifiedFinancials.graduationDocuments.remaining > 0
-        ? `رسوم وثائق التخرج المتبقية (${money(unifiedFinancials.graduationDocuments.remaining)} ريال)`
-        : "",
     ]
       .filter(Boolean)
       .join("، ");
@@ -2849,33 +2787,14 @@ font-weight:700; }
         note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
         amount: unifiedFinancials.exams.remaining,
       },
-      ...(isGraduate
-        ? [
-            {
-              label: "رسوم وثائق التخرج",
-              note: "الشهادة الكرتونية 30,000 ريال وبيان الدرجات 10,000 ريال",
-              amount: unifiedFinancials.graduationDocuments.due,
-            },
-            {
-              label: "يُخصم: المسدد من وثائق التخرج",
-              note: "التوريدات المثبتة والمصنفة لوثائق التخرج",
-              amount: -unifiedFinancials.graduationDocuments.paid,
-            },
-            {
-              label: "المتبقي من رسوم وثائق التخرج",
-              note: "لا تُخلط برسوم الدراسة أو الامتحانات",
-              amount: unifiedFinancials.graduationDocuments.remaining,
-            },
-          ]
-        : []),
       {
         label: "إجمالي الرسوم المستحقة",
-        note: "مجموع الرسوم الدراسية والتسجيل والامتحانات ووثائق التخرج إن وجدت",
+        note: "مجموع الرسوم الدراسية والتسجيل والامتحانات المستحقة",
         amount: totalDue ?? 0,
       },
       {
         label: "يُخصم: إجمالي المبالغ المسددة",
-        note: "الأقساط والتسجيل والامتحانات ووثائق التخرج كلٌ في بنده",
+        note: "الأقساط والتسجيل والامتحانات كلٌ في بنده",
         amount: -totalPaid,
       },
       {
