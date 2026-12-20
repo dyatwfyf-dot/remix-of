@@ -2317,9 +2317,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
-
-        paperContainer.style.setProperty('--print-preview-scale', String(scale));
-        tableContainer.style.setProperty('--print-preview-scale', String(scale));
       }
 
       function downloadDirectPdf() {
