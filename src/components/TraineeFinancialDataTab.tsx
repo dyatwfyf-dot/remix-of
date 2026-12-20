@@ -32,7 +32,10 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
+import {
+  calculateBillableStudyYears,
+  calculateUnifiedTraineeFinancials,
+} from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -367,10 +370,17 @@ const getTraineeMemoButtonLabel = (row: TraineeFinancialRecord): string => {
   const normalized = normalizeAcademicStatus(canonicalAcademicStatusLabel(rawStatus));
   if (isOptionalWithdrawalStatus(normalized)) return "مذكرة انسحاب";
   if (isTrainingInterruptionStatus(normalized)) return "مذكرة انقطاع";
-  if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalized)) return "مذكرة تخرج";
-  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(normalized)) return "مذكرة فصل";
+  if (
+    ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(
+      normalized,
+    )
+  )
+    return "مذكرة تخرج";
+  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(normalized))
+    return "مذكرة فصل";
   if (isTemporarySuspensionStatus(normalized)) return "مذكرة وقف قيد";
-  if (["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalized)) return "مذكرة وقف/تأجيل";
+  if (["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalized))
+    return "مذكرة وقف/تأجيل";
   return "مذكرة مالية";
 };
 
@@ -649,8 +659,7 @@ const COLUMN_HEADER_LABELS: Record<string, string> = {
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
   "موعد السريري الشفوي": "حالة السريري الشفوي",
 };
-const displayColumnHeader = (header: string): string =>
-  COLUMN_HEADER_LABELS[header] ?? header;
+const displayColumnHeader = (header: string): string => COLUMN_HEADER_LABELS[header] ?? header;
 
 const EXAM_SCHEDULE_COLUMNS = [
   { exam: "الكتابي الأول", date: "موعد الكتابي الأول المتوقع", status: "موعد الكتابي الأول" },
@@ -1674,10 +1683,7 @@ font-weight:700; }
     )[0];
     // يجمع الأقساط الدراسية المسددة من جدولي 2025 و2026 فقط.
     // تبقى رسوم القيد والتسجيل والامتحانات مستقلة ولا تدخل ضمن هذا الرصيد.
-    const installmentPaid = paidInstallmentEntries.reduce(
-      (sum, entry) => sum + entry.amount,
-      0,
-    );
+    const installmentPaid = paidInstallmentEntries.reduce((sum, entry) => sum + entry.amount, 0);
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
@@ -1810,7 +1816,8 @@ font-weight:700; }
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
+    const money = (amount: number | null) =>
+      amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
       ? formatTrainingDate(manualWithdrawalDate)
       : lastPaidInstallment
@@ -2613,7 +2620,8 @@ font-weight:700; }
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
+    const money = (amount: number | null) =>
+      amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر"
       : firstBatch
@@ -2715,12 +2723,10 @@ font-weight:700; }
       },
     ];
     const rowsHtml = financialRows
-      .map(
-        ({ cells, amount }) => {
-          const safeAmount = amount ?? 0;
-          return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${safeAmount < 0 ? "negative-amount" : ""}">${safeAmount < 0 ? `(${money(Math.abs(safeAmount))})` : money(safeAmount)}</td></tr>`;
-        },
-      )
+      .map(({ cells, amount }) => {
+        const safeAmount = amount ?? 0;
+        return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${safeAmount < 0 ? "negative-amount" : ""}">${safeAmount < 0 ? `(${money(Math.abs(safeAmount))})` : money(safeAmount)}</td></tr>`;
+      })
       .join("");
     const unpaidItems = [
       registrationBalance > 0
@@ -2839,7 +2845,10 @@ font-weight:700; }
           "</td></tr>",
       )
       .join("");
-    const remainingText = remaining === null ? "غير محسوب لعدم اكتمال التواريخ" : remaining.toLocaleString("en-US") + " ريال يمني";
+    const remainingText =
+      remaining === null
+        ? "غير محسوب لعدم اكتمال التواريخ"
+        : remaining.toLocaleString("en-US") + " ريال يمني";
     const academicStatusDescription =
       statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
     const introText =
@@ -3743,7 +3752,9 @@ font-weight:700; }
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
     const printColumnGroup = `<colgroup>${printColumnWeights
-      .map((weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}%">`)
+      .map(
+        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}%">`,
+      )
       .join("")}</colgroup>`;
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${visibleRows.length}</p><table dir="rtl" class="trainee-data-print-table">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
@@ -4235,15 +4246,23 @@ font-weight:700; }
       group.push(row);
       groupedRows.set(specialtyKey, group);
     });
-    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) => a.localeCompare(b, "ar"));
+    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) =>
+      a.localeCompare(b, "ar"),
+    );
     let serial = 0;
-    const bodyRows = orderedGroups.map(([specialty, specialtyRows]) => {
-      const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
-      const groupItems = specialtyRows
-        .sort((a, b) => a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar") || a.exam.localeCompare(b.exam, "ar"))
-        .map((row) => {
-          serial += 1;
-          return `<tr>
+    const bodyRows = orderedGroups
+      .map(([specialty, specialtyRows]) => {
+        const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
+        const groupItems = specialtyRows
+          .sort(
+            (a, b) =>
+              a.date.localeCompare(b.date) ||
+              a.trainee.localeCompare(b.trainee, "ar") ||
+              a.exam.localeCompare(b.exam, "ar"),
+          )
+          .map((row) => {
+            serial += 1;
+            return `<tr>
             <td class="serial">${serial}</td>
             <td class="name">${escapeHtml(row.trainee)}</td>
             <td>${escapeHtml(row.batch || "—")}</td>
@@ -4252,9 +4271,11 @@ font-weight:700; }
             <td class="date">${escapeHtml(row.date)}</td>
             <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
           </tr>`;
-        }).join("");
-      return groupHeading + groupItems;
-    }).join("");
+          })
+          .join("");
+        return groupHeading + groupItems;
+      })
+      .join("");
     const body = `${reportLetterheadHtml()}<main class="exam-report">
       <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
       <h1>كشف مواعيد الامتحانات</h1>
@@ -4354,7 +4375,12 @@ font-weight:700; }
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)) return "withdrawalGroup";
+      if (
+        isOptionalWithdrawalStatus(status) ||
+        isTrainingInterruptionStatus(status) ||
+        isTemporarySuspensionStatus(status)
+      )
+        return "withdrawalGroup";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
         return "dismissed";
       if (
@@ -4392,10 +4418,23 @@ font-weight:700; }
         const isTrainingInterruption = isTrainingInterruptionStatus(normalizedStatus);
         const isWithdrawn = isOptionalWithdrawal || isTrainingInterruption;
         const isGraduate = [
-          "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
+          "متخرج",
+          "متخرجه",
+          "متخرجين",
+          "متخرجون",
+          "خريج",
+          "خريجه",
+          "خريجين",
+          "خريجون",
         ].includes(normalizedStatus);
         const isDismissed = [
-          "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
+          "مفصول",
+          "مفصوله",
+          "مفصولين",
+          "مفصولون",
+          "فصل",
+          "راسب",
+          "راسبه",
         ].includes(normalizedStatus);
         const memoButtonLabel = isOptionalWithdrawal
           ? "مذكرة انسحاب"
@@ -4407,7 +4446,9 @@ font-weight:700; }
                 ? "مذكرة فصل"
                 : isTemporarySuspensionStatus(normalizedStatus)
                   ? "مذكرة وقف قيد"
-                  : ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalizedStatus)
+                  : ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(
+                        normalizedStatus,
+                      )
                     ? "مذكرة وقف/تأجيل"
                     : "مذكرة مالية";
         const batch = normalize(row[HEADERS[3]]);
@@ -5816,8 +5857,11 @@ font-weight:700; }
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
-                    const category = isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)
-                       ? "withdrawalGroup"
+                    const category =
+                      isOptionalWithdrawalStatus(status) ||
+                      isTrainingInterruptionStatus(status) ||
+                      isTemporarySuspensionStatus(status)
+                        ? "withdrawalGroup"
                         : [
                               "مفصول",
                               "مفصوله",
@@ -5839,27 +5883,22 @@ font-weight:700; }
                                 "خريجون",
                               ].includes(status)
                             ? "graduate"
-                            : [
-                                    "موقوف",
-                                    "موقوفه",
-                                    "موقوفين",
-                                    "موقوفون",
-                                    "معتذر",
-                                    "معتذره",
-                                  ].includes(status)
-                                ? "paused"
-                                : ["مؤجل", "مؤجله"].includes(status)
-                                  ? "postponed"
-                                  : !status ||
-                                      [
-                                        "مستمر",
-                                        "مستمره",
-                                        "منتظم",
-                                        "منتظمه",
-                                        "على راس العمل",
-                                      ].includes(status)
-                                    ? "active"
-                                    : "other";
+                            : ["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(
+                                  status,
+                                )
+                              ? "paused"
+                              : ["مؤجل", "مؤجله"].includes(status)
+                                ? "postponed"
+                                : !status ||
+                                    [
+                                      "مستمر",
+                                      "مستمره",
+                                      "منتظم",
+                                      "منتظمه",
+                                      "على راس العمل",
+                                    ].includes(status)
+                                  ? "active"
+                                  : "other";
                     return academicReportStatus === "all" || category === academicReportStatus;
                   }).length
                 }{" "}
