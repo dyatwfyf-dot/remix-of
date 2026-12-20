@@ -2316,50 +2316,7 @@ font-weight:700; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table td { border:1px solid #334155 !important; background:#fff !important; color:#0f172a !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .memo-total-row td,
         #paperContainer #tableContainer .withdrawal-sheet .memo-financial-table .interruption-total-row td { background:#e2eef5 !important; color:#17324d !important; font-weight:900 !important; }
-        /* Dedicated redesign for the interruption memo financial obligations table. */
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table {
-          width:100% !important; table-layout:auto !important; border-collapse:collapse !important;
-          border:1.5px solid #000 !important; direction:rtl !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td {
-          border:1px solid #000 !important; text-align:center !important; vertical-align:middle !important;
-          padding:var(--print-cell-padding,1mm 1.4mm) !important; white-space:normal !important;
-          overflow-wrap:anywhere !important; word-break:normal !important;
-          line-height:var(--print-cell-line-height,1.25) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table thead th {
-          background:#dce7ef !important; color:#172b3d !important;
-          font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif) !important;
-          font-size:var(--print-header-font-size,10px) !important;
-          font-weight:var(--print-header-font-weight,900) !important;
-          font-style:var(--print-table-font-style,normal) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody td {
-          color:#111 !important; background:#fff !important;
-          font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif) !important;
-          font-size:var(--print-cell-font-size,9px) !important;
-          font-weight:var(--print-data-font-weight,800) !important;
-          font-style:var(--print-table-font-style,normal) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr:nth-child(even) td {
-          background:#eef3f7 !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody td:first-child {
-          background:#e3ebf1 !important; color:#17324d !important;
-          font-weight:var(--print-header-font-weight,900) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr.interruption-total-row td {
-          background:#f5e9c8 !important; color:#332710 !important;
-          font-weight:var(--print-data-font-weight,800) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table tbody tr.interruption-total-row:last-child td {
-          background:#dce9df !important; color:#173b24 !important;
-          font-weight:var(--print-header-font-weight,900) !important;
-        }
-        #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td.interruption-amount {
-          direction:ltr !important; font-variant-numeric:tabular-nums !important; white-space:nowrap !important;
-        }
+        /* The interruption financial table uses the same shared memo table rules as every other memo. */
         #paperContainer #tableContainer .withdrawal-sheet .memo-signatures { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:2.5mm !important; margin-top:1.4mm !important; padding-top:1.4mm !important; border-top:1px solid #8ea6ba !important; }
         #paperContainer #tableContainer .withdrawal-sheet .memo-signatures > div { min-height:16mm !important; padding:0.8mm 1mm !important; border:1px solid #d5e0e8 !important; background:#f7fafc !important; }
         @media print {
