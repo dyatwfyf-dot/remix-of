@@ -42,7 +42,7 @@ import {
 } from "@/lib/traineeFinancialCalculations";
 
 const HEADERS = database.headers as string[];
-const WITHDRAWAL_DATE_HEADER = "تاريخ الانسحاب";
+const WITHDRAWAL_DATE_HEADER = "تاريخ الانسحاب"; // مفتاح تخزين قديم للحفاظ على البيانات الحالية
 const REGISTRY_HEADER = HEADERS[1];
 const VISIBLE_BASE_HEADERS = [
   HEADERS[0],
@@ -631,6 +631,7 @@ const traineeFinancialKey = (name: unknown, batch: unknown) =>
   `${normalizeTraineeName(name)}\u0000${normalizeBatchKey(batch) || "__missing__"}`;
 const displayColumnHeader = (header: string) =>
   ({
+    "تاريخ الانسحاب": "تاريخ الحالة",
     "اسم المتدرب حسب الشهادة": "اسم المتدرب",
     "رقم الدفعة": "الدفعة",
     "موعد الكتابي الأول": "حالة الكتابي الأول",
@@ -4608,7 +4609,7 @@ font-weight:700; }
       <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
       <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
       <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
-      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الانسحاب / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -4976,7 +4977,7 @@ font-weight:700; }
                 key={header}
                 className="trainee-edit-field flex min-w-0 flex-col gap-1 text-xs font-bold text-slate-700"
               >
-                {header}
+                {displayColumnHeader(header)}
                 {header === "الحالة الأكاديمية" ? (
                   <select
                     value={String(draft[header] ?? "")}
@@ -5377,16 +5378,16 @@ font-weight:700; }
                         <div className="trainee-withdrawal-date-control flex min-w-0 items-center gap-1">
                           <input
                             type="date"
-                            aria-label={`تاريخ الانسحاب الفعلي للمتدرب ${normalize(row[HEADERS[2]])}`}
-                            title="أدخل تاريخ الانسحاب الفعلي؛ وعند مسحه يعود الاحتساب إلى آخر قسط مسدد"
+                            aria-label={`تاريخ الحالة الأكاديمية للمتدرب ${normalize(row[HEADERS[2]])}`}
+                            title="أدخل تاريخ الحالة الأكاديمية؛ وعند مسحه يعود الاحتساب إلى آخر قسط مسدد"
                             value={String(row[header] ?? "")}
                             onChange={(event) => updateExamField(index, header, event.target.value)}
                             className="trainee-withdrawal-date-input min-w-0 rounded-md border border-slate-300 bg-white px-1 py-1 text-xs font-bold text-slate-800"
                           />
                           <button
                             type="button"
-                            title="مسح تاريخ الانسحاب والعودة إلى تاريخ آخر قسط مسدد"
-                            aria-label={`مسح تاريخ الانسحاب للمتدرب ${normalize(row[HEADERS[2]])}`}
+                            title="مسح تاريخ الحالة والعودة إلى تاريخ آخر قسط مسدد"
+                            aria-label={`مسح تاريخ الحالة للمتدرب ${normalize(row[HEADERS[2]])}`}
                             disabled={!String(row[header] ?? "").trim()}
                             onClick={() => updateExamField(index, header, "")}
                             className="trainee-withdrawal-date-clear grid h-7 w-6 shrink-0 place-items-center rounded border border-rose-200 bg-rose-50 text-sm font-black text-rose-700 disabled:cursor-not-allowed disabled:opacity-35"
