@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials, includePassedExamFeesAsPaid } from "./unifiedTraineeFinancials";
+import {
+  calculateBillableStudyYears,
+  calculateUnifiedTraineeFinancials,
+  includePassedExamFeesAsPaid,
+} from "./unifiedTraineeFinancials";
 
 const date = (value: string) => new Date(`${value}T00:00:00`);
 
@@ -16,8 +20,12 @@ describe("calculateUnifiedTraineeFinancials", () => {
 
   it("uses the same calendar-year calculation for unified tuition dues", () => {
     const base = { batch: "الثانية", startDate: date("2022-11-01"), registrationDue: 10_000 };
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2023-10-31") }).tuition.due).toBe(300_000);
-    expect(calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-10-31") }).tuition.due).toBe(600_000);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2023-10-31") }).tuition.due,
+    ).toBe(300_000);
+    expect(
+      calculateUnifiedTraineeFinancials({ ...base, endDate: date("2024-10-31") }).tuition.due,
+    ).toBe(600_000);
   });
 
   it("exempts the first batch from both registration and annual tuition", () => {
