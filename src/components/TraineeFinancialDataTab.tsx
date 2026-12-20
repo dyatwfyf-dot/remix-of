@@ -3696,6 +3696,18 @@ font-weight:700; }
       return 4;
     };
 
+    const getPrintColumnLabel = (header: string) => {
+      const labels: Record<string, string> = {
+        "المسدد من رسوم الامتحانات": "المسدد امتحانات",
+        "حالة سداد رسوم الامتحانات": "حالة الامتحانات",
+        "إجمالي المسدد من رسوم القيد والامتحانات": "إجمالي المسدد",
+        "المتبقي من رسوم القيد والامتحانات": "المتبقي الكلي",
+        "إجمالي رسوم الامتحانات": "رسوم الامتحانات",
+        "إجمالي المستحق الكلي (ريال)": "المستحق الكلي",
+      };
+      return labels[header] || displayColumnHeader(header);
+    };
+
     const renderSectionTable = (section: (typeof sections)[number]) => {
       const groupHeaders = section.groups.flatMap((group) =>
         group.columns.map((column) => column.header),
@@ -3709,7 +3721,7 @@ font-weight:700; }
       const metaHeaderHtml = printMetaHeaders
         .map((header) =>
           '<th rowspan="2" class="meta-header">' +
-          escapeHtml(displayColumnHeader(header)) +
+          escapeHtml(getPrintColumnLabel(header)) +
           "</th>",
         )
         .join("");
@@ -3741,14 +3753,14 @@ font-weight:700; }
         .map((header, index) =>
           '<th class="fee-subcolumn fee-group-summary-sub ' +
           (index === 0 ? "fee-group-start" : "") + '">' +
-          escapeHtml(displayColumnHeader(header)) + "</th>",
+          escapeHtml(getPrintColumnLabel(header)) + "</th>",
         )
         .join("");
       const customSubHeaders = section.customHeaders
         .map((header, index) =>
           '<th class="fee-subcolumn fee-group-custom-sub ' +
           (index === 0 ? "fee-group-start" : "") + '">' +
-          escapeHtml(displayColumnHeader(header)) + "</th>",
+          escapeHtml(getPrintColumnLabel(header)) + "</th>",
         )
         .join("");
       const tableHead =
@@ -3834,7 +3846,10 @@ font-weight:700; }
             }) + "</td>";
         })
         .join("");
-      const totalLabelSpan = Math.max(1, printMetaHeaders.length);
+      const totalLabelHtml = printMetaHeaders.length
+        ? '<td colspan="' + printMetaHeaders.length +
+          '" class="total-label">الإجمالي العام للسجلات المعروضة</td>'
+        : "";
       const columnWeights = sectionColumns.map(getColumnWeight);
       const totalWeight = columnWeights.reduce((sum, weight) => sum + weight, 0);
       const colGroup = '<colgroup>' + columnWeights
@@ -3848,9 +3863,8 @@ font-weight:700; }
         colGroup + "<thead>" + tableHead + "</thead>" +
         "<tbody>" + (tableBody ||
           '<tr><td colspan="' + sectionColumns.length + '">لا توجد سجلات مطابقة</td></tr>') +
-        "</tbody><tfoot><tr><td colspan=\"" + totalLabelSpan +
-        '" class="total-label">الإجمالي العام للسجلات المعروضة</td>' +
-        footerCells + "</tr></tfoot></table></div>";
+        "</tbody><tfoot><tr>" + totalLabelHtml + footerCells +
+        "</tr></tfoot></table></div>";
     };
 
     const reportTitle = TITLE;
@@ -3881,7 +3895,7 @@ font-weight:700; }
       "#paperContainer #tableContainer table.trainee-data-print-table tfoot { display:table-row-group !important; }",
       ".trainee-data-print-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }",
       ".trainee-data-print-table thead tr.trainee-print-section-title th { background:linear-gradient(180deg,#17324d 0%,#0d253c 100%) !important; color:#fff !important; font-size:11px !important; font-weight:900 !important; padding:1.5mm !important; }",
-      ".trainee-data-print-table thead tr:nth-child(2) th { background:#e7edf3 !important; color:#17212b !important; font-weight:900 !important; }",
+      ".trainee-data-print-table thead tr:nth-child(2) th:not(.fee-category-group) { background:#e7edf3 !important; color:#17212b !important; font-weight:900 !important; }",
       ".trainee-data-print-table thead tr:nth-child(3) th { background:#f4e4b5 !important; color:#17212b !important; font-weight:900 !important; }",
       ".trainee-data-print-table thead th.fee-group-registration { background:linear-gradient(180deg,#168b83,#075c59) !important; color:#fff !important; }",
       ".trainee-data-print-table thead th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; color:#fff !important; }",
