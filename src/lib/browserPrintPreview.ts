@@ -1677,6 +1677,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer table.fa-preview-table tbody td, #paperContainer #tableContainer table.fa-preview-table tfoot td, #paperContainer #tableContainer table.fa-preview-table tfoot th, #paperContainer #tableContainer table.minutes-table td { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 14px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; }',
           '#paperContainer #tableContainer table th, #paperContainer #tableContainer table td { font-size: var(--print-cell-font-size, 14px) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--print-cell-padding, 4px 5px) !important; }',
           '#paperContainer #tableContainer table thead th { font-size: var(--print-header-font-size, 14px) !important; padding: var(--print-header-padding, var(--print-cell-padding, 4px 5px)) !important; }',
+          // The trainee register must use the same live toolbar variables as every other table.
+          // Its orientation-specific values are calculated in updatePageSettings and stored on the table.
+          '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size: var(--trainee-cell-font-size, var(--print-cell-font-size, 14px)) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--trainee-cell-padding, var(--print-cell-padding, 4px 5px)) !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-size: var(--trainee-header-font-size, var(--print-header-font-size, 14px)) !important; padding: var(--trainee-header-padding, var(--print-header-padding, var(--print-cell-padding, 4px 5px))) !important; }',
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           // Explicit memo rules come after generic table rules so the selected print controls
@@ -2213,11 +2217,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
           contentTable.style.setProperty('table-layout', 'fixed', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
-          contentTable.style.setProperty('font-size', traineeFontSize + 'px', 'important');
+          // Store orientation-adjusted values as CSS variables instead of inline cell
+          // declarations. This keeps every toolbar setting (font size, line spacing,
+          // font family/style and scale) authoritative in both preview and print.
+          contentTable.style.setProperty('--trainee-cell-font-size', traineeFontSize + 'px');
+          contentTable.style.setProperty('--trainee-header-font-size', traineeHeaderFontSize + 'px');
+          contentTable.style.setProperty('--trainee-cell-padding', traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px');
+          contentTable.style.setProperty('--trainee-header-padding', scaledHeaderVerticalPadding * traineeOrientationScale + 'px ' + traineeHorizontalPadding + 'px');
           contentTable.querySelectorAll('th, td').forEach(function(cell) {
-            const isHeader = cell.tagName === 'TH';
-            cell.style.setProperty('font-size', (isHeader ? traineeHeaderFontSize : traineeFontSize) + 'px', 'important');
-            cell.style.setProperty('padding', traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px', 'important');
             cell.style.setProperty('white-space', 'normal', 'important');
             cell.style.setProperty('overflow-wrap', 'anywhere', 'important');
             cell.style.setProperty('word-break', 'normal', 'important');
