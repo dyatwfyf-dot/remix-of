@@ -2601,7 +2601,7 @@ font-weight:700; }
             normalizeTraineeName(item.name) === nameKey &&
             (normalizeBatchKey(item.batch) || "__missing__") === batchKey;
           const description = normalizeDescription(item.description);
-          const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\\s*درجات)/.test(
+          const isGraduationDocumentReceipt = /(شهادة|بيان\s*الدرجات|بيان\s*درجات)/.test(
             description,
           );
           const amount = parseAmount(item.notifyAmount);
