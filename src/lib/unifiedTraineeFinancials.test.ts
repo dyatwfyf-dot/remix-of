@@ -34,6 +34,26 @@ describe("calculateUnifiedTraineeFinancials", () => {
     expect(result.tuition.remaining).toBe(0);
   });
 
+  it("deducts 2025/2026 installment payments only from annual tuition", () => {
+    const result = calculateUnifiedTraineeFinancials({
+      batch: "الثانية",
+      startDate: date("2022-01-01"),
+      endDate: date("2024-01-01"),
+      registrationDue: 10_000,
+      registrationPaid: 10_000,
+      installmentPaid: 250_000,
+      examDue: 30_000,
+      examPaid: 30_000,
+    });
+
+    expect(result.tuition.due).toBe(600_000);
+    expect(result.tuition.appliedPaid).toBe(250_000);
+    expect(result.tuition.remaining).toBe(350_000);
+    expect(result.registration.remaining).toBe(0);
+    expect(result.exams.remaining).toBe(0);
+    expect(result.totalRemaining).toBe(350_000);
+  });
+
   it("keeps each payment category separate and does not transfer overpayments", () => {
     const result = calculateUnifiedTraineeFinancials({
       batch: "الثانية",
