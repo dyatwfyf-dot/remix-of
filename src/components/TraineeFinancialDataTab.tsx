@@ -629,15 +629,16 @@ const normalizeBatchKey = (value: unknown) =>
     .replace(/\s+/g, "");
 const traineeFinancialKey = (name: unknown, batch: unknown) =>
   `${normalizeTraineeName(name)}\u0000${normalizeBatchKey(batch) || "__missing__"}`;
-const displayColumnHeader = (header: string) =>
-  ({
-    "تاريخ الانسحاب": "تاريخ الحالة",
-    "اسم المتدرب حسب الشهادة": "اسم المتدرب",
-    "رقم الدفعة": "الدفعة",
-    "موعد الكتابي الأول": "حالة الكتابي الأول",
-    "موعد الكتابي النهائي": "حالة الكتابي النهائي",
-    "موعد السريري الشفوي": "حالة السريري الشفوي",
-  })[header] || header;
+const COLUMN_HEADER_LABELS: Record<string, string> = {
+  "تاريخ الانسحاب": "تاريخ الحالة",
+  "اسم المتدرب حسب الشهادة": "اسم المتدرب",
+  "رقم الدفعة": "الدفعة",
+  "موعد الكتابي الأول": "حالة الكتابي الأول",
+  "موعد الكتابي النهائي": "حالة الكتابي النهائي",
+  "موعد السريري الشفوي": "حالة السريري الشفوي",
+};
+const displayColumnHeader = (header: string): string =>
+  COLUMN_HEADER_LABELS[header] ?? header;
 
 const EXAM_SCHEDULE_COLUMNS = [
   { exam: "الكتابي الأول", date: "موعد الكتابي الأول المتوقع", status: "موعد الكتابي الأول" },
