@@ -4114,6 +4114,66 @@ font-weight:700; }
       }
       .trainee-data-print-table .total-label { text-align:center !important; }
       .trainee-data-print-table .amount { direction:ltr !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
+      /* Final table palette: white ordinary rows, academic-status colors only, black cell grid. */
+      .trainee-data-print-table th,
+      .trainee-data-print-table td,
+      #paperContainer #tableContainer table.trainee-data-print-table th,
+      #paperContainer #tableContainer table.trainee-data-print-table td {
+        border:1px solid #000 !important;
+      }
+      .trainee-data-print-table tbody td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td {
+        background:#fff !important;
+        color:#111 !important;
+      }
+      .trainee-data-print-table tbody tr.status-withdrawn > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td { background:#fee2e2 !important; }
+      .trainee-data-print-table tbody tr.status-interruption > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-interruption > td { background:#fce7f3 !important; }
+      .trainee-data-print-table tbody tr.status-dismissed > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td { background:#fef3c7 !important; }
+      .trainee-data-print-table tbody tr.status-graduate > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td { background:#dcfce7 !important; }
+      .trainee-data-print-table tbody tr.status-suspended-year > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-suspended-year > td { background:#ede9fe !important; }
+      .trainee-data-print-table tbody tr.status-paused > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td { background:#ffedd5 !important; }
+      .trainee-data-print-table tbody tr.status-postponed > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td { background:#e0f2fe !important; }
+      .trainee-data-print-table tbody tr.status-active > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td { background:#ecfdf5 !important; }
+      .trainee-data-print-table tbody tr.status-other > td,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-other > td { background:#f1f5f9 !important; }
+      /* Remove legacy fee-column tinting so non-status trainee rows stay uniformly white. */
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td[class*="fee-group-"] {
+        background:#fff !important;
+        border-color:#000 !important;
+      }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-withdrawn > td[class*="fee-group-"] { background:#fee2e2 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-interruption > td[class*="fee-group-"] { background:#fce7f3 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-dismissed > td[class*="fee-group-"] { background:#fef3c7 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-graduate > td[class*="fee-group-"] { background:#dcfce7 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-suspended-year > td[class*="fee-group-"] { background:#ede9fe !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-paused > td[class*="fee-group-"] { background:#ffedd5 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-postponed > td[class*="fee-group-"] { background:#e0f2fe !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-active > td[class*="fee-group-"] { background:#ecfdf5 !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody tr.status-other > td[class*="fee-group-"] { background:#f1f5f9 !important; }
+      /* Strong continuous separators at the start of each financial section in the RTL table. */
+      .trainee-data-print-table .fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+        border-left:3px double #17212b !important;
+        border-inline-start:3px double #17212b !important;
+      }
+      .trainee-data-print-table thead .fee-category-group.fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table thead .fee-category-group.fee-group-start {
+        border-left:4px double #17212b !important;
+        border-inline-start:4px double #17212b !important;
+      }
+      .trainee-data-print-table tfoot .fee-group-start,
+      #paperContainer #tableContainer table.trainee-data-print-table tfoot .fee-group-start {
+        border-left:3px double #b18c4e !important;
+        border-inline-start:3px double #b18c4e !important;
+      }
       @media print {
         @page { size:A3 landscape; margin:6mm; }
         .trainee-data-print-table th,
