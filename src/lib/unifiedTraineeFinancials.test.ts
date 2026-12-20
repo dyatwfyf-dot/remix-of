@@ -70,6 +70,24 @@ describe("calculateUnifiedTraineeFinancials", () => {
     expect(result.totalRemaining).toBe(20_000);
   });
 
+  it("calculates memo totals from tuition, registration and exams only", () => {
+    const result = calculateUnifiedTraineeFinancials({
+      batch: "الثانية",
+      startDate: date("2022-01-01"),
+      endDate: date("2024-01-01"),
+      registrationDue: 10_000,
+      registrationPaid: 10_000,
+      installmentPaid: 250_000,
+      examDue: 30_000,
+      examPaid: 20_000,
+    });
+
+    expect(result.totalDue).toBe(640_000);
+    expect(result.totalPaid).toBe(280_000);
+    expect(result.totalRemaining).toBe(360_000);
+    expect(result).not.toHaveProperty("graduationDocuments");
+  });
+
   it("returns an uncalculated total when either date is missing or invalid", () => {
     const result = calculateUnifiedTraineeFinancials({
       batch: "الثانية",
