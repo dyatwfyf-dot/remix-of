@@ -153,7 +153,7 @@ export const calculateUnifiedTraineeFinancials = (
       86_400_000,
   );
   const billableStudyYears = calculateBillableStudyYears(startDate, endDate);
-  const tuition = line(isFirstBatch(input.batch) ? 0 : billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
+  const tuition = line(billableStudyYears * ANNUAL_TUITION_FEE, input.installmentPaid);
   const totalDue = registration.due + tuition.due + exams.due + graduationDocuments.due;
   const totalPaid = registration.paid + tuition.paid + exams.paid + graduationDocuments.paid;
   const totalRemaining =
