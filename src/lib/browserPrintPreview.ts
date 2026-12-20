@@ -2197,80 +2197,115 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
         const contentTable = tableContainer.querySelector('table');
         if (!contentTable) return;
+        const contentTables = isTraineeDataTable
+          ? Array.from(tableContainer.querySelectorAll('table.trainee-data-print-table'))
+          : [contentTable];
         const denseTable = columnCount > 9;
-        contentTable.classList.toggle('a4-dense-table', denseTable);
+        contentTables.forEach(function(reportTable) {
+          reportTable.classList.toggle('a4-dense-table', denseTable);
+        });
 
-        // Ledgers retain their own width rules; the trainee register must keep its
-        // explicit colgroup widths and fixed layout in both preview and print.
+        // Ledgers retain their own width rules. Every trainee print section is
+        // fitted independently because the report is split into readable panels.
         if (isTraineeDataTable) {
-          // The trainee register uses its explicit colgroup in both orientations.
-          // Portrait has 29% less usable page width than landscape, so scale the
-          // table typography and cell padding together instead of allowing overflow.
-          const traineeOrientationScale = orientation === 'portrait' ? 0.78 : 1;
-          const traineeFontSize = Math.max(5.2, scaledFontSize * traineeOrientationScale);
-          const traineeHeaderFontSize = Math.max(5.2, scaledHeaderFontSize * traineeOrientationScale);
-          const traineeHorizontalPadding = Math.max(0.6, scaledHorizontalPadding * traineeOrientationScale);
-          const traineeVerticalPadding = Math.max(0.8, scaledVerticalPadding * traineeOrientationScale);
-          contentTable.style.setProperty('width', '100%', 'important');
-          contentTable.style.setProperty('min-width', '0', 'important');
-          contentTable.style.setProperty('max-width', '100%', 'important');
-          contentTable.style.setProperty('margin-inline', 'auto', 'important');
-          contentTable.style.setProperty('table-layout', 'fixed', 'important');
-          contentTable.style.setProperty('box-sizing', 'border-box', 'important');
-          // Store orientation-adjusted values as CSS variables instead of inline cell
-          // declarations. This keeps every toolbar setting (font size, line spacing,
-          // font family/style and scale) authoritative in both preview and print.
-          contentTable.style.setProperty('--trainee-cell-font-size', traineeFontSize + 'px');
-          contentTable.style.setProperty('--trainee-header-font-size', traineeHeaderFontSize + 'px');
-          contentTable.style.setProperty('--trainee-cell-padding', traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px');
-          contentTable.style.setProperty('--trainee-header-padding', scaledHeaderVerticalPadding * traineeOrientationScale + 'px ' + traineeHorizontalPadding + 'px');
-          contentTable.querySelectorAll('th, td').forEach(function(cell) {
-            cell.style.setProperty('white-space', 'nowrap', 'important');
-            cell.style.setProperty('overflow', 'hidden', 'important');
-            cell.style.setProperty('text-overflow', 'clip', 'important');
-            cell.style.setProperty('overflow-wrap', 'normal', 'important');
-            cell.style.setProperty('word-break', 'keep-all', 'important');
-            cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
-            cell.style.removeProperty('font-size');
-          });
-          // Excel-like shrink-to-fit without repeated forced layouts.
-          // Read every cell's dimensions first, then apply all font changes together.
-          // This avoids dozens of synchronous reflows per cell on large trainee registers.
-          if (assetsReady) {
-            const cells = Array.from(contentTable.querySelectorAll('th, td'));
-            const shrinkAdjustments = new Map();
-            cells.forEach(function(cell) {
-              const computedStyle = window.getComputedStyle(cell);
-              const baseSize = parseFloat(computedStyle.fontSize) ||
-                (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
-              const minimumSize = cell.tagName === 'TH' ? 4.6 : 4.2;
-              const clientWidth = cell.clientWidth;
-              const scrollWidth = cell.scrollWidth;
-              if (clientWidth <= 0 || scrollWidth <= clientWidth + 1) return;
+          const traineeTables = contentTables;
+          traineeTables.forEach(function(reportTable) {
+            const headerRows = reportTable.tHead ? Array.from(reportTable.tHead.rows) : [];
+            const finalHeaderRow = headerRows.length ? headerRows[headerRows.length - 1] : null;
+            const tableColumnCount = finalHeaderRow
+              ? Math.max(1, Array.from(finalHeaderRow.cells).reduce(function(total, cell) {
+                  return total + (cell.colSpan || 1);
+                }, 0))
+              : 1;
+            const tableAutomaticFontSize = tableColumnCount > 16
+              ? 9
+              : tableColumnCount > 13
+                ? 10
+                : tableColumnCount > 10
+                  ? 11
+                  : tableColumnCount > 7
+                    ? 12
+                    : 14;
+            const tableSelectedFontSize = selFontSize.value === 'auto'
+              ? tableAutomaticFontSize
+              : (Number(selFontSize.value) || tableAutomaticFontSize);
+            const tableHeaderBaseFontSize = tableSelectedFontSize;
+            const traineeOrientationScale = orientation === 'portrait' ? 0.82 : 1;
+            const traineeFontSize = Math.max(7, tableSelectedFontSize * scale * traineeOrientationScale);
+            const traineeHeaderFontSize = Math.max(7, tableHeaderBaseFontSize * scale * traineeOrientationScale);
+            const traineeHorizontalPadding = Math.max(
+              0.8,
+              (tableColumnCount > 13 ? 1.5 : tableColumnCount > 9 ? 2.5 : 4) *
+                scale * traineeOrientationScale
+            );
+            const traineeVerticalPadding = Math.max(1, 2.4 * scale * traineeOrientationScale);
 
-              const horizontalPadding =
-                (parseFloat(computedStyle.paddingLeft) || 0) +
-                (parseFloat(computedStyle.paddingRight) || 0);
-              const availableTextWidth = Math.max(1, clientWidth - horizontalPadding);
-              const measuredTextWidth = Math.max(1, scrollWidth - horizontalPadding);
-              const fitRatio = Math.min(1, availableTextWidth / measuredTextWidth);
-              const fittedSize = Math.max(
-                minimumSize,
-                Math.floor(baseSize * fitRatio * 0.96 * 10) / 10
-              );
-              if (fittedSize < baseSize - 0.05) shrinkAdjustments.set(cell, fittedSize);
-            });
+            reportTable.style.setProperty('width', '100%', 'important');
+            reportTable.style.setProperty('min-width', '0', 'important');
+            reportTable.style.setProperty('max-width', '100%', 'important');
+            reportTable.style.setProperty('margin-inline', 'auto', 'important');
+            reportTable.style.setProperty('table-layout', 'fixed', 'important');
+            reportTable.style.setProperty('box-sizing', 'border-box', 'important');
+            reportTable.style.setProperty('--trainee-cell-font-size', traineeFontSize + 'px');
+            reportTable.style.setProperty('--trainee-header-font-size', traineeHeaderFontSize + 'px');
+            reportTable.style.setProperty(
+              '--trainee-cell-padding',
+              traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px'
+            );
+            reportTable.style.setProperty(
+              '--trainee-header-padding',
+              (traineeVerticalPadding * 1.15) + 'px ' + traineeHorizontalPadding + 'px'
+            );
+
+            const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
-              const fittedSize = shrinkAdjustments.get(cell);
-              if (fittedSize !== undefined) {
-                cell.style.setProperty('font-size', fittedSize + 'px', 'important');
-                cell.dataset.shrinkToFit = 'true';
-              } else {
-                cell.dataset.shrinkToFit = 'false';
-              }
+              cell.style.setProperty('white-space', 'nowrap', 'important');
+              cell.style.setProperty('overflow', 'hidden', 'important');
+              cell.style.setProperty('text-overflow', 'clip', 'important');
+              cell.style.setProperty('overflow-wrap', 'normal', 'important');
+              cell.style.setProperty('word-break', 'keep-all', 'important');
+              cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
+              cell.style.removeProperty('font-size');
             });
-          }
-          contentTable.dataset.printOrientation = orientation;
+
+            // Excel-like shrink-to-fit: collect all measurements before writing
+            // the fitted sizes, avoiding repeated per-cell layout/reflow cycles.
+            if (assetsReady) {
+              const shrinkAdjustments = new Map();
+              cells.forEach(function(cell) {
+                const computedStyle = window.getComputedStyle(cell);
+                const baseSize = parseFloat(computedStyle.fontSize) ||
+                  (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
+                const minimumSize = cell.tagName === 'TH' ? 6.4 : 6.2;
+                const clientWidth = cell.clientWidth;
+                const scrollWidth = cell.scrollWidth;
+                if (clientWidth <= 0 || scrollWidth <= clientWidth + 1) return;
+
+                const horizontalPadding =
+                  (parseFloat(computedStyle.paddingLeft) || 0) +
+                  (parseFloat(computedStyle.paddingRight) || 0);
+                const availableTextWidth = Math.max(1, clientWidth - horizontalPadding);
+                const measuredTextWidth = Math.max(1, scrollWidth - horizontalPadding);
+                const fitRatio = Math.min(1, availableTextWidth / measuredTextWidth);
+                const fittedSize = Math.max(
+                  minimumSize,
+                  Math.floor(baseSize * fitRatio * 0.97 * 10) / 10
+                );
+                if (fittedSize < baseSize - 0.05) shrinkAdjustments.set(cell, fittedSize);
+              });
+              cells.forEach(function(cell) {
+                const fittedSize = shrinkAdjustments.get(cell);
+                if (fittedSize !== undefined) {
+                  cell.style.setProperty('font-size', fittedSize + 'px', 'important');
+                  cell.dataset.shrinkToFit = 'true';
+                } else {
+                  cell.dataset.shrinkToFit = 'false';
+                }
+              });
+            }
+            reportTable.dataset.printOrientation = orientation;
+            reportTable.dataset.printColumnCount = String(tableColumnCount);
+          });
         } else if (!isLedgerTable) {
           contentTable.style.setProperty('width', '100%', 'important');
           contentTable.style.setProperty('min-width', '0', 'important');
@@ -2279,6 +2314,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           contentTable.style.setProperty('table-layout', 'auto', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
         }
+
+        paperContainer.style.setProperty('--print-preview-scale', String(scale));
+        tableContainer.style.setProperty('--print-preview-scale', String(scale));
 
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
