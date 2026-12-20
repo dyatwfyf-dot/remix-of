@@ -32,7 +32,7 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials } from "@/lib/unifiedTraineeFinancials";
+import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials, includePassedExamFeesAsPaid } from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -3443,14 +3443,30 @@ font-weight:700; }
         ? 0
         : parseAmount(row["رسوم القيد والتسجيل"]);
       const examsDue = parseAmount(row["إجمالي رسوم الامتحانات"]);
-      map.set(row, {
+      const passedExamPayments = includePassedExamFeesAsPaid({
+        firstWrittenDue: parseAmount(row["رسم الكتابي الأول"]),
+        finalWrittenDue: parseAmount(row["رسم الكتابي النهائي"]),
+        clinicalDue: parseAmount(row["رسم السريري الشفوي"]),
+        firstWrittenPaid: paid.firstWrittenPaid,
+        finalWrittenPaid: paid.finalWrittenPaid,
+        clinicalPaid: paid.clinicalPaid,
+        examsPaid: paid.examsPaid,
+        firstWrittenPassed: normalize(row["نتيجة الكتابي الأول"]) === "ناجح",
+        finalWrittenPassed: normalize(row["نتيجة الكتابي النهائي"]) === "ناجح",
+        clinicalPassed: normalize(row["نتيجة الامتحان الشفوي"]) === "ناجح",
+      });
+      const effectivePaid = {
         ...paid,
-        totalPaid: paid.registrationPaid + paid.examsPaid,
-        registrationStatus: status(registrationDue, paid.registrationPaid),
-        examsStatus: status(examsDue, paid.examsPaid),
+        ...passedExamPayments,
+      };
+      map.set(row, {
+        ...effectivePaid,
+        totalPaid: effectivePaid.registrationPaid + effectivePaid.examsPaid,
+        registrationStatus: status(registrationDue, effectivePaid.registrationPaid),
+        examsStatus: status(examsDue, effectivePaid.examsPaid),
         remaining:
-          Math.max(0, registrationDue - paid.registrationPaid) +
-          Math.max(0, examsDue - paid.examsPaid),
+          Math.max(0, registrationDue - effectivePaid.registrationPaid) +
+          Math.max(0, examsDue - effectivePaid.examsPaid),
       });
     });
     return map;
