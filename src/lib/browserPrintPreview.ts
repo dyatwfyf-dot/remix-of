@@ -2199,12 +2199,30 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         // Ledgers retain their own width rules; the trainee register must keep its
         // explicit colgroup widths and fixed layout in both preview and print.
         if (isTraineeDataTable) {
+          // The trainee register uses its explicit colgroup in both orientations.
+          // Portrait has 29% less usable page width than landscape, so scale the
+          // table typography and cell padding together instead of allowing overflow.
+          const traineeOrientationScale = orientation === 'portrait' ? 0.78 : 1;
+          const traineeFontSize = Math.max(5.2, scaledFontSize * traineeOrientationScale);
+          const traineeHeaderFontSize = Math.max(5.2, scaledHeaderFontSize * traineeOrientationScale);
+          const traineeHorizontalPadding = Math.max(0.6, scaledHorizontalPadding * traineeOrientationScale);
+          const traineeVerticalPadding = Math.max(0.8, scaledVerticalPadding * traineeOrientationScale);
           contentTable.style.setProperty('width', '100%', 'important');
           contentTable.style.setProperty('min-width', '0', 'important');
           contentTable.style.setProperty('max-width', '100%', 'important');
           contentTable.style.setProperty('margin-inline', 'auto', 'important');
           contentTable.style.setProperty('table-layout', 'fixed', 'important');
           contentTable.style.setProperty('box-sizing', 'border-box', 'important');
+          contentTable.style.setProperty('font-size', traineeFontSize + 'px', 'important');
+          contentTable.querySelectorAll('th, td').forEach(function(cell) {
+            const isHeader = cell.tagName === 'TH';
+            cell.style.setProperty('font-size', (isHeader ? traineeHeaderFontSize : traineeFontSize) + 'px', 'important');
+            cell.style.setProperty('padding', traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px', 'important');
+            cell.style.setProperty('white-space', 'normal', 'important');
+            cell.style.setProperty('overflow-wrap', 'anywhere', 'important');
+            cell.style.setProperty('word-break', 'normal', 'important');
+          });
+          contentTable.dataset.printOrientation = orientation;
         } else if (!isLedgerTable) {
           contentTable.style.setProperty('width', '100%', 'important');
           contentTable.style.setProperty('min-width', '0', 'important');
