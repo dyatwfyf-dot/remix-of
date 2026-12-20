@@ -540,30 +540,37 @@ const getExamFeesDueBeforeAcademicStatus = (
     academicStatus.includes("ايقاف قيد") ||
     academicStatus.includes("وقف القيد");
   const excluded: string[] = [];
+  const passedFees = { firstWritten: 0, finalWritten: 0, clinical: 0 };
   const amount = EXAM_FEE_DATE_RULES.reduce((sum, rule) => {
     const fee = parseAmount(trainee[rule.feeHeader]);
     if (!fee) return sum;
-    const eligibleAttemptExists = rule.resultHeaders.some((resultHeader, index) => {
+    const eligibleAttempts = rule.resultHeaders.map((resultHeader, index) => {
       const result = normalize(trainee[resultHeader]);
-      if (!result || ["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result))
-        return false;
       const dateHeader = rule.actualDateHeaders[index];
       const actualDate = dateHeader ? parseTrainingDate(trainee[dateHeader]) : null;
-      return Boolean(
+      const eligible = Boolean(
+        result &&
+        !["لم يختبر", "لم تختبر", "لم يتم الاختبار", "لم يتقدم"].includes(result) &&
         startDate &&
         statusDate &&
         actualDate &&
         actualDate.getTime() >= startDate.getTime() &&
         actualDate.getTime() <= statusDate.getTime(),
       );
+      return { result, eligible };
     });
-    if (!eligibleAttemptExists) {
+    if (!eligibleAttempts.some((attempt) => attempt.eligible)) {
       excluded.push(rule.label);
       return sum;
     }
+    if (eligibleAttempts.some((attempt) => attempt.eligible && attempt.result === "ناجح")) {
+      if (rule.feeHeader === "رسم الكتابي الأول") passedFees.firstWritten = fee;
+      else if (rule.feeHeader === "رسم الكتابي النهائي") passedFees.finalWritten = fee;
+      else passedFees.clinical = fee;
+    }
     return sum + fee;
   }, 0);
-  return { amount, excluded, appliesExitCutoff };
+  return { amount, excluded, appliesExitCutoff, passedFees };
 };
 const addTrainingYears = (date: Date, years: number): Date => {
   const year = date.getFullYear() + years;
