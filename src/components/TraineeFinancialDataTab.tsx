@@ -2744,6 +2744,9 @@ font-weight:700; }
         : "",
       examBalance > 0 ? `رسوم الامتحانات المتبقية (${money(examBalance)} ريال)` : "",
       tuitionBalance > 0 ? `أقساط دراسية متبقية (${money(tuitionBalance)} ريال)` : "",
+      unifiedFinancials.graduationDocuments.remaining > 0
+        ? `رسوم وثائق التخرج المتبقية (${money(unifiedFinancials.graduationDocuments.remaining)} ريال)`
+        : "",
     ]
       .filter(Boolean)
       .join("، ");
@@ -2807,7 +2810,7 @@ font-weight:700; }
       {
         label: "يُخصم: الأقساط الدراسية المسددة",
         note: "مجموع الأقساط المسجلة فعلياً في جدولي 2025 و2026 فقط",
-        amount: -unifiedFinancials.tuition.appliedPaid,
+        amount: -unifiedFinancials.tuition.paid,
       },
       {
         label: "المتبقي من الرسوم الدراسية",
@@ -2822,7 +2825,7 @@ font-weight:700; }
       {
         label: "يُخصم: المسدد من رسوم القيد والتسجيل",
         note: "المدفوعات المثبتة والمصنفة كرسوم قيد وتسجيل",
-        amount: -unifiedFinancials.registration.appliedPaid,
+        amount: -unifiedFinancials.registration.paid,
       },
       {
         label: "المتبقي من رسوم القيد والتسجيل",
@@ -2839,7 +2842,7 @@ font-weight:700; }
       {
         label: "يُخصم: المسدد من رسوم الامتحانات",
         note: "المدفوعات المثبتة والمصنفة كرسوم امتحانات",
-        amount: -unifiedFinancials.exams.appliedPaid,
+        amount: -unifiedFinancials.exams.paid,
       },
       {
         label: "المتبقي من رسوم الامتحانات",
@@ -2856,7 +2859,7 @@ font-weight:700; }
             {
               label: "يُخصم: المسدد من وثائق التخرج",
               note: "التوريدات المثبتة والمصنفة لوثائق التخرج",
-              amount: -unifiedFinancials.graduationDocuments.appliedPaid,
+              amount: -unifiedFinancials.graduationDocuments.paid,
             },
             {
               label: "المتبقي من رسوم وثائق التخرج",
