@@ -3693,7 +3693,20 @@ font-weight:700; }
                   : printCustomColumns.includes(header)
                     ? "fee-group-custom"
                     : "";
-              return `<td class="${groupClass}-cell ${groupStart ? "fee-group-start" : ""}">${escapeHtml(getDisplayValue(row, header))}</td>`;
+              const rawValue = getDisplayValue(row, header);
+              const isDateColumn = /تاريخ|موعد|date/i.test(header);
+              const numericValue = typeof rawValue === "number"
+                ? rawValue
+                : typeof rawValue === "string" && /^-?[\\d,٬]+(?:\\.\\d+)?$/.test(rawValue.trim())
+                  ? Number(rawValue.replace(/[,٬]/g, ""))
+                  : null;
+              const displayValue = isDateColumn
+                ? formatTrainingDate(rawValue) || String(rawValue ?? "")
+                : numericValue !== null && Number.isFinite(numericValue)
+                  ? numericValue.toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 })
+                  : String(rawValue ?? "");
+              const cellTypeClass = isDateColumn ? " excel-date-cell" : numericValue !== null ? " excel-numeric-cell" : " excel-text-cell";
+              return `<td class="${groupClass}-cell${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
             })
             .join("")}</tr>`,
       )
@@ -3716,7 +3729,7 @@ font-weight:700; }
           (sum, item) => sum + parseAmount(getDisplayValue(item.row, header)),
           0,
         );
-        return `<td class="amount${separatorClass}">${total.toLocaleString("en-US")}</td>`;
+        return `<td class="amount excel-numeric-cell${separatorClass}">${total.toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 })}</td>`;
       })
       .join("");
     const printColumnWeights = printColumns.map((header) => {
@@ -3760,10 +3773,13 @@ font-weight:700; }
         padding:0.75mm 0.35mm !important;
         text-align:center !important;
         vertical-align:middle !important;
-        white-space:normal !important;
-        overflow-wrap:anywhere !important;
-        word-break:normal !important;
+        white-space:nowrap !important;
+        overflow:hidden !important;
+        text-overflow:clip !important;
+        overflow-wrap:normal !important;
+        word-break:keep-all !important;
         line-height:1.18 !important;
+        font-variant-numeric:tabular-nums !important;
         font-family:"Cairo","IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif !important;
         font-weight:750 !important;
         color:#17212b !important;
@@ -3771,6 +3787,16 @@ font-weight:700; }
         -webkit-print-color-adjust:exact !important;
         print-color-adjust:exact !important;
       }
+      .trainee-data-print-table .excel-numeric-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table .excel-numeric-cell,
+      .trainee-data-print-table .excel-date-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table .excel-date-cell {
+        direction:ltr !important;
+        unicode-bidi:plaintext !important;
+        font-variant-numeric:tabular-nums !important;
+      }
+      .trainee-data-print-table .excel-text-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table .excel-text-cell { direction:rtl !important; }
       .trainee-data-print-table thead,
       #paperContainer #tableContainer table.trainee-data-print-table thead {
         display:table-header-group !important;
