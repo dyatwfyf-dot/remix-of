@@ -250,42 +250,6 @@ function Index() {
 
   useEffect(() => {
     setIsMounted(true);
-
-    // حمّل بقية التبويبات تدريجياً في وقت الخمول بعد الرسم الأولي ليكون التنقل بينها فورياً.
-    const remaining = tabs.map((t) => t.value).filter((t) => !preloadedTabs.has(t));
-    if (remaining.length === 0) return;
-
-    let cancelled = false;
-    let timerId: number | null = null;
-    let idleId: number | null = null;
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    let idx = 0;
-    const scheduleNext = () => {
-      if (cancelled || idx >= remaining.length) return;
-      const run = () => {
-        if (cancelled || idx >= remaining.length) return;
-        preloadTab(remaining[idx++]);
-        scheduleNext();
-      };
-      if (typeof win.requestIdleCallback === "function") {
-        idleId = win.requestIdleCallback(run, { timeout: 600 });
-      } else {
-        timerId = window.setTimeout(run, 120);
-      }
-    };
-
-    timerId = window.setTimeout(scheduleNext, 250);
-    return () => {
-      cancelled = true;
-      if (timerId !== null) window.clearTimeout(timerId);
-      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-    };
   }, []);
 
   // Tag only tables affected by DOM insertions; batch work to one animation frame.
