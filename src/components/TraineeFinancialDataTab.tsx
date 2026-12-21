@@ -1806,13 +1806,13 @@ font-weight:700; }
           ? lastPaidInstallment.month + " 2026"
           : lastPaidInstallment.month
         : "غير مسجل";
-    const paidStatement = totalPaid ? money(totalPaid) + " ريال (يشمل رسوم الامتحانات التي نتيجتها ناجح والمحتسبة مسددة)" : "لا توجد مبالغ محتسبة مسددة";
+    const paidStatement = totalPaid ? money(totalPaid) + " ريال (يشمل رسوم الامتحانات والمحتسبة مسددة)" : "لا توجد مبالغ محتسبة مسددة";
     const remainingNote =
       remaining === 0
         ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
         : shortTrainingPeriod
           ? "لا رسوم دراسية سنوية؛ وتبقى الرسوم الأخرى المستحقة فقط"
-          : "مبالغ مستحقة لم يثبت توريدها بالكامل";
+          : " لم يثبت توريدها بالكامل";
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم سنوية قبل إكمال 30 يوماً"
       : firstBatch
@@ -1822,9 +1822,9 @@ font-weight:700; }
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote = examFeeRule.excluded.length
-      ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب الفعلية حتى تاريخ الحالة؛ واستُبعد: " +
+? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب ؛ واستُبعد: " +
         examFeeRule.excluded.join("، ")
-      : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية حتى تاريخ الحالة";
+      : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية";
     const totalDueNote = shortTrainingPeriod
       ? "لا رسوم سنوية لمدة أقل من 30 يوماً"
       : firstBatch
@@ -2005,7 +2005,7 @@ font-weight:700; }
       '<p class="memo-intro">' +
       escapeHtml(memoIntro + " " + statusTrainingSummary) +
       "</p>" +
-      '<section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية (تُعبأ دفترياً)</h3><div class="memo-details">' +
+      '<section class="memo-section"><h3>أولاً: البيانات الشخصية والتدريبية</h3><div class="memo-details">' +
       "<div><b>" +
       traineeNameLabel +
       "</b><span>" +
@@ -2039,7 +2039,7 @@ font-weight:700; }
       '<table class="memo-financial-table"><thead><tr><th>البند المالي</th><th>البيان والضابط</th><th>المبلغ</th></tr></thead><tbody>' +
       rowsHtml +
       "</tbody></table>" +
-      '<p class="memo-paid-note">إجمالي المبالغ المسددة المثبتة بسندات القبض: <b>' +
+      '<p class="memo-paid-note">إجمالي المبالغ المسددة المثبتة : <b>' +
       escapeHtml(paidStatement) +
       "</b></p></section>" +
       '<section class="memo-section memo-legal"><h3>ثالثاً: الأحكام والضوابط الخاصة بالحالة</h3><p>' +
@@ -2103,20 +2103,20 @@ font-weight:700; }
         amount: examDue,
       },
       {
-        label: "إجمالي المستحق (أ)",
-        note: "الأقساط والتسجيل والامتحانات المستحقة",
+ label: "إجمالي المستحق (أ)",
+note: "الأقساط والتسجيل والامتحانات المستحقة",
         amount: totalDue,
         total: true,
       },
       {
         label: "إجمالي المسدد (ب)",
-        note: "المبالغ المثبتة بسندات القبض ورسوم الامتحانات الناجحة المحتسبة مسددة",
+        note: "المبالغ المثبتة المسددة",
         amount: totalPaid,
         total: true,
       },
       {
         label: "صافي المتبقي",
-        note: "المتبقي بعد المطابقة دون ترحيل الفائض",
+        note: "المتبقي بعد المطابقة",
         amount: remaining,
         total: true,
       },
@@ -2139,12 +2139,12 @@ font-weight:700; }
           "</tr>",
       )
       .join("");
-    const interruptionLegalItems = [
-      "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
+const interruptionLegalItems = [
+"طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
       "استحقاق الرسوم الدراسية والامتحانية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة وفق مدة التدريب الفعلية، ولا تُفرض إذا كانت المدة أقل من 30 يوماً، مع استمرار إعفاء الدفعة الأولى من الأقساط السنوية. ولا تستحق رسوم الامتحان إلا إذا انعقد فعلياً وثبتت نتيجته وتاريخه خلال مدة التدريب.",
     ];
     const interruptionRecommendations = [
-      "الإجراء الإداري والمالي المقترح: الموافقة على رفع حالة الانقطاع إلى المجلس العلمي للنظر في إصدار قرار طي القيد الوجوبي نهائياً، مع مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد عند ثبوت التحاق" +
+      "تقترح الادارة الموافقة على رفع حالة الانقطاع إلى المجلس الطبي للنظر في إصدار قرار طي القيد الوجوبي نهائياً، مع مخاطبة الأمانة العامة للمجلس (المركز الرئيسي) والإدارة المالية بالفرع الجديد عند ثبوت التحاق" +
         (female ? "ها" : "ه") +
         " به، للنظر في تجميد البطاقة والقيد إلى حين تسوية المستحقات المالية المستحقة للفرع، والبالغ متبقيها (" +
         money(remaining) +
@@ -2221,7 +2221,7 @@ font-weight:700; }
           </table>
         </section>
         <section class="memo-section memo-legal interruption-section interruption-legal">
-          <h3>ثالثاً: القواعد والأسانيد اللائحية المنظمة لحالة الانقطاع والانسحاب المفاجئ</h3>
+          <h3>ثالثاً: القواعد و اللوائح المنظمة لحالة الانقطاع والانسحاب المفاجئ</h3>
           <ol>${interruptionLegalItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>
         </section>
         <section class="memo-section recommendation interruption-section interruption-recommendation">
@@ -2617,10 +2617,10 @@ font-weight:700; }
         amount: tuitionDue,
       },
       {
-        cells: [
-          "3",
-          "يُخصم: الأقساط المسددة",
-          `إجمالي ما سُدد في جدولي الأقساط لعامي 2025 و2026 (${money(installmentPaid)})`,
+    cells: [
+      "3",
+ "يُخصم: الأقساط المسددة",
+     `إجمالي ما سدد من لأقساط لعامي 2025 و2026 (${money(installmentPaid)})`,
         ],
         amount: -installmentPaid,
       },
@@ -2724,7 +2724,7 @@ font-weight:700; }
         return `توصي الإدارة بإثبات حالة ${statusLabel} الخاصة بـ${traineeLabel} وفق القرار المعتمد، وإحالة المتابعة إلى الشؤون الأكاديمية، مع استكمال المطابقة المالية وفق اللوائح. ${financialNotice}`;
       return `توصي الإدارة بإبقاء القيد والحالة الأكاديمية المسجلين لـ${traineeLabel}، ومتابعة استكمال متطلبات البرنامج التدريبي والالتزامات المالية وفق لوائح المجلس اليمني للاختصاصات الطبية. ${financialNotice}`;
     })();
-    const systemLabel = value("نظام التسجيل والقبول", "النظام الموازي (على النفقة الخاصة)");
+    const systemLabel = value("نظام التسجيل والقبول", "النظام الموازي");
     const memoFinancialRows = [
       {
         label: "إجمالي الرسوم الدراسية السنوية المستحقة",
@@ -2734,13 +2734,13 @@ font-weight:700; }
         amount: unifiedFinancials.tuition.due,
       },
       {
-        label: "يُخصم: الأقساط الدراسية المسددة",
-        note: "مجموع الأقساط المسجلة فعلياً في جدولي 2025 و2026 فقط",
+  label: "يُخصم: الأقساط الدراسية المسددة",
+    note: "مجموع الأقساط المسجلة فعلياً لعامي 2025 و2026 فقط",
         amount: -unifiedFinancials.tuition.paid,
       },
       {
         label: "المتبقي من الرسوم الدراسية",
-        note: "بعد خصم الأقساط الدراسية المسددة دون ترحيل فائضها إلى رسوم أخرى",
+        note: "بعد خصم الأقساط الدراسية المسددة",
         amount: unifiedFinancials.tuition.remaining,
       },
       {
@@ -2755,24 +2755,24 @@ font-weight:700; }
       },
       {
         label: "المتبقي من رسوم القيد والتسجيل",
-        note: "لا تُخصم الزيادة من الأقساط أو رسوم الامتحانات",
+ note: "لا تُخصم الزيادة من الأقساط أو رسوم الامتحانات",
         amount: unifiedFinancials.registration.remaining,
       },
       {
         label: "رسوم الامتحانات المستحقة",
         note: examFeeRule.excluded.length
           ? `الامتحانات الفعلية فقط؛ المستبعد: ${examFeeRule.excluded.join("، ")}`
-          : "الامتحانات التي ثبتت نتيجتها وتاريخها خلال مدة التدريب",
+          : "",
         amount: unifiedFinancials.exams.due,
       },
       {
         label: "يُخصم: المسدد من رسوم الامتحانات",
-        note: "مدفوعات الحوافظ المثبتة، مضافاً إليها رسوم الامتحانات التي نتيجتها ناجح",
+note: "مدفوعات الحوافظ المثبتة، مضافاً إليها رسوم الامتحانات",
         amount: -unifiedFinancials.exams.paid,
       },
       {
         label: "المتبقي من رسوم الامتحانات",
-        note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
+note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
         amount: unifiedFinancials.exams.remaining,
       },
       {
@@ -2782,12 +2782,12 @@ font-weight:700; }
       },
       {
         label: "يُخصم: إجمالي المبالغ المسددة",
-        note: "الأقساط والتسجيل والامتحانات كلٌ في بنده، مع احتساب الناجح مسدداً",
+        note: "الأقساط والتسجيل والامتحانات كلٌ في بنده",
         amount: -totalPaid,
       },
       {
         label: "صافي المتبقي بعد المطابقة",
-        note: "الرصيد النهائي دون نقل فائض أي بند إلى بند آخر",
+        note: "الرصيد النهائي ",
         amount: remaining ?? 0,
       },
     ];
@@ -2821,7 +2821,7 @@ font-weight:700; }
     const recommendationMemoText = isGraduate
       ? "ثبت استكمال " +
         traineeNoun +
-        " متطلبات التخرج، وتوصي الإدارة بإثبات التخرج دون تعليق الحالة الأكاديمية، وعدم تسليم الشهادة الكرتونية وبيان الدرجات إلا بعد إتمام الإخلاء المالي. " +
+        " جميع متطبات التخرج" +
         (remaining === null || remaining > 0
           ? "ويبلغ صافي المبلغ المتبقي (" +
             remainingText +
@@ -2839,14 +2839,14 @@ font-weight:700; }
           ") لحساب الفرع، وذلك قيداً للقوانين المعتمدة وحفاظاً على حقوق المجلس المالية."
         : "بناءً على ما تقدم، ترفع الإدارة المالية لسيادتكم بالتوصية باستكمال إجراءات إصدار إفادة الإخلاء المالي لـ" +
           traineeNoun +
-          "، حيث تبين عدم وجود صافي مبالغ مالية متبقية بذمة " +
+          "، حيث تبين عدم وجود اي مبالغ مالية متبقية بذمة " +
           traineeLabel +
           " بعد مطابقة الرسوم المقررة بالمبالغ المسددة فعلاً، وذلك وفقاً للضوابط والاعتمادات المعتمدة بالمجلس.";
     const body =
       '<div class="clearance-sheet" dir="rtl">' +
       reportLetterheadHtml() +
-      '<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' +
-      escapeHtml(statusAction) +
+'<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' +
+  escapeHtml(statusAction) +
       " لـ" +
       escapeHtml(traineeNoun) +
       ' واحتساب المستحقات النهائية</h2><div class="memo-date">التاريخ: ..... / ..... / ' +
@@ -2876,7 +2876,7 @@ font-weight:700; }
       "</td><th>الحالة الأكاديمية:</th><td>" +
       escapeHtml(academicStatusDescription) +
       "</td></tr>" +
-      "<tr><th>تاريخ بدء الانتظام الفعلي بالتدريب:</th><td>" +
+      "<tr><th>تاريخ البدء  الفعلي بالتدريب:</th><td>" +
       escapeHtml(startDate) +
       "</td><th>" +
       escapeHtml(statusDateLabel) +
@@ -2905,7 +2905,7 @@ font-weight:700; }
       " بالبرنامج، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات، مع مراعاة الإعفاءات والاستثناءات المعتمدة.</p>" +
       "<p>• <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة " +
       escapeHtml(traineeLabel) +
-      " باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>" +
+ " باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>" +
       "<p>• <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> لا تستحق رسوم الامتحانات إلا عند ثبوت التقدم الفعلي للاختبار، بوجود نتيجة مسجلة وتاريخ فعلي لإجرائه خلال مدة التدريب؛ ولا تُحتسب رسوم عن امتحان لم يختبره " +
       escapeHtml(traineeLabel) +
       " أو كانت نتيجته فارغة أو لم يثبت تاريخ إجرائه.</p></section>" +
@@ -2925,7 +2925,17 @@ font-weight:700; }
       .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:1.2mm; text-align:center; }
       .clearance-title h1 { margin:0; color:#17324d; font-size:13px; font-weight:900; line-height:1.18; }
       .clearance-title h2 { margin:0.8mm 0; color:#17324d; font-size:10.5px; font-weight:900; line-height:1.18; }
-      .recipient-row { display:flex; align-items:center; justify-content:space-between; gap:3mm; margin-top:1.2mm; padding:1mm 1mm 0; font-size:9.3px; font-weight:900; line-height:1.25; }
+      .recipient-row { 
+      display:flex;
+      align-items:center;
+  justify-content:space-between; gap:3mm; 
+margin-top:1.2mm; 
+padding:1mm 1mm 0; 
+font-size:13px; 
+font-weight:1000; 
+line-height:1.25;
+font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); 
+      }
       .recipient-row span { text-align:right; }
       .recipient-row b { margin-right:auto; text-align:left; white-space:nowrap; }
       .greeting { margin:1.2mm 0 0; text-align:center; font-size:10.5px; font-weight:900; line-height:1.3; }
@@ -2945,27 +2955,39 @@ font-weight:700; }
       .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
       .details b { color:#17324d; white-space:nowrap; font-size:8.6px; }
       .details span { font-weight:800; }
-      .details-table,.financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9px; line-height:1.25; }
+      .details-table,.financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; line-height:1.25; }
       .details-table th,.details-table td,.financial-table th,.financial-table td { border:1px solid #334155; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
       .details-table th { width:18%; background:#eef3f7; color:#17324d; font-weight:900; }
       .details-table td { width:32%; font-weight:800; }
       /* Match the financial table in the withdrawal memo across every other memo type. */
-      .financial-table { border:1px solid #294b68; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); }
+      .financial-table { border:1px solid #000;
+      }
       .financial-table th,.financial-table td { border:1px solid #9aa9b7; padding:var(--print-cell-padding,0.8mm); text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:var(--print-cell-line-height,1.25); }
-      .financial-table th { background:#173b59; color:#fff; font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); font-size:var(--print-header-font-size,10px); font-weight:var(--print-header-font-weight,900); border-bottom:2px solid #c69b45; }
-      .financial-table td { color:#0f172a; font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); font-size:var(--print-cell-font-size,9px); font-weight:var(--print-data-font-weight,800); font-style:var(--print-table-font-style,normal); }
+      .financial-table th { background:#173b59; color:#fff;
+font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); 
+font-size:9px;
+font-weight:var(--print-header-font-weight,900); 
+border-bottom:2px solid #c69b45; }
+.financial-table td { color:#000; 
+  font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif); 
+font-size:9px; 
+font-weight:var(--print-data-font-weight,800); 
+font-style:var(--print-table-font-style,normal); }
       .financial-table th:nth-child(1),.financial-table td:nth-child(1) { width:31%; }
       .financial-table th:nth-child(2),.financial-table td:nth-child(2) { width:47%; }
       .financial-table th:nth-child(3),.financial-table td:nth-child(3) { width:22%; direction:ltr; font-variant-numeric:tabular-nums; }
       .financial-table tbody tr:nth-child(even) td { background:#f6f8fa; }
       .financial-table tbody td:first-child { background:#edf3f8; color:#173b59; font-weight:900; }
-      .financial-table .negative-amount { color:#b42318; font-weight:900; direction:ltr; }
-      .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:10px; font-weight:900; }
+      .financial-table .negative-amount { color:red; 
+      font-weight:900; direction:ltr; }
+      .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:9px; font-weight:900; }
       .memo-date { margin-top:1mm; font-size:9px; font-weight:800; }
       .memo-signature { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm; margin-top:2mm; padding-top:2mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; }
       .memo-signature div:first-child { width:100%; text-align:center; }
-      .financial-note { margin:1.3mm 0 0; padding:1.2mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; font-size:8.8px; line-height:1.25; font-weight:900; text-align:justify; }
-      .legal p { margin:1.1mm 0; text-align:justify; font-size:8.6px; line-height:1.3; font-weight:700; }
+      .financial-note { margin:1.3mm 0 0; padding:1.2mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; 
+  font-size:9px; 
+      line-height:1.25; font-weight:900; text-align:justify; }
+      .legal p { margin:1.1mm 0; text-align:justify; font-size:9px; line-height:1.3; font-weight:700; }
       .recommendation p { margin:1.2mm 0; padding:1.5mm 1.8mm; border:1px solid #8ea6ba; background:#f1f6fa; text-align:justify; font-size:9px; line-height:1.3; font-weight:700; }
       .closing { margin:1.4mm 0; text-align:center; font-size:9.5px; line-height:1.25; font-weight:900; }
       .signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.5mm; margin-top:1.4mm; padding-top:1.4mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; line-height:1.35; text-align:center; }
