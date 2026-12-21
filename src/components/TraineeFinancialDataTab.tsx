@@ -32,7 +32,11 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
-import { calculateBillableStudyYears, calculateUnifiedTraineeFinancials, includePassedExamFeesAsPaid } from "@/lib/unifiedTraineeFinancials";
+import {
+  calculateBillableStudyYears,
+  calculateUnifiedTraineeFinancials,
+  includePassedExamFeesAsPaid,
+} from "@/lib/unifiedTraineeFinancials";
 import {
   calculateTraineeFeeSchedule,
   isRegistrationFeeExemptBatch,
@@ -367,10 +371,17 @@ const getTraineeMemoButtonLabel = (row: TraineeFinancialRecord): string => {
   const normalized = normalizeAcademicStatus(canonicalAcademicStatusLabel(rawStatus));
   if (isOptionalWithdrawalStatus(normalized)) return "مذكرة انسحاب";
   if (isTrainingInterruptionStatus(normalized)) return "مذكرة انقطاع";
-  if (["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(normalized)) return "مذكرة تخرج";
-  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(normalized)) return "مذكرة فصل";
+  if (
+    ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(
+      normalized,
+    )
+  )
+    return "مذكرة تخرج";
+  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(normalized))
+    return "مذكرة فصل";
   if (isTemporarySuspensionStatus(normalized)) return "مذكرة وقف قيد";
-  if (["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalized)) return "مذكرة وقف/تأجيل";
+  if (["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalized))
+    return "مذكرة وقف/تأجيل";
   return "مذكرة مالية";
 };
 
@@ -656,8 +667,7 @@ const COLUMN_HEADER_LABELS: Record<string, string> = {
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
   "موعد السريري الشفوي": "حالة السريري الشفوي",
 };
-const displayColumnHeader = (header: string): string =>
-  COLUMN_HEADER_LABELS[header] ?? header;
+const displayColumnHeader = (header: string): string => COLUMN_HEADER_LABELS[header] ?? header;
 
 const EXAM_SCHEDULE_COLUMNS = [
   { exam: "الكتابي الأول", date: "موعد الكتابي الأول المتوقع", status: "موعد الكتابي الأول" },
@@ -1674,10 +1684,7 @@ font-weight:700; }
     )[0];
     // يجمع الأقساط الدراسية المسددة من جدولي 2025 و2026 فقط.
     // تبقى رسوم القيد والتسجيل والامتحانات مستقلة ولا تدخل ضمن هذا الرصيد.
-    const installmentPaid = paidInstallmentEntries.reduce(
-      (sum, entry) => sum + entry.amount,
-      0,
-    );
+    const installmentPaid = paidInstallmentEntries.reduce((sum, entry) => sum + entry.amount, 0);
     const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
@@ -1798,7 +1805,8 @@ font-weight:700; }
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
+    const money = (amount: number | null) =>
+      amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const withdrawalDate = manualWithdrawalDate
       ? formatTrainingDate(manualWithdrawalDate)
       : lastPaidInstallment
@@ -1806,7 +1814,9 @@ font-weight:700; }
           ? lastPaidInstallment.month + " 2026"
           : lastPaidInstallment.month
         : "غير مسجل";
-    const paidStatement = totalPaid ? money(totalPaid) + " ريال (يشمل رسوم الامتحانات والمحتسبة مسددة)" : "لا توجد مبالغ محتسبة مسددة";
+    const paidStatement = totalPaid
+      ? money(totalPaid) + " ريال (يشمل رسوم الامتحانات والمحتسبة مسددة)"
+      : "لا توجد مبالغ محتسبة مسددة";
     const remainingNote =
       remaining === 0
         ? "لا يوجد رصيد مالي متبقٍ بعد مطابقة الرسوم والمدفوعات"
@@ -1822,7 +1832,7 @@ font-weight:700; }
       ? "إعفاء الدفعة الأولى وفق الضابط المعتمد"
       : "10,000 ريال مرة واحدة عند بدء الدراسة؛ يخصم المسدد المثبت";
     const examNote = examFeeRule.excluded.length
-? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب ؛ واستُبعد: " +
+      ? "احتُسبت فقط الامتحانات الواقعة خلال مدة التدريب ؛ واستُبعد: " +
         examFeeRule.excluded.join("، ")
       : "احتُسبت رسوم الامتحانات التي ثبت وقوعها خلال مدة التدريب الفعلية";
     const totalDueNote = shortTrainingPeriod
@@ -2103,8 +2113,8 @@ font-weight:700; }
         amount: examDue,
       },
       {
- label: "إجمالي المستحق (أ)",
-note: "الأقساط والتسجيل والامتحانات المستحقة",
+        label: "إجمالي المستحق (أ)",
+        note: "الأقساط والتسجيل والامتحانات المستحقة",
         amount: totalDue,
         total: true,
       },
@@ -2139,8 +2149,8 @@ note: "الأقساط والتسجيل والامتحانات المستحقة",
           "</tr>",
       )
       .join("");
-const interruptionLegalItems = [
-"طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
+    const interruptionLegalItems = [
+      "طي القيد الوجوبي بسبب الانقطاع (المادة 11 من اللائحة العامة): يُرفع ملف المتدرب للنظر في طي القيد عند الانقطاع عن الحضور والتدريب السريري مدة 30 يوماً متصلة أو 45 يوماً متفرقة دون عذر كتابي مقبول أو طلب رسمي لوقف القيد أو الانسحاب.",
       "استحقاق الرسوم الدراسية والامتحانية (المادتان 2 و9 من الأحكام المالية): تحتسب الرسوم السنوية بمبلغ 300,000 ريال عن كل سنة مستحقة وفق مدة التدريب الفعلية، ولا تُفرض إذا كانت المدة أقل من 30 يوماً، مع استمرار إعفاء الدفعة الأولى من الأقساط السنوية. ولا تستحق رسوم الامتحان إلا إذا انعقد فعلياً وثبتت نتيجته وتاريخه خلال مدة التدريب.",
     ];
     const interruptionRecommendations = [
@@ -2429,10 +2439,7 @@ const interruptionLegalItems = [
     )[0];
     // لا تُحتسب إلا أشهر الأقساط المعتمدة من جدولي 2025 و2026؛
     // يمنع ذلك احتساب مفاتيح إضافية أو مبالغ غير شهرية ضمن الرسوم الدراسية.
-    const installmentPaid = paidInstallmentEntries.reduce(
-      (sum, entry) => sum + entry.amount,
-      0,
-    );
+    const installmentPaid = paidInstallmentEntries.reduce((sum, entry) => sum + entry.amount, 0);
     const feeSummary = feePaymentSummaryByRow.get(trainee) || {
       registrationPaid: 0,
       examsPaid: 0,
@@ -2514,7 +2521,9 @@ const interruptionLegalItems = [
           : `${studyYears} سنوات دراسية`;
     const firstBatch = isRegistrationFeeExemptBatch(batch);
     const tuitionExempt = firstBatch || shortTrainingPeriod;
-    const scheduledRegistrationDue = firstBatch ? 0 : parseAmount(trainee["رسوم القيد والتسجيل"]) || 10_000;
+    const scheduledRegistrationDue = firstBatch
+      ? 0
+      : parseAmount(trainee["رسوم القيد والتسجيل"]) || 10_000;
     const tuitionDue = tuitionExempt ? 0 : studyYears * 300000;
     const examFeeRule = getExamFeesDueBeforeAcademicStatus(
       trainee,
@@ -2558,7 +2567,8 @@ const interruptionLegalItems = [
     const totalDue = unifiedFinancials.totalDue;
     const totalPaid = unifiedFinancials.totalPaid;
     const remaining = unifiedFinancials.totalRemaining;
-    const money = (amount: number | null) => amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
+    const money = (amount: number | null) =>
+      amount === null ? "غير محسوب" : amount.toLocaleString("en-US");
     const tuitionNote = shortTrainingPeriod
       ? "لا تستحق رسوم دراسية سنوية لأن مدة التدريب الفعلية أقل من شهر"
       : firstBatch
@@ -2617,10 +2627,10 @@ const interruptionLegalItems = [
         amount: tuitionDue,
       },
       {
-    cells: [
-      "3",
- "يُخصم: الأقساط المسددة",
-     `إجمالي ما سدد من لأقساط لعامي 2025 و2026 (${money(installmentPaid)})`,
+        cells: [
+          "3",
+          "يُخصم: الأقساط المسددة",
+          `إجمالي ما سدد من لأقساط لعامي 2025 و2026 (${money(installmentPaid)})`,
         ],
         amount: -installmentPaid,
       },
@@ -2660,12 +2670,10 @@ const interruptionLegalItems = [
       },
     ];
     const rowsHtml = financialRows
-      .map(
-        ({ cells, amount }) => {
-          const safeAmount = amount ?? 0;
-          return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${safeAmount < 0 ? "negative-amount" : ""}">${safeAmount < 0 ? `(${money(Math.abs(safeAmount))})` : money(safeAmount)}</td></tr>`;
-        },
-      )
+      .map(({ cells, amount }) => {
+        const safeAmount = amount ?? 0;
+        return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="${safeAmount < 0 ? "negative-amount" : ""}">${safeAmount < 0 ? `(${money(Math.abs(safeAmount))})` : money(safeAmount)}</td></tr>`;
+      })
       .join("");
     const unpaidItems = [
       registrationBalance > 0
@@ -2734,8 +2742,8 @@ const interruptionLegalItems = [
         amount: unifiedFinancials.tuition.due,
       },
       {
-  label: "يُخصم: الأقساط الدراسية المسددة",
-    note: "مجموع الأقساط المسجلة فعلياً لعامي 2025 و2026 فقط",
+        label: "يُخصم: الأقساط الدراسية المسددة",
+        note: "مجموع الأقساط المسجلة فعلياً لعامي 2025 و2026 فقط",
         amount: -unifiedFinancials.tuition.paid,
       },
       {
@@ -2755,7 +2763,7 @@ const interruptionLegalItems = [
       },
       {
         label: "المتبقي من رسوم القيد والتسجيل",
- note: "لا تُخصم الزيادة من الأقساط أو رسوم الامتحانات",
+        note: "لا تُخصم الزيادة من الأقساط أو رسوم الامتحانات",
         amount: unifiedFinancials.registration.remaining,
       },
       {
@@ -2767,12 +2775,12 @@ const interruptionLegalItems = [
       },
       {
         label: "يُخصم: المسدد من رسوم الامتحانات",
-note: "مدفوعات الحوافظ المثبتة، مضافاً إليها رسوم الامتحانات",
+        note: "مدفوعات الحوافظ المثبتة، مضافاً إليها رسوم الامتحانات",
         amount: -unifiedFinancials.exams.paid,
       },
       {
         label: "المتبقي من رسوم الامتحانات",
-note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
+        note: "لا تُخصم الزيادة من الأقساط الدراسية أو التسجيل",
         amount: unifiedFinancials.exams.remaining,
       },
       {
@@ -2809,7 +2817,10 @@ note: "لا تُخصم الزيادة من الأقساط الدراسية أو 
           "</td></tr>",
       )
       .join("");
-    const remainingText = remaining === null ? "غير محسوب لعدم اكتمال التواريخ" : remaining.toLocaleString("en-US") + " ريال يمني";
+    const remainingText =
+      remaining === null
+        ? "غير محسوب لعدم اكتمال التواريخ"
+        : remaining.toLocaleString("en-US") + " ريال يمني";
     const academicStatusDescription =
       statusLabel && statusLabel !== "غير محدد" ? statusLabel : "غير محددة";
     const introText =
@@ -2845,8 +2856,8 @@ note: "لا تُخصم الزيادة من الأقساط الدراسية أو 
     const body =
       '<div class="clearance-sheet" dir="rtl">' +
       reportLetterheadHtml() +
-'<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' +
-  escapeHtml(statusAction) +
+      '<header class="clearance-title"><h1>مذكرة رفع مالية وإدارية</h1><h2>بشأن بيان ' +
+      escapeHtml(statusAction) +
       " لـ" +
       escapeHtml(traineeNoun) +
       ' واحتساب المستحقات النهائية</h2><div class="memo-date">التاريخ: ..... / ..... / ' +
@@ -2905,7 +2916,7 @@ note: "لا تُخصم الزيادة من الأقساط الدراسية أو 
       " بالبرنامج، لقاء تقديم خدمات التدريب والإشراف السريري وحجز المقعد التدريبي بالمركز، ولا تُسقط هذه الأقساط أو تُخفض بسبب عدم دخول الامتحانات، مع مراعاة الإعفاءات والاستثناءات المعتمدة.</p>" +
       "<p>• <b>ضوابط استرداد الرسوم المسددة (المادة 7 من الأحكام المالية):</b> ينحصر حق مطالبة " +
       escapeHtml(traineeLabel) +
- " باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>" +
+      " باسترداد الرسوم الدراسية في حالة الانسحاب خلال (30 يوماً) الأولى فقط من تاريخ القبول، ويُراعى في تطبيق هذا الحكم تاريخ القبول المثبت بالملف والضوابط اللائحية المعتمدة.</p>" +
       "<p>• <b>الإعفاء من رسوم الامتحانات غير المنعقدة:</b> لا تستحق رسوم الامتحانات إلا عند ثبوت التقدم الفعلي للاختبار، بوجود نتيجة مسجلة وتاريخ فعلي لإجرائه خلال مدة التدريب؛ ولا تُحتسب رسوم عن امتحان لم يختبره " +
       escapeHtml(traineeLabel) +
       " أو كانت نتيجته فارغة أو لم يثبت تاريخ إجرائه.</p></section>" +
@@ -3717,17 +3728,25 @@ font-style:var(--print-table-font-style,normal); }
                     : "";
               const rawValue = getDisplayValue(row, header);
               const isDateColumn = /تاريخ|موعد|date/i.test(header);
-              const numericValue = typeof rawValue === "number"
-                ? rawValue
-                : typeof rawValue === "string" && /^-?[\d,٬]+(?:\.\d+)?$/.test(rawValue.trim())
-                  ? Number(rawValue.replace(/[,٬]/g, ""))
-                  : null;
+              const numericValue =
+                typeof rawValue === "number"
+                  ? rawValue
+                  : typeof rawValue === "string" && /^-?[\d,٬]+(?:\.\d+)?$/.test(rawValue.trim())
+                    ? Number(rawValue.replace(/[,٬]/g, ""))
+                    : null;
               const displayValue = isDateColumn
                 ? formatTrainingDate(rawValue) || String(rawValue ?? "")
                 : numericValue !== null && Number.isFinite(numericValue)
-                  ? numericValue.toLocaleString("en-US", { maximumFractionDigits: 0, minimumFractionDigits: 0 })
+                  ? numericValue.toLocaleString("en-US", {
+                      maximumFractionDigits: 0,
+                      minimumFractionDigits: 0,
+                    })
                   : String(rawValue ?? "");
-              const cellTypeClass = isDateColumn ? " excel-date-cell" : numericValue !== null ? " excel-numeric-cell" : " excel-text-cell";
+              const cellTypeClass = isDateColumn
+                ? " excel-date-cell"
+                : numericValue !== null
+                  ? " excel-numeric-cell"
+                  : " excel-text-cell";
               return `<td class="${groupClass}-cell${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
             })
             .join("")}</tr>`,
@@ -3767,7 +3786,9 @@ font-style:var(--print-table-font-style,normal); }
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
     const printColumnGroup = `<colgroup>${printColumnWeights
-      .map((weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}%">`)
+      .map(
+        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}%">`,
+      )
       .join("")}</colgroup>`;
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
@@ -3931,15 +3952,23 @@ font-style:var(--print-table-font-style,normal); }
       group.push(row);
       groupedRows.set(specialtyKey, group);
     });
-    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) => a.localeCompare(b, "ar"));
+    const orderedGroups = Array.from(groupedRows.entries()).sort(([a], [b]) =>
+      a.localeCompare(b, "ar"),
+    );
     let serial = 0;
-    const bodyRows = orderedGroups.map(([specialty, specialtyRows]) => {
-      const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
-      const groupItems = specialtyRows
-        .sort((a, b) => a.date.localeCompare(b.date) || a.trainee.localeCompare(b.trainee, "ar") || a.exam.localeCompare(b.exam, "ar"))
-        .map((row) => {
-          serial += 1;
-          return `<tr>
+    const bodyRows = orderedGroups
+      .map(([specialty, specialtyRows]) => {
+        const groupHeading = `<tr class="specialty-group-row"><th colspan="7">التخصص / المساق: ${escapeHtml(specialty)}</th></tr>`;
+        const groupItems = specialtyRows
+          .sort(
+            (a, b) =>
+              a.date.localeCompare(b.date) ||
+              a.trainee.localeCompare(b.trainee, "ar") ||
+              a.exam.localeCompare(b.exam, "ar"),
+          )
+          .map((row) => {
+            serial += 1;
+            return `<tr>
             <td class="serial">${serial}</td>
             <td class="name">${escapeHtml(row.trainee)}</td>
             <td>${escapeHtml(row.batch || "—")}</td>
@@ -3948,9 +3977,11 @@ font-style:var(--print-table-font-style,normal); }
             <td class="date">${escapeHtml(row.date)}</td>
             <td><span class="year-label">${escapeHtml(examYearLabel(row.year))}</span></td>
           </tr>`;
-        }).join("");
-      return groupHeading + groupItems;
-    }).join("");
+          })
+          .join("");
+        return groupHeading + groupItems;
+      })
+      .join("");
     const body = `${reportLetterheadHtml()}<main class="exam-report">
       <div class="report-kicker">إدارة شؤون المتدربين والامتحانات</div>
       <h1>كشف مواعيد الامتحانات</h1>
@@ -4050,7 +4081,12 @@ font-style:var(--print-table-font-style,normal); }
     };
     const classifyStatus = (value: unknown) => {
       const status = normalizeAcademicStatus(value);
-      if (isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)) return "withdrawalGroup";
+      if (
+        isOptionalWithdrawalStatus(status) ||
+        isTrainingInterruptionStatus(status) ||
+        isTemporarySuspensionStatus(status)
+      )
+        return "withdrawalGroup";
       if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
         return "dismissed";
       if (
@@ -4088,10 +4124,23 @@ font-style:var(--print-table-font-style,normal); }
         const isTrainingInterruption = isTrainingInterruptionStatus(normalizedStatus);
         const isWithdrawn = isOptionalWithdrawal || isTrainingInterruption;
         const isGraduate = [
-          "متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون",
+          "متخرج",
+          "متخرجه",
+          "متخرجين",
+          "متخرجون",
+          "خريج",
+          "خريجه",
+          "خريجين",
+          "خريجون",
         ].includes(normalizedStatus);
         const isDismissed = [
-          "مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه",
+          "مفصول",
+          "مفصوله",
+          "مفصولين",
+          "مفصولون",
+          "فصل",
+          "راسب",
+          "راسبه",
         ].includes(normalizedStatus);
         const memoButtonLabel = isOptionalWithdrawal
           ? "مذكرة انسحاب"
@@ -4103,7 +4152,9 @@ font-style:var(--print-table-font-style,normal); }
                 ? "مذكرة فصل"
                 : isTemporarySuspensionStatus(normalizedStatus)
                   ? "مذكرة وقف قيد"
-                  : ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(normalizedStatus)
+                  : ["موقوف", "موقوفه", "معتذر", "معتذره", "مؤجل", "مؤجله"].includes(
+                        normalizedStatus,
+                      )
                     ? "مذكرة وقف/تأجيل"
                     : "مذكرة مالية";
         const batch = normalize(row[HEADERS[3]]);
@@ -5512,8 +5563,11 @@ font-style:var(--print-table-font-style,normal); }
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
-                    const category = isOptionalWithdrawalStatus(status) || isTrainingInterruptionStatus(status) || isTemporarySuspensionStatus(status)
-                       ? "withdrawalGroup"
+                    const category =
+                      isOptionalWithdrawalStatus(status) ||
+                      isTrainingInterruptionStatus(status) ||
+                      isTemporarySuspensionStatus(status)
+                        ? "withdrawalGroup"
                         : [
                               "مفصول",
                               "مفصوله",
@@ -5535,27 +5589,22 @@ font-style:var(--print-table-font-style,normal); }
                                 "خريجون",
                               ].includes(status)
                             ? "graduate"
-                            : [
-                                    "موقوف",
-                                    "موقوفه",
-                                    "موقوفين",
-                                    "موقوفون",
-                                    "معتذر",
-                                    "معتذره",
-                                  ].includes(status)
-                                ? "paused"
-                                : ["مؤجل", "مؤجله"].includes(status)
-                                  ? "postponed"
-                                  : !status ||
-                                      [
-                                        "مستمر",
-                                        "مستمره",
-                                        "منتظم",
-                                        "منتظمه",
-                                        "على راس العمل",
-                                      ].includes(status)
-                                    ? "active"
-                                    : "other";
+                            : ["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(
+                                  status,
+                                )
+                              ? "paused"
+                              : ["مؤجل", "مؤجله"].includes(status)
+                                ? "postponed"
+                                : !status ||
+                                    [
+                                      "مستمر",
+                                      "مستمره",
+                                      "منتظم",
+                                      "منتظمه",
+                                      "على راس العمل",
+                                    ].includes(status)
+                                  ? "active"
+                                  : "other";
                     return academicReportStatus === "all" || category === academicReportStatus;
                   }).length
                 }{" "}
