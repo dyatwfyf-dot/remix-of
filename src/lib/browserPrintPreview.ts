@@ -64,7 +64,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     if (cell.closest("table.revenue-main-table")) return true;
     return (
       cell.matches(
-        ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell",
+        ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell, .excel-numeric-cell, .excel-date-cell",
       ) ||
       /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(
         key,
@@ -106,14 +106,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // report labels are intentionally single-line; other prose follows the shared
   // word-wrap policy while numeric/date/reference values remain atomic.
   parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
+    const isTraineeFinancialPrintTable = Boolean(cell.closest("table.trainee-data-print-table"));
     const preserveNoWrap =
       Boolean(cell.closest("table.revenue-main-table")) ||
       (cell.tagName === "TD" && isNumericOrIdentifierCell(cell));
+    const wrapLongWordsInsideCell = isTraineeFinancialPrintTable && !preserveNoWrap;
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
       element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
       element.style.setProperty("word-break", "normal", "important");
-      element.style.setProperty("overflow-wrap", "normal", "important");
+      // Long Arabic labels must wrap inside their assigned column rather than
+      // paint over the neighboring cell. Numeric/date cells remain atomic.
+      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "anywhere" : "normal", "important");
       element.style.setProperty("hyphens", "none", "important");
     });
   });
@@ -2249,6 +2253,15 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             reportTable.style.setProperty('margin-inline', 'auto', 'important');
             reportTable.style.setProperty('table-layout', 'fixed', 'important');
             reportTable.style.setProperty('box-sizing', 'border-box', 'important');
+            // Shared Excel-like styles deliberately reset column widths for ordinary
+            // reports. Re-assert this table's authored colgroup widths as inline
+            // important values so its fixed layout respects the measured proportions.
+            Array.from(reportTable.querySelectorAll('colgroup col')).forEach(function(column) {
+              const configuredWidth = column.style.getPropertyValue('width');
+              if (configuredWidth) column.style.setProperty('width', configuredWidth, 'important');
+              column.style.setProperty('min-width', '0', 'important');
+              column.style.setProperty('max-width', 'none', 'important');
+            });
             reportTable.style.setProperty('--trainee-cell-font-size', traineeFontSize + 'px');
             reportTable.style.setProperty('--trainee-header-font-size', traineeHeaderFontSize + 'px');
             reportTable.style.setProperty(
@@ -2271,7 +2284,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
               cell.style.setProperty('overflow', 'visible', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
-              cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
+              cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'anywhere', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
               if (isNumericOrDateCell) {
                 cell.style.setProperty('direction', 'ltr', 'important');
