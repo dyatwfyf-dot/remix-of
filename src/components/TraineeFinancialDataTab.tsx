@@ -777,7 +777,7 @@ const TABLE_META_HEADERS = [
 
 const FEE_TABLE_GROUPS = [
   {
-    title: "رسوم القيد والتسجيل",
+    title: "القيد والتسجيل",
     className: "fee-group-registration",
     columns: [
       { header: "موعد استحقاق القيد والتسجيل", label: "موعد الاستحقاق" },
@@ -787,40 +787,40 @@ const FEE_TABLE_GROUPS = [
     ],
   },
   {
-    title: "امتحان الكتابي الأول",
+    title: "الكتابي الأول",
     className: "fee-group-first-written",
     columns: [
       { header: "موعد الكتابي الأول المتوقع", label: "موعد الامتحان" },
       { header: "موعد الكتابي الأول", label: "الحالة" },
       { header: "نتيجة الكتابي الأول", label: "النتيجة" },
-      { header: "تاريخ الكتابي الأول الفعلي", label: "تاريخ الامتحان الفعلي" },
-      { header: "موعد إعادة الكتابي الأول", label: "موعد الإعادة / الرسم" },
+      { header: "تاريخ الكتابي الأول الفعلي", label: "التاريخ الفعلي" },
+      { header: "موعد إعادة الكتابي الأول", label: "موعد الإعادة" },
       { header: "رسم الكتابي الأول", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان الكتابي الأول", label: "المسدد" },
     ],
   },
   {
-    title: "امتحان الكتابي النهائي",
+    title: "الكتابي النهائي",
     className: "fee-group-final-written",
     columns: [
       { header: "موعد الكتابي النهائي المتوقع", label: "موعد الامتحان" },
       { header: "موعد الكتابي النهائي", label: "الحالة" },
       { header: "نتيجة الكتابي النهائي", label: "النتيجة" },
-      { header: "تاريخ الكتابي النهائي الفعلي", label: "تاريخ الامتحان الفعلي" },
-      { header: "موعد إعادة الكتابي النهائي", label: "موعد الإعادة / الرسم" },
+      { header: "تاريخ الكتابي النهائي الفعلي", label: "التاريخ الفعلي" },
+      { header: "موعد إعادة الكتابي النهائي", label: "موعد الإعادة" },
       { header: "رسم الكتابي النهائي", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان الكتابي النهائي", label: "المسدد" },
     ],
   },
   {
-    title: "الامتحان السريري الشفوي",
+    title: "السريري الشفوي",
     className: "fee-group-clinical",
     columns: [
       { header: "موعد السريري الشفوي المتوقع", label: "موعد الامتحان" },
       { header: "موعد السريري الشفوي", label: "الحالة" },
       { header: "نتيجة الامتحان الشفوي", label: "النتيجة" },
-      { header: "تاريخ الامتحان الشفوي الفعلي", label: "تاريخ الامتحان الفعلي" },
-      { header: "موعد إعادة الامتحان الشفوي", label: "موعد الإعادة / الرسم" },
+      { header: "تاريخ الامتحان الشفوي الفعلي", label: "التاريخ الفعلي" },
+      { header: "موعد إعادة الامتحان الشفوي", label: "موعد الإعادة" },
       { header: "رسم السريري الشفوي", label: "الرسم" },
       { header: "المسدد من رسوم الامتحان السريري الشفوي", label: "المسدد" },
     ],
@@ -830,8 +830,8 @@ const FEE_TABLE_GROUPS = [
     className: "fee-group-practical",
     columns: [
       { header: "نتيجة الامتحان العملي", label: "النتيجة" },
-      { header: "تاريخ الامتحان العملي الفعلي", label: "تاريخ الامتحان الفعلي" },
-      { header: "موعد إعادة الامتحان العملي", label: "موعد الإعادة / الرسم" },
+      { header: "تاريخ الامتحان العملي الفعلي", label: "التاريخ الفعلي" },
+      { header: "موعد إعادة الامتحان العملي", label: "موعد الإعادة" },
     ],
   },
 ] as const;
@@ -3654,12 +3654,8 @@ font-style:var(--print-table-font-style,normal); }
       ...printSummaryHeaders,
       ...printCustomColumns,
     ];
-    const metaHeaders = printMetaHeaders
-      .map(
-        (header) =>
-          `<th rowspan="2" class="meta-header">${escapeHtml(displayColumnHeader(header))}</th>`,
-      )
-      .join("");
+    const getPrintColumnSemanticClass = (header: string) => header === HEADERS[0] ? "trainee-col-serial" : header === HEADERS[2] ? "trainee-col-name" : header === HEADERS[3] ? "trainee-col-specialty" : header === HEADERS[4] ? "trainee-col-batch" : "";
+    const metaHeaders = printMetaHeaders.map((header) => `<th rowspan="2" class="meta-header ${getPrintColumnSemanticClass(header)}">${escapeHtml(displayColumnHeader(header))}</th>`).join("");
     const feeGroupHeaders = printFeeGroups
       .map(
         (group) =>
@@ -3668,7 +3664,7 @@ font-style:var(--print-table-font-style,normal); }
       .join("");
     const summaryColumnCount = printSummaryHeaders.length;
     const summaryGroupHeader = summaryColumnCount
-      ? `<th colspan="${summaryColumnCount}" class="fee-category-group fee-group-summary fee-group-start">ملخص السداد والإجماليات</th>`
+      ? `<th colspan="${summaryColumnCount}" class="fee-category-group fee-group-summary fee-group-start">ملخص السداد</th>`
       : "";
     const customGroupHeader = printCustomColumns.length
       ? `<th colspan="${printCustomColumns.length}" class="fee-category-group fee-group-custom fee-group-start">حقول إضافية</th>`
@@ -3707,6 +3703,14 @@ font-style:var(--print-table-font-style,normal); }
         return "status-active";
       return status ? "status-other" : "";
     };
+    const compactExamPrintValue = (value: unknown): string => {
+      const text = normalize(value);
+      const normalizedText = text.replace(/[إأآ]/g, "ا").replace(/\s+/g, " ");
+      const exact: Record<string,string> = {"موعد سابق":"سابق","العام الحالي":"الحالي","العام القادم":"القادم","لم يدخل الامتحان":"لم يدخل","لم يتقدم للامتحان":"لم يتقدم","لم يحضر الامتحان":"لم يحضر","لم يتم الامتحان":"لم يتم","معفى من رسوم القيد والتسجيل":"معفى","معفى من رسوم الامتحان":"معفى"};
+      if(exact[normalizedText]) return exact[normalizedText];
+      const year=normalizedText.match(/^موعد سابق\s*[（(]?([0-9٠-٩]{4})[）)]?$/);
+      return year ? `سابق (${year[1]})` : text;
+    };
     const tableBody = printableRows
       .map(
         ({ row, index }) =>
@@ -3734,20 +3738,14 @@ font-style:var(--print-table-font-style,normal); }
                   : typeof rawValue === "string" && /^-?[\d,٬]+(?:\.\d+)?$/.test(rawValue.trim())
                     ? Number(rawValue.replace(/[,٬]/g, ""))
                     : null;
-              const displayValue = isDateColumn
-                ? formatTrainingDate(rawValue) || String(rawValue ?? "")
-                : numericValue !== null && Number.isFinite(numericValue)
-                  ? numericValue.toLocaleString("en-US", {
-                      maximumFractionDigits: 0,
-                      minimumFractionDigits: 0,
-                    })
-                  : String(rawValue ?? "");
-              const cellTypeClass = isDateColumn
-                ? " excel-date-cell"
-                : numericValue !== null
-                  ? " excel-numeric-cell"
-                  : " excel-text-cell";
-              return `<td class="${groupClass}-cell${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
+              const semanticClass = getPrintColumnSemanticClass(header);
+              const serial = header === HEADERS[0];
+              const examText = Boolean(group) && !isDateColumn && !CURRENCY_COLUMNS.has(header) && !/رسم|مسدد/.test(header);
+              const displayValue = isDateColumn ? formatTrainingDate(rawValue) || String(rawValue ?? "")
+                : numericValue !== null && Number.isFinite(numericValue) ? numericValue.toLocaleString("en-US",{maximumFractionDigits:0,minimumFractionDigits:0})
+                : examText ? compactExamPrintValue(rawValue) : String(rawValue ?? "");
+              const cellTypeClass = isDateColumn ? " excel-date-cell" : numericValue !== null || serial ? " excel-numeric-cell" : " excel-text-cell";
+              return `<td class="${groupClass}-cell ${semanticClass}${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
             })
             .join("")}</tr>`,
       )
@@ -3786,12 +3784,8 @@ font-style:var(--print-table-font-style,normal); }
       return 3.8;
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
-    const printColumnGroup = `<colgroup>${printColumnWeights
-      .map(
-        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}% !important">`,
-      )
-      .join("")}</colgroup>`;
-    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
+    const printColumnGroup = `<colgroup>${printColumns.map((header,index)=>`<col class="${getPrintColumnSemanticClass(header)}" style="width:${((printColumnWeights[index]/totalPrintColumnWeight)*100).toFixed(3)}% !important">`).join("")}</colgroup>`;
+    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr class="trainee-empty-result-row"><td colspan="${printColumns.length}" class="empty-result-cell" dir="rtl">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label" dir="rtl">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       * { box-sizing:border-box; }
       h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
@@ -3822,11 +3816,12 @@ font-style:var(--print-table-font-style,normal); }
         text-overflow:clip !important;
         overflow-wrap:break-word !important;
         word-break:normal !important;
-        line-height:1.22 !important;
-        font-variant-numeric:tabular-nums !important;
+        line-height:var(--print-cell-line-height,1.22) !important;
+        font-variant-numeric:tabular-nums;
         height:auto !important;
-        font-family:"Cairo","IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif !important;
-        font-weight:750 !important;
+        font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif) !important;
+        font-weight:var(--print-data-font-weight,750) !important;
+        font-style:var(--print-table-font-style,normal) !important;
         color:#17212b !important;
         box-shadow:none !important;
         -webkit-print-color-adjust:exact !important;
@@ -3853,33 +3848,12 @@ font-style:var(--print-table-font-style,normal); }
         padding:var(--trainee-header-padding,var(--trainee-cell-padding,0.75mm 0.35mm)) !important;
         line-height:1.2 !important;
       }
-      .trainee-data-print-table tbody td:nth-child(2),
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(2) {
-        text-align:right !important;
-        font-weight:850 !important;
-        white-space:normal !important;
-        overflow:visible !important;
-        overflow-wrap:break-word !important;
-      }
-      .trainee-data-print-table tbody td:nth-child(3),
-      .trainee-data-print-table tbody td:nth-child(4),
-      .trainee-data-print-table tbody td:nth-child(5),
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(3),
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(4),
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(5) {
-        white-space:normal !important;
-        overflow:visible !important;
-        overflow-wrap:break-word !important;
-        word-break:normal !important;
-      }
-      .trainee-data-print-table tbody td:nth-child(1),
-      .trainee-data-print-table .excel-numeric-cell,
-      .trainee-data-print-table .excel-date-cell,
-      .trainee-data-print-table .amount,
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(1),
-      #paperContainer #tableContainer table.trainee-data-print-table .excel-numeric-cell,
-      #paperContainer #tableContainer table.trainee-data-print-table .excel-date-cell,
-      #paperContainer #tableContainer table.trainee-data-print-table .amount {
+      .trainee-data-print-table tbody td.trainee-col-name,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-name { text-align:right !important; font-weight:850 !important; white-space:normal !important; overflow-wrap:break-word !important; }
+      .trainee-data-print-table tbody td.trainee-col-specialty,.trainee-data-print-table tbody td.trainee-col-batch,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-specialty,#paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-batch { white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }
+      .trainee-data-print-table tbody td.trainee-col-serial,.trainee-data-print-table .excel-numeric-cell,.trainee-data-print-table .excel-date-cell,.trainee-data-print-table .amount,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-serial,#paperContainer #tableContainer table.trainee-data-print-table .excel-numeric-cell,#paperContainer #tableContainer table.trainee-data-print-table .excel-date-cell,#paperContainer #tableContainer table.trainee-data-print-table .amount {
         white-space:nowrap !important;
         direction:ltr !important;
         font-variant-numeric:tabular-nums !important;
@@ -3956,7 +3930,7 @@ font-style:var(--print-table-font-style,normal); }
       }
       .trainee-data-print-table thead th.fee-category-group.fee-group-start,
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-category-group.fee-group-start {
-        border-right:2.5px solid #0f172a !important;
+        border-right:2.5px solid #ffffff !important;
       }
       .trainee-data-print-table tfoot td,
       #paperContainer #tableContainer table.trainee-data-print-table tfoot td {
@@ -3966,6 +3940,7 @@ font-style:var(--print-table-font-style,normal); }
         border-color:#222 !important;
         line-height:1.2 !important;
       }
+      .trainee-data-print-table .total-label,.trainee-data-print-table .empty-result-cell { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }
       .trainee-data-print-table .total-label { text-align:center !important; }
       .trainee-data-print-table .amount { direction:ltr !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
       .report-date { margin-top:4mm; text-align:left; font-size:8px; }
