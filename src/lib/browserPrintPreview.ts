@@ -107,9 +107,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // word-wrap policy while numeric/date/reference values remain atomic.
   parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
     const isTraineeFinancialPrintTable = Boolean(cell.closest("table.trainee-data-print-table"));
+    const isTraineeExamStatusCell = cell.classList.contains("trainee-exam-status-cell");
     const preserveNoWrap =
       Boolean(cell.closest("table.revenue-main-table")) ||
-      (cell.tagName === "TD" && isNumericOrIdentifierCell(cell));
+      (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
     const wrapLongWordsInsideCell = isTraineeFinancialPrintTable && !preserveNoWrap;
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
@@ -2291,10 +2292,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             cells.forEach(function(cell) {
               if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
               const isSerialCell = cell.tagName === 'TD' && Boolean(cell.closest('tbody')) && cell.classList.contains('trainee-col-serial') && (cell.colSpan || 1) <= 1 && !cell.classList.contains('total-label');
-              const isNumericOrDateCell = isSerialCell ||
+              const isTraineeExamStatusCell = cell.classList.contains('trainee-exam-status-cell');
+              const isNumericOrDateCell = !isTraineeExamStatusCell && (isSerialCell ||
                 cell.classList.contains('excel-numeric-cell') ||
                 cell.classList.contains('excel-date-cell') ||
-                cell.classList.contains('amount');
+                cell.classList.contains('amount'));
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
               cell.style.setProperty('overflow', 'hidden', 'important');
               cell.style.setProperty('min-width', '0', 'important');
@@ -2332,10 +2334,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 const isSerialCell = cell.tagName === 'TD' && Boolean(cell.closest('tbody')) && cell.classList.contains('trainee-col-serial') && (cell.colSpan || 1) <= 1 && !cell.classList.contains('total-label') && !cell.classList.contains('empty-result-cell');
                 const isProtectedSummaryCell = cell.classList.contains('total-label') || cell.classList.contains('empty-result-cell');
                 if (isProtectedSummaryCell) { cell.style.setProperty('direction','rtl','important'); cell.style.setProperty('white-space','normal','important'); cell.style.setProperty('overflow-wrap','break-word','important'); cell.style.setProperty('word-break','normal','important'); return; }
-                const isNumericOrDateCell = isSerialCell ||
+                const isTraineeExamStatusCell = cell.classList.contains('trainee-exam-status-cell');
+                const isNumericOrDateCell = !isTraineeExamStatusCell && (isSerialCell ||
                   cell.classList.contains('excel-numeric-cell') ||
                   cell.classList.contains('excel-date-cell') ||
-                  cell.classList.contains('amount');
+                  cell.classList.contains('amount'));
                 // Text cells and headings wrap naturally; shrink-to-fit is reserved
                 // for single-line numeric/date values to avoid shrinking readable names.
                 if (!isNumericOrDateCell) return;
