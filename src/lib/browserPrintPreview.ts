@@ -1700,6 +1700,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '@media print { #paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; max-width:100% !important; table-layout:fixed !important; } #paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size:var(--trainee-cell-font-size,var(--print-cell-font-size,14px)) !important; padding:var(--trainee-cell-padding,var(--print-cell-padding,4px 5px)) !important; line-height:var(--print-cell-line-height,1.4) !important; } #paperContainer #tableContainer table.trainee-data-print-table thead th { font-size:var(--trainee-header-font-size,var(--print-header-font-size,14px)) !important; padding:var(--trainee-header-padding,var(--print-header-padding,var(--print-cell-padding,4px 5px))) !important; } }',
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; box-sizing:border-box !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) > *, #paperContainer #tableContainer table.trainee-data-print-table :is(th,td) :is(span,b,strong,small,div,p) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; white-space:inherit !important; overflow-wrap:inherit !important; word-break:inherit !important; hyphens:none !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount), #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) * { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; direction:ltr !important; font-variant-numeric:tabular-nums !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }',
           // Explicit memo rules come after generic table rules so the selected print controls
           // affect both memo variants consistently instead of being reset by table defaults.
           '#paperContainer #tableContainer .withdrawal-sheet { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 9px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: clamp(1.15, var(--print-cell-line-height, 1.2), 1.4) !important; }',
@@ -2297,6 +2302,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               cell.style.setProperty('text-overflow', 'clip', 'important');
               cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
+              cell.style.setProperty('hyphens', 'none', 'important');
+              // Apply the same wrapping contract to nested labels; otherwise a
+              // descendant's own nowrap/break-all rule can escape its table cell.
+              Array.from(cell.querySelectorAll('*')).forEach(function(child) {
+                child.style.setProperty('box-sizing', 'border-box', 'important');
+                child.style.setProperty('min-width', '0', 'important');
+                child.style.setProperty('max-width', '100%', 'important');
+                child.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
+                child.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
+                child.style.setProperty('word-break', isNumericOrDateCell ? 'keep-all' : 'normal', 'important');
+                child.style.setProperty('hyphens', 'none', 'important');
+              });
               if (isNumericOrDateCell) {
                 cell.style.setProperty('direction', 'ltr', 'important');
                 cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
