@@ -3817,7 +3817,6 @@ font-style:var(--print-table-font-style,normal); }
         overflow-wrap:break-word !important;
         word-break:normal !important;
         line-height:var(--print-cell-line-height,1.22) !important;
-        font-variant-numeric:tabular-nums;
         height:auto !important;
         font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif) !important;
         font-weight:var(--print-data-font-weight,750) !important;
@@ -3941,7 +3940,7 @@ font-style:var(--print-table-font-style,normal); }
         color:#ffffff !important;
         font-weight:900 !important;
         border-color:#222 !important;
-        line-height:1.2 !important;
+        line-height:var(--print-cell-line-height,1.2) !important;
       }
       .trainee-data-print-table .total-label,.trainee-data-print-table .empty-result-cell { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }
       .trainee-data-print-table .total-label { text-align:center !important; }
