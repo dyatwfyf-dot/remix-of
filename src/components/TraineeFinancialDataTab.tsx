@@ -3857,7 +3857,7 @@ font-style:var(--print-table-font-style,normal); }
         line-height:var(--print-cell-line-height,1.2) !important;
       }
       .trainee-data-print-table tbody td.trainee-col-name,
-      #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-name { text-align:right !important; font-weight:850 !important; white-space:normal !important; overflow-wrap:break-word !important; }
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-name { text-align:center !important; font-weight:850 !important; white-space:normal !important; overflow-wrap:break-word !important; }
       .trainee-data-print-table tbody td.trainee-col-specialty,.trainee-data-print-table tbody td.trainee-col-batch,
       #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-specialty,#paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-batch { white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }
       .trainee-data-print-table tbody td.trainee-col-serial,.trainee-data-print-table .excel-numeric-cell,.trainee-data-print-table .excel-date-cell,.trainee-data-print-table .amount,
