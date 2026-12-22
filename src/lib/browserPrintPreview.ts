@@ -2299,7 +2299,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               cells.forEach(function(cell) {
                 if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
                 const isSerialCell = cell.tagName === 'TD' && Boolean(cell.closest('tbody')) && cell.classList.contains('trainee-col-serial') && (cell.colSpan || 1) <= 1 && !cell.classList.contains('total-label') && !cell.classList.contains('empty-result-cell');
-                const isProtectedSummaryCell = Boolean(cell.closest('tfoot')) || cell.classList.contains('total-label') || cell.classList.contains('empty-result-cell');
+                const isProtectedSummaryCell = cell.classList.contains('total-label') || cell.classList.contains('empty-result-cell');
                 if (isProtectedSummaryCell) { cell.style.setProperty('direction','rtl','important'); cell.style.setProperty('white-space','normal','important'); cell.style.setProperty('overflow-wrap','break-word','important'); cell.style.setProperty('word-break','normal','important'); return; }
                 const isNumericOrDateCell = isSerialCell ||
                   cell.classList.contains('excel-numeric-cell') ||
