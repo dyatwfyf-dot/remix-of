@@ -3778,19 +3778,20 @@ font-style:var(--print-table-font-style,normal); }
       if (header === HEADERS[2]) return 12;
       if (header === HEADERS[3] || header === HEADERS[4]) return 6;
       if (header === HEADERS[5]) return 5.5;
-      if (header === "بداية الدراسة" || header === WITHDRAWAL_DATE_HEADER) return 4.2;
+      if (/حالة|ملاحظات/.test(header)) return 5.4;
+      if (/نتيجة/.test(header)) return 4.5;
+      if (header === "بداية الدراسة" || header === WITHDRAWAL_DATE_HEADER) return 4.5;
+      if (/تاريخ|موعد/.test(header)) return 4.5;
       if (CURRENCY_COLUMNS.has(header)) return 3.3;
-      if (/تاريخ|موعد/.test(header)) return 4.2;
-      if (/نتيجة|حالة/.test(header)) return 3.8;
       return 3.8;
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
     const printColumnGroup = `<colgroup>${printColumnWeights
       .map(
-        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}%">`,
+        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}% !important">`,
       )
       .join("")}</colgroup>`;
-    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
+    const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       * { box-sizing:border-box; }
       h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
