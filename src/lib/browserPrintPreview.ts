@@ -2269,7 +2269,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 cell.classList.contains('excel-date-cell') ||
                 cell.classList.contains('amount');
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
-              cell.style.setProperty('overflow', isNumericOrDateCell ? 'hidden' : 'visible', 'important');
+              cell.style.setProperty('overflow', 'visible', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
               cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
