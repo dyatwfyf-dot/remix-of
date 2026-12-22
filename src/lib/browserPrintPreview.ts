@@ -2229,12 +2229,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               ? tableAutomaticFontSize
               : (Number(selFontSize.value) || tableAutomaticFontSize);
             const tableHeaderBaseFontSize = tableSelectedFontSize;
-            const traineeOrientationScale = orientation === 'portrait' ? 0.82 : 1;
-            const traineeFontSize = Math.max(7, tableSelectedFontSize * scale * traineeOrientationScale);
-            const traineeHeaderFontSize = Math.max(7, tableHeaderBaseFontSize * scale * traineeOrientationScale);
+            const isWidePortraitTable = orientation === 'portrait' && tableColumnCount > 20;
+            const traineeOrientationScale = orientation === 'portrait'
+              ? (isWidePortraitTable ? 0.74 : 0.82)
+              : 1;
+            const traineeMinimumFontSize = isWidePortraitTable ? 5.8 : 6.2;
+            const traineeFontSize = Math.max(traineeMinimumFontSize, tableSelectedFontSize * scale * traineeOrientationScale);
+            const traineeHeaderFontSize = Math.max(traineeMinimumFontSize, tableHeaderBaseFontSize * scale * traineeOrientationScale);
             const traineeHorizontalPadding = Math.max(
-              0.8,
-              (tableColumnCount > 13 ? 1.5 : tableColumnCount > 9 ? 2.5 : 4) *
+              0.45,
+              (tableColumnCount > 20 ? 0.7 : tableColumnCount > 13 ? 1.1 : tableColumnCount > 9 ? 2 : 3.5) *
                 scale * traineeOrientationScale
             );
             const traineeVerticalPadding = Math.max(1, 2.4 * scale * traineeOrientationScale);
@@ -2259,12 +2263,22 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
               if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
-              cell.style.setProperty('white-space', 'nowrap', 'important');
-              cell.style.setProperty('overflow', 'hidden', 'important');
+              const isSerialCell = cell.tagName === 'TD' && cell.cellIndex === 0;
+              const isNumericOrDateCell = isSerialCell ||
+                cell.classList.contains('excel-numeric-cell') ||
+                cell.classList.contains('excel-date-cell') ||
+                cell.classList.contains('amount');
+              cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
+              cell.style.setProperty('overflow', isNumericOrDateCell ? 'hidden' : 'visible', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
-              cell.style.setProperty('overflow-wrap', 'normal', 'important');
-              cell.style.setProperty('word-break', 'keep-all', 'important');
-              cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
+              cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
+              cell.style.setProperty('word-break', 'normal', 'important');
+              if (isNumericOrDateCell) {
+                cell.style.setProperty('direction', 'ltr', 'important');
+                cell.style.setProperty('font-variant-numeric', 'tabular-nums', 'important');
+              } else {
+                cell.style.setProperty('direction', 'rtl', 'important');
+              }
               cell.style.removeProperty('font-size');
             });
 
@@ -2274,10 +2288,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               const shrinkAdjustments = new Map();
               cells.forEach(function(cell) {
                 if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
+                const isSerialCell = cell.tagName === 'TD' && cell.cellIndex === 0;
+                const isNumericOrDateCell = isSerialCell ||
+                  cell.classList.contains('excel-numeric-cell') ||
+                  cell.classList.contains('excel-date-cell') ||
+                  cell.classList.contains('amount');
+                // Text cells and headings wrap naturally; shrink-to-fit is reserved
+                // for single-line numeric/date values to avoid shrinking readable names.
+                if (!isNumericOrDateCell) return;
                 const computedStyle = window.getComputedStyle(cell);
                 const baseSize = parseFloat(computedStyle.fontSize) ||
                   (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
-                const minimumSize = cell.tagName === 'TH' ? 6.4 : 6.2;
+                const minimumSize = traineeMinimumFontSize;
                 const clientWidth = cell.clientWidth;
                 const scrollWidth = cell.scrollWidth;
                 if (clientWidth <= 0 || scrollWidth <= clientWidth + 1) return;
