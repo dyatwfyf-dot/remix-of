@@ -3844,9 +3844,12 @@ font-style:var(--print-table-font-style,normal); }
         text-overflow:clip !important;
         overflow-wrap:break-word !important;
         word-break:normal !important;
+        font-family:var(--print-header-font-family,"Cairo",Tahoma,Arial,sans-serif) !important;
+        font-weight:var(--print-header-font-weight,900) !important;
+        font-style:var(--print-table-font-style,normal) !important;
         font-size:var(--trainee-header-font-size,var(--trainee-cell-font-size,7.2px)) !important;
         padding:var(--trainee-header-padding,var(--trainee-cell-padding,0.75mm 0.35mm)) !important;
-        line-height:1.2 !important;
+        line-height:var(--print-cell-line-height,1.2) !important;
       }
       .trainee-data-print-table tbody td.trainee-col-name,
       #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-name { text-align:right !important; font-weight:850 !important; white-space:normal !important; overflow-wrap:break-word !important; }
