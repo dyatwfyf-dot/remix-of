@@ -3673,7 +3673,7 @@ font-style:var(--print-table-font-style,normal); }
       .flatMap((group) =>
         group.columns.map(
           (column, index) =>
-            `<th class="fee-subcolumn ${group.className}-sub ${index === 0 ? "fee-group-start" : ""}">${escapeHtml(column.label)}</th>`,
+            `<th class="fee-subcolumn ${group.className}-sub ${column.label.trim() === "الحالة" ? "trainee-exam-status-header" : ""} ${index === 0 ? "fee-group-start" : ""}">${escapeHtml(column.label)}</th>`,
         ),
       )
       .join("");
@@ -3731,7 +3731,9 @@ font-style:var(--print-table-font-style,normal); }
                     ? "fee-group-custom"
                     : "";
               const rawValue = getDisplayValue(row, header);
-              const isDateColumn = /تاريخ|موعد|date/i.test(header);
+              // Legacy exam status keys begin with "موعد", but contain status text.
+              const isExamStatusColumn = Boolean(group?.columns.some((column) => column.header === header && column.label.trim() === "الحالة"));
+              const isDateColumn = !isExamStatusColumn && /تاريخ|موعد|date/i.test(header);
               const numericValue =
                 typeof rawValue === "number"
                   ? rawValue
@@ -3744,8 +3746,9 @@ font-style:var(--print-table-font-style,normal); }
               const displayValue = isDateColumn ? formatTrainingDate(rawValue) || String(rawValue ?? "")
                 : numericValue !== null && Number.isFinite(numericValue) ? numericValue.toLocaleString("en-US",{maximumFractionDigits:0,minimumFractionDigits:0})
                 : examText ? compactExamPrintValue(rawValue) : String(rawValue ?? "");
-              const cellTypeClass = isDateColumn ? " excel-date-cell" : numericValue !== null || serial ? " excel-numeric-cell" : " excel-text-cell";
-              return `<td class="${groupClass}-cell ${semanticClass}${cellTypeClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
+              const cellTypeClass = isExamStatusColumn ? " excel-text-cell" : isDateColumn ? " excel-date-cell" : numericValue !== null || serial ? " excel-numeric-cell" : " excel-text-cell";
+              const examStatusClass = isExamStatusColumn ? " trainee-exam-status-cell" : "";
+              return `<td class="${groupClass}-cell ${semanticClass}${cellTypeClass}${examStatusClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
             })
             .join("")}</tr>`,
       )
@@ -3855,6 +3858,18 @@ font-style:var(--print-table-font-style,normal); }
         font-size:var(--trainee-header-font-size,var(--trainee-cell-font-size,7.2px)) !important;
         padding:var(--trainee-header-padding,var(--trainee-cell-padding,0.75mm 0.35mm)) !important;
         line-height:var(--print-cell-line-height,1.2) !important;
+      }
+      /* Exam status cells wrap as text, not as dates, in preview and print. */
+      .trainee-data-print-table :is(th.trainee-exam-status-header,td.trainee-exam-status-cell),
+      #paperContainer #tableContainer table.trainee-data-print-table :is(th.trainee-exam-status-header,td.trainee-exam-status-cell) {
+        white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important;
+        hyphens:none !important; min-width:0 !important; max-width:100% !important; overflow:hidden !important;
+        text-overflow:clip !important; text-align:center !important; vertical-align:middle !important;
+      }
+      .trainee-data-print-table :is(th.trainee-exam-status-header,td.trainee-exam-status-cell) *,
+      #paperContainer #tableContainer table.trainee-data-print-table :is(th.trainee-exam-status-header,td.trainee-exam-status-cell) * {
+        white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important;
+        hyphens:none !important; min-width:0 !important; max-width:100% !important;
       }
       .trainee-data-print-table tbody td.trainee-col-name,
       #paperContainer #tableContainer table.trainee-data-print-table tbody td.trainee-col-name { text-align:center !important; font-weight:850 !important; white-space:normal !important; overflow-wrap:break-word !important; }
