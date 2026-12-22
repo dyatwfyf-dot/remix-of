@@ -3774,14 +3774,14 @@ font-style:var(--print-table-font-style,normal); }
       })
       .join("");
     const printColumnWeights = printColumns.map((header) => {
-      if (header === HEADERS[0]) return 2;
-      if (header === HEADERS[2]) return 8;
-      if (header === HEADERS[3] || header === HEADERS[4]) return 3.5;
+      if (header === HEADERS[0]) return 1.8;
+      if (header === HEADERS[2]) return 12;
+      if (header === HEADERS[3] || header === HEADERS[4]) return 6;
       if (header === HEADERS[5]) return 5.5;
       if (header === "بداية الدراسة" || header === WITHDRAWAL_DATE_HEADER) return 4.2;
       if (CURRENCY_COLUMNS.has(header)) return 3.3;
       if (/تاريخ|موعد/.test(header)) return 4.2;
-      if (/نتيجة|حالة/.test(header)) return 3.2;
+      if (/نتيجة|حالة/.test(header)) return 3.8;
       return 3.8;
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
@@ -3804,7 +3804,7 @@ font-style:var(--print-table-font-style,normal); }
         table-layout:fixed !important;
         border-collapse:collapse !important;
         direction:rtl !important;
-        font-size:7.2px !important;
+        font-size:var(--trainee-cell-font-size,7.2px) !important;
         break-inside:auto !important;
       }
       .trainee-data-print-table th,
@@ -3813,16 +3813,17 @@ font-style:var(--print-table-font-style,normal); }
       #paperContainer #tableContainer table.trainee-data-print-table td {
         border:0.75px solid #222 !important;
         box-sizing:border-box !important;
-        padding:0.75mm 0.35mm !important;
+        padding:var(--trainee-cell-padding,0.75mm 0.35mm) !important;
         text-align:center !important;
         vertical-align:middle !important;
-        white-space:nowrap !important;
-        overflow:hidden !important;
+        white-space:normal !important;
+        overflow:visible !important;
         text-overflow:clip !important;
-        overflow-wrap:normal !important;
-        word-break:keep-all !important;
-        line-height:1.18 !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+        line-height:1.22 !important;
         font-variant-numeric:tabular-nums !important;
+        height:auto !important;
         font-family:"Cairo","IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif !important;
         font-weight:750 !important;
         color:#17212b !important;
@@ -3840,6 +3841,55 @@ font-style:var(--print-table-font-style,normal); }
       }
       .trainee-data-print-table .excel-text-cell,
       #paperContainer #tableContainer table.trainee-data-print-table .excel-text-cell { direction:rtl !important; }
+      .trainee-data-print-table thead th,
+      #paperContainer #tableContainer table.trainee-data-print-table thead th {
+        white-space:normal !important;
+        overflow:visible !important;
+        text-overflow:clip !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+        font-size:var(--trainee-header-font-size,var(--trainee-cell-font-size,7.2px)) !important;
+        padding:var(--trainee-header-padding,var(--trainee-cell-padding,0.75mm 0.35mm)) !important;
+        line-height:1.2 !important;
+      }
+      .trainee-data-print-table tbody td:nth-child(2),
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(2) {
+        text-align:right !important;
+        font-weight:850 !important;
+        white-space:normal !important;
+        overflow:visible !important;
+        overflow-wrap:break-word !important;
+      }
+      .trainee-data-print-table tbody td:nth-child(3),
+      .trainee-data-print-table tbody td:nth-child(4),
+      .trainee-data-print-table tbody td:nth-child(5),
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(3),
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(4),
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(5) {
+        white-space:normal !important;
+        overflow:visible !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+      }
+      .trainee-data-print-table tbody td:nth-child(1),
+      .trainee-data-print-table .excel-numeric-cell,
+      .trainee-data-print-table .excel-date-cell,
+      .trainee-data-print-table .amount,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:nth-child(1),
+      #paperContainer #tableContainer table.trainee-data-print-table .excel-numeric-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table .excel-date-cell,
+      #paperContainer #tableContainer table.trainee-data-print-table .amount {
+        white-space:nowrap !important;
+        direction:ltr !important;
+        font-variant-numeric:tabular-nums !important;
+      }
+      .trainee-data-print-table thead tr:nth-child(2) th,
+      #paperContainer #tableContainer table.trainee-data-print-table thead tr:nth-child(2) th {
+        white-space:normal !important;
+        overflow:visible !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+      }
       .trainee-data-print-table thead,
       #paperContainer #tableContainer table.trainee-data-print-table thead {
         display:table-header-group !important;
@@ -3919,7 +3969,6 @@ font-style:var(--print-table-font-style,normal); }
       .trainee-data-print-table .amount { direction:ltr !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
       .report-date { margin-top:4mm; text-align:left; font-size:8px; }
       @media print {
-        @page { size:A3 landscape; margin:6mm; }
         .trainee-data-print-table th,
         .trainee-data-print-table td {
           -webkit-print-color-adjust:exact !important;
