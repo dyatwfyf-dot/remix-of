@@ -20,7 +20,7 @@
   min-width: 60px !important;
   max-width: 150px !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   background: linear-gradient(180deg,#0f766e 0%,#0d9488 100%) !important;
   border-color: #0f766e !important;
   color: #fff !important;
@@ -278,13 +278,13 @@
   min-width: 72px !important;
   max-width: 240px !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th {
   min-width: 72px !important;
   max-width: 190px !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody tr,
 .mizan-trainee-financial-tab .trainee-data-table tbody td {
@@ -294,7 +294,7 @@
 .mizan-trainee-financial-tab .trainee-data-table tbody td:not(:last-child) {
   max-width: 280px;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap:break-word;
   word-break: normal;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td:last-child {
@@ -330,7 +330,7 @@
 .mizan-trainee-financial-tab .trainee-data-table tbody td:not(:last-child):not(.trainee-name-cell) {
   max-width: 280px;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell {
@@ -381,7 +381,7 @@
   min-width: 150px !important;
   max-width: 230px !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
   background: linear-gradient(180deg,#fde68a 0%,#f59e0b 38%,#92400e 100%) !important;
   border-color: #78350f !important;
@@ -389,7 +389,7 @@
 }
 .mizan-trainee-financial-tab .trainee-data-table thead tr:first-child th.trainee-name-header button {
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell {
@@ -401,7 +401,7 @@
   min-width: 150px !important;
   max-width: 230px !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
   background: linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
   box-shadow: -4px 0 7px rgba(15,23,42,.10) !important;
@@ -413,13 +413,13 @@
   min-width: 0 !important;
   flex-wrap: wrap !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell > .trainee-name-content > span:first-child {
   min-width: 0 !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
+  overflow-wrap:break-word !important;
   word-break: normal !important;
 }
 
@@ -586,7 +586,7 @@
   word-break: normal !important;
   padding: 7px 9px !important;
   overflow: visible !important;
-  text-align: right !important;
+  text-align:center !important;
   color: #000 !important;
   background: linear-gradient(90deg,#fffbeb 0%,#fef3c7 100%) !important;
   box-shadow: -4px 0 7px rgba(15,23,42,.10) !important;
@@ -610,12 +610,12 @@
   position: static !important;
   box-sizing: border-box !important;
   padding-inline-start: 0 !important;
-  text-align: right !important;
+  text-align:center !important;
 }
 .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell > .trainee-name-content > span:first-child {
   display: block !important;
   box-sizing: border-box !important;
-  text-align: right !important;
+  text-align:center !important;
   font-size: 14px !important;
   line-height: 1.25 !important;
 }
@@ -831,7 +831,7 @@
     gap: 3px !important;
     border-radius: 8px !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
     text-align: center !important;
     font-size: 10px !important;
     line-height: 1.2 !important;
@@ -952,7 +952,7 @@
     font-size: 10.5px !important;
     line-height: 1.2 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
   }
 
   .mizan-trainee-financial-tab .trainee-data-table thead tr:first-child > th.fee-category-group {
@@ -972,7 +972,7 @@
     font-size: 9.5px !important;
     line-height: 1.25 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
   }
 
   .mizan-trainee-financial-tab .trainee-data-table thead th.table-header-cell > button:first-of-type {
@@ -986,7 +986,7 @@
     font-size: 10px !important;
     line-height: 1.2 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
     text-align: center !important;
   }
 
@@ -1056,7 +1056,7 @@
     font-size: 11px !important;
     line-height: 1.3 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
     word-break: normal !important;
   }
 
@@ -2674,7 +2674,7 @@
     font-size: 13px !important;
     font-weight: 900 !important;
     line-height: 1.45 !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
   }
 
   .mizan-trainee-financial-tab .trainee-batch-summary-card .trainee-batch-summary-count {
@@ -2715,7 +2715,7 @@
     font-weight: 850 !important;
     line-height: 1.35 !important;
     text-align: center !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap:break-word !important;
   }
 
   .mizan-trainee-financial-tab .trainee-batch-summary-card > div:last-child > span:last-child:nth-child(odd) {
@@ -2756,4 +2756,41 @@
     font-size: 9px !important;
     line-height: 1.3 !important;
   }
+}
+
+
+/* تحسين بصري موحد لتبويب بيانات المتدربين دون تغيير ترتيب العناصر أو وظائفها. */
+.mizan-trainee-financial-tab .trainee-batch-summary-card { border-radius:14px !important; border-width:1px !important; box-shadow:0 3px 10px rgba(15,23,42,.075),inset 0 1px 0 rgba(255,255,255,.82) !important; }
+.mizan-trainee-financial-tab .trainee-batch-summary-card :is(h2,h3,h4,strong) { color:#17324d; font-weight:850; }
+.mizan-trainee-financial-tab .trainee-data-table thead th { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; line-height:1.35 !important; padding:8px 6px !important; }
+.mizan-trainee-financial-tab .trainee-data-table thead th button,
+.mizan-trainee-financial-tab .trainee-data-table .trainee-header-sort-button { display:inline-flex; justify-content:center !important; align-items:center !important; text-align:center !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; max-width:100%; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td,
+.mizan-trainee-financial-tab .trainee-data-table tfoot td { text-align:center !important; vertical-align:middle !important; white-space:normal; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; padding:6px 7px !important; }
+.mizan-trainee-financial-tab .trainee-data-table .trainee-name-content { justify-content:center !important; align-items:center !important; text-align:center !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell,
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell .trainee-name-content,
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-name-cell .trainee-name-content > span:first-child { text-align:center !important; align-items:center !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-serial-cell,
+.mizan-trainee-financial-tab .trainee-data-table tbody td.amount,
+.mizan-trainee-financial-tab .trainee-data-table tbody td:is(.numeric-cell,.date-cell),
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell { white-space:nowrap !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td:is(.amount,.numeric-cell,.date-cell) { direction:ltr; font-variant-numeric:tabular-nums; }
+.mizan-trainee-financial-tab .trainee-data-table tbody tr:hover > td { filter:brightness(.975); box-shadow:inset 0 0 0 9999px rgba(14,116,144,.045); }
+.mizan-trainee-financial-tab .trainee-data-table :is(thead th,tbody td,tfoot td) { box-sizing:border-box !important; }
+.mizan-trainee-financial-tab .trainee-data-table thead th *,
+.mizan-trainee-financial-tab .trainee-data-table tbody td:not(.trainee-serial-cell):not(.amount):not(.numeric-cell):not(.date-cell) * { white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; min-width:0; max-width:100%; }
+/* عمود الإجراءات: عرض المحتوى الفعلي دون هوامش أو فراغات زائدة. */
+.mizan-trainee-financial-tab .trainee-data-table colgroup col:last-child,
+.mizan-trainee-financial-tab .trainee-data-table thead th.trainee-actions-header,
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell,
+.mizan-trainee-financial-tab .trainee-data-table tfoot td:last-child { width:1% !important; min-width:0 !important; max-width:1% !important; padding:2px !important; white-space:nowrap !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell { overflow:hidden !important; text-align:center !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button { margin:0 !important; padding:3px 5px !important; min-width:0 !important; max-width:100% !important; gap:3px !important; flex:0 1 auto !important; white-space:nowrap !important; }
+.mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button svg { flex:0 0 auto !important; }
+@media (max-width:640px) {
+ .mizan-trainee-financial-tab .trainee-data-table thead th,
+ .mizan-trainee-financial-tab .trainee-data-table tbody td,
+ .mizan-trainee-financial-tab .trainee-data-table tfoot td { padding:5px 4px !important; font-size:11px !important; }
+ .mizan-trainee-financial-tab .trainee-data-table tbody td.trainee-actions-cell > button { padding:2px 3px !important; font-size:10px !important; }
 }
