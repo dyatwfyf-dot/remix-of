@@ -117,7 +117,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
+      element.style.setProperty(
+        "overflow-wrap",
+        wrapLongWordsInsideCell ? "break-word" : "normal",
+        "important",
+      );
       element.style.setProperty("hyphens", "none", "important");
     });
   });
