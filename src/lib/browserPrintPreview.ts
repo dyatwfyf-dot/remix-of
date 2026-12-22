@@ -119,7 +119,19 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       // paint over the neighboring cell. Numeric/date cells remain atomic.
       element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
       element.style.setProperty("hyphens", "none", "important");
+      if (isTraineeFinancialPrintTable && !preserveNoWrap) {
+        element.style.setProperty("min-width", "0", "important");
+        element.style.setProperty("max-width", "100%", "important");
+      }
     });
+    if (isTraineeFinancialPrintTable) {
+      // Clip at the cell boundary after wrapping, preventing text from painting
+      // over the next fee/exam column in both preview and printed output.
+      cell.style.setProperty("min-width", "0", "important");
+      cell.style.setProperty("max-width", "100%", "important");
+      cell.style.setProperty("overflow", "hidden", "important");
+      cell.style.setProperty("text-overflow", "clip", "important");
+    }
   });
   parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
     const source = image.getAttribute("src");
@@ -2279,7 +2291,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 cell.classList.contains('excel-date-cell') ||
                 cell.classList.contains('amount');
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
-              cell.style.setProperty('overflow', 'visible', 'important');
+              cell.style.setProperty('overflow', 'hidden', 'important');
+              cell.style.setProperty('min-width', '0', 'important');
+              cell.style.setProperty('max-width', '100%', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
               cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
