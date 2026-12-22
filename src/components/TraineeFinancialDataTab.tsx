@@ -3812,10 +3812,13 @@ font-style:var(--print-table-font-style,normal); }
         text-align:center !important;
         vertical-align:middle !important;
         white-space:normal !important;
-        overflow:visible !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow:hidden !important;
         text-overflow:clip !important;
         overflow-wrap:break-word !important;
         word-break:normal !important;
+        hyphens:none !important;
         line-height:var(--print-cell-line-height,1.22) !important;
         height:auto !important;
         font-family:var(--print-data-font-family,"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif) !important;
@@ -3839,10 +3842,13 @@ font-style:var(--print-table-font-style,normal); }
       .trainee-data-print-table thead th,
       #paperContainer #tableContainer table.trainee-data-print-table thead th {
         white-space:normal !important;
-        overflow:visible !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow:hidden !important;
         text-overflow:clip !important;
         overflow-wrap:break-word !important;
         word-break:normal !important;
+        hyphens:none !important;
         font-family:var(--print-header-font-family,"Cairo",Tahoma,Arial,sans-serif) !important;
         font-weight:var(--print-header-font-weight,900) !important;
         font-style:var(--print-table-font-style,normal) !important;
@@ -3945,6 +3951,39 @@ font-style:var(--print-table-font-style,normal); }
       .trainee-data-print-table .total-label,.trainee-data-print-table .empty-result-cell { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }
       .trainee-data-print-table .total-label { text-align:center !important; }
       .trainee-data-print-table .amount { direction:ltr !important; white-space:nowrap !important; font-variant-numeric:tabular-nums !important; }
+      /* Apply word-boundary wrapping uniformly to every fee/exam header and text cell.
+         Constrain descendants as well so long inline content cannot paint into adjacent columns. */
+      .trainee-data-print-table thead th,
+      .trainee-data-print-table tbody td:not(.trainee-col-serial):not(.excel-numeric-cell):not(.excel-date-cell):not(.amount),
+      #paperContainer #tableContainer table.trainee-data-print-table thead th,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:not(.trainee-col-serial):not(.excel-numeric-cell):not(.excel-date-cell):not(.amount) {
+        white-space:normal !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+        hyphens:none !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow:hidden !important;
+      }
+      .trainee-data-print-table thead th *,
+      .trainee-data-print-table tbody td:not(.trainee-col-serial):not(.excel-numeric-cell):not(.excel-date-cell):not(.amount) *,
+      #paperContainer #tableContainer table.trainee-data-print-table thead th *,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:not(.trainee-col-serial):not(.excel-numeric-cell):not(.excel-date-cell):not(.amount) * {
+        white-space:normal !important;
+        overflow-wrap:break-word !important;
+        word-break:normal !important;
+        hyphens:none !important;
+        min-width:0 !important;
+        max-width:100% !important;
+      }
+      .trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount),
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount),
+      .trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) *,
+      #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) * {
+        white-space:nowrap !important;
+        direction:ltr !important;
+        font-variant-numeric:tabular-nums !important;
+      }
       .report-date { margin-top:4mm; text-align:left; font-size:8px; }
       @media print {
         .trainee-data-print-table th,
