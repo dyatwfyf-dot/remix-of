@@ -117,7 +117,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "anywhere" : "normal", "important");
+      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
       element.style.setProperty("hyphens", "none", "important");
     });
   });
@@ -1685,6 +1685,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // Its orientation-specific values are calculated in updatePageSettings and stored on the table.
           '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size: var(--trainee-cell-font-size, var(--print-cell-font-size, 14px)) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--trainee-cell-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-size: var(--trainee-header-font-size, var(--print-header-font-size, 14px)) !important; padding: var(--trainee-header-padding, var(--print-header-padding, var(--print-cell-padding, 4px 5px))) !important; }',
+          '@media print { #paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; max-width:100% !important; table-layout:fixed !important; } #paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size:var(--trainee-cell-font-size,var(--print-cell-font-size,14px)) !important; padding:var(--trainee-cell-padding,var(--print-cell-padding,4px 5px)) !important; line-height:var(--print-cell-line-height,1.4) !important; } #paperContainer #tableContainer table.trainee-data-print-table thead th { font-size:var(--trainee-header-font-size,var(--print-header-font-size,14px)) !important; padding:var(--trainee-header-padding,var(--print-header-padding,var(--print-cell-padding,4px 5px))) !important; } }',
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           // Explicit memo rules come after generic table rules so the selected print controls
@@ -2234,18 +2235,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               : (Number(selFontSize.value) || tableAutomaticFontSize);
             const tableHeaderBaseFontSize = tableSelectedFontSize;
             const isWidePortraitTable = orientation === 'portrait' && tableColumnCount > 20;
-            const traineeOrientationScale = orientation === 'portrait'
-              ? (isWidePortraitTable ? 0.74 : 0.82)
-              : 1;
-            const traineeMinimumFontSize = isWidePortraitTable ? 5.8 : 6.2;
-            const traineeFontSize = Math.max(traineeMinimumFontSize, tableSelectedFontSize * scale * traineeOrientationScale);
-            const traineeHeaderFontSize = Math.max(traineeMinimumFontSize, tableHeaderBaseFontSize * scale * traineeOrientationScale);
-            const traineeHorizontalPadding = Math.max(
-              0.45,
-              (tableColumnCount > 20 ? 0.7 : tableColumnCount > 13 ? 1.1 : tableColumnCount > 9 ? 2 : 3.5) *
-                scale * traineeOrientationScale
-            );
-            const traineeVerticalPadding = Math.max(1, 2.4 * scale * traineeOrientationScale);
+            const isAutomaticFontSize = selFontSize.value === 'auto';
+            const traineeOrientationScale = isAutomaticFontSize && orientation === 'portrait' ? (isWidePortraitTable ? 0.74 : 0.82) : 1;
+            const traineeMinimumFontSize = 6.5;
+            const traineeFontSize = isAutomaticFontSize ? Math.max(traineeMinimumFontSize,tableSelectedFontSize*scale*traineeOrientationScale) : tableSelectedFontSize*scale;
+            const traineeHeaderFontSize = isAutomaticFontSize ? Math.max(traineeMinimumFontSize,tableHeaderBaseFontSize*scale*traineeOrientationScale) : tableHeaderBaseFontSize*scale;
+            const baseHorizontalPadding = tableColumnCount > 20 ? 0.7 : tableColumnCount > 13 ? 1.1 : tableColumnCount > 9 ? 2 : 3.5;
+            const traineeHorizontalPadding = Math.max(0.45,baseHorizontalPadding*scale*(isAutomaticFontSize?traineeOrientationScale:1));
+            const traineeVerticalPadding = Math.max(1,2.4*scale*(isAutomaticFontSize?traineeOrientationScale:1));
 
             reportTable.style.setProperty('width', '100%', 'important');
             reportTable.style.setProperty('min-width', '0', 'important');
@@ -2276,7 +2273,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
               if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
-              const isSerialCell = cell.tagName === 'TD' && cell.cellIndex === 0;
+              const isSerialCell = cell.tagName === 'TD' && Boolean(cell.closest('tbody')) && cell.classList.contains('trainee-col-serial') && (cell.colSpan || 1) <= 1 && !cell.classList.contains('total-label');
               const isNumericOrDateCell = isSerialCell ||
                 cell.classList.contains('excel-numeric-cell') ||
                 cell.classList.contains('excel-date-cell') ||
@@ -2284,7 +2281,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
               cell.style.setProperty('overflow', 'visible', 'important');
               cell.style.setProperty('text-overflow', 'clip', 'important');
-              cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'anywhere', 'important');
+              cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
               if (isNumericOrDateCell) {
                 cell.style.setProperty('direction', 'ltr', 'important');
@@ -2301,7 +2298,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               const shrinkAdjustments = new Map();
               cells.forEach(function(cell) {
                 if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;
-                const isSerialCell = cell.tagName === 'TD' && cell.cellIndex === 0;
+                const isSerialCell = cell.tagName === 'TD' && Boolean(cell.closest('tbody')) && cell.classList.contains('trainee-col-serial') && (cell.colSpan || 1) <= 1 && !cell.classList.contains('total-label') && !cell.classList.contains('empty-result-cell');
+                const isProtectedSummaryCell = Boolean(cell.closest('tfoot')) || cell.classList.contains('total-label') || cell.classList.contains('empty-result-cell');
+                if (isProtectedSummaryCell) { cell.style.setProperty('direction','rtl','important'); cell.style.setProperty('white-space','normal','important'); cell.style.setProperty('overflow-wrap','break-word','important'); cell.style.setProperty('word-break','normal','important'); return; }
                 const isNumericOrDateCell = isSerialCell ||
                   cell.classList.contains('excel-numeric-cell') ||
                   cell.classList.contains('excel-date-cell') ||
@@ -2312,7 +2311,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 const computedStyle = window.getComputedStyle(cell);
                 const baseSize = parseFloat(computedStyle.fontSize) ||
                   (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
-                const minimumSize = traineeMinimumFontSize;
+                const minimumSize = 6.5;
                 const clientWidth = cell.clientWidth;
                 const scrollWidth = cell.scrollWidth;
                 if (clientWidth <= 0 || scrollWidth <= clientWidth + 1) return;
