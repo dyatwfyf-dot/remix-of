@@ -3788,7 +3788,8 @@ font-style:var(--print-table-font-style,normal); }
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
     const printColumnGroup = `<colgroup>${printColumnWeights
       .map(
-        (weight) => `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}% !important">`,
+        (weight) =>
+          `<col style="width:${((weight / totalPrintColumnWeight) * 100).toFixed(3)}% !important">`,
       )
       .join("")}</colgroup>`;
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr><td colspan="${printColumns.length}">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
