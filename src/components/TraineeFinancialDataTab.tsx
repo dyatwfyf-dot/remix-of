@@ -2831,12 +2831,12 @@ font-weight:700; }
       "، لتحديد المستحقات والالتزامات المالية، وبيان المبالغ المسددة فعلاً والمتبقية، والتوصية بالإجراء الإداري والمالي المناسب، وفقاً للائحة التدريب العامة والأحكام المالية المعتمدة بالمجلس.";
     const recommendationMemoText = isGraduate
       ? "ثبت استكمال " +
-        traineeNoun +
-        " جميع متطبات التخرج" +
-        (remaining === null || remaining > 0
-          ? "ويبلغ صافي المبلغ المتبقي (" +
-            remainingText +
-            ")، ويوصى بإشعار " +
+ traineeNoun +
+ " جميع متطبات التخرج" +
+(remaining === null || remaining > 0
+  ? "ويبلغ صافي المبلغ المتبقي (" +
+ remainingText +
+")، ويوصى بإشعار " +
             traineeLabel +
             " ومتابعة السداد والتوريد."
           : "ولا يظهر رصيد مالي متبقٍ بعد مطابقة الرسوم بالمبالغ المسددة فعلاً؛ ويوصى باستكمال إجراءات الإخلاء المالي.")
@@ -2931,10 +2931,12 @@ font-weight:700; }
     const genderedBody = body;
     const contentCss = `
       * { box-sizing:border-box; }
-      .clearance-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; font-size:9.3px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
+      .clearance-sheet { width:100%; min-height:calc(var(--print-page-content-height,285mm) - 5mm); border:1.5px solid #17324d; padding:2mm 3mm; color:#0f172a; background:#fff; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif; 
+font-size:9px; line-height:1.3; page-break-inside:avoid; break-inside:avoid; }
       .report-letterhead-block { margin-bottom:1mm!important; }
       .clearance-title { border:1px solid #8ea6ba; background:#f3f7fa; padding:1.2mm; text-align:center; }
-      .clearance-title h1 { margin:0; color:#17324d; font-size:13px; font-weight:900; line-height:1.18; }
+      .clearance-title h1 { margin:0; color:#17324d; 
+  font-size:12px; font-weight:900; line-height:1.18; }
       .clearance-title h2 { margin:0.8mm 0; color:#17324d; font-size:10.5px; font-weight:900; line-height:1.18; }
       .recipient-row { 
       display:flex;
@@ -2961,19 +2963,27 @@ font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif);
   font-weight:1000; }
       .section { margin:1.3mm 0; break-inside:avoid; page-break-inside:avoid; }
       .section h3 { margin:0; padding:0.9mm 1.3mm; border-top:1.5px solid #17324d; border-bottom:1px solid #17324d; background:#eaf1f6; color:#17324d; font-size:9px; line-height:1.2; font-weight:900; }
-      .details { display:grid; grid-template-columns:1fr 1fr; border:1px solid #8ea6ba; border-top:0; }
+      .details { display:grid; grid-template-columns:1fr 1fr; 
+border:1px solid #8ea6ba; 
+
+border-top:0; }
       .details div { display:flex; align-items:baseline; gap:1.2mm; padding:0.8mm 1.2mm; border-bottom:1px solid #c8d4de; font-size:9px; line-height:1.25; }
       .details div:nth-child(odd) { border-left:1px solid #c8d4de; }
       .details b { color:#17324d; white-space:nowrap; font-size:8.6px; }
       .details span { font-weight:800; }
-      .details-table,.financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px; line-height:1.25; }
-      .details-table th,.details-table td,.financial-table th,.financial-table td { border:1px solid #334155; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+      .details-table,.financial-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9px; line-height:1.25;
+border:1px solid #000;
+        
+      }
+      .details-table th,.details-table td,.financial-table th,.financial-table td { border:1px solid #000; padding:1mm 1.2mm; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
       .details-table th { width:18%; background:#eef3f7; color:#17324d; font-weight:900; }
       .details-table td { width:32%; font-weight:800; }
-      /* Match the financial table in the withdrawal memo across every other memo type. */
-      .financial-table { border:1px solid #000;
+.financial-table { border:1px solid #000;
       }
-      .financial-table th,.financial-table td { border:1px solid #9aa9b7; padding:var(--print-cell-padding,0.8mm); text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:var(--print-cell-line-height,1.25); }
+      .financial-table th,.financial-table td { 
+  border:1px solid #000; 
+  
+padding:var(--print-cell-padding,0.8mm); text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:var(--print-cell-line-height,1.25); }
       .financial-table th { background:#173b59; color:#fff;
 font-family:var(--print-header-font-family,"Cairo",Tahoma,sans-serif); 
 font-size:9px;
@@ -2991,8 +3001,10 @@ font-style:var(--print-table-font-style,normal); }
       .financial-table tbody td:first-child { background:#edf3f8; color:#173b59; font-weight:900; }
       .financial-table .negative-amount { color:red; 
       font-weight:900; direction:ltr; }
-      .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:9px; font-weight:900; }
-      .memo-date { margin-top:1mm; font-size:9px; font-weight:800; }
+      .balance-line { margin:1.5mm 0 0; padding:1.5mm; border:1px solid #8ea6ba; background:#f1f6fa; color:#17324d; text-align:center; font-size:13px; font-weight:900; }
+      .memo-date { margin-top:1mm; 
+  font-size:9px; 
+      font-weight:800; }
       .memo-signature { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2mm; margin-top:2mm; padding-top:2mm; border-top:1px solid #8ea6ba; font-size:9px; font-weight:800; }
       .memo-signature div:first-child { width:100%; text-align:center; }
       .financial-note { margin:1.3mm 0 0; padding:1.2mm 1.5mm; border:1px solid #b91c1c; border-right:3px solid #b91c1c; background:#fff1f2; color:#991b1b; 
@@ -3706,7 +3718,7 @@ font-style:var(--print-table-font-style,normal); }
     const compactExamPrintValue = (value: unknown): string => {
       const text = normalize(value);
       const normalizedText = text.replace(/[إأآ]/g, "ا").replace(/\s+/g, " ");
-      const exact: Record<string,string> = {"موعد سابق":"سابق","العام الحالي":"الحالي","العام القادم":"القادم","لم يدخل الامتحان":"لم يدخل","لم يتقدم للامتحان":"لم يتقدم","لم يحضر الامتحان":"لم يحضر","لم يتم الامتحان":"لم يتم","معفى من رسوم القيد والتسجيل":"معفى","معفى من رسوم الامتحان":"معفى"};
+const exact: Record<string,string> = {"موعد سابق":"سابق","العام الحالي":"الحالي","العام القادم":"القادم","لم يدخل الامتحان":"لم يدخل","لم يتقدم للامتحان":"لم يتقدم","لم يحضر الامتحان":"لم يحضر","لم يتم الامتحان":"لم يتم","معفي":"معفى","معفى":"معفى"};
       if(exact[normalizedText]) return exact[normalizedText];
       const year=normalizedText.match(/^موعد سابق\s*[（(]?([0-9٠-٩]{4})[）)]?$/);
       return year ? `سابق (${year[1]})` : text;
