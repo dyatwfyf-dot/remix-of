@@ -4074,7 +4074,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <h1>كشف مواعيد الامتحانات</h1>
       <p class="report-subtitle">الامتحانات المتوقع انعقادها خلال ${escapeHtml(examYearLabel(examScheduleYear))} — ${examScheduleYear}م</p>
       <div class="report-summary"><span>السنة الامتحانية</span><strong>${examScheduleYear}</strong><span>عدد المواعيد</span><strong>${rows.length}</strong><span>عدد المتدربين</span><strong>${new Set(rows.map((row) => row.trainee)).size}</strong></div>
-      <table class="exam-schedule-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>نوع الامتحان</th><th>الموعد المتوقع</th><th>الفترة</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:8%"><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>نوع الامتحان</th><th>الموعد المتوقع</th><th>الفترة</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>تنبيه: المواعيد تقديرية بحسب بداية الدراسة المسجلة ولا تغني عن التقويم الرسمي.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -4469,7 +4469,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
       <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
       <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
-      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table academic-status-table"><colgroup><col style="width:3%"><col style="width:14%"><col style="width:7%"><col style="width:10%"><col style="width:6%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:7%"></colgroup><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -4484,7 +4484,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .report-summary span { color:#53677a; font-size:10px; font-weight:800; }
       .report-summary strong { color:#17324d; font-size:12px; font-weight:900; }
       .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8px; border:1px solid #000!important; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { text-align:center!important; font-weight:900; }
