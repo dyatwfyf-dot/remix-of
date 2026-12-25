@@ -3634,6 +3634,18 @@ font-style:var(--print-table-font-style,normal); }
   };
 
   const printTraineeDataTable = () => {
+    // احجز نافذة المعاينة قبل تجهيز جدول كبير حتى لا يحظر Chrome النافذة بعد انتهاء تفاعل المستخدم.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير PDF؛ اسمح بالنوافذ المنبثقة في المتصفح ثم أعد المحاولة");
+      return;
+    }
+    if (preopenedWindow) {
+      preopenedWindow.document.open();
+      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.close();
+    }
     // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
     // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
     const printableRows = visibleRows.filter(({ row }) => {
@@ -3993,6 +4005,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
       tableHtml,
       contentCss,
+      preopenedWindow,
       defaultOrientation: "landscape",
       defaultPageSize: "A3",
       defaultMarginMm: 6,
@@ -4005,6 +4018,18 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     if (!rows.length) {
       toast.info(`لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}`);
       return;
+    }
+    // احجز نافذة المعاينة قبل بناء مجموعات ومحتوى الكشف.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير كشف الامتحانات؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+    if (preopenedWindow) {
+      preopenedWindow.document.open();
+      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.close();
     }
     // Group all exam appointments by specialty inside one continuous table.
     const groupedRows = new Map<string, typeof rows>();
@@ -4049,7 +4074,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <h1>كشف مواعيد الامتحانات</h1>
       <p class="report-subtitle">الامتحانات المتوقع انعقادها خلال ${escapeHtml(examYearLabel(examScheduleYear))} — ${examScheduleYear}م</p>
       <div class="report-summary"><span>السنة الامتحانية</span><strong>${examScheduleYear}</strong><span>عدد المواعيد</span><strong>${rows.length}</strong><span>عدد المتدربين</span><strong>${new Set(rows.map((row) => row.trainee)).size}</strong></div>
-      <table class="exam-schedule-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>نوع الامتحان</th><th>الموعد المتوقع</th><th>الفترة</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table"><colgroup><col style="width:5%"><col style="width:18%"><col style="width:8%"><col style="width:15%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>نوع الامتحان</th><th>الموعد المتوقع</th><th>الفترة</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>تنبيه: المواعيد تقديرية بحسب بداية الدراسة المسجلة ولا تغني عن التقويم الرسمي.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -4089,12 +4114,14 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:12mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
+      .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
       tableHtml: body,
       contentCss,
+      preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
         #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
@@ -4175,6 +4202,18 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         `لا توجد سجلات للمتدربين ضمن حالة «${statusLabels[academicReportStatus] || academicReportStatus}»`,
       );
       return;
+    }
+    // احجز نافذة المعاينة قبل إنشاء صفوف الكشف التفصيلي.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+    if (preopenedWindow) {
+      preopenedWindow.document.open();
+      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.close();
     }
     const bodyRows = rows
       .map((row, index) => {
@@ -4430,7 +4469,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <h1>كشف تفصيلي بالمتدربين حسب الحالة الأكاديمية</h1>
       <p class="report-subtitle">${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</p>
       <div class="report-summary"><span>الحالة الأكاديمية</span><strong>${escapeHtml(statusLabels[academicReportStatus] || academicReportStatus)}</strong><span>عدد المتدربين</span><strong>${rows.length}</strong><span>تاريخ الإصدار</span><strong>${new Date().toLocaleDateString("ar-YE")}</strong></div>
-      <table class="exam-schedule-table academic-status-table"><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
+      <table class="exam-schedule-table academic-status-table"><colgroup><col style="width:3%"><col style="width:14%"><col style="width:7%"><col style="width:10%"><col style="width:6%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:7%"></colgroup><thead><tr><th>م</th><th>اسم المتدرب</th><th>الدفعة</th><th>التخصص</th><th>المستوى</th><th>بداية الدراسة</th><th>تاريخ الحالة / آخر قسط</th><th>مدة الدراسة</th><th>الحالة الأكاديمية</th><th>إجمالي المستحق</th><th>إجمالي المسدد</th><th>المتبقي</th></tr></thead><tbody>${bodyRows}</tbody></table>
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
@@ -4445,7 +4484,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .report-summary span { color:#53677a; font-size:10px; font-weight:800; }
       .report-summary strong { color:#17324d; font-size:12px; font-weight:900; }
       .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:8px; border:1px solid #000!important; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; padding:1.5mm .7mm; text-align:center; vertical-align:middle; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { text-align:center!important; font-weight:900; }
@@ -4454,16 +4493,21 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .exam-schedule-table td.amount { direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:900; }
       .exam-schedule-table td.status { font-weight:900; }
        .academic-status-table td.duration { font-weight:900; white-space:nowrap; }
+       .academic-status-table th,.academic-status-table td { font-size:9px; }
+       .academic-status-table tr { break-inside:avoid; page-break-inside:avoid; }
+       .academic-status-report .report-footer,.academic-status-report .signatures { break-inside:avoid; page-break-inside:avoid; }
       .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:9px; font-weight:700; }
       .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:11px; font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
+      .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
       title,
       tableHtml: body,
       contentCss,
+      preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
         #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
@@ -4471,7 +4515,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
         #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:anywhere!important; font-size:8px!important; }
+        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:9px!important; }
         #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.academic-status-table tbody td.name { text-align:center!important; font-weight:900!important; }
@@ -4479,7 +4523,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
       defaultOrientation: "landscape",
-      defaultPageSize: "A4",
+      defaultPageSize: "A3",
       defaultMarginMm: 8,
     });
     if (opened) setShowAcademicStatusReport(false);
