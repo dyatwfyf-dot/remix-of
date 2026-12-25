@@ -60,6 +60,24 @@ const VISIBLE_BASE_HEADERS = [
 const SHEET_NAME = database.sheetName.replace(/\s*الـ\s*[\d٠-٩]+/u, "");
 const TITLE = database.title.replace(/\s*\(\s*[\d٠-٩]+\s*متدرب[اً]*\s*\)\s*$/u, "");
 const RULES = database.rules;
+
+/** Reserve the PDF preview synchronously in the initiating click to avoid popup blockers. */
+const reserveTraineePdfPreviewWindow = (): Window | null | false => {
+  if (Capacitor.isNativePlatform()) return null;
+  const previewWindow = window.open("about:blank", "_blank");
+  if (!previewWindow || previewWindow.closed) return false;
+  try {
+    previewWindow.document.open();
+    previewWindow.document.write(
+      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز مستند PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز المستند لإصدار PDF...</body></html>',
+    );
+    previewWindow.document.close();
+    return previewWindow;
+  } catch {
+    try { previewWindow.close(); } catch {}
+    return false;
+  }
+};
 const PAYMENT_SUMMARY_HEADERS = [
   "المسدد من رسوم القيد والتسجيل",
   "المسدد من رسوم الامتحان الكتابي الأول",
@@ -2298,6 +2316,7 @@ font-weight:700; }
         ? interruptionMemoTitle + " — " + escapeHtml(name)
         : memoTitle + " — " + escapeHtml(name),
       preopenedWindow,
+      downloadFileName: `${isAbruptInterruptionMemo ? "مذكرة انقطاع" : "مذكرة انسحاب"}-${name}.pdf`,
       tableHtml: body,
       contentCss,
       // The live print-settings stylesheet owns typography for both memo variants.
@@ -3021,6 +3040,7 @@ font-style:var(--print-table-font-style,normal); }
     const opened = openBrowserPrintPreview({
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
       preopenedWindow,
+      downloadFileName: `مذكرة رفع مالية وإدارية-${name}.pdf`,
       tableHtml: body,
       contentCss,
       finalCss: `
@@ -3634,6 +3654,11 @@ font-style:var(--print-table-font-style,normal); }
   };
 
   const printTraineeDataTable = () => {
+    const preopenedWindow = reserveTraineePdfPreviewWindow();
+    if (preopenedWindow === false) {
+      toast.error("تعذر فتح نافذة تصدير PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+      return;
+    }
     // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
     // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
     const printableRows = visibleRows.filter(({ row }) => {
@@ -3991,6 +4016,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
+      downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
+      preopenedWindow,
       tableHtml,
       contentCss,
       defaultOrientation: "landscape",
@@ -4004,6 +4031,11 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const rows = examScheduleRows.filter((row) => row.year === examScheduleYear);
     if (!rows.length) {
       toast.info(`لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}`);
+      return;
+    }
+    const preopenedWindow = reserveTraineePdfPreviewWindow();
+    if (preopenedWindow === false) {
+      toast.error("تعذر فتح نافذة تصدير PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
       return;
     }
     // Group all exam appointments by specialty inside one continuous table.
@@ -4093,6 +4125,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
+      downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
+      preopenedWindow,
       tableHtml: body,
       contentCss,
       finalCss: `
@@ -4174,6 +4208,11 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       toast.info(
         `لا توجد سجلات للمتدربين ضمن حالة «${statusLabels[academicReportStatus] || academicReportStatus}»`,
       );
+      return;
+    }
+    const preopenedWindow = reserveTraineePdfPreviewWindow();
+    if (preopenedWindow === false) {
+      toast.error("تعذر فتح نافذة تصدير PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
       return;
     }
     const bodyRows = rows
@@ -4462,6 +4501,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title,
+      downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
+      preopenedWindow,
       tableHtml: body,
       contentCss,
       finalCss: `
