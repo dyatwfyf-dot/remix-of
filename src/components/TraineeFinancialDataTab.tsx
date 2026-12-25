@@ -3634,6 +3634,13 @@ font-style:var(--print-table-font-style,normal); }
   };
 
   const printTraineeDataTable = () => {
+    // احجز نافذة المعاينة قبل تجهيز جدول كبير حتى لا يحظر Chrome النافذة بعد انتهاء تفاعل المستخدم.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير PDF؛ اسمح بالنوافذ المنبثقة في المتصفح ثم أعد المحاولة");
+      return;
+    }
     // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
     // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
     const printableRows = visibleRows.filter(({ row }) => {
@@ -3993,6 +4000,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
       tableHtml,
       contentCss,
+      preopenedWindow,
       defaultOrientation: "landscape",
       defaultPageSize: "A3",
       defaultMarginMm: 6,
@@ -4004,6 +4012,13 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const rows = examScheduleRows.filter((row) => row.year === examScheduleYear);
     if (!rows.length) {
       toast.info(`لا توجد مواعيد امتحانات مسجلة لعام ${examScheduleYear}`);
+      return;
+    }
+    // احجز نافذة المعاينة قبل بناء مجموعات ومحتوى الكشف.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير كشف الامتحانات؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
     }
     // Group all exam appointments by specialty inside one continuous table.
@@ -4095,6 +4110,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
       tableHtml: body,
       contentCss,
+      preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
         #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
@@ -4174,6 +4190,13 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       toast.info(
         `لا توجد سجلات للمتدربين ضمن حالة «${statusLabels[academicReportStatus] || academicReportStatus}»`,
       );
+      return;
+    }
+    // احجز نافذة المعاينة قبل إنشاء صفوف الكشف التفصيلي.
+    const nativePrinting = Capacitor.isNativePlatform();
+    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
+      toast.error("تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
     }
     const bodyRows = rows
@@ -4464,6 +4487,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       title,
       tableHtml: body,
       contentCss,
+      preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
         #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
@@ -4471,7 +4495,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
         #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:anywhere!important; font-size:8px!important; }
+        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:8px!important; }
         #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.academic-status-table tbody td.name { text-align:center!important; font-weight:900!important; }
