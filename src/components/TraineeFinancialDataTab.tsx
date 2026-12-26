@@ -47,6 +47,22 @@ import {
 
 const HEADERS = database.headers as string[];
 const WITHDRAWAL_DATE_HEADER = "تاريخ الانسحاب"; // مفتاح تخزين قديم للحفاظ على البيانات الحالية
+const REMOVED_CLINICAL_EXAM_HEADERS = new Set<string>([
+  "موعد السريري الشفوي",
+  "موعد السريري الشفوي المتوقع",
+  "رسم السريري الشفوي",
+  "نتيجة الامتحان الشفوي",
+  "تاريخ الامتحان الشفوي الفعلي",
+  "موعد إعادة الامتحان الشفوي",
+  "المسدد من رسوم الامتحان السريري الشفوي",
+  // الأسماء البديلة تمنع إعادة استيراد الحقول نفسها كأعمدة إضافية.
+  "موعد الامتحان السريري الشفوي",
+  "نتيجة الامتحان السريري الشفوي",
+  "تاريخ الامتحان السريري الشفوي الفعلي",
+  "موعد إعادة الامتحان السريري الشفوي",
+  "رسوم الامتحان السريري الشفوي",
+  "المسدد من رسوم السريري الشفوي",
+]);
 const REGISTRY_HEADER = HEADERS[1];
 const VISIBLE_BASE_HEADERS = [
   HEADERS[0],
@@ -665,7 +681,6 @@ const COLUMN_HEADER_LABELS: Record<string, string> = {
   "رقم الدفعة": "الدفعة",
   "موعد الكتابي الأول": "حالة الكتابي الأول",
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
-  "موعد السريري الشفوي": "حالة السريري الشفوي",
 };
 const displayColumnHeader = (header: string): string => COLUMN_HEADER_LABELS[header] ?? header;
 
@@ -813,19 +828,6 @@ const FEE_TABLE_GROUPS = [
     ],
   },
   {
-    title: "السريري الشفوي",
-    className: "fee-group-clinical",
-    columns: [
-      { header: "موعد السريري الشفوي المتوقع", label: "موعد الامتحان" },
-      { header: "موعد السريري الشفوي", label: "الحالة" },
-      { header: "نتيجة الامتحان الشفوي", label: "النتيجة" },
-      { header: "تاريخ الامتحان الشفوي الفعلي", label: "التاريخ الفعلي" },
-      { header: "موعد إعادة الامتحان الشفوي", label: "موعد الإعادة" },
-      { header: "رسم السريري الشفوي", label: "الرسم" },
-      { header: "المسدد من رسوم الامتحان السريري الشفوي", label: "المسدد" },
-    ],
-  },
-  {
     title: "الامتحان العملي",
     className: "fee-group-practical",
     columns: [
@@ -864,7 +866,12 @@ export default function TraineeFinancialDataTab() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const orderedCustomColumns = useMemo(() => {
     const next = Array.from(
-      new Set(customColumns.filter((header) => header !== WITHDRAWAL_DATE_HEADER)),
+      new Set(
+        customColumns.filter(
+          (header) =>
+            header !== WITHDRAWAL_DATE_HEADER && !REMOVED_CLINICAL_EXAM_HEADERS.has(header),
+        ),
+      ),
     );
     const academicStatusIndex = next.indexOf("الحالة الأكاديمية");
     next.splice(
@@ -875,7 +882,10 @@ export default function TraineeFinancialDataTab() {
     return next;
   }, [customColumns]);
   const columns = useMemo(
-    () => [...VISIBLE_BASE_HEADERS, ...orderedCustomColumns],
+    () => [
+      ...VISIBLE_BASE_HEADERS.filter((header) => !REMOVED_CLINICAL_EXAM_HEADERS.has(header)),
+      ...orderedCustomColumns,
+    ],
     [orderedCustomColumns],
   );
   const visibleMetaHeaders = useMemo(
@@ -893,7 +903,8 @@ export default function TraineeFinancialDataTab() {
   const visibleSummaryHeaders = useMemo<string[]>(
     () =>
       [...TABLE_PAYMENT_SUMMARY_HEADERS, ...TABLE_TOTAL_HEADERS].filter(
-        (header) => !hiddenColumns.includes(header),
+        (header) =>
+          !hiddenColumns.includes(header) && !REMOVED_CLINICAL_EXAM_HEADERS.has(header),
       ),
     [hiddenColumns],
   );
@@ -919,7 +930,7 @@ export default function TraineeFinancialDataTab() {
       ...VISIBLE_BASE_HEADERS.slice(6),
       ...PAYMENT_SUMMARY_HEADERS,
       ...orderedCustomColumns,
-    ],
+    ].filter((header) => !REMOVED_CLINICAL_EXAM_HEADERS.has(header)),
     [orderedCustomColumns],
   );
   const batchOptions = useMemo(() => {
@@ -970,6 +981,10 @@ export default function TraineeFinancialDataTab() {
   const addColumn = () => {
     const name = normalize(window.prompt("اكتب اسم العمود الجديد:") || "");
     if (!name) return;
+    if (REMOVED_CLINICAL_EXAM_HEADERS.has(name)) {
+      toast.error("هذا الحقل مستبعد نهائياً من جدول بيانات المتدربين");
+      return;
+    }
     if (columns.some((column) => normalize(column) === name)) {
       toast.error("يوجد عمود بهذا الاسم بالفعل");
       return;
@@ -3567,9 +3582,9 @@ font-style:var(--print-table-font-style,normal); }
       return;
     }
     const next = [...records];
-    const nextRow = recalculateTraineeFinancialRecord(
-      Object.fromEntries(columns.map((header) => [header, draft[header] ?? ""])),
-    );
+    // احفظ الحقول المالية المخفية كما هي حتى لا يؤدي حذفها من واجهة التحرير إلى إسقاط قيمها.
+    const existingRow = editingIndex === next.length ? {} : next[editingIndex] || {};
+    const nextRow = recalculateTraineeFinancialRecord({ ...existingRow, ...draft });
     if (editingIndex === next.length) next.push(nextRow);
     else next[editingIndex] = nextRow;
     setRecords(next);
@@ -3936,8 +3951,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-first-written { background:linear-gradient(180deg,#2d77a8,#164c75) !important; color:#fff !important; }
       .trainee-data-print-table thead th.fee-group-final-written,
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-final-written { background:linear-gradient(180deg,#7256a4,#493476) !important; color:#fff !important; }
-      .trainee-data-print-table thead th.fee-group-clinical,
-      #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-clinical { background:linear-gradient(180deg,#b06a38,#7b3f20) !important; color:#fff !important; }
       .trainee-data-print-table thead th.fee-group-practical,
       #paperContainer #tableContainer table.trainee-data-print-table thead th.fee-group-practical { background:linear-gradient(180deg,#64748b,#334155) !important; color:#fff !important; }
       .trainee-data-print-table thead th.fee-group-summary,

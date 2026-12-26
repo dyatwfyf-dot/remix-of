@@ -117,10 +117,6 @@
   background: linear-gradient(180deg,#7256a4 0%,#493476 100%) !important;
   border-color: #3d2b67 !important;
 }
-.mizan-trainee-financial-tab .trainee-data-table thead th.fee-group-clinical {
-  background: linear-gradient(180deg,#b06a38 0%,#7b3f20 100%) !important;
-  border-color: #683317 !important;
-}
 .mizan-trainee-financial-tab .trainee-data-table thead th.fee-group-summary {
   background: linear-gradient(180deg,#4b6175 0%,#293d50 100%) !important;
   border-color: #1e3142 !important;
@@ -188,11 +184,6 @@
   color:#3d2b67 !important;
   border-color:#7256a4 !important;
 }
-.mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th.fee-group-clinical-sub {
-  background: linear-gradient(180deg,#f8e7d9,#edc9ae) !important;
-  color:#683317 !important;
-  border-color:#b06a38 !important;
-}
 .mizan-trainee-financial-tab .trainee-data-table thead tr:nth-child(2) th.fee-group-summary-sub {
   background: linear-gradient(180deg,#e1e8ef,#c5d2df) !important;
   color:#1e3142 !important;
@@ -226,10 +217,6 @@
 .mizan-trainee-financial-tab .trainee-data-table tbody tr td.fee-group-final-written-cell {
   background:#f6f2fb !important;
   border-color:#d8c9ee !important;
-}
-.mizan-trainee-financial-tab .trainee-data-table tbody tr td.fee-group-clinical-cell {
-  background:#fcf5ef !important;
-  border-color:#edc9ae !important;
 }
 
 
