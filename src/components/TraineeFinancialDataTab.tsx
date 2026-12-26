@@ -903,8 +903,7 @@ export default function TraineeFinancialDataTab() {
   const visibleSummaryHeaders = useMemo<string[]>(
     () =>
       [...TABLE_PAYMENT_SUMMARY_HEADERS, ...TABLE_TOTAL_HEADERS].filter(
-        (header) =>
-          !hiddenColumns.includes(header) && !REMOVED_CLINICAL_EXAM_HEADERS.has(header),
+        (header) => !hiddenColumns.includes(header) && !REMOVED_CLINICAL_EXAM_HEADERS.has(header),
       ),
     [hiddenColumns],
   );
@@ -924,13 +923,14 @@ export default function TraineeFinancialDataTab() {
   );
   // يحافظ ملف Excel على كامل الحقول الأصلية، بما فيها بيانات الأقساط المخفية من عرض الجدول.
   const exportColumns = useMemo(
-    () => [
-      ...VISIBLE_BASE_HEADERS.slice(0, 6),
-      ...TRAINEE_FEE_SCHEDULE_HEADERS,
-      ...VISIBLE_BASE_HEADERS.slice(6),
-      ...PAYMENT_SUMMARY_HEADERS,
-      ...orderedCustomColumns,
-    ].filter((header) => !REMOVED_CLINICAL_EXAM_HEADERS.has(header)),
+    () =>
+      [
+        ...VISIBLE_BASE_HEADERS.slice(0, 6),
+        ...TRAINEE_FEE_SCHEDULE_HEADERS,
+        ...VISIBLE_BASE_HEADERS.slice(6),
+        ...PAYMENT_SUMMARY_HEADERS,
+        ...orderedCustomColumns,
+      ].filter((header) => !REMOVED_CLINICAL_EXAM_HEADERS.has(header)),
     [orderedCustomColumns],
   );
   const batchOptions = useMemo(() => {
@@ -3661,7 +3661,9 @@ font-style:var(--print-table-font-style,normal); }
     }
     if (preopenedWindow) {
       preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>',
+      );
       preopenedWindow.document.close();
     }
     // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
@@ -3696,8 +3698,22 @@ font-style:var(--print-table-font-style,normal); }
       ...printSummaryHeaders,
       ...printCustomColumns,
     ];
-    const getPrintColumnSemanticClass = (header: string) => header === HEADERS[0] ? "trainee-col-serial" : header === HEADERS[2] ? "trainee-col-name" : header === HEADERS[3] ? "trainee-col-specialty" : header === HEADERS[4] ? "trainee-col-batch" : "";
-    const metaHeaders = printMetaHeaders.map((header) => `<th rowspan="2" class="meta-header ${getPrintColumnSemanticClass(header)}">${escapeHtml(displayColumnHeader(header))}</th>`).join("");
+    const getPrintColumnSemanticClass = (header: string) =>
+      header === HEADERS[0]
+        ? "trainee-col-serial"
+        : header === HEADERS[2]
+          ? "trainee-col-name"
+          : header === HEADERS[3]
+            ? "trainee-col-specialty"
+            : header === HEADERS[4]
+              ? "trainee-col-batch"
+              : "";
+    const metaHeaders = printMetaHeaders
+      .map(
+        (header) =>
+          `<th rowspan="2" class="meta-header ${getPrintColumnSemanticClass(header)}">${escapeHtml(displayColumnHeader(header))}</th>`,
+      )
+      .join("");
     const feeGroupHeaders = printFeeGroups
       .map(
         (group) =>
@@ -3748,9 +3764,19 @@ font-style:var(--print-table-font-style,normal); }
     const compactExamPrintValue = (value: unknown): string => {
       const text = normalize(value);
       const normalizedText = text.replace(/[إأآ]/g, "ا").replace(/\s+/g, " ");
-const exact: Record<string,string> = {"موعد سابق":"سابق","العام الحالي":"الحالي","العام القادم":"القادم","لم يدخل الامتحان":"لم يدخل","لم يتقدم للامتحان":"لم يتقدم","لم يحضر الامتحان":"لم يحضر","لم يتم الامتحان":"لم يتم","معفي":"معفى","معفى":"معفى"};
-      if(exact[normalizedText]) return exact[normalizedText];
-      const year=normalizedText.match(/^موعد سابق\s*[（(]?([0-9٠-٩]{4})[）)]?$/);
+      const exact: Record<string, string> = {
+        "موعد سابق": "سابق",
+        "العام الحالي": "الحالي",
+        "العام القادم": "القادم",
+        "لم يدخل الامتحان": "لم يدخل",
+        "لم يتقدم للامتحان": "لم يتقدم",
+        "لم يحضر الامتحان": "لم يحضر",
+        "لم يتم الامتحان": "لم يتم",
+        معفي: "معفى",
+        معفى: "معفى",
+      };
+      if (exact[normalizedText]) return exact[normalizedText];
+      const year = normalizedText.match(/^موعد سابق\s*[（(]?([0-9٠-٩]{4})[）)]?$/);
       return year ? `سابق (${year[1]})` : text;
     };
     const tableBody = printableRows
@@ -3774,7 +3800,11 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                     : "";
               const rawValue = getDisplayValue(row, header);
               // Legacy exam status keys begin with "موعد", but contain status text.
-              const isExamStatusColumn = Boolean(group?.columns.some((column) => column.header === header && column.label.trim() === "الحالة"));
+              const isExamStatusColumn = Boolean(
+                group?.columns.some(
+                  (column) => column.header === header && column.label.trim() === "الحالة",
+                ),
+              );
               const isDateColumn = !isExamStatusColumn && /تاريخ|موعد|date/i.test(header);
               const numericValue =
                 typeof rawValue === "number"
@@ -3784,11 +3814,28 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                     : null;
               const semanticClass = getPrintColumnSemanticClass(header);
               const serial = header === HEADERS[0];
-              const examText = Boolean(group) && !isDateColumn && !CURRENCY_COLUMNS.has(header) && !/رسم|مسدد/.test(header);
-              const displayValue = isDateColumn ? formatTrainingDate(rawValue) || String(rawValue ?? "")
-                : numericValue !== null && Number.isFinite(numericValue) ? numericValue.toLocaleString("en-US",{maximumFractionDigits:0,minimumFractionDigits:0})
-                : examText ? compactExamPrintValue(rawValue) : String(rawValue ?? "");
-              const cellTypeClass = isExamStatusColumn ? " excel-text-cell" : isDateColumn ? " excel-date-cell" : numericValue !== null || serial ? " excel-numeric-cell" : " excel-text-cell";
+              const examText =
+                Boolean(group) &&
+                !isDateColumn &&
+                !CURRENCY_COLUMNS.has(header) &&
+                !/رسم|مسدد/.test(header);
+              const displayValue = isDateColumn
+                ? formatTrainingDate(rawValue) || String(rawValue ?? "")
+                : numericValue !== null && Number.isFinite(numericValue)
+                  ? numericValue.toLocaleString("en-US", {
+                      maximumFractionDigits: 0,
+                      minimumFractionDigits: 0,
+                    })
+                  : examText
+                    ? compactExamPrintValue(rawValue)
+                    : String(rawValue ?? "");
+              const cellTypeClass = isExamStatusColumn
+                ? " excel-text-cell"
+                : isDateColumn
+                  ? " excel-date-cell"
+                  : numericValue !== null || serial
+                    ? " excel-numeric-cell"
+                    : " excel-text-cell";
               const examStatusClass = isExamStatusColumn ? " trainee-exam-status-cell" : "";
               return `<td class="${groupClass}-cell ${semanticClass}${cellTypeClass}${examStatusClass} ${groupStart ? "fee-group-start" : ""}" title="${escapeHtml(displayValue)}">${escapeHtml(displayValue)}</td>`;
             })
@@ -3829,7 +3876,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       return 3.8;
     });
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
-    const printColumnGroup = `<colgroup>${printColumns.map((header,index)=>`<col class="${getPrintColumnSemanticClass(header)}" style="width:${((printColumnWeights[index]/totalPrintColumnWeight)*100).toFixed(3)}% !important">`).join("")}</colgroup>`;
+    const printColumnGroup = `<colgroup>${printColumns.map((header, index) => `<col class="${getPrintColumnSemanticClass(header)}" style="width:${((printColumnWeights[index] / totalPrintColumnWeight) * 100).toFixed(3)}% !important">`).join("")}</colgroup>`;
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr class="trainee-empty-result-row"><td colspan="${printColumns.length}" class="empty-result-cell" dir="rtl">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label" dir="rtl">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       * { box-sizing:border-box; }
@@ -4046,7 +4093,9 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     }
     if (preopenedWindow) {
       preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>',
+      );
       preopenedWindow.document.close();
     }
     // Group all exam appointments by specialty inside one continuous table.
@@ -4227,12 +4276,16 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const nativePrinting = Capacitor.isNativePlatform();
     const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
     if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
-      toast.error("تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      toast.error(
+        "تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة",
+      );
       return;
     }
     if (preopenedWindow) {
       preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
+      preopenedWindow.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>',
+      );
       preopenedWindow.document.close();
     }
     const bodyRows = rows
