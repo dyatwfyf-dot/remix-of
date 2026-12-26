@@ -681,7 +681,6 @@ const COLUMN_HEADER_LABELS: Record<string, string> = {
   "رقم الدفعة": "الدفعة",
   "موعد الكتابي الأول": "حالة الكتابي الأول",
   "موعد الكتابي النهائي": "حالة الكتابي النهائي",
-  "موعد السريري الشفوي": "حالة السريري الشفوي",
 };
 const displayColumnHeader = (header: string): string => COLUMN_HEADER_LABELS[header] ?? header;
 
