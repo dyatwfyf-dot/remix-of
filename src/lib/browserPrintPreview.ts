@@ -1488,9 +1488,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   color: #000000 !important;
 }
 
-    /* Apply caller-specific overrides after generic preview and print colors. */
-    ${safeFinalCss}
-
     /* Keep report-specific styles after every shared preview/print rule. */
     ${safeFinalCss}
 </style>
