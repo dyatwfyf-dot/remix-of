@@ -278,7 +278,10 @@ export default function JournalTab() {
     () => journal.filter((entry) => getYearFromDate(entry.date) === fiscalYear),
     [journal, fiscalYear],
   );
-  const fiscalDate = () => `${fiscalYear}-${new Date().toISOString().slice(5, 10)}`;
+  const fiscalDate = () => {
+    const now = new Date();
+    return `${fiscalYear}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  };
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formNo, setFormNo] = useState("");
   const [settlement, setSettlement] = useState("");
