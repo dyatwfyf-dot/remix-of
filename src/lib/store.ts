@@ -1111,7 +1111,7 @@ export const useStore = create<State>()(
                 ]
               : s.installments2025,
             openingBalance: d.openingBalance ?? s.openingBalance,
-            selectedYear: Number.isFinite(Number(d.selectedYear)) ? Number(d.selectedYear) : s.selectedYear,
+            selectedYear: d.selectedYear != null && Number.isFinite(Number(d.selectedYear)) ? Number(d.selectedYear) : s.selectedYear,
             installmentCustomColumns2026:
               d.installmentCustomColumns2026 ?? s.installmentCustomColumns2026,
             installmentConditionalRules2026:
