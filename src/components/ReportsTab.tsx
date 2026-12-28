@@ -2551,7 +2551,7 @@ export default function ReportsTab() {
 
   const traineeRows = useMemo<ReportRow[]>(() => {
     if (source !== "trainee") return [];
-    const payments = matchedTraineeHafiza.flatMap(({ row, trainee: rosterTrainee }) => {
+    const hafizaPayments = matchedTraineeHafiza.flatMap(({ row, trainee: rosterTrainee }) => {
       const date = normalizeDate(row.notifyDate || row.date);
       const trainee = rosterTrainee.name;
       const batch = rosterTrainee.batch || String(row.batch || "").trim();
@@ -2595,6 +2595,34 @@ export default function ReportsTab() {
         },
       ];
     });
+    const allFutureInstallmentPayments =
+      selectedTrainee === "all" && fiscalYear >= 2027
+        ? (installmentsForSelectedYear || []).flatMap((installment) => {
+            const traineeName = String(installment.name || "").trim();
+            const rosterEntry = traineeRoster.find((entry) => entry.name === traineeName);
+            if (!traineeName || (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim()))) return [];
+            return buildTraineeInstallmentReportRowsForYear(
+              [installment],
+              { name: traineeName, specialty: rosterEntry?.specialty || installment.specialty || "" },
+              traineeGrouping,
+              fiscalYear,
+            ).filter((payment) => selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"));
+          })
+        : [];
+    const existingHafizaTuitionMonths = new Set(
+      hafizaPayments.flatMap((payment) => {
+        if (annualTraineeFeeCategory(payment.category) !== "الأقساط الدراسية") return [];
+        const date = normalizeDate(payment.notifyDate);
+        return date ? [String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
+      }),
+    );
+    const payments = [
+      ...hafizaPayments,
+      ...allFutureInstallmentPayments.filter((payment) => {
+        const date = normalizeDate(payment.notifyDate);
+        return !date || !existingHafizaTuitionMonths.has(String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth());
+      }),
+    ];
 
     // عند اختيار متدرب بعينه، اعرض مدفوعات جميع دفعاته من الحوافظ والأقساط.
     if (selectedTrainee !== "all") {
@@ -2963,6 +2991,12 @@ export default function ReportsTab() {
     traineeRosterByName,
     deletedUnpaidFeeNames,
     installments2025,
+    installmentsForSelectedYear,
+    fiscalYear,
+    traineeRoster,
+    traineeGrouping,
+    selectedFees,
+    selectedBatches,
   ]);
 
   const feeTotalsRows = useMemo<ReportRow[]>(() => {
