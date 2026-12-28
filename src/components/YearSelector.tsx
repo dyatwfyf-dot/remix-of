@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useAvailableYears, useStore } from "@/lib/store";
@@ -10,6 +10,8 @@ export default function YearSelector() {
   const selectedYear = useFiscalYear((s) => s.year);
   const setFiscalYear = useFiscalYear((s) => s.setYear);
   const setSelectedYear = useStore((s) => s.setSelectedYear);
+  const storedSelectedYear = useStore((s) => s.selectedYear);
+  const previousStoredYear = useRef(storedSelectedYear);
   const startNewYear = useStore((s) => s.startNewYear);
 
   const nextYear = Math.max(...years, selectedYear) + 1;
@@ -17,6 +19,13 @@ export default function YearSelector() {
   useEffect(() => {
     setSelectedYear(selectedYear);
   }, [selectedYear, setSelectedYear]);
+
+  useEffect(() => {
+    if (previousStoredYear.current !== storedSelectedYear && storedSelectedYear !== selectedYear) {
+      setFiscalYear(storedSelectedYear);
+    }
+    previousStoredYear.current = storedSelectedYear;
+  }, [storedSelectedYear, selectedYear, setFiscalYear]);
 
   const handleAddYear = () => {
     if (
