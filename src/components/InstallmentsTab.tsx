@@ -4,7 +4,8 @@
 import "./InstallmentsTab.css";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { useStore, type InstallmentCustomColumn } from "@/lib/store";
+import { useStore, type Installment, type InstallmentCustomColumn } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { fmt } from "@/lib/format";
@@ -247,7 +248,148 @@ const SortIcon = ({
   );
 };
 
+
+function FutureInstallmentsYearPanel({ year }: { year: number }) {
+  const rows = useStore((state) => state.installmentsByYear[String(year)] || []);
+  const setRows = useStore((state) => state.setInstallmentsForYear);
+  const trainees = useStore((state) => state.trainees);
+  const customColumns = useStore((state) => state.getCustomColumnsForYear(year));
+  const [search, setSearch] = useState("");
+  const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "0" });
+  const months = useMemo(
+    () => ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
+    [year],
+  );
+  const filteredRows = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return rows
+      .map((row, index) => ({ row, index }))
+      .filter(({ row }) => !term || [row.name, row.batch, row.specialty].some((value) => String(value || "").toLowerCase().includes(term)));
+  }, [rows, search]);
+  const totals = useMemo(() => ({
+    due: rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0) + (Number(row.fees) || 0), 0),
+    paid: rows.reduce((sum, row) => sum + (Number(row.totalPaid) || 0), 0),
+    remaining: rows.reduce((sum, row) => sum + (Number(row.remaining) || 0), 0),
+  }), [rows]);
+  const saveRow = (index: number, changes: Partial<Installment>) => {
+    const updated = rows.map((row, rowIndex) => {
+      if (rowIndex !== index) return row;
+      const next = { ...row, ...changes };
+      const totalPaid = Object.values(next.payments || {}).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+      const totalDue = (Number(next.prevDue) || 0) + (Number(next.fees) || 0);
+      return { ...next, totalPaid, remaining: Math.max(0, totalDue - totalPaid) };
+    });
+    setRows(year, updated);
+  };
+  const savePayment = (index: number, month: string, value: string) => {
+    const amount = Math.max(0, Number(value) || 0);
+    const row = rows[index];
+    if (!row) return;
+    saveRow(index, { payments: { ...(row.payments || {}), [month]: amount } });
+  };
+  const addRow = () => {
+    const name = newRow.name.trim();
+    if (!name) {
+      toast.error("يرجى إدخال اسم المتدرب");
+      return;
+    }
+    if (rows.some((row) => row.name.trim() === name)) {
+      toast.error("المتدرب موجود بالفعل في جدول هذه السنة");
+      return;
+    }
+    const fees = Math.max(0, Number(newRow.fees) || 0);
+    const payments = Object.fromEntries(months.map((month) => [month, 0]));
+    const item: Installment = {
+      name,
+      batch: newRow.batch,
+      specialty: newRow.specialty,
+      fees,
+      prevDue: 0,
+      payments,
+      totalPaid: 0,
+      remaining: fees,
+      notes: "",
+      phone: "",
+      customData: {},
+    };
+    setRows(year, [...rows, item]);
+    setNewRow({ name: "", batch: "", specialty: "", fees: "0" });
+    toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
+  };
+  const removeRow = (index: number) => {
+    const row = rows[index];
+    if (!row || !confirm(`حذف سجل ${row.name} من جدول ${year}؟`)) return;
+    setRows(year, rows.filter((_, rowIndex) => rowIndex !== index));
+  };
+
+  return (
+    <div className="mizan-installments-tab w-full space-y-4 p-2 sm:p-4" dir="rtl">
+      <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-lg">
+        <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-sky-800 to-sky-600 px-4 py-4 text-white">
+          <div>
+            <h2 className="text-lg font-black">📊 جدول الأقساط للعام {year}</h2>
+            <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
+          </div>
+          <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
+        </header>
+        <div className="grid grid-cols-1 gap-2 border-b bg-sky-50 p-3 sm:grid-cols-4">
+          <input value={newRow.name} onChange={(e) => {
+            const value = e.target.value;
+            const match = trainees.find((trainee) => trainee.name === value);
+            setNewRow((current) => ({ ...current, name: value, batch: match?.batch || current.batch, specialty: match?.specialty || current.specialty }));
+          }} list={`installment-trainees-${year}`} placeholder="اسم المتدرب" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+          <datalist id={`installment-trainees-${year}`}>{trainees.map((trainee) => <option key={trainee.name} value={trainee.name} />)}</datalist>
+          <input value={newRow.batch} onChange={(e) => setNewRow((current) => ({ ...current, batch: e.target.value }))} placeholder="الدفعة" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+          <input value={newRow.specialty} onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))} placeholder="التخصص" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+          <div className="flex gap-2">
+            <input type="number" min="0" value={newRow.fees} onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))} placeholder="رسوم السنة" className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm" />
+            <button type="button" onClick={addRow} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"><Plus className="inline h-4 w-4" /> إضافة</button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث باسم المتدرب أو الدفعة أو التخصص" className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm" />
+          <div className="flex flex-wrap gap-2 text-xs font-black">
+            <span className="rounded-lg bg-sky-100 px-3 py-2">المستحق: {fmt(totals.due)}</span>
+            <span className="rounded-lg bg-emerald-100 px-3 py-2">المسدد: {fmt(totals.paid)}</span>
+            <span className="rounded-lg bg-rose-100 px-3 py-2">المتبقي: {fmt(totals.remaining)}</span>
+          </div>
+        </div>
+        <div className="max-w-full overflow-x-auto">
+          <table className="min-w-[1450px] w-full border-collapse text-center text-xs">
+            <thead className="sticky top-0 bg-sky-800 text-white">
+              <tr>
+                <th className="border p-2">م</th><th className="border p-2">اسم المتدرب</th><th className="border p-2">الدفعة</th><th className="border p-2">التخصص</th><th className="border p-2">مدور سابق</th><th className="border p-2">رسوم السنة</th>
+                {months.map((month) => <th key={month} className="border p-2">{month}</th>)}
+                {customColumns.map((column) => <th key={column.name} className="border p-2">{column.name}</th>)}
+                <th className="border p-2">الإجمالي المسدد</th><th className="border p-2">المتبقي</th><th className="border p-2">ملاحظات</th><th className="border p-2">إجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRows.map(({ row, index }) => (
+                <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50">
+                  <td className="border p-2">{index + 1}</td>
+                  <td className="border p-2 font-black">{row.name}</td>
+                  <td className="border p-2">{row.batch}</td><td className="border p-2">{row.specialty}</td>
+                  <td className="border p-1"><input aria-label={`مدور سابق ${row.name}`} type="number" defaultValue={row.prevDue} onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
+                  <td className="border p-1"><input aria-label={`رسوم السنة ${row.name}`} type="number" defaultValue={row.fees} onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
+                  {months.map((month) => <td key={month} className="border p-1"><input aria-label={`${month} ${row.name}`} type="number" min="0" defaultValue={row.payments?.[month] || 0} onBlur={(e) => savePayment(index, month, e.target.value)} className="w-24 rounded border px-1 py-1 text-center" /></td>)}
+                  {customColumns.map((column) => <td key={column.name} className="border p-2">{row.customData?.[column.name] ?? ""}</td>)}
+                  <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
+                  <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
+                  <td className="border p-1"><button type="button" onClick={() => removeRow(index)} className="rounded-lg bg-rose-100 p-2 text-rose-700" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4" /></button></td>
+                </tr>
+              ))}
+              {filteredRows.length === 0 && <tr><td colSpan={months.length + customColumns.length + 12} className="p-8 text-slate-500">لا توجد سجلات مطابقة لهذه السنة.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function InstallmentsTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const {
     installments,
     hafiza,
@@ -3270,10 +3412,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     },
   ];
 
+  if (fiscalYear >= 2027) return <FutureInstallmentsYearPanel year={fiscalYear} />;
+
   return (
     <div className="mizan-installments-tab w-full space-y-4 sm:space-y-6 p-0" dir="rtl">
       {/* ========== واجهة جدول 2025 ========== */}
-      <div className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
+      <div style={{ display: fiscalYear === 2025 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
         <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-2 sm:px-6 py-2.5 sm:py-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2">
           <div className="min-w-0">
             <h2 className={`${HEADING_MOBILE} text-white`}>📊 أقساط ومستندات العام 2025</h2>
@@ -3582,7 +3726,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         </div>
       </div>
       {/* ========== واجهة جدول 2026 ========== */}
-      <div className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
+      <div style={{ display: fiscalYear === 2026 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
         <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-4 sm:px-6 py-4 flex flex-col gap-4">
           {/* العنوان والوصف */}
           <div className="min-w-0">
