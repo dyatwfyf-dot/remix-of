@@ -301,7 +301,7 @@ export default function AccountsTab() {
     () => accounts.filter((row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear),
     [accounts, fiscalYear],
   );
-  const [form, setForm] = useState<FormType>(emptyForm);
+  const [form, setForm] = useState<FormType>(() => ({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` }));
   const [editingRow, setEditingRow] = useState<any | null>(null);
 
   // مطابقة شاملة معتمدة على sourceHafizaId (مفتاح فريد) لمنع التكرار
@@ -478,7 +478,7 @@ export default function AccountsTab() {
     [accountsForYear],
   );
   const hasOpeningBalanceRow = accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي"));
-  const currentBalance = totalIncome + (!hasOpeningBalanceRow ? openingBalanceForYear : 0) - totalExpense;
+  const currentBalance = totalIncome - totalExpense;
 
   const filteredWithBalance = useMemo(() => {
     // هل بيان الصف يمثّل "رصيد افتتاحي"؟
@@ -594,7 +594,7 @@ export default function AccountsTab() {
       revenueKey: form.revenueKey || undefined,
     });
     toast.success("تم حفظ القيد يدوياً");
-    setForm(emptyForm);
+    setForm({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` });
   };
 
   const handleEditSave = (e: React.FormEvent) => {
@@ -704,7 +704,7 @@ export default function AccountsTab() {
             pdfOrientation="landscape"
             printTableClassName="accounts-ledger-table"
             pdfCss={greenPrintHeaderCss}
-            onClear={clearAccounts}
+            onClear={() => clearAccounts(fiscalYear)}
             inlineActions
           />
         </div>
@@ -1041,7 +1041,7 @@ export default function AccountsTab() {
               <Save className={`${ICON_MOBILE} text-white`} /> <span>ترحيل القيد</span>
             </button>
             <button
-              onClick={() => setForm(emptyForm)}
+              onClick={() => setForm({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` })}
               className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-xl border border-black font-bold shadow-sm transition-all bg-[#f5f5dc] text-[#722f37]`}
             >
               <Eraser className={`${ICON_MOBILE} text-[#722f37]`} /> <span>مسح</span>
