@@ -278,47 +278,65 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer table.trainee-account-statement tbody tr:nth-child(even):not(.row-fees):not(.row-due-old):not(.row-total-due):not(.row-paid):not(.row-unpaid):not(.row-total-paid):not(.row-final) > td {
     background: #f6f9fc !important;
   }
+  /* Every financial milestone gets its own semantic color, with readable contrast. */
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td {
+    background: #dcecf5 !important; background-color: #dcecf5 !important;
+    color: #164563 !important; border-color: #a9c8d9 !important;
+    border-top: 2px solid #4c86a5 !important; font-weight: 900 !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td {
-    background: #fbf3df !important; color: #76551d !important; font-weight: 800 !important;
+    background: #fff1cc !important; background-color: #fff1cc !important;
+    color: #704b0b !important; border-color: #e8ce91 !important; font-weight: 900 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td {
+    background: #e9e2f7 !important; background-color: #e9e2f7 !important;
+    color: #49356f !important; border-color: #c8b8e2 !important;
+    border-top: 2px solid #8b72b5 !important; font-weight: 900 !important;
   }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td {
-    background: #eaf5ef !important; color: #245b3d !important; font-weight: 800 !important;
+    background: #e3f3e9 !important; background-color: #e3f3e9 !important;
+    color: #205a3b !important; border-color: #b9d9c5 !important; font-weight: 800 !important;
   }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td {
-    background: #f1f4f7 !important; color: #59697a !important;
+    background: #fce8e8 !important; background-color: #fce8e8 !important;
+    color: #852f35 !important; border-color: #edc4c6 !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td {
-    background: #123b5d !important; background-color: #123b5d !important; background-image: none !important;
-    color: #ffffff !important; border-color: #0b2c45 !important;
-    font-weight: var(--print-data-font-weight, 900) !important;
-    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-  }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td {
-    background: #0d314e !important; background-color: #0d314e !important; border-top: 3px solid #c6a15a !important;
-  }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td {
-    border-top: 2px solid #c6a15a !important;
+    background: #176b52 !important; background-color: #176b52 !important;
+    color: #ffffff !important; border-color: #0f563f !important;
+    border-top: 2px solid #83c8a8 !important; font-weight: 900 !important;
   }
-  /* Explicit legacy-safe selectors: direct cell text and nested content must share the same contrast. */
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td {
+    background: #34445b !important; background-color: #34445b !important;
+    color: #ffffff !important; border-color: #26364b !important;
+    border-top: 3px solid #d8b56e !important; font-weight: 900 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--due > td {
+    background: #8e3440 !important; background-color: #8e3440 !important;
+    color: #ffffff !important; border-color: #702631 !important;
+    border-top-color: #f0b6a8 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--credit > td {
+    background: #176b52 !important; background-color: #176b52 !important;
+    color: #ffffff !important; border-color: #0f563f !important;
+    border-top-color: #9bd8b7 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--settled > td {
+    background: #315b78 !important; background-color: #315b78 !important;
+    color: #ffffff !important; border-color: #24465f !important;
+    border-top-color: #a9c8dc !important;
+  }
+  /* Keep all nested labels and spans in the same high-contrast color as their row. */
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td *,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td * {
+    background: transparent !important; color: inherit !important; font-weight: inherit !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td *,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td * {
     background: transparent !important; color: #ffffff !important; font-weight: inherit !important;
-  }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td *,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td *,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td * {
-    background: transparent !important; color: inherit !important;
   }
   #paperContainer #tableContainer table.trainee-account-statement td.lbl { font-weight: 800 !important; }
   #paperContainer #tableContainer table.trainee-account-statement td.num {
