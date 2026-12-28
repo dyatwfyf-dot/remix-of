@@ -118,7 +118,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
+      element.style.setProperty(
+        "overflow-wrap",
+        wrapLongWordsInsideCell ? "break-word" : "normal",
+        "important",
+      );
       element.style.setProperty("hyphens", "none", "important");
       if (isTraineeFinancialPrintTable && !preserveNoWrap) {
         element.style.setProperty("min-width", "0", "important");
@@ -150,7 +154,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
     // The trainee account statement has its own semantic row palette, including
     // white-on-dark totals. Never flatten those colors with the shared black-text fallback.
-    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row")) return;
+    if (
+      row.matches(
+        ".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row",
+      )
+    )
+      return;
     row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
       element.style.setProperty("color", "#000000", "important");
     });
