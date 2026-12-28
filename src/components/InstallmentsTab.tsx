@@ -195,7 +195,7 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     border-radius: 7px 7px 2px 2px !important;
     background: #123b5d !important; color: #ffffff !important;
     font-family: var(--print-header-font-family, "Cairo", Tahoma, Arial, sans-serif) !important;
-    font-size: 21px !important; font-weight: var(--print-header-font-weight, 900) !important;
+    font-size: calc(var(--print-header-font-size, 16px) * 1.25) !important; font-weight: var(--print-header-font-weight, 900) !important;
     line-height: 1.45 !important; text-align: center !important; letter-spacing: 0 !important;
   }
   #paperContainer #tableContainer .info-grid {
@@ -220,12 +220,12 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer .info-lbl {
     width: 100% !important; margin: 0 !important; color: #50677b !important;
     font-family: var(--print-header-font-family, "Cairo", Tahoma, Arial, sans-serif) !important;
-    font-size: 14px !important; font-weight: 800 !important; line-height: 1.35 !important; text-align: center !important;
+    font-size: var(--print-header-font-size, 16px) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; text-align: center !important;
   }
   #paperContainer #tableContainer .info-val {
     width: 100% !important; color: #173b59 !important;
     font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
-    font-size: 18px !important; font-weight: 900 !important; line-height: 1.4 !important;
+    font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important;
     text-align: center !important; white-space: normal !important;
     overflow-wrap: break-word !important; word-break: normal !important; hyphens: none !important;
   }
