@@ -2099,7 +2099,7 @@ export default function ReportsTab() {
 
   const yearOptions = useMemo(
     () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)], fiscalYear),
-    [hafiza, accounts],
+    [hafiza, accounts, fiscalYear],
   );
 
   const selectedMonthSet = useMemo(() => new Set(periodMonths(period, month)), [period, month]);
