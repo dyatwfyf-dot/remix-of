@@ -95,10 +95,16 @@ export default function HafizaTab() {
       })),
     );
   const hafizaForYear = useMemo(
-    () => hafiza.filter((row) => (getYearFromDate(row.notifyDate) ?? getYearFromDate(row.date)) === fiscalYear),
+    () =>
+      hafiza.filter(
+        (row) => (getYearFromDate(row.notifyDate) ?? getYearFromDate(row.date)) === fiscalYear,
+      ),
     [hafiza, fiscalYear],
   );
-  const [form, setForm] = useState<Form>(() => ({ ...empty, date: `${fiscalYear}${today().slice(4)}` }));
+  const [form, setForm] = useState<Form>(() => ({
+    ...empty,
+    date: `${fiscalYear}${today().slice(4)}`,
+  }));
   useEffect(() => {
     setForm((current) => ({ ...current, date: `${fiscalYear}${today().slice(4)}` }));
   }, [fiscalYear]);
@@ -182,7 +188,12 @@ export default function HafizaTab() {
       toast.info("لا توجد سجلات حوافظ لمسحها");
       return;
     }
-    if (!confirm(`هل أنت متأكد من مسح سجلات الحوافظ لعام ${fiscalYear} فقط؟ ستبقى بيانات السنوات الأخرى محفوظة.`)) return;
+    if (
+      !confirm(
+        `هل أنت متأكد من مسح سجلات الحوافظ لعام ${fiscalYear} فقط؟ ستبقى بيانات السنوات الأخرى محفوظة.`,
+      )
+    )
+      return;
     clearHafiza(fiscalYear);
     setActiveCell(null);
     toast.success("تم مسح جميع سجلات الحوافظ بنجاح");

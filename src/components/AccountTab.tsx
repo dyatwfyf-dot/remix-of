@@ -298,10 +298,16 @@ export default function AccountsTab() {
   );
   const openingBalanceForYear = useStore((state) => state.getOpeningBalanceForYear(fiscalYear));
   const accountsForYear = useMemo(
-    () => accounts.filter((row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear),
+    () =>
+      accounts.filter(
+        (row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear,
+      ),
     [accounts, fiscalYear],
   );
-  const [form, setForm] = useState<FormType>(() => ({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` }));
+  const [form, setForm] = useState<FormType>(() => ({
+    ...emptyForm,
+    date: `${fiscalYear}${today().slice(4)}`,
+  }));
   useEffect(() => {
     setForm((current) => ({ ...current, date: `${fiscalYear}${today().slice(4)}` }));
   }, [fiscalYear]);
@@ -473,7 +479,11 @@ export default function AccountsTab() {
   }, []);
 
   const totalIncome = useMemo(
-    () => accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0) + (accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي")) ? 0 : openingBalanceForYear),
+    () =>
+      accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0) +
+      (accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي"))
+        ? 0
+        : openingBalanceForYear),
     [accountsForYear, openingBalanceForYear],
   );
   const totalExpense = useMemo(
