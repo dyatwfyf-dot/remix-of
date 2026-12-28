@@ -1,15 +1,22 @@
+import { useEffect } from "react";
 import { CalendarPlus } from "lucide-react";
 import { toast } from "sonner";
-import { useAvailableYears, useSelectedYear, useStore } from "@/lib/store";
+import { useAvailableYears, useStore } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 
 // قائمة «السنة المالية»: تحفظ آخر اختيار، وتتيح إضافة السنة التالية بضغطة واحدة.
 export default function YearSelector() {
   const years = useAvailableYears();
-  const selectedYear = useSelectedYear();
+  const selectedYear = useFiscalYear((s) => s.year);
+  const setFiscalYear = useFiscalYear((s) => s.setYear);
   const setSelectedYear = useStore((s) => s.setSelectedYear);
   const startNewYear = useStore((s) => s.startNewYear);
 
-  const nextYear = years[years.length - 1] + 1;
+  const nextYear = Math.max(...years, selectedYear) + 1;
+
+  useEffect(() => {
+    setSelectedYear(selectedYear);
+  }, [selectedYear, setSelectedYear]);
 
   const handleAddYear = () => {
     if (
@@ -20,6 +27,7 @@ export default function YearSelector() {
       return;
     }
     startNewYear(nextYear);
+    setFiscalYear(nextYear);
     toast.success(`تم إنشاء السنة المالية ${nextYear}`);
   };
 
@@ -30,7 +38,11 @@ export default function YearSelector() {
       </label>
       <select
         value={selectedYear}
-        onChange={(e) => setSelectedYear(Number(e.target.value))}
+        onChange={(e) => {
+          const year = Number(e.target.value);
+          setFiscalYear(year);
+          setSelectedYear(year);
+        }}
         className="max-w-[4.2rem] rounded-md border border-white/40 bg-white/15 px-1.5 py-0.5 text-[11px] font-extrabold text-white outline-none focus:ring-2 focus:ring-white/60 sm:text-xs"
         aria-label="السنة المالية"
       >
