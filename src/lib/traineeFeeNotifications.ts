@@ -121,6 +121,7 @@ export function buildTraineeFeeNotifications(
   hafiza: Hafiza[],
   batchStudyStartDates: Record<string, string> = {},
   asOf = new Date(),
+  targetYear = asOf.getFullYear(),
 ): TraineeFeeNotification[] {
   const paidByTrainee = new Map<string, Set<number>>();
   const roster: Array<{
@@ -167,7 +168,7 @@ export function buildTraineeFeeNotifications(
     if (category >= 0) paid.add(category);
   });
 
-  const currentYear = asOf.getFullYear();
+  const currentYear = targetYear;
   const examDefinitions = [
     { category: 1, fee: "رسوم امتحان الكتابي الأول", dateHeader: "موعد الكتابي الأول المتوقع" },
     { category: 2, fee: "رسوم امتحان الكتابي النهائي", dateHeader: "موعد الكتابي النهائي المتوقع" },
