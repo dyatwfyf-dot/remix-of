@@ -224,7 +224,7 @@ type State = {
   deleteJournal: (id: string) => void;
   clearJournal: (year?: number) => void;
 
-  addInstallment: (i: Omit<Installment, "totalPaid" | "remaining">, year?: "2025") => void;
+  addInstallment: (i: Omit<Installment, "totalPaid" | "remaining">, year?: number | "2025") => void;
   updateInstallment: (index: number, i: Partial<Installment>, year?: "2025") => void;
   updateInstallmentPayment: (index: number, month: string, amount: number, year?: "2025") => void;
   deleteInstallment: (index: number, year?: "2025") => void;
@@ -337,11 +337,11 @@ if (typeof window !== "undefined") {
   });
 }
 
-const recalcInstallment = (i: Installment, year: "2025" | "2026" = "2026"): Installment => {
+const recalcInstallment = (i: Installment, year: number | string = 2026): Installment => {
   const totalPaid = Object.values(i.payments || {}).reduce((s, v) => s + (Number(v) || 0), 0);
   const fees = Number(i.fees) || 0;
   const prevDue = Number(i.prevDue) || 0;
-  const totalDue = year === "2025" ? fees : prevDue + fees;
+  const totalDue = Number(year) === 2025 ? fees : prevDue + fees;
   return { ...i, fees, prevDue, totalPaid, remaining: Math.max(0, totalDue - totalPaid) };
 };
 
@@ -856,58 +856,59 @@ export const useStore = create<State>()(
         })),
 
       addInstallment: (i, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
         const newInst = recalcInstallment(
           {
             ...i,
-            payments: {},
+            payments: i.payments || {},
             totalPaid: 0,
             remaining: Number(i.prevDue) || 0,
           } as Installment,
-          year === "2025" ? "2025" : "2026",
+          targetYear,
         );
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return { [key]: [...s[key], newInst] };
-        });
+        get().setInstallmentsForYear(targetYear, [...get().getInstallmentsForYear(targetYear), newInst]);
       },
-      updateInstallment: (index, i, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return {
-            [key]: s[key].map((inst, idx) =>
-              idx === index
-                ? recalcInstallment({ ...inst, ...i }, year === "2025" ? "2025" : "2026")
-                : inst,
-            ),
-          };
-        }),
-      updateInstallmentPayment: (index, month, amount, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return {
-            [key]: s[key].map((inst, idx) =>
-              idx === index
-                ? recalcInstallment(
-                    { ...inst, payments: { ...inst.payments, [month]: amount } },
-                    year === "2025" ? "2025" : "2026",
-                  )
-                : inst,
-            ),
-          };
-        }),
-      deleteInstallment: (index, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return { [key]: s[key].filter((_, i) => i !== index) };
-        }),
+      updateInstallment: (index, i, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        const rows = get().getInstallmentsForYear(targetYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          rows.map((inst, idx) => idx === index ? recalcInstallment({ ...inst, ...i }, targetYear) : inst),
+        );
+      },
+      updateInstallmentPayment: (index, month, amount, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        const rows = get().getInstallmentsForYear(targetYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          rows.map((inst, idx) =>
+            idx === index
+              ? recalcInstallment({ ...inst, payments: { ...inst.payments, [month]: amount } }, targetYear)
+              : inst,
+          ),
+        );
+      },
+      deleteInstallment: (index, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          get().getInstallmentsForYear(targetYear).filter((_, rowIndex) => rowIndex !== index),
+        );
+      },
       clearInstallments: (year) => {
-        if (year === "2025") set({ installments2025: [] });
-        else set({ installments: [] });
+        const targetYear = Number(year ?? get().selectedYear);
+        get().setInstallmentsForYear(targetYear, []);
       },
       recalcAllInstallments: () =>
-        set((s) => ({
-          installments: s.installments.map((item) => recalcInstallment(item, "2026")),
-          installments2025: s.installments2025.map((item) => recalcInstallment(item, "2025")),
+        set((state) => ({
+          installments: state.installments.map((item) => recalcInstallment(item, 2026)),
+          installments2025: state.installments2025.map((item) => recalcInstallment(item, 2025)),
+          installmentsByYear: Object.fromEntries(
+            Object.entries(state.installmentsByYear).map(([year, rows]) => [
+              year,
+              rows.map((item) => recalcInstallment(item, Number(year))),
+            ]),
+          ),
         })),
       setInstallmentCustomColumns2026: (columns) => set({ installmentCustomColumns2026: columns }),
       setInstallmentConditionalRules2026: (rules) =>
@@ -1268,14 +1269,10 @@ export const useStore = create<State>()(
       getAccountById: (id) => get().accounts.find((a) => a.id === id),
       getTotalIncome: () => get().journal.reduce((sum, j) => sum + (j.credit || 0), 0),
       getTotalExpenses: () => get().journal.reduce((sum, j) => sum + (j.debit || 0), 0),
-      getOverdueInstallments: (year) => {
-        const key = year === "2025" ? "installments2025" : "installments";
-        return get()[key].filter((i: Installment) => i.remaining > 0);
-      },
-      getInstallmentByIndex: (index, year) => {
-        const key = year === "2025" ? "installments2025" : "installments";
-        return get()[key][index];
-      },
+      getOverdueInstallments: (year) =>
+        get().getInstallmentsForYear(Number(year ?? get().selectedYear)).filter((item) => item.remaining > 0),
+      getInstallmentByIndex: (index, year) =>
+        get().getInstallmentsForYear(Number(year ?? get().selectedYear))[index],
     }),
     {
       name: "majlis-yemen-v1",
