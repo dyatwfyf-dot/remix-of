@@ -298,7 +298,9 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       toast.error("المتدرب موجود بالفعل في جدول هذه السنة");
       return;
     }
-    const fees = Math.max(0, Number(newRow.fees) || 0);
+    const normalizedBatch = newRow.batch.replace(/[أإآٱ]/g, "ا").replace(/\s+/g, "").toLowerCase();
+    const isFirstBatch = normalizedBatch.includes("اولى") || normalizedBatch === "1" || normalizedBatch === "١";
+    const fees = isFirstBatch ? 0 : Math.max(0, Number(newRow.fees) || 0);
     const payments = Object.fromEntries(months.map((month) => [month, 0]));
     const item: Installment = {
       name,
