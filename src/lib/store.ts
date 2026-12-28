@@ -554,7 +554,7 @@ export const useStore = create<State>()(
         if (get().openingBalanceByYear[String(year)] === undefined) {
           const previousOpening = state.getOpeningBalanceForYear(prev);
           const previousMovements = state.accounts
-            .filter((account) => getYearFromDate(account.date) === prev)
+            .filter((account) => (getYearFromDate(account.date) ?? getYearFromDate(account.notifyDate)) === prev)
             .filter((account) => {
               const description = String(account.description || "");
               return !description.includes("الرصيد الافتتاحي") && !description.includes("رصيد افتتاحي");
