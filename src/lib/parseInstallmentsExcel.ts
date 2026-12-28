@@ -223,7 +223,7 @@ export function parseInstallmentsExcel(buffer: ArrayBuffer, year: number): Insta
   return imported;
 }
 
-function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: 2025 | 2026): Installment[] {
+function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: number): Installment[] {
   const months = year === 2025 ? MONTHS_2025 : MONTHS_2026;
   // تجاهل الامتداد الذي تضيفه التنسيقات/الخلايا الفارغة في !ref. نبني شبكة مضغوطة
   // من الخلايا ذات القيم الفعلية فقط، لذا لا تؤثر الأعمدة الفارغة أو المدمجة على الحد.
