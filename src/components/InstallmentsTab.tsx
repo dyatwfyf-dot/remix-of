@@ -317,6 +317,27 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     setNewRow({ name: "", batch: "", specialty: "", fees: "0" });
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
+  const printFutureYear = () => {
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
+    const headers = ["م", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "المسدد", "المتبقي", "ملاحظات"];
+    const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
+    const body = rows.map((row, index) => {
+      const cells = [index + 1, row.name, row.batch, row.specialty, row.prevDue, row.fees, ...months.map((month) => row.payments?.[month] || 0), ...customColumns.map((column) => row.customData?.[column.name] ?? ""), row.totalPaid, row.remaining, row.notes || ""];
+      return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
+    }).join("");
+    const tableHtml = "<table class=\"installments-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    const opened = openBrowserPrintPreview({
+      title: "جدول الأقساط للعام " + year,
+      reportDateLabel,
+      tableHtml,
+      contentCss: reportDocumentCss,
+      finalCss: "#tableContainer table.installments-table{width:100%!important;border-collapse:collapse!important;direction:rtl!important;font-size:9px!important}#tableContainer th,#tableContainer td{border:1px solid #111!important;padding:4px!important;text-align:center!important;color:#111!important}#tableContainer th{background:#e7d7b5!important;font-weight:800!important}",
+      defaultOrientation: "landscape",
+      defaultPageSize: "A3",
+      defaultMarginMm: 3,
+    });
+    if (!opened) toast.error("تعذر فتح معاينة الطباعة");
+  };
   const exportFutureYear = async () => {
     try {
       const headers = ["#", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "إجمالي المسدد", "المتبقي", "ملاحظات"];
@@ -389,6 +410,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Download className="inline h-4 w-4" /> تصدير Excel</button>
+            <button type="button" onClick={printFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Printer className="inline h-4 w-4" /> طباعة</button>
             <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
             <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
           </div>
