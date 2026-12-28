@@ -169,7 +169,7 @@ export default function HafizaTab() {
     }
 
     toast.success("تم حفظ الحافظة وترحيل البيانات بنجاح");
-    setForm(empty);
+    setForm({ ...empty, date: `${fiscalYear}${today().slice(4)}` });
     setNameQuery("");
     setShowForm(false);
   };
