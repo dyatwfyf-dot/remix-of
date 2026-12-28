@@ -381,7 +381,7 @@ export const computeAvailableYears = (src: {
     if (y && y >= 2000 && y <= 2100) years.add(y);
   });
   (src.hafiza || []).forEach((h) => {
-    const y = getYearFromDate(h.date);
+    const y = getYearFromDate(h.notifyDate) ?? getYearFromDate(h.date);
     if (y && y >= 2000 && y <= 2100) years.add(y);
   });
   Object.keys(src.openingBalanceByYear || {}).forEach((k) => {
@@ -774,7 +774,7 @@ export const useStore = create<State>()(
         set((state) => {
           const removedRows = year === undefined
             ? state.hafiza
-            : state.hafiza.filter((row) => getYearFromDate(row.date) === year);
+            : state.hafiza.filter((row) => (getYearFromDate(row.notifyDate) ?? getYearFromDate(row.date)) === year);
           const hafizaIds = new Set(removedRows.map((row) => row.id));
           const remainingHafiza = state.hafiza.filter((row) => !hafizaIds.has(row.id));
           const updatedAccounts = state.accounts.filter(
