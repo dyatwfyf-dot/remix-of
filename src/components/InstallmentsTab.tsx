@@ -182,7 +182,7 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer .page-frame * { box-sizing: border-box !important; }
   #paperContainer #tableContainer .page-frame {
     width: 100% !important; min-width: 0 !important; max-width: 100% !important;
-    min-height: 0 !important; padding: 5mm !important;
+    min-height: 230mm !important; padding: 5mm !important;
     display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
     border: 1.5px solid #173b59 !important; border-radius: 10px !important;
     background: #ffffff !important;
@@ -304,10 +304,20 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td {
     border-top: 2px solid #c6a15a !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-fees,.row-total-due,.row-total-paid,.row-final) > td * {
+  /* Explicit legacy-safe selectors: direct cell text and nested content must share the same contrast. */
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td * {
     background: transparent !important; color: #ffffff !important; font-weight: inherit !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-due-old,.row-paid,.row-unpaid) > td * {
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td * {
     background: transparent !important; color: inherit !important;
   }
   #paperContainer #tableContainer table.trainee-account-statement td.lbl { font-weight: 800 !important; }
@@ -317,7 +327,7 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     font-variant-numeric: tabular-nums !important;
   }
   #paperContainer #tableContainer .foot {
-    margin-top: 16mm !important; padding-top: 5mm !important;
+    margin-top: auto !important; padding-top: 5mm !important;
     display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important;
     border-top: 1px solid #cbd6e0 !important; color: #52677a !important;
     font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
