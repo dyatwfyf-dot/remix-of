@@ -95,7 +95,7 @@ export default function HafizaTab() {
       })),
     );
   const hafizaForYear = useMemo(
-    () => hafiza.filter((row) => getYearFromDate(row.date) === fiscalYear),
+    () => hafiza.filter((row) => (getYearFromDate(row.notifyDate) ?? getYearFromDate(row.date)) === fiscalYear),
     [hafiza, fiscalYear],
   );
   const [form, setForm] = useState<Form>(() => ({ ...empty, date: `${fiscalYear}${today().slice(4)}` }));
