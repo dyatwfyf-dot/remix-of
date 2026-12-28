@@ -2366,260 +2366,137 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     // تنسيقات CSS محلية لقص الصفحة على حدود كشف المتدرب وتوحيد خط التقرير
     const statementCss = `
       ${reportArabicFontFacesCss}
-      * { 
-        box-sizing: border-box; 
-        font-family: ${reportArabicFontStack} !important; 
-      }
-      html, body { 
-        margin: 0; 
-        padding: 0; 
-        width: 100%;
-        min-height: auto;
-        background: #fff;
-        color: #000;
-        direction: rtl;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      * { box-sizing: border-box; font-family: ${reportArabicFontStack} !important; }
+      html, body {
+        margin: 0; padding: 0; width: 100%; min-height: auto;
+        background: #ffffff; color: #172b3f; direction: rtl;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       .container {
-        width: 100%;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
+        width: 100%; min-height: 0; margin: 0; padding: 0;
+        display: flex; flex-direction: column; justify-content: flex-start;
       }
       .page-frame {
-        width: 100%;
-        min-height: 0;
-        border: 2px solid #0f766e;
-        border-radius: 0;
-        background: #fff;
-        padding: 4mm;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        box-sizing: border-box;
+        width: 100%; min-height: 0; padding: 5mm;
+        border: 2px solid #18364f !important;
+        background: #ffffff !important;
+        box-shadow: inset 0 0 0 1px #d9c79f;
+        display: flex; flex-direction: column; justify-content: flex-start;
       }
       .statement-title {
-        text-align: center;
-        font-size: 20px;
-        font-weight: 900;
-        color: #0f766e;
-        margin: 0 0 12px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid #0f766e;
+        margin: 0 0 14px; padding: 0 0 10px;
+        border-bottom: 3px solid #b18c4e;
+        color: #18364f !important;
+        font-size: 21px; font-weight: 900; line-height: 1.45;
+        text-align: center; letter-spacing: .1px;
       }
       .info-grid {
-        display: grid;
-     grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin-bottom: 14px;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px; margin-bottom: 14px;
+        page-break-inside: avoid; break-inside: avoid;
       }
       .info-box {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        border: 1.5px solid #0f172a;
-        background: #dbeafe;
-        padding: 2.5mm 2mm;
-        min-height: 16mm;
-        border-radius: 2mm;
-        text-align: center;
-        box-sizing: border-box;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        min-width: 0; min-height: 16mm; padding: 2.5mm 2mm;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        border: 1px solid #c7d2df; border-top: 3px solid #b18c4e;
+        border-radius: 3px; background: #f1f5f9 !important;
+        text-align: center; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      .info-box:nth-child(1) {
-        background: #dbeafe !important;
-        border-color: #2563eb !important;
-      }
-      .info-box:nth-child(2) {
-        background: #fef3c7 !important;
-        border-color: #d97706 !important;
-      }
-      .info-box:nth-child(3) {
-        background: #ede9fe !important;
-        border-color: #7c3aed !important;
-      }
-      .info-box:nth-child(4) {
-        background: #d1fae5 !important;
-        border-color: #059669 !important;
-      }
+      .info-box:nth-child(1) { background: #eaf2fb !important; border-color: #b7cce3; border-top-color: #32658f; }
+      .info-box:nth-child(2) { background: #fbf4e5 !important; border-color: #e7d6ae; border-top-color: #a8792d; }
+      .info-box:nth-child(3) { background: #f0edfa !important; border-color: #d4c9ed; border-top-color: #7054a3; }
+      .info-box:nth-child(4) { background: #eaf5ef !important; border-color: #c3dfce; border-top-color: #3d805b; }
       .info-lbl {
-        width: 100%;
-        font-size: 19px;
-        line-height: 1.35;
-        font-weight: 900 !important;
-        color: #172554 !important;
-        margin: 0;
-        text-align: center !important;
+        width: 100%; margin: 0; color: #53677b !important;
+        font-size: 14px; font-weight: 800 !important; line-height: 1.35; text-align: center !important;
       }
       .info-val {
-        width: 100%;
-        font-size: 22px;
-        line-height: 1.4;
-        font-weight: 900 !important;
-        color: #000000 !important;
-        text-align: center !important;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        word-break: break-word;
+        width: 100%; color: #18364f !important;
+        font-size: 18px; font-weight: 900 !important; line-height: 1.4;
+        text-align: center !important; white-space: normal; overflow-wrap: break-word; word-break: normal;
       }
-      .table-wrapper {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-      }
-      table {
-      table-layout: auto;
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 4px;
-      }
-      th, td {
-        border: 1.5px solid #0f766e;
-        text-align: center;
-        vertical-align: middle;
-        padding: 8px 12px;
-      }
-      th {
-        background: #0f766e !important;
-        color: #ffffff !important;
-        font-weight: 900;
-        font-size: 17px;
-      }
-      td {
-        color: #000000 !important;
-        font-size: 20px;
-      }
-      .report-page-content .page-frame th,
-      .report-page-content .page-frame td {
-        font-family: ${reportArabicFontStack} !important;
-        font-size: 20px !important;
-        line-height: 1.4 !important;
-      }
-      .report-page-content .page-frame .info-lbl,
-      .report-page-content .page-frame .info-val,
-      .report-page-content .page-frame .statement-title,
-      .report-page-content .page-frame .foot {
-        font-family: ${reportArabicFontStack} !important;
-        font-size: 20px !important;
-      }
-      .lbl {
-        font-weight: 800;
-        text-align: center;
-        padding-right: 16px;
-        font-weight: 900;
-      }
-      .num {
-        font-weight: 900;
-        font-size: 20px;
-        direction: ltr;
-        text-align: center;
-        padding-left: 16px;
-        font-variant-numeric: tabular-nums;
-      }
-      .row-fees td {
- background: #eff6ff !important; 
-      }
-      .row-due-old td { background: #fef3c7 !important;
-        
-      }
-      .row-total-due td { background: ${year === 2026 ? "#fecaca" : "#fee2e2"} !important; font-weight: 900; }
-      .row-paid td { background: ${year === 2026 ? "#dcfce7" : "#f0fdf4"} !important; font-weight: 800; }
-      .row-unpaid td { background: #f8fafc !important; color: #64748b !important; }
-      .row-total-paid td { background: ${year === 2026 ? "#a7f3d0" : "#d1fae5"} !important; font-weight: 900; }
-      .row-final td {
-        background: ${year === 2026 ? "#0f766e" : "#f1f5f9"} !important;
-        ${year === 2026 ? "color: #ffffff !important;" : ""}
-        font-size: 20px;
-        font-weight: 900;
-        border-top: 2.5px solid #0f766e !important;
-      }
-      /* استعادة التنسيق الأصلي لكشف حساب المتدرب وعزله عن القالب العام للتقارير. */
+      .table-wrapper { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
       .page-frame table.trainee-account-statement {
-        width: 100% !important;
-        max-width: 100% !important;
-        table-layout: fixed !important;
-        border-collapse: collapse !important;
-        direction: rtl !important;
-        margin-top: 4px !important;
+        width: 100% !important; max-width: 100% !important; table-layout: fixed !important;
+        border-collapse: collapse !important; direction: rtl !important; margin-top: 4px !important;
       }
       .page-frame table.trainee-account-statement th,
       .page-frame table.trainee-account-statement td {
-        border: 1px solid #b8c7d5 !important;
-        text-align: center !important;
-        vertical-align: middle !important;
-        padding: 8px 12px !important;
-        font-family: ${reportArabicFontStack} !important;
-        font-size: 20px !important;
-        line-height: 1.4 !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        border: 1px solid #c5d0dc !important; text-align: center !important; vertical-align: middle !important;
+        padding: 8px 12px !important; font-family: ${reportArabicFontStack} !important;
+        font-size: 17px !important; line-height: 1.45 !important; font-weight: 700;
+        white-space: normal !important; overflow-wrap: break-word !important; word-break: normal !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
       .page-frame table.trainee-account-statement thead th {
-        background: #15324b !important;
-        background-image: none !important;
-        color: #ffffff !important;
-        font-size: 17px !important;
-        font-weight: 900 !important;
-        border-color: #15324b !important;
+        background: #18364f !important; background-image: none !important;
+        color: #ffffff !important; font-size: 17px !important; font-weight: 900 !important;
+        border-color: #18364f !important; border-bottom: 3px solid #b18c4e !important;
       }
-      .page-frame table.trainee-account-statement tbody tr:nth-child(even) > td { background: #f6f8fb !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-fees > td { background: #eaf1f8 !important; color: #17324d !important; font-weight: 800 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-due-old > td { background: #fff6df !important; color: #684d14 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-total-due > td { background: #fce9e7 !important; color: #7c2923 !important; font-weight: 900 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-paid > td { background: #eaf5ef !important; color: #164b32 !important; font-weight: 800 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-unpaid > td { background: #f1f3f6 !important; color: #596579 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-total-paid > td { background: #dcefe7 !important; color: #124a34 !important; font-weight: 900 !important; }
-      .page-frame table.trainee-account-statement tbody tr.row-final > td {
-        background: #15324b !important;
-        color: #ffffff !important;
-        font-size: 20px !important;
-        font-weight: 900 !important;
-        border-top: 3px solid #b18c4e !important;
+      .page-frame table.trainee-account-statement tbody tr > td { background: #ffffff !important; color: #26384a !important; }
+      .page-frame table.trainee-account-statement tbody tr:nth-child(even):not(.row-fees):not(.row-due-old):not(.row-total-due):not(.row-paid):not(.row-unpaid):not(.row-total-paid):not(.row-final) > td {
+        background: #f6f8fb !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-fees > td {
+        background: #eaf2fb !important; color: #244d70 !important; font-weight: 800 !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-due-old > td {
+        background: #fbf3df !important; color: #76551d !important; font-weight: 800 !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-total-due > td {
+        background: #fbe9e7 !important; color: #842f2a !important; font-weight: 900 !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-paid > td {
+        background: #edf6f0 !important; color: #245b3d !important; font-weight: 800 !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-unpaid > td {
+        background: #f1f4f7 !important; color: #59697a !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-total-paid > td {
+        background: #dcefe4 !important; color: #18583a !important; font-weight: 900 !important;
+        border-top: 2px solid #8bb99d !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-final--due > td {
+        background: #f8e3e1 !important; color: #7f2525 !important; font-size: 19px !important;
+        font-weight: 900 !important; border-top: 3px solid #a94442 !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-final--credit > td {
+        background: #dff1e6 !important; color: #145b38 !important; font-size: 19px !important;
+        font-weight: 900 !important; border-top: 3px solid #39845a !important;
+      }
+      .page-frame table.trainee-account-statement tbody tr.row-final--settled > td {
+        background: #e7eef5 !important; color: #18364f !important; font-size: 19px !important;
+        font-weight: 900 !important; border-top: 3px solid #b18c4e !important;
       }
       .page-frame table.trainee-account-statement tbody tr.installments-statement-row > td * {
-        background: transparent !important;
-        color: inherit !important;
+        background: transparent !important; color: inherit !important;
       }
+      .page-frame table.trainee-account-statement td.num {
+        direction: ltr !important; unicode-bidi: isolate !important;
+        font-variant-numeric: tabular-nums !important; white-space: nowrap !important;
+        overflow-wrap: normal !important; word-break: keep-all !important;
+        font-weight: 900 !important;
+      }
+      .page-frame table.trainee-account-statement td.lbl { font-weight: 800 !important; }
       .foot {
-        margin-top: 60px;
-        padding-top: 60px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 15px;
-        font-weight: 800;
-        color: #000000;
-        border-top: 1px solid #b8c7d5;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        margin-top: 60px; padding-top: 60px; display: flex; justify-content: space-between;
+        align-items: center; gap: 12px; font-size: 14px; font-weight: 800;
+        color: #405469 !important; border-top: 1px solid #c5d0dc;
+        page-break-inside: avoid; break-inside: avoid;
       }
-      /* Official statement palette: deep institutional blue, restrained gold, and soft semantic totals. */
-      .page-frame { border: 2px solid #15324b !important; background: #fff !important; box-shadow: inset 0 0 0 1px #d5c39b !important; }
-      .statement-title { color: #15324b !important; border-bottom: 3px solid #b18c4e !important; padding-bottom: 10px !important; letter-spacing: .1px; }
-      .info-box { background: #f1f5f9 !important; border: 1px solid #c5d0da !important; border-top: 3px solid #b18c4e !important; border-radius: 3px !important; }
-      .info-lbl { color: #53677a !important; font-size: 13px !important; font-weight: 700 !important; }
-      .info-val { color: #15324b !important; font-size: 17px !important; font-weight: 900 !important; }
+      .report-page-content .page-frame th,
+      .report-page-content .page-frame td { font-family: ${reportArabicFontStack} !important; font-size: 17px !important; line-height: 1.45 !important; }
+      .report-page-content .page-frame .info-lbl { font-size: 14px !important; color: #53677b !important; }
+      .report-page-content .page-frame .info-val { font-size: 18px !important; color: #18364f !important; }
+      .report-page-content .page-frame .statement-title { font-size: 21px !important; color: #18364f !important; }
+      .report-page-content .page-frame .foot { font-size: 14px !important; color: #405469 !important; }
       @media print {
         body { margin: 0; padding: 0; }
         .print-toolbar { display: none !important; }
         .page-frame { min-height: 0; border-radius: 0; }
-        .info-box, th, td, .statement-title {
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
+        .info-box, th, td, .statement-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
-    `;
+    `
 
     const body = `
       <div class="container">
@@ -2646,7 +2523,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
                 <tr class="installments-statement-row row-total-due"><td class="lbl">إجمالي المبلغ المطلوب</td><td class="num">${escapeHtml(fmt(dueTotal))}</td></tr>
                 ${monthlyRows}
                 <tr class="installments-statement-row row-total-paid"><td class="lbl">إجمالي المسدد (له)</td><td class="num">${escapeHtml(fmt(totalPaid))}</td></tr>
-                <tr class="installments-statement-row row-final"><td class="lbl">${escapeHtml(remainingLabel)}</td><td class="num">${escapeHtml(fmt(Math.abs(remaining)))}</td></tr>
+                <tr class="installments-statement-row row-final ${remainingLabel.includes("(عليه)") ? "row-final--due" : remainingLabel.includes("(له)") ? "row-final--credit" : "row-final--settled"}"><td class="lbl">${escapeHtml(remainingLabel)}</td><td class="num">${escapeHtml(fmt(Math.abs(remaining)))}</td></tr>
               </tbody>
             </table>
           </div>
