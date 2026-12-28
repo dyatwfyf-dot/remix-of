@@ -254,6 +254,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const setRows = useStore((state) => state.setInstallmentsForYear);
   const trainees = useStore((state) => state.trainees);
   const customColumns = useStore((state) => state.getCustomColumnsForYear(year));
+  const { reportDate, reportDateLabel } = useReportDate();
   const [search, setSearch] = useState("");
   const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "0" });
   const months = useMemo(
@@ -316,6 +317,47 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     setNewRow({ name: "", batch: "", specialty: "", fees: "0" });
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
+  const exportFutureYear = async () => {
+    try {
+      const headers = ["#", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "إجمالي المسدد", "المتبقي", "ملاحظات"];
+      const data = rows.map((row, index) => [
+        index + 1, row.name, row.batch, row.specialty, Number(row.prevDue) || 0, Number(row.fees) || 0,
+        ...months.map((month) => Number(row.payments?.[month]) || 0),
+        ...customColumns.map((column) => row.customData?.[column.name] ?? ""),
+        Number(row.totalPaid) || 0, Number(row.remaining) || 0, row.notes || "",
+      ]);
+      const totalRow = [
+        "الإجمالي", "", "", "",
+        rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0), 0),
+        rows.reduce((sum, row) => sum + (Number(row.fees) || 0), 0),
+        ...months.map((month) => rows.reduce((sum, row) => sum + (Number(row.payments?.[month]) || 0), 0)),
+        ...customColumns.map(() => ""),
+        totals.paid, totals.remaining, "",
+      ];
+      const workbook = await createExcelWorkbook();
+      const worksheet = workbook.addWorksheet(`أقساط ${year}`, { views: [{ rightToLeft: true }] });
+      const imageId = await loadReportLetterhead(workbook);
+      const dataStartRow = addReportHeader(workbook, worksheet, {
+        title: `أقساط العام ${year}`,
+        reportDateLabel,
+        recordCount: rows.length,
+        totalColumns: headers.length,
+        palette: getExcelPalette(`أقساط العام ${year}`),
+      }, imageId);
+      appendRows(worksheet, [headers, ...data, totalRow], dataStartRow);
+      formatWorksheet(worksheet, {
+        headerRow: dataStartRow,
+        totalRows: [dataStartRow + data.length + 1],
+        palette: getExcelPalette(`أقساط العام ${year}`),
+        maxColumnWidth: 28,
+      });
+      await downloadWorkbook(workbook, `جدول_أقساط_${year}_${reportDate}.xlsx`);
+      toast.success("تم تصدير ملف Excel بنجاح");
+    } catch (error) {
+      console.error("Future installments export error:", error);
+      toast.error("تعذر تصدير جدول الأقساط");
+    }
+  };
   const handleImportFutureYear = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -346,6 +388,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
             <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
           </div>
           <div className="flex items-center gap-2">
+            <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Download className="inline h-4 w-4" /> تصدير Excel</button>
             <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
             <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
           </div>
