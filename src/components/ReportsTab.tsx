@@ -1713,6 +1713,7 @@ const buildReportsScreenPrintHtml = (
 
 export default function ReportsTab() {
   const fiscalYear = useFiscalYear((state) => state.year);
+  const setFiscalYear = useFiscalYear((state) => state.setYear);
   const { reportDate, reportDateLabel } = useReportDate();
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
   const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
@@ -4432,7 +4433,7 @@ export default function ReportsTab() {
                         value: String(item),
                         label: String(item),
                       }))}
-                      onChange={(next) => setYear(Number(next))}
+                      onChange={(next) => setFiscalYear(Number(next))}
                       placeholder="اختر السنة"
                     />
                   )}
