@@ -962,7 +962,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
     ${reportsCompactColumnsCss}
     ${reportTableThemeCss}
-    ${safeFinalCss}
     /* Final page-fit rules shared by preview and browser printing. */
     #tableContainer, #tableContainer .preview-report-content {
       width: 100% !important;
@@ -1489,7 +1488,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   color: #000000 !important;
 }
 
-    /* Apply caller-specific overrides after generic preview and print colors. */
+    /* Keep report-specific styles after every shared preview/print rule. */
     ${safeFinalCss}
 </style>
 </head>
@@ -1806,6 +1805,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer .authorization-sheet .authorization h1 { font-size: 21px !important; line-height: 1.5 !important; color: #17324d !important; border-top: 3px double #17324d !important; border-bottom: 3px double #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-note { font-size: 17px !important; line-height: 1.5 !important; color: #fff !important; background: #17324d !important; border-top-color: #17324d !important; border-bottom-color: #17324d !important; }',
           '#paperContainer .authorization-sheet .financial-approval-statement { color: #17324d !important; background: #f1f6fa !important; }',
+          ${JSON.stringify(safeFinalCss)},
         ].join('\\n');
         document.head.appendChild(liveSettingsStyle);
       }
