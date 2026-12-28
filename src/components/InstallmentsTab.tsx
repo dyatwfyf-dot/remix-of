@@ -256,7 +256,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const customColumns = useStore((state) => state.getCustomColumnsForYear(year));
   const { reportDate, reportDateLabel } = useReportDate();
   const [search, setSearch] = useState("");
-  const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "0" });
+  const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "300000" });
   const months = useMemo(
     () => ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
     [year],
@@ -314,7 +314,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       customData: {},
     };
     setRows(year, [...rows, item]);
-    setNewRow({ name: "", batch: "", specialty: "", fees: "0" });
+    setNewRow({ name: "", batch: "", specialty: "", fees: "300000" });
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
   const printFutureYear = () => {
@@ -456,7 +456,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
                   <td className="border p-1"><input aria-label={`مدور سابق ${row.name}`} type="number" defaultValue={row.prevDue} onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
                   <td className="border p-1"><input aria-label={`رسوم السنة ${row.name}`} type="number" defaultValue={row.fees} onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
                   {months.map((month) => <td key={month} className="border p-1"><input aria-label={`${month} ${row.name}`} type="number" min="0" defaultValue={row.payments?.[month] || 0} onBlur={(e) => savePayment(index, month, e.target.value)} className="w-24 rounded border px-1 py-1 text-center" /></td>)}
-                  {customColumns.map((column) => <td key={column.name} className="border p-2">{row.customData?.[column.name] ?? ""}</td>)}
+                  {customColumns.map((column) => <td key={column.name} className="border p-1"><input aria-label={`${column.name} ${row.name}`} defaultValue={row.customData?.[column.name] ?? ""} onBlur={(e) => saveRow(index, { customData: { ...(row.customData || {}), [column.name]: e.target.value } })} className="w-28 rounded border px-1 py-1" /></td>)}
                   <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
                   <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
                   <td className="border p-1"><button type="button" onClick={() => removeRow(index)} className="rounded-lg bg-rose-100 p-2 text-rose-700" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4" /></button></td>
