@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import "./HafizaActionBar.css";
 import { getYearFromDate, useStore, type Trainee } from "@/lib/store";
 import { useFiscalYear } from "@/lib/fiscalYear";
@@ -99,6 +99,9 @@ export default function HafizaTab() {
     [hafiza, fiscalYear],
   );
   const [form, setForm] = useState<Form>(() => ({ ...empty, date: `${fiscalYear}${today().slice(4)}` }));
+  useEffect(() => {
+    setForm((current) => ({ ...current, date: `${fiscalYear}${today().slice(4)}` }));
+  }, [fiscalYear]);
   const [nameQuery, setNameQuery] = useState("");
   const [showSugg, setShowSugg] = useState(false);
 
