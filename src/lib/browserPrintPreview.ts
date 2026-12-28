@@ -1488,9 +1488,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   color: #000000 !important;
 }
 
-    /* Keep report-specific styles after every shared preview/print rule. */
+    /* Final report-specific rules must follow shared CSS even in scriptless Android printing. */
     ${safeFinalCss}
-</style>
+  </style>
 </head>
 <body>
   <div class="preview-toolbar">
