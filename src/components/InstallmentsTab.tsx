@@ -316,6 +316,21 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     setNewRow({ name: "", batch: "", specialty: "", fees: "0" });
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
+  const handleImportFutureYear = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const imported = await importInstallmentsInWorker(file, year);
+      const byName = new Map(rows.map((row) => [String(row.name || "").trim(), row]));
+      imported.forEach((row) => byName.set(String(row.name || "").trim(), row));
+      setRows(year, Array.from(byName.values()));
+      toast.success(`تم استيراد ${imported.length} سجل أقساط للعام ${year}`);
+    } catch (error) {
+      toast.error(excelImportErrorMessage(error));
+    } finally {
+      event.target.value = "";
+    }
+  };
   const removeRow = (index: number) => {
     const row = rows[index];
     if (!row || !confirm(`حذف سجل ${row.name} من جدول ${year}؟`)) return;
@@ -330,7 +345,10 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
             <h2 className="text-lg font-black">📊 جدول الأقساط للعام {year}</h2>
             <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
           </div>
-          <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
+          <div className="flex items-center gap-2">
+            <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
+            <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
+          </div>
         </header>
         <div className="grid grid-cols-1 gap-2 border-b bg-sky-50 p-3 sm:grid-cols-4">
           <input value={newRow.name} onChange={(e) => {
