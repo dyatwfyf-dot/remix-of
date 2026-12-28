@@ -299,7 +299,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       return;
     }
     const normalizedBatch = newRow.batch.replace(/[أإآٱ]/g, "ا").replace(/\s+/g, "").toLowerCase();
-    const isFirstBatch = normalizedBatch.includes("اولى") || normalizedBatch === "1" || normalizedBatch === "١";
+    const isFirstBatch = normalizedBatch.includes("اولى") || normalizedBatch.endsWith("1") || normalizedBatch.endsWith("١");
     const fees = isFirstBatch ? 0 : Math.max(0, Number(newRow.fees) || 0);
     const payments = Object.fromEntries(months.map((month) => [month, 0]));
     const item: Installment = {
