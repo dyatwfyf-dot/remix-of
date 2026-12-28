@@ -525,7 +525,8 @@ const buildTraineeInstallmentReportRowsForYear = (
   return (installments || []).flatMap((installment) =>
     Object.entries(installment.payments || {}).flatMap(([key, value]) => {
       const amount = amountValue(value);
-      const monthIndex = monthNames.findIndex((month) => key.includes(month));
+      const normalizedKey = key.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
+      const monthIndex = monthNames.findIndex((month) => normalizedKey.includes(month.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")));
       if (amount <= 0 || monthIndex < 0) return [];
       const monthLabel = monthNames[monthIndex];
       const batch = String(installment.batch || "").trim();
