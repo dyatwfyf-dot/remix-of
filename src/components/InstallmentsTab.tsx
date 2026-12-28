@@ -248,7 +248,6 @@ const SortIcon = ({
   );
 };
 
-
 function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const rows = useStore((state) => state.installmentsByYear[String(year)] || []);
   const setRows = useStore((state) => state.setInstallmentsForYear);
@@ -258,25 +257,53 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const [search, setSearch] = useState("");
   const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "300000" });
   const months = useMemo(
-    () => ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
+    () =>
+      [
+        "يناير",
+        "فبراير",
+        "مارس",
+        "ابريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "اغسطس",
+        "سبتمبر",
+        "اكتوبر",
+        "نوفمبر",
+        "ديسمبر",
+      ].map((month) => `${month} ${year}`),
     [year],
   );
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
     return rows
       .map((row, index) => ({ row, index }))
-      .filter(({ row }) => !term || [row.name, row.batch, row.specialty].some((value) => String(value || "").toLowerCase().includes(term)));
+      .filter(
+        ({ row }) =>
+          !term ||
+          [row.name, row.batch, row.specialty].some((value) =>
+            String(value || "")
+              .toLowerCase()
+              .includes(term),
+          ),
+      );
   }, [rows, search]);
-  const totals = useMemo(() => ({
-    due: rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0) + (Number(row.fees) || 0), 0),
-    paid: rows.reduce((sum, row) => sum + (Number(row.totalPaid) || 0), 0),
-    remaining: rows.reduce((sum, row) => sum + (Number(row.remaining) || 0), 0),
-  }), [rows]);
+  const totals = useMemo(
+    () => ({
+      due: rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0) + (Number(row.fees) || 0), 0),
+      paid: rows.reduce((sum, row) => sum + (Number(row.totalPaid) || 0), 0),
+      remaining: rows.reduce((sum, row) => sum + (Number(row.remaining) || 0), 0),
+    }),
+    [rows],
+  );
   const saveRow = (index: number, changes: Partial<Installment>) => {
     const updated = rows.map((row, rowIndex) => {
       if (rowIndex !== index) return row;
       const next = { ...row, ...changes };
-      const totalPaid = Object.values(next.payments || {}).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+      const totalPaid = Object.values(next.payments || {}).reduce(
+        (sum, amount) => sum + (Number(amount) || 0),
+        0,
+      );
       const totalDue = (Number(next.prevDue) || 0) + (Number(next.fees) || 0);
       return { ...next, totalPaid, remaining: Math.max(0, totalDue - totalPaid) };
     });
@@ -294,12 +321,22 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       toast.error("يرجى إدخال اسم المتدرب");
       return;
     }
-    if (rows.some((row) => row.name.trim() === name && String(row.batch || "").trim() === newRow.batch.trim())) {
+    if (
+      rows.some(
+        (row) => row.name.trim() === name && String(row.batch || "").trim() === newRow.batch.trim(),
+      )
+    ) {
       toast.error("المتدرب موجود بالفعل في جدول هذه السنة");
       return;
     }
-    const normalizedBatch = newRow.batch.replace(/[أإآٱ]/g, "ا").replace(/\s+/g, "").toLowerCase();
-    const isFirstBatch = normalizedBatch.includes("اولى") || normalizedBatch.endsWith("1") || normalizedBatch.endsWith("١");
+    const normalizedBatch = newRow.batch
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/\s+/g, "")
+      .toLowerCase();
+    const isFirstBatch =
+      normalizedBatch.includes("اولى") ||
+      normalizedBatch.endsWith("1") ||
+      normalizedBatch.endsWith("١");
     const fees = isFirstBatch ? 0 : Math.max(0, Number(newRow.fees) || 0);
     const payments = Object.fromEntries(months.map((month) => [month, 0]));
     const item: Installment = {
@@ -320,20 +357,57 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
   const printFutureYear = () => {
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-    const headers = ["م", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "المسدد", "المتبقي", "ملاحظات"];
+    const escapeHtml = (value: unknown) =>
+      String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;");
+    const headers = [
+      "م",
+      "اسم المتدرب",
+      "الدفعة",
+      "التخصص",
+      "مدور سابق",
+      "رسوم السنة",
+      ...months,
+      ...customColumns.map((column) => column.name),
+      "المسدد",
+      "المتبقي",
+      "ملاحظات",
+    ];
     const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
-    const body = rows.map((row, index) => {
-      const cells = [index + 1, row.name, row.batch, row.specialty, row.prevDue, row.fees, ...months.map((month) => row.payments?.[month] || 0), ...customColumns.map((column) => row.customData?.[column.name] ?? ""), row.totalPaid, row.remaining, row.notes || ""];
-      return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
-    }).join("");
-    const tableHtml = "<table class=\"installments-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    const body = rows
+      .map((row, index) => {
+        const cells = [
+          index + 1,
+          row.name,
+          row.batch,
+          row.specialty,
+          row.prevDue,
+          row.fees,
+          ...months.map((month) => row.payments?.[month] || 0),
+          ...customColumns.map((column) => row.customData?.[column.name] ?? ""),
+          row.totalPaid,
+          row.remaining,
+          row.notes || "",
+        ];
+        return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
+      })
+      .join("");
+    const tableHtml =
+      '<table class="installments-table"><thead><tr>' +
+      head +
+      "</tr></thead><tbody>" +
+      body +
+      "</tbody></table>";
     const opened = openBrowserPrintPreview({
       title: "جدول الأقساط للعام " + year,
       reportDateLabel,
       tableHtml,
       contentCss: reportDocumentCss,
-      finalCss: "#tableContainer table.installments-table{width:100%!important;border-collapse:collapse!important;direction:rtl!important;font-size:9px!important}#tableContainer th,#tableContainer td{border:1px solid #111!important;padding:4px!important;text-align:center!important;color:#111!important}#tableContainer th{background:#e7d7b5!important;font-weight:800!important}",
+      finalCss:
+        "#tableContainer table.installments-table{width:100%!important;border-collapse:collapse!important;direction:rtl!important;font-size:9px!important}#tableContainer th,#tableContainer td{border:1px solid #111!important;padding:4px!important;text-align:center!important;color:#111!important}#tableContainer th{background:#e7d7b5!important;font-weight:800!important}",
       defaultOrientation: "landscape",
       defaultPageSize: "A3",
       defaultMarginMm: 3,
@@ -342,31 +416,62 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   };
   const exportFutureYear = async () => {
     try {
-      const headers = ["#", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "إجمالي المسدد", "المتبقي", "ملاحظات"];
+      const headers = [
+        "#",
+        "اسم المتدرب",
+        "الدفعة",
+        "التخصص",
+        "مدور سابق",
+        "رسوم السنة",
+        ...months,
+        ...customColumns.map((column) => column.name),
+        "إجمالي المسدد",
+        "المتبقي",
+        "ملاحظات",
+      ];
       const data = rows.map((row, index) => [
-        index + 1, row.name, row.batch, row.specialty, Number(row.prevDue) || 0, Number(row.fees) || 0,
+        index + 1,
+        row.name,
+        row.batch,
+        row.specialty,
+        Number(row.prevDue) || 0,
+        Number(row.fees) || 0,
         ...months.map((month) => Number(row.payments?.[month]) || 0),
         ...customColumns.map((column) => row.customData?.[column.name] ?? ""),
-        Number(row.totalPaid) || 0, Number(row.remaining) || 0, row.notes || "",
+        Number(row.totalPaid) || 0,
+        Number(row.remaining) || 0,
+        row.notes || "",
       ]);
       const totalRow = [
-        "الإجمالي", "", "", "",
+        "الإجمالي",
+        "",
+        "",
+        "",
         rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0), 0),
         rows.reduce((sum, row) => sum + (Number(row.fees) || 0), 0),
-        ...months.map((month) => rows.reduce((sum, row) => sum + (Number(row.payments?.[month]) || 0), 0)),
+        ...months.map((month) =>
+          rows.reduce((sum, row) => sum + (Number(row.payments?.[month]) || 0), 0),
+        ),
         ...customColumns.map(() => ""),
-        totals.paid, totals.remaining, "",
+        totals.paid,
+        totals.remaining,
+        "",
       ];
       const workbook = await createExcelWorkbook();
       const worksheet = workbook.addWorksheet(`أقساط ${year}`, { views: [{ rightToLeft: true }] });
       const imageId = await loadReportLetterhead(workbook);
-      const dataStartRow = addReportHeader(workbook, worksheet, {
-        title: `أقساط العام ${year}`,
-        reportDateLabel,
-        recordCount: rows.length,
-        totalColumns: headers.length,
-        palette: getExcelPalette(`أقساط العام ${year}`),
-      }, imageId);
+      const dataStartRow = addReportHeader(
+        workbook,
+        worksheet,
+        {
+          title: `أقساط العام ${year}`,
+          reportDateLabel,
+          recordCount: rows.length,
+          totalColumns: headers.length,
+          palette: getExcelPalette(`أقساط العام ${year}`),
+        },
+        imageId,
+      );
       appendRows(worksheet, [headers, ...data, totalRow], dataStartRow);
       formatWorksheet(worksheet, {
         headerRow: dataStartRow,
@@ -386,8 +491,15 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     if (!file) return;
     try {
       const imported = await importInstallmentsInWorker(file, year);
-      const byName = new Map(rows.map((row) => [String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row]));
-      imported.forEach((row) => byName.set(String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row));
+      const byName = new Map(
+        rows.map((row) => [
+          String(row.name || "").trim() + "|" + String(row.batch || "").trim(),
+          row,
+        ]),
+      );
+      imported.forEach((row) =>
+        byName.set(String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row),
+      );
       setRows(year, Array.from(byName.values()));
       toast.success(`تم استيراد ${imported.length} سجل أقساط للعام ${year}`);
     } catch (error) {
@@ -399,7 +511,10 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const removeRow = (index: number) => {
     const row = rows[index];
     if (!row || !confirm(`حذف سجل ${row.name} من جدول ${year}؟`)) return;
-    setRows(year, rows.filter((_, rowIndex) => rowIndex !== index));
+    setRows(
+      year,
+      rows.filter((_, rowIndex) => rowIndex !== index),
+    );
   };
 
   return (
@@ -408,45 +523,130 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
         <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-sky-800 to-sky-600 px-4 py-4 text-white">
           <div>
             <h2 className="text-lg font-black">📊 جدول الأقساط للعام {year}</h2>
-            <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
+            <p className="text-xs font-semibold text-sky-100">
+              بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة
+            </p>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Download className="inline h-4 w-4" /> تصدير Excel</button>
-            <button type="button" onClick={printFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Printer className="inline h-4 w-4" /> طباعة</button>
-            <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
-            <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
+            <button
+              type="button"
+              onClick={exportFutureYear}
+              className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"
+            >
+              <Download className="inline h-4 w-4" /> تصدير Excel
+            </button>
+            <button
+              type="button"
+              onClick={printFutureYear}
+              className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"
+            >
+              <Printer className="inline h-4 w-4" /> طباعة
+            </button>
+            <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800">
+              <Upload className="inline h-4 w-4" /> استيراد Excel
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                className="hidden"
+                onChange={handleImportFutureYear}
+              />
+            </label>
+            <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">
+              {rows.length} متدرب
+            </div>
           </div>
         </header>
         <div className="grid grid-cols-1 gap-2 border-b bg-sky-50 p-3 sm:grid-cols-4">
-          <input value={newRow.name} onChange={(e) => {
-            const value = e.target.value;
-            const match = trainees.find((trainee) => trainee.name === value);
-            setNewRow((current) => ({ ...current, name: value, batch: match?.batch || current.batch, specialty: match?.specialty || current.specialty }));
-          }} list={`installment-trainees-${year}`} placeholder="اسم المتدرب" className="rounded-lg border bg-white px-3 py-2 text-sm" />
-          <datalist id={`installment-trainees-${year}`}>{trainees.map((trainee) => <option key={trainee.name} value={trainee.name} />)}</datalist>
-          <input value={newRow.batch} onChange={(e) => setNewRow((current) => ({ ...current, batch: e.target.value }))} placeholder="الدفعة" className="rounded-lg border bg-white px-3 py-2 text-sm" />
-          <input value={newRow.specialty} onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))} placeholder="التخصص" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+          <input
+            value={newRow.name}
+            onChange={(e) => {
+              const value = e.target.value;
+              const match = trainees.find((trainee) => trainee.name === value);
+              setNewRow((current) => ({
+                ...current,
+                name: value,
+                batch: match?.batch || current.batch,
+                specialty: match?.specialty || current.specialty,
+              }));
+            }}
+            list={`installment-trainees-${year}`}
+            placeholder="اسم المتدرب"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
+          <datalist id={`installment-trainees-${year}`}>
+            {trainees.map((trainee) => (
+              <option key={trainee.name} value={trainee.name} />
+            ))}
+          </datalist>
+          <input
+            value={newRow.batch}
+            onChange={(e) => setNewRow((current) => ({ ...current, batch: e.target.value }))}
+            placeholder="الدفعة"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
+          <input
+            value={newRow.specialty}
+            onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))}
+            placeholder="التخصص"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
           <div className="flex gap-2">
-            <input type="number" min="0" value={newRow.fees} onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))} placeholder="رسوم السنة" className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm" />
-            <button type="button" onClick={addRow} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"><Plus className="inline h-4 w-4" /> إضافة</button>
+            <input
+              type="number"
+              min="0"
+              value={newRow.fees}
+              onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))}
+              placeholder="رسوم السنة"
+              className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm"
+            />
+            <button
+              type="button"
+              onClick={addRow}
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"
+            >
+              <Plus className="inline h-4 w-4" /> إضافة
+            </button>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث باسم المتدرب أو الدفعة أو التخصص" className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="بحث باسم المتدرب أو الدفعة أو التخصص"
+            className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm"
+          />
           <div className="flex flex-wrap gap-2 text-xs font-black">
             <span className="rounded-lg bg-sky-100 px-3 py-2">المستحق: {fmt(totals.due)}</span>
             <span className="rounded-lg bg-emerald-100 px-3 py-2">المسدد: {fmt(totals.paid)}</span>
-            <span className="rounded-lg bg-rose-100 px-3 py-2">المتبقي: {fmt(totals.remaining)}</span>
+            <span className="rounded-lg bg-rose-100 px-3 py-2">
+              المتبقي: {fmt(totals.remaining)}
+            </span>
           </div>
         </div>
         <div className="max-w-full overflow-x-auto">
           <table className="min-w-[1450px] w-full border-collapse text-center text-xs">
             <thead className="sticky top-0 bg-sky-800 text-white">
               <tr>
-                <th className="border p-2">م</th><th className="border p-2">اسم المتدرب</th><th className="border p-2">الدفعة</th><th className="border p-2">التخصص</th><th className="border p-2">مدور سابق</th><th className="border p-2">رسوم السنة</th>
-                {months.map((month) => <th key={month} className="border p-2">{month}</th>)}
-                {customColumns.map((column) => <th key={column.name} className="border p-2">{column.name}</th>)}
-                <th className="border p-2">الإجمالي المسدد</th><th className="border p-2">المتبقي</th><th className="border p-2">ملاحظات</th><th className="border p-2">إجراء</th>
+                <th className="border p-2">م</th>
+                <th className="border p-2">اسم المتدرب</th>
+                <th className="border p-2">الدفعة</th>
+                <th className="border p-2">التخصص</th>
+                <th className="border p-2">مدور سابق</th>
+                <th className="border p-2">رسوم السنة</th>
+                {months.map((month) => (
+                  <th key={month} className="border p-2">
+                    {month}
+                  </th>
+                ))}
+                {customColumns.map((column) => (
+                  <th key={column.name} className="border p-2">
+                    {column.name}
+                  </th>
+                ))}
+                <th className="border p-2">الإجمالي المسدد</th>
+                <th className="border p-2">المتبقي</th>
+                <th className="border p-2">ملاحظات</th>
+                <th className="border p-2">إجراء</th>
               </tr>
             </thead>
             <tbody>
@@ -454,17 +654,89 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
                 <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50">
                   <td className="border p-2">{index + 1}</td>
                   <td className="border p-2 font-black">{row.name}</td>
-                  <td className="border p-2">{row.batch}</td><td className="border p-2">{row.specialty}</td>
-                  <td className="border p-1"><input aria-label={`مدور سابق ${row.name}`} type="number" defaultValue={row.prevDue} onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
-                  <td className="border p-1"><input aria-label={`رسوم السنة ${row.name}`} type="number" defaultValue={row.fees} onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
-                  {months.map((month) => <td key={month} className="border p-1"><input aria-label={`${month} ${row.name}`} type="number" min="0" defaultValue={row.payments?.[month] || 0} onBlur={(e) => savePayment(index, month, e.target.value)} className="w-24 rounded border px-1 py-1 text-center" /></td>)}
-                  {customColumns.map((column) => <td key={column.name} className="border p-1"><input aria-label={`${column.name} ${row.name}`} defaultValue={row.customData?.[column.name] ?? ""} onBlur={(e) => saveRow(index, { customData: { ...(row.customData || {}), [column.name]: e.target.value } })} className="w-28 rounded border px-1 py-1" /></td>)}
-                  <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
-                  <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
-                  <td className="border p-1"><button type="button" onClick={() => removeRow(index)} className="rounded-lg bg-rose-100 p-2 text-rose-700" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4" /></button></td>
+                  <td className="border p-2">{row.batch}</td>
+                  <td className="border p-2">{row.specialty}</td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`مدور سابق ${row.name}`}
+                      type="number"
+                      defaultValue={row.prevDue}
+                      onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })}
+                      className="w-24 rounded border px-1 py-1 text-center"
+                    />
+                  </td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`رسوم السنة ${row.name}`}
+                      type="number"
+                      defaultValue={row.fees}
+                      onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })}
+                      className="w-24 rounded border px-1 py-1 text-center"
+                    />
+                  </td>
+                  {months.map((month) => (
+                    <td key={month} className="border p-1">
+                      <input
+                        aria-label={`${month} ${row.name}`}
+                        type="number"
+                        min="0"
+                        defaultValue={row.payments?.[month] || 0}
+                        onBlur={(e) => savePayment(index, month, e.target.value)}
+                        className="w-24 rounded border px-1 py-1 text-center"
+                      />
+                    </td>
+                  ))}
+                  {customColumns.map((column) => (
+                    <td key={column.name} className="border p-1">
+                      <input
+                        aria-label={`${column.name} ${row.name}`}
+                        defaultValue={row.customData?.[column.name] ?? ""}
+                        onBlur={(e) =>
+                          saveRow(index, {
+                            customData: {
+                              ...(row.customData || {}),
+                              [column.name]: e.target.value,
+                            },
+                          })
+                        }
+                        className="w-28 rounded border px-1 py-1"
+                      />
+                    </td>
+                  ))}
+                  <td className="border p-2 font-bold text-emerald-800">
+                    {fmt(row.totalPaid || 0)}
+                  </td>
+                  <td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`ملاحظات ${row.name}`}
+                      defaultValue={row.notes || ""}
+                      onBlur={(e) => saveRow(index, { notes: e.target.value })}
+                      className="w-32 rounded border px-1 py-1"
+                    />
+                  </td>
+                  <td className="border p-1">
+                    <button
+                      type="button"
+                      onClick={() => removeRow(index)}
+                      className="rounded-lg bg-rose-100 p-2 text-rose-700"
+                      aria-label={`حذف ${row.name}`}
+                    >
+                      <Trash className="h-4 w-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
-              {filteredRows.length === 0 && <tr><td colSpan={months.length + customColumns.length + 12} className="p-8 text-slate-500">لا توجد سجلات مطابقة لهذه السنة.</td></tr>}
+              {filteredRows.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={months.length + customColumns.length + 12}
+                    className="p-8 text-slate-500"
+                  >
+                    لا توجد سجلات مطابقة لهذه السنة.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -2496,7 +2768,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         .page-frame { min-height: 0; border-radius: 0; }
         .info-box, th, td, .statement-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
-    `
+    `;
 
     const body = `
       <div class="container">
@@ -3379,7 +3651,10 @@ td.t-fees { background: ${colorTokens.fees} !important; }
   return (
     <div className="mizan-installments-tab w-full space-y-4 sm:space-y-6 p-0" dir="rtl">
       {/* ========== واجهة جدول 2025 ========== */}
-      <div style={{ display: fiscalYear === 2025 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
+      <div
+        style={{ display: fiscalYear === 2025 ? "block" : "none" }}
+        className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden"
+      >
         <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-2 sm:px-6 py-2.5 sm:py-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2">
           <div className="min-w-0">
             <h2 className={`${HEADING_MOBILE} text-white`}>📊 أقساط ومستندات العام 2025</h2>
@@ -3688,7 +3963,10 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         </div>
       </div>
       {/* ========== واجهة جدول 2026 ========== */}
-      <div style={{ display: fiscalYear === 2026 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
+      <div
+        style={{ display: fiscalYear === 2026 ? "block" : "none" }}
+        className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden"
+      >
         <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-4 sm:px-6 py-4 flex flex-col gap-4">
           {/* العنوان والوصف */}
           <div className="min-w-0">
