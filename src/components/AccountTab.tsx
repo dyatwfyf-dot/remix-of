@@ -1,7 +1,7 @@
 import "./AccountTab.css";
 import { useFiscalYear } from "@/lib/fiscalYear";
-import React, { useMemo, useState, useRef } from "react";
-import { useStore } from "@/lib/store";
+import React, { useEffect, useMemo, useState, useRef } from "react";
+import { getYearFromDate, useStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
@@ -285,6 +285,7 @@ function LedgerStat({
 }
 
 export default function AccountsTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { accounts, addAccount, updateAccount, deleteAccount, clearAccounts, hafiza } = useStore(
     useShallow((state) => ({
       accounts: state.accounts,
@@ -295,7 +296,15 @@ export default function AccountsTab() {
       hafiza: state.hafiza,
     })),
   );
-  const [form, setForm] = useState<FormType>(emptyForm);
+  const openingBalanceForYear = useStore((state) => state.getOpeningBalanceForYear(fiscalYear));
+  const accountsForYear = useMemo(
+    () => accounts.filter((row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear),
+    [accounts, fiscalYear],
+  );
+  const [form, setForm] = useState<FormType>(() => ({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` }));
+  useEffect(() => {
+    setForm((current) => ({ ...current, date: `${fiscalYear}${today().slice(4)}` }));
+  }, [fiscalYear]);
   const [editingRow, setEditingRow] = useState<any | null>(null);
 
   // مطابقة شاملة معتمدة على sourceHafizaId (مفتاح فريد) لمنع التكرار
@@ -440,7 +449,7 @@ export default function AccountsTab() {
     setFilter,
     clearFilters,
   } = useTableControls(
-    accounts,
+    accountsForYear,
     COLS.map((c) => c.key),
   );
 
@@ -464,12 +473,12 @@ export default function AccountsTab() {
   }, []);
 
   const totalIncome = useMemo(
-    () => accounts.reduce((sum, a) => sum + (Number(a.income) || 0), 0),
-    [accounts],
+    () => accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0) + (accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي")) ? 0 : openingBalanceForYear),
+    [accountsForYear, openingBalanceForYear],
   );
   const totalExpense = useMemo(
-    () => accounts.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
-    [accounts],
+    () => accountsForYear.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
+    [accountsForYear],
   );
   const currentBalance = totalIncome - totalExpense;
 
@@ -478,8 +487,8 @@ export default function AccountsTab() {
     const isOpeningRow = (row: any) => String(row.description ?? "").includes("الرصيد الافتتاحي ");
 
     // صف الرصيد الافتتاحي ثابت (يُؤخذ من كل السجلات، لا يتأثر بالفرز/الفلترة)
-    const openingRow = accounts.find(isOpeningRow);
-    const base = openingRow ? Number(openingRow.income) || 0 : 0;
+    const openingRow = accountsForYear.find(isOpeningRow);
+    const base = openingRow ? Number(openingRow.income) || 0 : openingBalanceForYear;
 
     // باقي الصفوف بترتيب العرض الحالي (فرز/فلترة) مع استبعاد صف الافتتاحي
     const displayedRows = filtered.filter((r) => !isOpeningRow(r));
@@ -494,12 +503,13 @@ export default function AccountsTab() {
     // صف الافتتاحي مثبّت في الأعلى ورصيده = مبلغ الإيراد نفسه (الأساس)
     const pinned = openingRow ? [{ ...openingRow, balance: base }] : [];
     return [...pinned, ...rest];
-  }, [filtered, accounts]);
+  }, [filtered, accountsForYear, openingBalanceForYear]);
 
   const [accountReportMode, setAccountReportMode] = useState<"quarter" | "halfYear" | "year">(
     "quarter",
   );
-  const [accountReportYear, setAccountReportYear] = useState(new Date().getFullYear());
+  const [accountReportYear, setAccountReportYear] = useState(fiscalYear);
+  useEffect(() => setAccountReportYear(fiscalYear), [fiscalYear]);
   const [accountReportPeriod, setAccountReportPeriod] = useState(1);
 
   const accountReportStartMonth =
@@ -586,7 +596,7 @@ export default function AccountsTab() {
       revenueKey: form.revenueKey || undefined,
     });
     toast.success("تم حفظ القيد يدوياً");
-    setForm(emptyForm);
+    setForm({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` });
   };
 
   const handleEditSave = (e: React.FormEvent) => {
@@ -696,7 +706,7 @@ export default function AccountsTab() {
             pdfOrientation="landscape"
             printTableClassName="accounts-ledger-table"
             pdfCss={greenPrintHeaderCss}
-            onClear={clearAccounts}
+            onClear={() => clearAccounts(fiscalYear)}
             inlineActions
           />
         </div>
@@ -1033,7 +1043,7 @@ export default function AccountsTab() {
               <Save className={`${ICON_MOBILE} text-white`} /> <span>ترحيل القيد</span>
             </button>
             <button
-              onClick={() => setForm(emptyForm)}
+              onClick={() => setForm({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` })}
               className={`${BTN_MOBILE} flex items-center justify-center gap-2 rounded-xl border border-black font-bold shadow-sm transition-all bg-[#f5f5dc] text-[#722f37]`}
             >
               <Eraser className={`${ICON_MOBILE} text-[#722f37]`} /> <span>مسح</span>

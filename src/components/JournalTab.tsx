@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useStore } from "@/lib/store";
+import { getYearFromDate, useStore } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import {
   Edit,
@@ -263,6 +264,7 @@ function AccountDropdownCell({
 
 // ── المكوّن الرئيسي لتبويب القيود اليومية ──────────────────────────────────
 export default function JournalTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { journal, addJournal, deleteJournal, clearJournal } = useStore(
     useShallow((state) => ({
       journal: state.journal,
@@ -272,10 +274,18 @@ export default function JournalTab() {
     })),
   );
 
+  const journalForYear = useMemo(
+    () => journal.filter((entry) => getYearFromDate(entry.date) === fiscalYear),
+    [journal, fiscalYear],
+  );
+  const fiscalDate = () => {
+    const now = new Date();
+    return `${fiscalYear}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  };
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formNo, setFormNo] = useState("");
   const [settlement, setSettlement] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(fiscalDate);
   const [description, setDescription] = useState("");
 
   const [lines, setLines] = useState<EntryLine[]>([
@@ -309,17 +319,21 @@ export default function JournalTab() {
     setFilter: setJournalFilter,
     clearFilters: clearJournalFilters,
   } = useTableControls(
-    journal,
+    journalForYear,
     JOURNAL_COLS.map((c) => c.key),
   );
 
   const grandDebit = filteredJournal.reduce((s, j) => s + (Number(j.debit) || 0), 0);
   const grandCredit = filteredJournal.reduce((s, j) => s + (Number(j.credit) || 0), 0);
 
+  useEffect(() => {
+    if (!editingId) setDate(fiscalDate());
+  }, [fiscalYear, editingId]);
+
   const resetForm = () => {
     setFormNo("");
     setSettlement("");
-    setDate("");
+    setDate(fiscalDate());
     setDescription("");
     setLines([
       { id: "d1", account: "", amount: 0, type: "debit", description: "" },
@@ -531,7 +545,7 @@ export default function JournalTab() {
       pdfOrientation="landscape"
       printTableClassName="journal-ledger-table"
       pdfCss={greenPrintHeaderCss}
-      onClear={clearJournal}
+      onClear={() => clearJournal(fiscalYear)}
       additionalWebActions={journalWebActions}
       className="!flex !flex-nowrap !min-w-0 !gap-1 [&>button]:!min-w-0 [&>button]:!flex-1 [&>button]:!justify-center [&>button]:!rounded-lg [&>button]:!px-1 [&>button]:!py-2 [&>button]:!text-[10px] [&>button]:!font-bold [&>button]:!shadow-sm [&>button>svg]:!h-3 [&>button>svg]:!w-3"
     />

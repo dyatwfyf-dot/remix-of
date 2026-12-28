@@ -195,7 +195,7 @@ const locateHeaderRow = (
 };
 const valueAt = (row: unknown[], index: number): unknown => (index < 0 ? "" : (row[index] ?? ""));
 
-export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): Installment[] {
+export function parseInstallmentsExcel(buffer: ArrayBuffer, year: number): Installment[] {
   if (buffer.byteLength === 0) throw new Error("الملف فارغ.");
   if (buffer.byteLength > MAX_INSTALLMENT_IMPORT_BYTES) {
     throw new Error(
@@ -223,8 +223,8 @@ export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): 
   return imported;
 }
 
-function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: 2025 | 2026): Installment[] {
-  const months = year === 2025 ? MONTHS_2025 : MONTHS_2026;
+function parseInstallmentsSheet(worksheet: XLSX.WorkSheet, year: number): Installment[] {
+  const months = year === 2025 ? MONTHS_2025 : year === 2026 ? MONTHS_2026 : MONTHS_2026.map((month) => `${month} ${year}`);
   // تجاهل الامتداد الذي تضيفه التنسيقات/الخلايا الفارغة في !ref. نبني شبكة مضغوطة
   // من الخلايا ذات القيم الفعلية فقط، لذا لا تؤثر الأعمدة الفارغة أو المدمجة على الحد.
   const populatedCells: { row: number; column: number; value: unknown }[] = [];

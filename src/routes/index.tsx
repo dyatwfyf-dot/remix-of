@@ -39,6 +39,7 @@ import { installAndroidBackButton } from "@/lib/capacitorNavigation";
 import YearSelector from "@/components/YearSelector";
 import { tagSerialColumns } from "@/lib/reportsCompactColumnsCss";
 import { useStore } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 import { buildTraineeFeeNotifications } from "@/lib/traineeFeeNotifications";
 
 // إعداد مسار التوجيه والبيانات التعريفية للمتصفح
@@ -230,6 +231,7 @@ function Index() {
   const tabHistoryRef = useRef<Tab[]>([getInitialTab()]);
   const [pwaInstallable, setPwaInstallable] = useState<boolean>(false);
   const [feeNotificationsOpen, setFeeNotificationsOpen] = useState(false);
+  const notificationYear = useFiscalYear((state) => state.year);
   const traineeFinancialRecords = useStore((state) => state.traineeFinancialRecords);
   const traineeBatchStudyStartDates = useStore((state) => state.traineeBatchStudyStartDates);
   const hafiza = useStore((state) => state.hafiza);
@@ -239,10 +241,11 @@ function Index() {
         traineeFinancialRecords || [],
         hafiza || [],
         traineeBatchStudyStartDates || {},
+        new Date(),
+        notificationYear,
       ),
-    [traineeFinancialRecords, hafiza, traineeBatchStudyStartDates],
+    [traineeFinancialRecords, hafiza, traineeBatchStudyStartDates, notificationYear],
   );
-  const notificationYear = new Date().getFullYear();
   const notificationDateLabel = new Date().toLocaleDateString("ar-YE");
 
   // حماية الإقلاع الأولي: لا تُرسم التبويبات الثقيلة على الخادم، بل بعد تحميل المتصفح فقط.

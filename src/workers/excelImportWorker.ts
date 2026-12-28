@@ -9,7 +9,7 @@ export type ExcelWorkerRequest =
       journalImportMode?: "legacy" | "adaptive";
       hafizaImportMode?: "legacy";
     }
-  | { mode: "installments"; buffer: ArrayBuffer; year: 2025 | 2026 }
+  | { mode: "installments"; buffer: ArrayBuffer; year: number }
   | { mode: "usage"; buffer: ArrayBuffer; importMonthId: number }
   | { mode: "trainee-financials"; buffer: ArrayBuffer };
 

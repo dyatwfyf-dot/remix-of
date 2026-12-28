@@ -212,23 +212,23 @@ type State = {
   addHafiza: (h: Omit<Hafiza, "id">) => Hafiza;
   updateHafiza: (id: string, h: Partial<Hafiza>) => void;
   deleteHafiza: (id: string) => void;
-  clearHafiza: () => void;
+  clearHafiza: (year?: number) => void;
 
   addAccount: (a: Omit<Account, "id">) => Account;
   updateAccount: (id: string, a: Partial<Account>) => void;
   deleteAccount: (id: string) => void;
-  clearAccounts: () => void;
+  clearAccounts: (year?: number) => void;
 
   addJournal: (j: Omit<Journal, "id">) => Journal;
   updateJournal: (id: string, j: Partial<Journal>) => void;
   deleteJournal: (id: string) => void;
-  clearJournal: () => void;
+  clearJournal: (year?: number) => void;
 
-  addInstallment: (i: Omit<Installment, "totalPaid" | "remaining">, year?: "2025") => void;
-  updateInstallment: (index: number, i: Partial<Installment>, year?: "2025") => void;
-  updateInstallmentPayment: (index: number, month: string, amount: number, year?: "2025") => void;
-  deleteInstallment: (index: number, year?: "2025") => void;
-  clearInstallments: (year?: "2025") => void;
+  addInstallment: (i: Omit<Installment, "totalPaid" | "remaining">, year?: number | "2025") => void;
+  updateInstallment: (index: number, i: Partial<Installment>, year?: number | "2025") => void;
+  updateInstallmentPayment: (index: number, month: string, amount: number, year?: number | "2025") => void;
+  deleteInstallment: (index: number, year?: number | "2025") => void;
+  clearInstallments: (year?: number | "2025") => void;
   recalcAllInstallments: () => void;
   setInstallmentCustomColumns2026: (columns: InstallmentCustomColumn[]) => void;
   setInstallmentConditionalRules2026: (rules: InstallmentConditionalRule[]) => void;
@@ -257,8 +257,8 @@ type State = {
   getAccountById: (id: string) => Account | undefined;
   getTotalIncome: () => number;
   getTotalExpenses: () => number;
-  getOverdueInstallments: (year?: "2025") => Installment[];
-  getInstallmentByIndex: (index: number, year?: "2025") => Installment | undefined;
+  getOverdueInstallments: (year?: number | "2025") => Installment[];
+  getInstallmentByIndex: (index: number, year?: number | "2025") => Installment | undefined;
 
   syncHafizaToAccount: (hafiza: Hafiza) => void;
   syncExpenseToAccount: (expense: {
@@ -337,11 +337,11 @@ if (typeof window !== "undefined") {
   });
 }
 
-const recalcInstallment = (i: Installment, year: "2025" | "2026" = "2026"): Installment => {
+const recalcInstallment = (i: Installment, year: number | string = 2026): Installment => {
   const totalPaid = Object.values(i.payments || {}).reduce((s, v) => s + (Number(v) || 0), 0);
   const fees = Number(i.fees) || 0;
   const prevDue = Number(i.prevDue) || 0;
-  const totalDue = year === "2025" ? fees : prevDue + fees;
+  const totalDue = Number(year) === 2025 ? fees : prevDue + fees;
   return { ...i, fees, prevDue, totalPaid, remaining: Math.max(0, totalDue - totalPaid) };
 };
 
@@ -366,9 +366,11 @@ export const computeAvailableYears = (src: {
   journal?: Journal[];
   hafiza?: Hafiza[];
   installmentsByYear?: Record<string, Installment[]>;
+  openingBalanceByYear?: Record<string, number>;
+  revenue?: RevenueMap;
   selectedYear?: number;
 }): number[] => {
-  const years = new Set<number>([FIRST_FISCAL_YEAR, getDefaultYear()]);
+  const years = new Set<number>([2025, FIRST_FISCAL_YEAR, getDefaultYear()]);
   if (src.selectedYear) years.add(src.selectedYear);
   (src.accounts || []).forEach((a) => {
     const y = getYearFromDate(a.date) ?? getYearFromDate(a.notifyDate);
@@ -379,8 +381,16 @@ export const computeAvailableYears = (src: {
     if (y && y >= 2000 && y <= 2100) years.add(y);
   });
   (src.hafiza || []).forEach((h) => {
-    const y = getYearFromDate(h.date);
+    const y = getYearFromDate(h.notifyDate) ?? getYearFromDate(h.date);
     if (y && y >= 2000 && y <= 2100) years.add(y);
+  });
+  Object.keys(src.openingBalanceByYear || {}).forEach((k) => {
+    const y = Number(k);
+    if (Number.isFinite(y)) years.add(y);
+  });
+  Object.keys(src.revenue || {}).forEach((key) => {
+    const y = Number(key.split("-")[0]);
+    if (Number.isFinite(y)) years.add(y);
   });
   Object.keys(src.installmentsByYear || {}).forEach((k) => {
     const y = Number(k);
@@ -536,6 +546,27 @@ export const useStore = create<State>()(
             installmentConditionalRulesByYear: {
               ...s.installmentConditionalRulesByYear,
               [String(year)]: rules.map((r) => ({ ...r })),
+            },
+          }));
+        }
+
+        // ترحيل الرصيد الختامي إلى افتتاحي السنة الجديدة دون تعديل سجلات السنة السابقة.
+        if (get().openingBalanceByYear[String(year)] === undefined) {
+          const previousOpening = state.getOpeningBalanceForYear(prev);
+          const previousMovements = state.accounts
+            .filter((account) => (getYearFromDate(account.date) ?? getYearFromDate(account.notifyDate)) === prev)
+            .filter((account) => {
+              const description = String(account.description || "");
+              return !description.includes("الرصيد الافتتاحي") && !description.includes("رصيد افتتاحي");
+            })
+            .reduce(
+              (sum, account) => sum + (Number(account.income) || 0) - (Number(account.expense) || 0),
+              0,
+            );
+          set((current) => ({
+            openingBalanceByYear: {
+              ...current.openingBalanceByYear,
+              [String(year)]: previousOpening + previousMovements,
             },
           }));
         }
@@ -739,15 +770,19 @@ export const useStore = create<State>()(
           return { hafiza: updatedHafiza, hafizas: updatedHafiza };
         });
       },
-      clearHafiza: () => {
+      clearHafiza: (year) => {
         set((state) => {
-          const hafizaIds = state.hafiza.map((h) => h.id);
+          const removedRows = year === undefined
+            ? state.hafiza
+            : state.hafiza.filter((row) => (getYearFromDate(row.notifyDate) ?? getYearFromDate(row.date)) === year);
+          const hafizaIds = new Set(removedRows.map((row) => row.id));
+          const remainingHafiza = state.hafiza.filter((row) => !hafizaIds.has(row.id));
           const updatedAccounts = state.accounts.filter(
-            (acc) => !acc.sourceHafizaId || !hafizaIds.includes(acc.sourceHafizaId),
+            (acc) => !acc.sourceHafizaId || !hafizaIds.has(acc.sourceHafizaId),
           );
           return {
-            hafiza: [],
-            hafizas: [],
+            hafiza: remainingHafiza,
+            hafizas: remainingHafiza,
             accounts: updatedAccounts,
             revenue: recalculateRevenueMap(updatedAccounts),
           };
@@ -779,7 +814,15 @@ export const useStore = create<State>()(
           const newAccounts = s.accounts.filter((x) => x.id !== id);
           return { accounts: newAccounts, revenue: recalculateRevenueMap(newAccounts) };
         }),
-      clearAccounts: () => set({ accounts: [], revenue: {} }),
+      clearAccounts: (year) =>
+        set((state) => {
+          const accounts = year === undefined
+            ? []
+            : state.accounts.filter((account) =>
+                (getYearFromDate(account.date) ?? getYearFromDate(account.notifyDate)) !== year,
+              );
+          return { accounts, revenue: recalculateRevenueMap(accounts) };
+        }),
 
       addJournal: (j) => {
         const item: Journal = {
@@ -805,61 +848,67 @@ export const useStore = create<State>()(
           }
           return { journal: s.journal.filter((x) => x.id !== id) };
         }),
-      clearJournal: () => set({ journal: [] }),
+      clearJournal: (year) =>
+        set((state) => ({
+          journal: year === undefined
+            ? []
+            : state.journal.filter((entry) => getYearFromDate(entry.date) !== year),
+        })),
 
       addInstallment: (i, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
         const newInst = recalcInstallment(
           {
             ...i,
-            payments: {},
+            payments: i.payments || {},
             totalPaid: 0,
             remaining: Number(i.prevDue) || 0,
           } as Installment,
-          year === "2025" ? "2025" : "2026",
+          targetYear,
         );
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return { [key]: [...s[key], newInst] };
-        });
+        get().setInstallmentsForYear(targetYear, [...get().getInstallmentsForYear(targetYear), newInst]);
       },
-      updateInstallment: (index, i, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return {
-            [key]: s[key].map((inst, idx) =>
-              idx === index
-                ? recalcInstallment({ ...inst, ...i }, year === "2025" ? "2025" : "2026")
-                : inst,
-            ),
-          };
-        }),
-      updateInstallmentPayment: (index, month, amount, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return {
-            [key]: s[key].map((inst, idx) =>
-              idx === index
-                ? recalcInstallment(
-                    { ...inst, payments: { ...inst.payments, [month]: amount } },
-                    year === "2025" ? "2025" : "2026",
-                  )
-                : inst,
-            ),
-          };
-        }),
-      deleteInstallment: (index, year) =>
-        set((s) => {
-          const key = year === "2025" ? "installments2025" : "installments";
-          return { [key]: s[key].filter((_, i) => i !== index) };
-        }),
+      updateInstallment: (index, i, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        const rows = get().getInstallmentsForYear(targetYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          rows.map((inst, idx) => idx === index ? recalcInstallment({ ...inst, ...i }, targetYear) : inst),
+        );
+      },
+      updateInstallmentPayment: (index, month, amount, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        const rows = get().getInstallmentsForYear(targetYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          rows.map((inst, idx) =>
+            idx === index
+              ? recalcInstallment({ ...inst, payments: { ...inst.payments, [month]: amount } }, targetYear)
+              : inst,
+          ),
+        );
+      },
+      deleteInstallment: (index, year) => {
+        const targetYear = Number(year ?? get().selectedYear);
+        get().setInstallmentsForYear(
+          targetYear,
+          get().getInstallmentsForYear(targetYear).filter((_, rowIndex) => rowIndex !== index),
+        );
+      },
       clearInstallments: (year) => {
-        if (year === "2025") set({ installments2025: [] });
-        else set({ installments: [] });
+        const targetYear = Number(year ?? get().selectedYear);
+        get().setInstallmentsForYear(targetYear, []);
       },
       recalcAllInstallments: () =>
-        set((s) => ({
-          installments: s.installments.map((item) => recalcInstallment(item, "2026")),
-          installments2025: s.installments2025.map((item) => recalcInstallment(item, "2025")),
+        set((state) => ({
+          installments: state.installments.map((item) => recalcInstallment(item, 2026)),
+          installments2025: state.installments2025.map((item) => recalcInstallment(item, 2025)),
+          installmentsByYear: Object.fromEntries(
+            Object.entries(state.installmentsByYear).map(([year, rows]) => [
+              year,
+              rows.map((item) => recalcInstallment(item, Number(year))),
+            ]),
+          ),
         })),
       setInstallmentCustomColumns2026: (columns) => set({ installmentCustomColumns2026: columns }),
       setInstallmentConditionalRules2026: (rules) =>
@@ -1062,6 +1111,7 @@ export const useStore = create<State>()(
                 ]
               : s.installments2025,
             openingBalance: d.openingBalance ?? s.openingBalance,
+            selectedYear: d.selectedYear != null && Number.isFinite(Number(d.selectedYear)) ? Number(d.selectedYear) : s.selectedYear,
             installmentCustomColumns2026:
               d.installmentCustomColumns2026 ?? s.installmentCustomColumns2026,
             installmentConditionalRules2026:
@@ -1135,6 +1185,7 @@ export const useStore = create<State>()(
         installments2025: get().installments2025,
         openingBalance: get().openingBalance,
         revenue: get().revenue,
+        selectedYear: get().selectedYear,
         customTabs: get().customTabs,
         installmentCustomColumns2026: get().installmentCustomColumns2026,
         installmentConditionalRules2026: get().installmentConditionalRules2026,
@@ -1218,16 +1269,12 @@ export const useStore = create<State>()(
 
       getHafizaById: (id) => get().hafiza.find((h) => h.id === id),
       getAccountById: (id) => get().accounts.find((a) => a.id === id),
-      getTotalIncome: () => get().journal.reduce((sum, j) => sum + (j.credit || 0), 0),
-      getTotalExpenses: () => get().journal.reduce((sum, j) => sum + (j.debit || 0), 0),
-      getOverdueInstallments: (year) => {
-        const key = year === "2025" ? "installments2025" : "installments";
-        return get()[key].filter((i: Installment) => i.remaining > 0);
-      },
-      getInstallmentByIndex: (index, year) => {
-        const key = year === "2025" ? "installments2025" : "installments";
-        return get()[key][index];
-      },
+      getTotalIncome: () => get().journal.filter((entry) => getYearFromDate(entry.date) === get().selectedYear).reduce((sum, entry) => sum + (entry.credit || 0), 0),
+      getTotalExpenses: () => get().journal.filter((entry) => getYearFromDate(entry.date) === get().selectedYear).reduce((sum, entry) => sum + (entry.debit || 0), 0),
+      getOverdueInstallments: (year) =>
+        get().getInstallmentsForYear(Number(year ?? get().selectedYear)).filter((item) => item.remaining > 0),
+      getInstallmentByIndex: (index, year) =>
+        get().getInstallmentsForYear(Number(year ?? get().selectedYear))[index],
     }),
     {
       name: "majlis-yemen-v1",
@@ -1284,9 +1331,11 @@ export const useAvailableYears = (): number[] => {
   const journal = useStore((s) => s.journal);
   const hafiza = useStore((s) => s.hafiza);
   const installmentsByYear = useStore((s) => s.installmentsByYear);
+  const openingBalanceByYear = useStore((s) => s.openingBalanceByYear);
+  const revenue = useStore((s) => s.revenue);
   const selectedYear = useStore((s) => s.selectedYear);
   return useMemo(
-    () => computeAvailableYears({ accounts, journal, hafiza, installmentsByYear, selectedYear }),
-    [accounts, journal, hafiza, installmentsByYear, selectedYear],
+    () => computeAvailableYears({ accounts, journal, hafiza, installmentsByYear, openingBalanceByYear, revenue, selectedYear }),
+    [accounts, journal, hafiza, installmentsByYear, openingBalanceByYear, revenue, selectedYear],
   );
 };

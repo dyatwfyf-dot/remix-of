@@ -20,7 +20,7 @@ import {
 import { useStore, type Account, type Installment, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { isInactiveTraineeStatus } from "@/lib/traineeFeeNotifications";
-import { useFiscalYear } from "@/lib/fiscalYear";
+import { readYearNumber, useFiscalYear, writeYearNumber } from "@/lib/fiscalYear";
 import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
@@ -377,7 +377,7 @@ const TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025 = [
 ] as const;
 
 const PERIODS: Array<{ value: PeriodType; label: string }> = [
-  { value: "all", label: "كامل المدة (من 2026)" },
+  { value: "all", label: "كامل السنة المحددة" },
   { value: "year", label: "سنوي" },
   { value: "half", label: "نصف سنوي" },
   { value: "quarter", label: "ربع سنوي" },
@@ -416,15 +416,16 @@ const periodMonths = (period: PeriodType, month: number) => {
 };
 
 const periodLabel = (period: PeriodType, month: number, year: number) => {
-  if (period === "all") return ` من تاريخ 1/1/2026 حتى تاريخه`;
+  if (period === "all") return `من 1/1/${year} حتى 31/12/${year}`;
   if (period === "year") return `السنة المالية ${year}`;
   if (period === "half") return `${month < 6 ? "النصف الأول" : "النصف الثاني"} لعام ${year}`;
   if (period === "quarter") return `الربع ${Math.floor(month / 3) + 1} لعام ${year}`;
   return `شهر ${MONTHS[month]} ${year}`;
 };
 
-const getYearOptions = (values: unknown[]) => {
-  const years = new Set<number>([2024, 2025, 2026]);
+const getYearOptions = (values: unknown[], selectedYear?: number) => {
+  const years = new Set<number>([2025, 2026]);
+  if (selectedYear) years.add(selectedYear);
   values.forEach((value) => {
     const date = normalizeDate(value);
     if (date) years.add(date.getFullYear());
@@ -514,6 +515,36 @@ const buildTraineeInstallmentReportRows2025 = (
     ),
   );
 
+const buildTraineeInstallmentReportRowsForYear = (
+  installments: Installment[],
+  trainee: { name: string; specialty: string },
+  grouping: TraineeGrouping,
+  year: number,
+): ReportRow[] => {
+  const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  return (installments || []).flatMap((installment) =>
+    Object.entries(installment.payments || {}).flatMap(([key, value]) => {
+      const amount = amountValue(value);
+      const normalizedKey = key.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
+      const monthIndex = monthNames.findIndex((month) => normalizedKey.includes(month.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")));
+      if (amount <= 0 || monthIndex < 0) return [];
+      const monthLabel = monthNames[monthIndex];
+      const batch = String(installment.batch || "").trim();
+      return [{
+        id: "trainee-installment-" + year + "-" + trainee.name + "-" + batch + "-" + key,
+        notifyDate: year + "-" + String(monthIndex + 1).padStart(2, "0") + "-01",
+        hafizaNo: "", notifyNo: "", year,
+        period: grouping === "year" ? String(year) : monthLabel + " " + year,
+        trainee: trainee.name, batch,
+        specialty: trainee.specialty || installment.specialty || "",
+        category: "قسط الرسوم الدراسية السنوية",
+        description: "قسط شهر " + monthLabel + " " + year,
+        source: "تبويب الأقساط للعام " + year,
+        amount, amountDisplay: "", hafizaAmount: 0, monthIndex,
+      }];
+    }),
+  );
+};
 const formatCurrency = (val?: number | string | null): string => {
   return (Number(val) || 0).toLocaleString("en-US", {
     minimumFractionDigits: 0,
@@ -1711,12 +1742,14 @@ const buildReportsScreenPrintHtml = (
 };
 
 export default function ReportsTab() {
-  const { year: fiscalYear } = useFiscalYear();
+  const fiscalYear = useFiscalYear((state) => state.year);
+  const setFiscalYear = useFiscalYear((state) => state.setYear);
   const { reportDate, reportDateLabel } = useReportDate();
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
   const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
   const hafiza = useStore((state) => state.hafiza);
   const installments2025 = useStore((state) => state.installments2025);
+  const installmentsForSelectedYear = useStore((state) => state.getInstallmentsForYear(fiscalYear));
   const trainees = useStore((state) => state.trainees);
   const traineeFinancialRecords = useStore((state) => state.traineeFinancialRecords);
   const accounts = useStore((state) => state.accounts);
@@ -1837,6 +1870,7 @@ export default function ReportsTab() {
     }
   }, [source]);
   const [year, setYear] = useState<number>(fiscalYear);
+  useEffect(() => setYear(fiscalYear), [fiscalYear]);
   const [month, setMonth] = useState<number>(new Date().getMonth());
 
   const [savedTraineeReportSelection] = useState<TraineeReportSelection>(() =>
@@ -1936,8 +1970,7 @@ export default function ReportsTab() {
 
   const [youssefOpeningBalance, setYoussefOpeningBalance] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem("youssef-loan-opening-balance");
-      return saved ? Number(saved) || 0 : 0;
+      return readYearNumber("youssef-loan-opening-balance", fiscalYear);
     } catch {
       return 0;
     }
@@ -1945,12 +1978,16 @@ export default function ReportsTab() {
 
   const [tawfiqOpeningBalance, setTawfiqOpeningBalance] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem("tawfiq-custody-opening-balance");
-      return saved ? Number(saved) || 0 : 0;
+      return readYearNumber("tawfiq-custody-opening-balance", fiscalYear);
     } catch {
       return 0;
     }
   });
+
+  useEffect(() => {
+    setYoussefOpeningBalance(readYearNumber("youssef-loan-opening-balance", fiscalYear));
+    setTawfiqOpeningBalance(readYearNumber("tawfiq-custody-opening-balance", fiscalYear));
+  }, [fiscalYear]);
 
   const [loanManualData, setLoanManualData] = useState<
     Record<string, { settlementNo?: string; notes?: string; amount?: number }>
@@ -2029,14 +2066,14 @@ export default function ReportsTab() {
   const handleYoussefOpeningChange = (val: number) => {
     setYoussefOpeningBalance(val);
     try {
-      localStorage.setItem("youssef-loan-opening-balance", String(val));
+      writeYearNumber("youssef-loan-opening-balance", fiscalYear, val);
     } catch {}
   };
 
   const handleTawfiqOpeningChange = (val: number) => {
     setTawfiqOpeningBalance(val);
     try {
-      localStorage.setItem("tawfiq-custody-opening-balance", String(val));
+      writeYearNumber("tawfiq-custody-opening-balance", fiscalYear, val);
     } catch {}
   };
 
@@ -2062,8 +2099,8 @@ export default function ReportsTab() {
   };
 
   const yearOptions = useMemo(
-    () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)]),
-    [hafiza, accounts],
+    () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)], fiscalYear),
+    [hafiza, accounts, fiscalYear],
   );
 
   const selectedMonthSet = useMemo(() => new Set(periodMonths(period, month)), [period, month]);
@@ -2071,7 +2108,7 @@ export default function ReportsTab() {
   const inPeriod = (dateVal: unknown) => {
     const d = normalizeDate(dateVal);
     if (!d) return false;
-    if (period === "all") return d.getFullYear() >= 2026;
+    if (period === "all") return d.getFullYear() === year;
     return d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
   };
 
@@ -2083,7 +2120,7 @@ export default function ReportsTab() {
         if (!d) return false;
         const inTime =
           period === "all"
-            ? d.getFullYear() >= 2026
+            ? d.getFullYear() === year
             : d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
         if (!inTime) return false;
         return classifyCustodyRecord(row.description) === "youssef";
@@ -2172,7 +2209,7 @@ export default function ReportsTab() {
         if (!d) return false;
         const inTime =
           period === "all"
-            ? d.getFullYear() >= 2026
+            ? d.getFullYear() === year
             : d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
         if (!inTime) return false;
         return classifyCustodyRecord(row.description) === "tawfiq";
@@ -2328,7 +2365,7 @@ export default function ReportsTab() {
             })
             .filter((row) =>
               period === "all"
-                ? row._year >= 2026
+                ? row._year === year
                 : row._year === year && selectedMonthSet.has(row._month as number),
             )
             .map(({ _year, _month, ...row }) => row),
@@ -2455,6 +2492,41 @@ export default function ReportsTab() {
           }
         });
       });
+      if (fiscalYear >= 2027) {
+        const currentYearInstallments = findTraineeInstallments2025(installmentsForSelectedYear || [], selectedTrainee, selectedBatches);
+        const currentYearPayments = buildTraineeInstallmentReportRowsForYear(currentYearInstallments, {
+          name: selectedTrainee,
+          specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
+        }, traineeGrouping, fiscalYear);
+        currentYearPayments.forEach((payment) => {
+          const date = normalizeDate(payment.notifyDate);
+          const key = date ? String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth() : "";
+          if (key && existingTuitionMonths.has(key)) return;
+          const category = "قسط الرسوم الدراسية السنوية";
+          totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
+        });
+      }
+    } else if (fiscalYear >= 2027) {
+      const existingMonths = new Set(matchedTraineeHafiza.flatMap(({ row, trainee }) => {
+        if (canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
+        const date = normalizeDate(row.notifyDate || row.date);
+        return date ? [String(trainee.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
+      }));
+      (installmentsForSelectedYear || []).forEach((installment) => {
+        const traineeName = String(installment.name || "").trim();
+        if (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim())) return;
+        const traineeEntry = traineeRoster.find((entry) => entry.name === traineeName);
+        const rows = buildTraineeInstallmentReportRowsForYear([installment], {
+          name: traineeName, specialty: traineeEntry?.specialty || installment.specialty || "",
+        }, traineeGrouping, fiscalYear);
+        rows.forEach((payment) => {
+          const date = normalizeDate(payment.notifyDate);
+          const key = date ? String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth() : "";
+          if (key && existingMonths.has(key)) return;
+          const category = "قسط الرسوم الدراسية السنوية";
+          totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
+        });
+      });
     }
 
     return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({
@@ -2467,7 +2539,10 @@ export default function ReportsTab() {
     selectedTrainee,
     selectedBatches,
     installments2025,
+    installmentsForSelectedYear,
+    fiscalYear,
     traineeRosterByName,
+    traineeRoster,
   ]);
 
   const traineeOptions = useMemo(
@@ -2499,7 +2574,7 @@ export default function ReportsTab() {
 
   const traineeRows = useMemo<ReportRow[]>(() => {
     if (source !== "trainee") return [];
-    const payments = matchedTraineeHafiza.flatMap(({ row, trainee: rosterTrainee }) => {
+    const hafizaPayments = matchedTraineeHafiza.flatMap(({ row, trainee: rosterTrainee }) => {
       const date = normalizeDate(row.notifyDate || row.date);
       const trainee = rosterTrainee.name;
       const batch = rosterTrainee.batch || String(row.batch || "").trim();
@@ -2543,6 +2618,34 @@ export default function ReportsTab() {
         },
       ];
     });
+    const allFutureInstallmentPayments =
+      selectedTrainee === "all" && fiscalYear >= 2027
+        ? (installmentsForSelectedYear || []).flatMap((installment) => {
+            const traineeName = String(installment.name || "").trim();
+            const rosterEntry = traineeRoster.find((entry) => entry.name === traineeName);
+            if (!traineeName || (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim()))) return [];
+            return buildTraineeInstallmentReportRowsForYear(
+              [installment],
+              { name: traineeName, specialty: rosterEntry?.specialty || installment.specialty || "" },
+              traineeGrouping,
+              fiscalYear,
+            ).filter((payment) => selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"));
+          })
+        : [];
+    const existingHafizaTuitionMonths = new Set(
+      hafizaPayments.flatMap((payment) => {
+        if (annualTraineeFeeCategory(payment.category) !== "الأقساط الدراسية") return [];
+        const date = normalizeDate(payment.notifyDate);
+        return date ? [String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
+      }),
+    );
+    const payments = [
+      ...hafizaPayments,
+      ...allFutureInstallmentPayments.filter((payment) => {
+        const date = normalizeDate(payment.notifyDate);
+        return !date || !existingHafizaTuitionMonths.has(String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth());
+      }),
+    ];
 
     // عند اختيار متدرب بعينه، اعرض مدفوعات جميع دفعاته من الحوافظ والأقساط.
     if (selectedTrainee !== "all") {
@@ -2561,6 +2664,14 @@ export default function ReportsTab() {
                   traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
               },
               traineeGrouping,
+            )
+          : [];
+      const futureInstallmentPayments =
+        fiscalYear >= 2027 && (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"))
+          ? buildTraineeInstallmentReportRowsForYear(
+              findTraineeInstallments2025(installmentsForSelectedYear || [], selectedTrainee, selectedBatches),
+              { name: selectedTrainee, specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "" },
+              traineeGrouping, fiscalYear,
             )
           : [];
 
@@ -2584,6 +2695,10 @@ export default function ReportsTab() {
               `${String(row.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`,
             )
           );
+        }),
+        ...futureInstallmentPayments.filter((row) => {
+          const date = normalizeDate(row.notifyDate);
+          return !date || !existingTuitionMonths.has(String(row.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth());
         }),
       ];
 
@@ -2612,10 +2727,9 @@ export default function ReportsTab() {
           });
       });
 
-      const paymentSource = selectedPayments.some(
-        (row) => row.source === "تبويب الأقساط للعام 2025",
-      )
-        ? "حوافظ التوريد وجدول أقساط العام 2025"
+      const installmentSource = selectedPayments.find((row) => String(row.source || "").startsWith("تبويب الأقساط للعام "));
+      const paymentSource = installmentSource
+        ? "حوافظ التوريد وجدول أقساط العام " + installmentSource.year
         : "حوافظ التوريد";
       const totalRows: ReportRow[] = Array.from(annualTotals.values())
         .sort(
@@ -2900,6 +3014,9 @@ export default function ReportsTab() {
     traineeRosterByName,
     deletedUnpaidFeeNames,
     installments2025,
+    installmentsForSelectedYear,
+    fiscalYear,
+    traineeRoster,
   ]);
 
   const feeTotalsRows = useMemo<ReportRow[]>(() => {
@@ -4427,7 +4544,7 @@ export default function ReportsTab() {
                         value: String(item),
                         label: String(item),
                       }))}
-                      onChange={(next) => setYear(Number(next))}
+                      onChange={(next) => setFiscalYear(Number(next))}
                       placeholder="اختر السنة"
                     />
                   )}

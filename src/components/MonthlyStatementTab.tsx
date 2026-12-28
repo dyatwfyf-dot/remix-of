@@ -249,6 +249,7 @@ export default function MonthlyStatementTab() {
   const tableRef = useRef<HTMLTableElement>(null);
 
   const fiscalYear = useFiscalYear((s) => s.year);
+  const setFiscalYear = useFiscalYear((s) => s.setYear);
   const [year, setYear] = useState(fiscalYear);
   React.useEffect(() => setYear(fiscalYear), [fiscalYear]);
   const [mode, setMode] = useState<ReportPeriodMode>("month");
@@ -597,7 +598,7 @@ export default function MonthlyStatementTab() {
             <Calendar className="h-4 w-4 text-sky-600" />
             <select
               value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
+              onChange={(e) => setFiscalYear(Number(e.target.value))}
               className="bg-transparent font-bold text-slate-800 outline-none cursor-pointer text-xs"
             >
               {getAvailableYears([year]).map((y) => (

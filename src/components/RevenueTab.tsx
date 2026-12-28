@@ -1,8 +1,9 @@
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import schema from "@/data/revenueTemplate.json";
 import { exportRevenueStatement } from "@/lib/exportImport";
 import { useReportDate } from "@/lib/reportDate";
+import { useFiscalYear } from "@/lib/fiscalYear";
 
 // استيراد الأيقونات لإضفاء لمسة بصرية حديثة متناسقة مع الهوية الجديدة
 import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } from "lucide-react";
@@ -83,7 +84,10 @@ export default function RevenueTab() {
   const { reportDate } = useReportDate();
 
   // 2. إدارة حالة التاريخ المحاسبي الحالي
-  const [year, setYear] = useState(new Date().getFullYear());
+  const fiscalYear = useFiscalYear((state) => state.year);
+  const setFiscalYear = useFiscalYear((state) => state.setYear);
+  const [year, setYear] = useState(fiscalYear);
+  useEffect(() => setYear(fiscalYear), [fiscalYear]);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
 
   // دالة مساعدة لجلب المبالغ بأمان من المخزن وتفادي القيم غير المعرفة (Undefined)
@@ -645,7 +649,7 @@ export default function RevenueTab() {
           <input
             type="number"
             value={year}
-            onChange={(e) => setYear(Number(e.target.value) || year)}
+            onChange={(e) => setFiscalYear(Number(e.target.value) || year)}
             className="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-center"
           />
         </div>
