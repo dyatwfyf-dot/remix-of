@@ -170,6 +170,72 @@ const INSTALLMENTS_SUMMARY_REPORT_CSS = `
   .report-page-content table.installments-summary-2026 tbody tr.total-row > td, .report-page-content table.installments-summary-2026 tbody tr.total-row > td * { background: #e0f2fe !important; color: #000000 !important; border: 1px solid #000000 !important; border-color: #000000 !important; font-weight: 900 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 `;
 
+/* Final report-specific palette for the individual trainee account statement.
+   Appended after the shared preview rules so generic colors cannot override it. */
+const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
+  #paperContainer #tableContainer table.trainee-account-statement {
+    width: 100% !important; max-width: 100% !important;
+    table-layout: fixed !important; border-collapse: collapse !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement th,
+  #paperContainer #tableContainer table.trainee-account-statement td {
+    border: 1px solid #b8c7d5 !important;
+    text-align: center !important; vertical-align: middle !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement thead th {
+    background: #123b5d !important; background-color: #123b5d !important;
+    background-image: none !important; color: #ffffff !important;
+    border-color: #0b2c45 !important; font-weight: 900 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement thead th * {
+    background: transparent !important; color: #ffffff !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--due > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--credit > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--settled > td {
+    background: #123b5d !important; background-color: #123b5d !important;
+    background-image: none !important; color: #ffffff !important;
+    border-color: #0b2c45 !important; font-weight: 900 !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--due > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--credit > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--settled > td * {
+    background: transparent !important; color: #ffffff !important;
+    font-weight: 900 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td {
+    border-top: 2px solid #b18c4e !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--due > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--credit > td,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final--settled > td {
+    font-size: 19px !important; border-top: 3px solid #b18c4e !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td {
+    background: #fbf3df !important; color: #76551d !important; font-weight: 800 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td {
+    background: #edf6f0 !important; color: #245b3d !important; font-weight: 800 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td {
+    background: #f1f4f7 !important; color: #59697a !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td *,
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td * {
+    background: transparent !important; color: inherit !important;
+  }
+`;
 // All PDF reports use the shared native vector-print engine and physical paper layout.
 const downloadDetailedHtmlPdf = downloadReportPdf;
 
@@ -2912,7 +2978,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       await downloadTraineeStatementPdf({
         title,
         body,
-        css,
+        css: `${css}\n${TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS}`,
         fileName: `${title}.pdf`,
         pageSize: "A4",
         orientation: "portrait",
@@ -2945,38 +3011,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         defaultMarginMm: 0,
         fitToContent: true,
         preopenedWindow: reservation.window,
-        finalCss: `
-        html body #tableContainer table.trainee-account-statement { width:100% !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; }
-        html body #tableContainer table.trainee-account-statement th,
-        html body #tableContainer table.trainee-account-statement td { border:1px solid #b8c7d5 !important; padding:8px 12px !important; font-family:${reportArabicFontStack} !important; font-size:20px !important; line-height:1.4 !important; text-align:center !important; vertical-align:middle !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-        html body #tableContainer table.trainee-account-statement thead th { background:#15324b !important; background-image:none !important; color:#fff !important; border-color:#15324b !important; font-size:17px !important; font-weight:900 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr:nth-child(even) > td { background:#f6f8fb !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-fees > td { background:#eaf1f8 !important; color:#17324d !important; font-weight:800 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-due-old > td { background:#fff6df !important; color:#684d14 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-total-due > td { background:#fce9e7 !important; color:#7c2923 !important; font-weight:900 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-paid > td { background:#eaf5ef !important; color:#164b32 !important; font-weight:800 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td { background:#f1f3f6 !important; color:#596579 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td { background:#dcefe7 !important; color:#124a34 !important; font-weight:900 !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.row-final > td { background:#15324b !important; color:#fff !important; font-size:20px !important; font-weight:900 !important; border-top:3px solid #b18c4e !important; }
-        html body #tableContainer .page-frame { border:2px solid #15324b !important; box-shadow:inset 0 0 0 1px #d5c39b !important; }
-        html body #tableContainer .statement-title { color:#15324b !important; border-bottom:3px solid #b18c4e !important; }
-        html body #tableContainer .info-box { background:#f1f5f9 !important; border:1px solid #c5d0da !important; border-top:3px solid #b18c4e !important; }
-        html body #tableContainer .info-lbl { color:#53677a !important; }
-        html body #tableContainer .info-val { color:#15324b !important; }
-        html body #tableContainer .info-box:nth-child(1) { background:#dbeafe !important; border-color:#2563eb !important; border-top-color:#1d4ed8 !important; }
-        html body #tableContainer .info-box:nth-child(1) .info-lbl { color:#1e3a8a !important; }
-        html body #tableContainer .info-box:nth-child(1) .info-val { color:#102a56 !important; }
-        html body #tableContainer .info-box:nth-child(2) { background:#fef3c7 !important; border-color:#d97706 !important; border-top-color:#d97706 !important; }
-        html body #tableContainer .info-box:nth-child(2) .info-lbl { color:#78350f !important; }
-        html body #tableContainer .info-box:nth-child(2) .info-val { color:#451a03 !important; }
-        html body #tableContainer .info-box:nth-child(3) { background:#ede9fe !important; border-color:#7c3aed !important; border-top-color:#7c3aed !important; }
-        html body #tableContainer .info-box:nth-child(3) .info-lbl { color:#5b21b6 !important; }
-        html body #tableContainer .info-box:nth-child(3) .info-val { color:#3b0764 !important; }
-        html body #tableContainer .info-box:nth-child(4) { background:#d1fae5 !important; border-color:#059669 !important; border-top-color:#059669 !important; }
-        html body #tableContainer .info-box:nth-child(4) .info-lbl { color:#065f46 !important; }
-        html body #tableContainer .info-box:nth-child(4) .info-val { color:#064e3b !important; }
-        html body #tableContainer table.trainee-account-statement tbody tr.installments-statement-row > td * { background:transparent !important; color:inherit !important; }
-        `,
+        finalCss: TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS,
       });
       if (!opened) {
         if (reservation.window && !reservation.window.closed) reservation.window.close();
