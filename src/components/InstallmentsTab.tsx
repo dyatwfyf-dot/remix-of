@@ -258,7 +258,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
   const [search, setSearch] = useState("");
   const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "0" });
   const months = useMemo(
-    () => ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
+    () => ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
     [year],
   );
   const filteredRows = useMemo(() => {
