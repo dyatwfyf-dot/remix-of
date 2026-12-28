@@ -1488,6 +1488,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 #paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th) * {
   color: #000000 !important;
 }
+
+    /* Apply caller-specific overrides after generic preview and print colors. */
+    ${safeFinalCss}
 </style>
 </head>
 <body>
