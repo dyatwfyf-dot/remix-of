@@ -294,7 +294,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       toast.error("يرجى إدخال اسم المتدرب");
       return;
     }
-    if (rows.some((row) => row.name.trim() === name)) {
+    if (rows.some((row) => row.name.trim() === name && String(row.batch || "").trim() === newRow.batch.trim())) {
       toast.error("المتدرب موجود بالفعل في جدول هذه السنة");
       return;
     }
@@ -384,8 +384,8 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
     if (!file) return;
     try {
       const imported = await importInstallmentsInWorker(file, year);
-      const byName = new Map(rows.map((row) => [String(row.name || "").trim(), row]));
-      imported.forEach((row) => byName.set(String(row.name || "").trim(), row));
+      const byName = new Map(rows.map((row) => [String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row]));
+      imported.forEach((row) => byName.set(String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row));
       setRows(year, Array.from(byName.values()));
       toast.success(`تم استيراد ${imported.length} سجل أقساط للعام ${year}`);
     } catch (error) {
