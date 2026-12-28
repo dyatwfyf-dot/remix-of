@@ -2506,6 +2506,27 @@ export default function ReportsTab() {
           totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
         });
       }
+    } else if (fiscalYear >= 2027) {
+      const existingMonths = new Set(matchedTraineeHafiza.flatMap(({ row, trainee }) => {
+        if (canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
+        const date = normalizeDate(row.notifyDate || row.date);
+        return date ? [String(trainee.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
+      }));
+      (installmentsForSelectedYear || []).forEach((installment) => {
+        const traineeName = String(installment.name || "").trim();
+        if (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim())) return;
+        const traineeEntry = traineeRoster.find((entry) => entry.name === traineeName);
+        const rows = buildTraineeInstallmentReportRowsForYear([installment], {
+          name: traineeName, specialty: traineeEntry?.specialty || installment.specialty || "",
+        }, traineeGrouping, fiscalYear);
+        rows.forEach((payment) => {
+          const date = normalizeDate(payment.notifyDate);
+          const key = date ? String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth() : "";
+          if (key && existingMonths.has(key)) return;
+          const category = "قسط الرسوم الدراسية السنوية";
+          totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
+        });
+      });
     }
 
     return TRAINEE_FEE_SUMMARY_CARDS.map((card) => ({
