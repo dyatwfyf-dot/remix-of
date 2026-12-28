@@ -480,7 +480,6 @@ export default function AccountsTab() {
     () => accountsForYear.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
     [accountsForYear],
   );
-  const hasOpeningBalanceRow = accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي"));
   const currentBalance = totalIncome - totalExpense;
 
   const filteredWithBalance = useMemo(() => {
