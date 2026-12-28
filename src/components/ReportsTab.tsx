@@ -2542,6 +2542,7 @@ export default function ReportsTab() {
     installmentsForSelectedYear,
     fiscalYear,
     traineeRosterByName,
+    traineeRoster,
   ]);
 
   const traineeOptions = useMemo(
