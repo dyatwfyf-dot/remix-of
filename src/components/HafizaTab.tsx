@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import "./HafizaActionBar.css";
-import { useStore, type Trainee } from "@/lib/store";
+import { getYearFromDate, useStore, type Trainee } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
@@ -80,6 +81,7 @@ const empty: Form = {
 };
 
 export default function HafizaTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { trainees, hafiza, addHafiza, deleteHafiza, clearHafiza, addTrainee, updateHafiza } =
     useStore(
       useShallow((state) => ({
@@ -92,7 +94,11 @@ export default function HafizaTab() {
         updateHafiza: state.updateHafiza,
       })),
     );
-  const [form, setForm] = useState<Form>(empty);
+  const hafizaForYear = useMemo(
+    () => hafiza.filter((row) => getYearFromDate(row.date) === fiscalYear),
+    [hafiza, fiscalYear],
+  );
+  const [form, setForm] = useState<Form>(() => ({ ...empty, date: `${fiscalYear}${today().slice(4)}` }));
   const [nameQuery, setNameQuery] = useState("");
   const [showSugg, setShowSugg] = useState(false);
 
@@ -110,7 +116,7 @@ export default function HafizaTab() {
     setFilter,
     clearFilters,
   } = useTableControls(
-    hafiza,
+    hafizaForYear,
     COLS.map((c) => c.key),
   );
 
@@ -169,12 +175,12 @@ export default function HafizaTab() {
   };
 
   const handleClearHafiza = () => {
-    if (hafiza.length === 0) {
+    if (hafizaForYear.length === 0) {
       toast.info("لا توجد سجلات حوافظ لمسحها");
       return;
     }
-    if (!confirm("هل أنت متأكد من مسح جميع سجلات الحوافظ؟ لا يمكن التراجع عن هذا الإجراء.")) return;
-    clearHafiza();
+    if (!confirm(`هل أنت متأكد من مسح سجلات الحوافظ لعام ${fiscalYear} فقط؟ ستبقى بيانات السنوات الأخرى محفوظة.`)) return;
+    clearHafiza(fiscalYear);
     setActiveCell(null);
     toast.success("تم مسح جميع سجلات الحوافظ بنجاح");
   };
