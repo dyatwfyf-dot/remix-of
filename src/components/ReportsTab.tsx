@@ -1711,7 +1711,7 @@ const buildReportsScreenPrintHtml = (
 };
 
 export default function ReportsTab() {
-  const { year: fiscalYear } = useFiscalYear();
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { reportDate, reportDateLabel } = useReportDate();
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
   const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
@@ -1837,6 +1837,7 @@ export default function ReportsTab() {
     }
   }, [source]);
   const [year, setYear] = useState<number>(fiscalYear);
+  useEffect(() => setYear(fiscalYear), [fiscalYear]);
   const [month, setMonth] = useState<number>(new Date().getMonth());
 
   const [savedTraineeReportSelection] = useState<TraineeReportSelection>(() =>
@@ -2071,7 +2072,7 @@ export default function ReportsTab() {
   const inPeriod = (dateVal: unknown) => {
     const d = normalizeDate(dateVal);
     if (!d) return false;
-    if (period === "all") return d.getFullYear() >= 2026;
+    if (period === "all") return d.getFullYear() === year;
     return d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
   };
 
@@ -2083,7 +2084,7 @@ export default function ReportsTab() {
         if (!d) return false;
         const inTime =
           period === "all"
-            ? d.getFullYear() >= 2026
+            ? d.getFullYear() === year
             : d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
         if (!inTime) return false;
         return classifyCustodyRecord(row.description) === "youssef";
@@ -2328,7 +2329,7 @@ export default function ReportsTab() {
             })
             .filter((row) =>
               period === "all"
-                ? row._year >= 2026
+                ? row._year === year
                 : row._year === year && selectedMonthSet.has(row._month as number),
             )
             .map(({ _year, _month, ...row }) => row),
