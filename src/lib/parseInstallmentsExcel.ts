@@ -195,7 +195,7 @@ const locateHeaderRow = (
 };
 const valueAt = (row: unknown[], index: number): unknown => (index < 0 ? "" : (row[index] ?? ""));
 
-export function parseInstallmentsExcel(buffer: ArrayBuffer, year: 2025 | 2026): Installment[] {
+export function parseInstallmentsExcel(buffer: ArrayBuffer, year: number): Installment[] {
   if (buffer.byteLength === 0) throw new Error("الملف فارغ.");
   if (buffer.byteLength > MAX_INSTALLMENT_IMPORT_BYTES) {
     throw new Error(
