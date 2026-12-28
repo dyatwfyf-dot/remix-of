@@ -344,6 +344,18 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     white-space: nowrap !important; overflow-wrap: normal !important; word-break: keep-all !important;
     font-variant-numeric: tabular-nums !important;
   }
+  /* Final table-grid rule: every header and data cell has an exact black 1px border. */
+  #paperContainer #tableContainer table.trainee-account-statement,
+  #paperContainer #tableContainer table.trainee-account-statement thead,
+  #paperContainer #tableContainer table.trainee-account-statement tbody,
+  #paperContainer #tableContainer table.trainee-account-statement tr,
+  #paperContainer #tableContainer table.trainee-account-statement th,
+  #paperContainer #tableContainer table.trainee-account-statement td {
+    border: 1px solid #000000 !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: #000000 !important;
+  }
   #paperContainer #tableContainer .foot {
     margin-top: auto !important; padding-top: 5mm !important;
     display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important;
