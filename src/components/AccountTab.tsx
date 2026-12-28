@@ -1,7 +1,7 @@
 import "./AccountTab.css";
 import { useFiscalYear } from "@/lib/fiscalYear";
-import React, { useMemo, useState, useRef } from "react";
-import { useStore } from "@/lib/store";
+import React, { useEffect, useMemo, useState, useRef } from "react";
+import { getYearFromDate, useStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
@@ -285,6 +285,7 @@ function LedgerStat({
 }
 
 export default function AccountsTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { accounts, addAccount, updateAccount, deleteAccount, clearAccounts, hafiza } = useStore(
     useShallow((state) => ({
       accounts: state.accounts,
@@ -294,6 +295,10 @@ export default function AccountsTab() {
       clearAccounts: state.clearAccounts,
       hafiza: state.hafiza,
     })),
+  );
+  const accountsForYear = useMemo(
+    () => accounts.filter((row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear),
+    [accounts, fiscalYear],
   );
   const [form, setForm] = useState<FormType>(emptyForm);
   const [editingRow, setEditingRow] = useState<any | null>(null);
@@ -440,7 +445,7 @@ export default function AccountsTab() {
     setFilter,
     clearFilters,
   } = useTableControls(
-    accounts,
+    accountsForYear,
     COLS.map((c) => c.key),
   );
 
@@ -464,12 +469,12 @@ export default function AccountsTab() {
   }, []);
 
   const totalIncome = useMemo(
-    () => accounts.reduce((sum, a) => sum + (Number(a.income) || 0), 0),
-    [accounts],
+    () => accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0),
+    [accountsForYear],
   );
   const totalExpense = useMemo(
-    () => accounts.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
-    [accounts],
+    () => accountsForYear.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
+    [accountsForYear],
   );
   const currentBalance = totalIncome - totalExpense;
 
@@ -478,7 +483,7 @@ export default function AccountsTab() {
     const isOpeningRow = (row: any) => String(row.description ?? "").includes("الرصيد الافتتاحي ");
 
     // صف الرصيد الافتتاحي ثابت (يُؤخذ من كل السجلات، لا يتأثر بالفرز/الفلترة)
-    const openingRow = accounts.find(isOpeningRow);
+    const openingRow = accountsForYear.find(isOpeningRow);
     const base = openingRow ? Number(openingRow.income) || 0 : 0;
 
     // باقي الصفوف بترتيب العرض الحالي (فرز/فلترة) مع استبعاد صف الافتتاحي
@@ -494,12 +499,13 @@ export default function AccountsTab() {
     // صف الافتتاحي مثبّت في الأعلى ورصيده = مبلغ الإيراد نفسه (الأساس)
     const pinned = openingRow ? [{ ...openingRow, balance: base }] : [];
     return [...pinned, ...rest];
-  }, [filtered, accounts]);
+  }, [filtered, accountsForYear]);
 
   const [accountReportMode, setAccountReportMode] = useState<"quarter" | "halfYear" | "year">(
     "quarter",
   );
-  const [accountReportYear, setAccountReportYear] = useState(new Date().getFullYear());
+  const [accountReportYear, setAccountReportYear] = useState(fiscalYear);
+  useEffect(() => setAccountReportYear(fiscalYear), [fiscalYear]);
   const [accountReportPeriod, setAccountReportPeriod] = useState(1);
 
   const accountReportStartMonth =
