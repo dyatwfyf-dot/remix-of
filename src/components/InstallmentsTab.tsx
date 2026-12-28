@@ -332,7 +332,8 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
     }
   }
-`;// All PDF reports use the shared native vector-print engine and physical paper layout.
+`;
+// All PDF reports use the shared native vector-print engine and physical paper layout.
 const downloadDetailedHtmlPdf = downloadReportPdf;
 
 // شبكة إحصائيات علوية بتصميم عصري
