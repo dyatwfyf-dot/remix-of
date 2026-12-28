@@ -2966,6 +2966,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         orientation: "portrait",
         marginMm: 0,
         fitToContent: true,
+        // Open the preview first; the user applies toolbar settings before saving as PDF.
+        preparePdfExport: false,
         preopenedWindow: reservation.window,
       });
       toast.success("تم فتح واجهة الطباعة؛ اختر «حفظ كملف PDF» لإتمام التصدير");
