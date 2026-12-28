@@ -278,10 +278,11 @@ export default function JournalTab() {
     () => journal.filter((entry) => getYearFromDate(entry.date) === fiscalYear),
     [journal, fiscalYear],
   );
+  const fiscalDate = () => `${fiscalYear}-${new Date().toISOString().slice(5, 10)}`;
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formNo, setFormNo] = useState("");
   const [settlement, setSettlement] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(fiscalDate);
   const [description, setDescription] = useState("");
 
   const [lines, setLines] = useState<EntryLine[]>([
@@ -322,10 +323,14 @@ export default function JournalTab() {
   const grandDebit = filteredJournal.reduce((s, j) => s + (Number(j.debit) || 0), 0);
   const grandCredit = filteredJournal.reduce((s, j) => s + (Number(j.credit) || 0), 0);
 
+  useEffect(() => {
+    if (!editingId) setDate(fiscalDate());
+  }, [fiscalYear, editingId]);
+
   const resetForm = () => {
     setFormNo("");
     setSettlement("");
-    setDate("");
+    setDate(fiscalDate());
     setDescription("");
     setLines([
       { id: "d1", account: "", amount: 0, type: "debit", description: "" },
