@@ -1483,8 +1483,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   overflow-wrap: normal !important;
   hyphens: none !important;
 }
-#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th),
-#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row) > :is(td, th) * {
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row):not(.installments-statement-row) > :is(td, th),
+#paperContainer table tbody > tr:not(.total-row):not(.report-grand-total-row):not(.reports-trainee-total-row):not(.installments-statement-row) > :is(td, th) * {
   color: #000000 !important;
 }
 
