@@ -2994,9 +2994,6 @@ export default function ReportsTab() {
     installmentsForSelectedYear,
     fiscalYear,
     traineeRoster,
-    traineeGrouping,
-    selectedFees,
-    selectedBatches,
   ]);
 
   const feeTotalsRows = useMemo<ReportRow[]>(() => {
