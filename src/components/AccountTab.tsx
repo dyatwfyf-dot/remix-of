@@ -296,6 +296,7 @@ export default function AccountsTab() {
       hafiza: state.hafiza,
     })),
   );
+  const openingBalanceForYear = useStore((state) => state.getOpeningBalanceForYear(fiscalYear));
   const accountsForYear = useMemo(
     () => accounts.filter((row) => (getYearFromDate(row.date) ?? getYearFromDate(row.notifyDate)) === fiscalYear),
     [accounts, fiscalYear],
@@ -469,14 +470,15 @@ export default function AccountsTab() {
   }, []);
 
   const totalIncome = useMemo(
-    () => accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0),
-    [accountsForYear],
+    () => accountsForYear.reduce((sum, a) => sum + (Number(a.income) || 0), 0) + (accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي")) ? 0 : openingBalanceForYear),
+    [accountsForYear, openingBalanceForYear],
   );
   const totalExpense = useMemo(
     () => accountsForYear.reduce((sum, a) => sum + (Number(a.expense) || 0), 0),
     [accountsForYear],
   );
-  const currentBalance = totalIncome - totalExpense;
+  const hasOpeningBalanceRow = accountsForYear.some((row) => String(row.description ?? "").includes("الرصيد الافتتاحي"));
+  const currentBalance = totalIncome + (!hasOpeningBalanceRow ? openingBalanceForYear : 0) - totalExpense;
 
   const filteredWithBalance = useMemo(() => {
     // هل بيان الصف يمثّل "رصيد افتتاحي"؟
@@ -484,7 +486,7 @@ export default function AccountsTab() {
 
     // صف الرصيد الافتتاحي ثابت (يُؤخذ من كل السجلات، لا يتأثر بالفرز/الفلترة)
     const openingRow = accountsForYear.find(isOpeningRow);
-    const base = openingRow ? Number(openingRow.income) || 0 : 0;
+    const base = openingRow ? Number(openingRow.income) || 0 : openingBalanceForYear;
 
     // باقي الصفوف بترتيب العرض الحالي (فرز/فلترة) مع استبعاد صف الافتتاحي
     const displayedRows = filtered.filter((r) => !isOpeningRow(r));
@@ -499,7 +501,7 @@ export default function AccountsTab() {
     // صف الافتتاحي مثبّت في الأعلى ورصيده = مبلغ الإيراد نفسه (الأساس)
     const pinned = openingRow ? [{ ...openingRow, balance: base }] : [];
     return [...pinned, ...rest];
-  }, [filtered, accountsForYear]);
+  }, [filtered, accountsForYear, openingBalanceForYear]);
 
   const [accountReportMode, setAccountReportMode] = useState<"quarter" | "halfYear" | "year">(
     "quarter",
