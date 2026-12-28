@@ -225,10 +225,10 @@ type State = {
   clearJournal: (year?: number) => void;
 
   addInstallment: (i: Omit<Installment, "totalPaid" | "remaining">, year?: number | "2025") => void;
-  updateInstallment: (index: number, i: Partial<Installment>, year?: "2025") => void;
-  updateInstallmentPayment: (index: number, month: string, amount: number, year?: "2025") => void;
-  deleteInstallment: (index: number, year?: "2025") => void;
-  clearInstallments: (year?: "2025") => void;
+  updateInstallment: (index: number, i: Partial<Installment>, year?: number | "2025") => void;
+  updateInstallmentPayment: (index: number, month: string, amount: number, year?: number | "2025") => void;
+  deleteInstallment: (index: number, year?: number | "2025") => void;
+  clearInstallments: (year?: number | "2025") => void;
   recalcAllInstallments: () => void;
   setInstallmentCustomColumns2026: (columns: InstallmentCustomColumn[]) => void;
   setInstallmentConditionalRules2026: (rules: InstallmentConditionalRule[]) => void;
@@ -257,8 +257,8 @@ type State = {
   getAccountById: (id: string) => Account | undefined;
   getTotalIncome: () => number;
   getTotalExpenses: () => number;
-  getOverdueInstallments: (year?: "2025") => Installment[];
-  getInstallmentByIndex: (index: number, year?: "2025") => Installment | undefined;
+  getOverdueInstallments: (year?: number | "2025") => Installment[];
+  getInstallmentByIndex: (index: number, year?: number | "2025") => Installment | undefined;
 
   syncHafizaToAccount: (hafiza: Hafiza) => void;
   syncExpenseToAccount: (expense: {
@@ -1269,8 +1269,8 @@ export const useStore = create<State>()(
 
       getHafizaById: (id) => get().hafiza.find((h) => h.id === id),
       getAccountById: (id) => get().accounts.find((a) => a.id === id),
-      getTotalIncome: () => get().journal.reduce((sum, j) => sum + (j.credit || 0), 0),
-      getTotalExpenses: () => get().journal.reduce((sum, j) => sum + (j.debit || 0), 0),
+      getTotalIncome: () => get().journal.filter((entry) => getYearFromDate(entry.date) === get().selectedYear).reduce((sum, entry) => sum + (entry.credit || 0), 0),
+      getTotalExpenses: () => get().journal.filter((entry) => getYearFromDate(entry.date) === get().selectedYear).reduce((sum, entry) => sum + (entry.debit || 0), 0),
       getOverdueInstallments: (year) =>
         get().getInstallmentsForYear(Number(year ?? get().selectedYear)).filter((item) => item.remaining > 0),
       getInstallmentByIndex: (index, year) =>
