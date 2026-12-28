@@ -302,6 +302,9 @@ export default function AccountsTab() {
     [accounts, fiscalYear],
   );
   const [form, setForm] = useState<FormType>(() => ({ ...emptyForm, date: `${fiscalYear}${today().slice(4)}` }));
+  useEffect(() => {
+    setForm((current) => ({ ...current, date: `${fiscalYear}${today().slice(4)}` }));
+  }, [fiscalYear]);
   const [editingRow, setEditingRow] = useState<any | null>(null);
 
   // مطابقة شاملة معتمدة على sourceHafizaId (مفتاح فريد) لمنع التكرار
