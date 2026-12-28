@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useStore } from "@/lib/store";
+import { getYearFromDate, useStore } from "@/lib/store";
+import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import {
   Edit,
@@ -263,6 +264,7 @@ function AccountDropdownCell({
 
 // ── المكوّن الرئيسي لتبويب القيود اليومية ──────────────────────────────────
 export default function JournalTab() {
+  const fiscalYear = useFiscalYear((state) => state.year);
   const { journal, addJournal, deleteJournal, clearJournal } = useStore(
     useShallow((state) => ({
       journal: state.journal,
@@ -272,6 +274,10 @@ export default function JournalTab() {
     })),
   );
 
+  const journalForYear = useMemo(
+    () => journal.filter((entry) => getYearFromDate(entry.date) === fiscalYear),
+    [journal, fiscalYear],
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formNo, setFormNo] = useState("");
   const [settlement, setSettlement] = useState("");
@@ -309,7 +315,7 @@ export default function JournalTab() {
     setFilter: setJournalFilter,
     clearFilters: clearJournalFilters,
   } = useTableControls(
-    journal,
+    journalForYear,
     JOURNAL_COLS.map((c) => c.key),
   );
 
