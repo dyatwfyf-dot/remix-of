@@ -148,7 +148,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // Enforce black text for every ordinary table-body row in the shared browser preview.
   // Grand-total rows keep their existing white-on-blue treatment.
   parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
-    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row")) return;
+    // The trainee account statement has its own semantic row palette, including
+    // white-on-dark totals. Never flatten those colors with the shared black-text fallback.
+    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row")) return;
     row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
       element.style.setProperty("color", "#000000", "important");
     });
