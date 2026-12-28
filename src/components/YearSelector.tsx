@@ -13,6 +13,9 @@ export default function YearSelector() {
   const storedSelectedYear = useStore((s) => s.selectedYear);
   const previousStoredYear = useRef(storedSelectedYear);
   const startNewYear = useStore((s) => s.startNewYear);
+  const initializeThroughYear = (year: number) => {
+    for (let current = 2027; current <= year; current += 1) startNewYear(current);
+  };
 
   const nextYear = Math.max(...years, selectedYear) + 1;
 
@@ -35,7 +38,7 @@ export default function YearSelector() {
     ) {
       return;
     }
-    startNewYear(nextYear);
+    initializeThroughYear(nextYear);
     setFiscalYear(nextYear);
     toast.success(`تم إنشاء السنة المالية ${nextYear}`);
   };
@@ -49,7 +52,7 @@ export default function YearSelector() {
         value={selectedYear}
         onChange={(e) => {
           const year = Number(e.target.value);
-          if (year > 2026) startNewYear(year);
+          if (year > 2026) initializeThroughYear(year);
           setFiscalYear(year);
           setSelectedYear(year);
         }}
