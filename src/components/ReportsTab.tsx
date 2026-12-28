@@ -20,7 +20,7 @@ import {
 import { useStore, type Account, type Installment, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { isInactiveTraineeStatus } from "@/lib/traineeFeeNotifications";
-import { useFiscalYear } from "@/lib/fiscalYear";
+import { readYearNumber, useFiscalYear, writeYearNumber } from "@/lib/fiscalYear";
 import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
@@ -377,7 +377,7 @@ const TRAINEE_REPORT_EXTRA_INSTALLMENT_MONTHS_2025 = [
 ] as const;
 
 const PERIODS: Array<{ value: PeriodType; label: string }> = [
-  { value: "all", label: "كامل المدة (من 2026)" },
+  { value: "all", label: "كامل السنة المحددة" },
   { value: "year", label: "سنوي" },
   { value: "half", label: "نصف سنوي" },
   { value: "quarter", label: "ربع سنوي" },
@@ -416,15 +416,16 @@ const periodMonths = (period: PeriodType, month: number) => {
 };
 
 const periodLabel = (period: PeriodType, month: number, year: number) => {
-  if (period === "all") return ` من تاريخ 1/1/2026 حتى تاريخه`;
+  if (period === "all") return `من 1/1/${year} حتى 31/12/${year}`;
   if (period === "year") return `السنة المالية ${year}`;
   if (period === "half") return `${month < 6 ? "النصف الأول" : "النصف الثاني"} لعام ${year}`;
   if (period === "quarter") return `الربع ${Math.floor(month / 3) + 1} لعام ${year}`;
   return `شهر ${MONTHS[month]} ${year}`;
 };
 
-const getYearOptions = (values: unknown[]) => {
-  const years = new Set<number>([2024, 2025, 2026]);
+const getYearOptions = (values: unknown[], selectedYear?: number) => {
+  const years = new Set<number>([2025, 2026]);
+  if (selectedYear) years.add(selectedYear);
   values.forEach((value) => {
     const date = normalizeDate(value);
     if (date) years.add(date.getFullYear());
@@ -1937,8 +1938,7 @@ export default function ReportsTab() {
 
   const [youssefOpeningBalance, setYoussefOpeningBalance] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem("youssef-loan-opening-balance");
-      return saved ? Number(saved) || 0 : 0;
+      return readYearNumber("youssef-loan-opening-balance", fiscalYear);
     } catch {
       return 0;
     }
@@ -1946,12 +1946,16 @@ export default function ReportsTab() {
 
   const [tawfiqOpeningBalance, setTawfiqOpeningBalance] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem("tawfiq-custody-opening-balance");
-      return saved ? Number(saved) || 0 : 0;
+      return readYearNumber("tawfiq-custody-opening-balance", fiscalYear);
     } catch {
       return 0;
     }
   });
+
+  useEffect(() => {
+    setYoussefOpeningBalance(readYearNumber("youssef-loan-opening-balance", fiscalYear));
+    setTawfiqOpeningBalance(readYearNumber("tawfiq-custody-opening-balance", fiscalYear));
+  }, [fiscalYear]);
 
   const [loanManualData, setLoanManualData] = useState<
     Record<string, { settlementNo?: string; notes?: string; amount?: number }>
@@ -2030,14 +2034,14 @@ export default function ReportsTab() {
   const handleYoussefOpeningChange = (val: number) => {
     setYoussefOpeningBalance(val);
     try {
-      localStorage.setItem("youssef-loan-opening-balance", String(val));
+      writeYearNumber("youssef-loan-opening-balance", fiscalYear, val);
     } catch {}
   };
 
   const handleTawfiqOpeningChange = (val: number) => {
     setTawfiqOpeningBalance(val);
     try {
-      localStorage.setItem("tawfiq-custody-opening-balance", String(val));
+      writeYearNumber("tawfiq-custody-opening-balance", fiscalYear, val);
     } catch {}
   };
 
@@ -2063,7 +2067,7 @@ export default function ReportsTab() {
   };
 
   const yearOptions = useMemo(
-    () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)]),
+    () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)], fiscalYear),
     [hafiza, accounts],
   );
 
@@ -2173,7 +2177,7 @@ export default function ReportsTab() {
         if (!d) return false;
         const inTime =
           period === "all"
-            ? d.getFullYear() >= 2026
+            ? d.getFullYear() === year
             : d.getFullYear() === year && selectedMonthSet.has(d.getMonth());
         if (!inTime) return false;
         return classifyCustodyRecord(row.description) === "tawfiq";
