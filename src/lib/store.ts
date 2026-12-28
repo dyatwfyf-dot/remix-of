@@ -217,7 +217,7 @@ type State = {
   addAccount: (a: Omit<Account, "id">) => Account;
   updateAccount: (id: string, a: Partial<Account>) => void;
   deleteAccount: (id: string) => void;
-  clearAccounts: () => void;
+  clearAccounts: (year?: number) => void;
 
   addJournal: (j: Omit<Journal, "id">) => Journal;
   updateJournal: (id: string, j: Partial<Journal>) => void;
@@ -366,6 +366,8 @@ export const computeAvailableYears = (src: {
   journal?: Journal[];
   hafiza?: Hafiza[];
   installmentsByYear?: Record<string, Installment[]>;
+  openingBalanceByYear?: Record<string, number>;
+  revenue?: RevenueMap;
   selectedYear?: number;
 }): number[] => {
   const years = new Set<number>([2025, FIRST_FISCAL_YEAR, getDefaultYear()]);
@@ -381,6 +383,14 @@ export const computeAvailableYears = (src: {
   (src.hafiza || []).forEach((h) => {
     const y = getYearFromDate(h.date);
     if (y && y >= 2000 && y <= 2100) years.add(y);
+  });
+  Object.keys(src.openingBalanceByYear || {}).forEach((k) => {
+    const y = Number(k);
+    if (Number.isFinite(y)) years.add(y);
+  });
+  Object.keys(src.revenue || {}).forEach((key) => {
+    const y = Number(key.split("-")[0]);
+    if (Number.isFinite(y)) years.add(y);
   });
   Object.keys(src.installmentsByYear || {}).forEach((k) => {
     const y = Number(k);
@@ -804,7 +814,15 @@ export const useStore = create<State>()(
           const newAccounts = s.accounts.filter((x) => x.id !== id);
           return { accounts: newAccounts, revenue: recalculateRevenueMap(newAccounts) };
         }),
-      clearAccounts: () => set({ accounts: [], revenue: {} }),
+      clearAccounts: (year) =>
+        set((state) => {
+          const accounts = year === undefined
+            ? []
+            : state.accounts.filter((account) =>
+                (getYearFromDate(account.date) ?? getYearFromDate(account.notifyDate)) !== year,
+              );
+          return { accounts, revenue: recalculateRevenueMap(accounts) };
+        }),
 
       addJournal: (j) => {
         const item: Journal = {
@@ -1314,9 +1332,11 @@ export const useAvailableYears = (): number[] => {
   const journal = useStore((s) => s.journal);
   const hafiza = useStore((s) => s.hafiza);
   const installmentsByYear = useStore((s) => s.installmentsByYear);
+  const openingBalanceByYear = useStore((s) => s.openingBalanceByYear);
+  const revenue = useStore((s) => s.revenue);
   const selectedYear = useStore((s) => s.selectedYear);
   return useMemo(
-    () => computeAvailableYears({ accounts, journal, hafiza, installmentsByYear, selectedYear }),
-    [accounts, journal, hafiza, installmentsByYear, selectedYear],
+    () => computeAvailableYears({ accounts, journal, hafiza, installmentsByYear, openingBalanceByYear, revenue, selectedYear }),
+    [accounts, journal, hafiza, installmentsByYear, openingBalanceByYear, revenue, selectedYear],
   );
 };
