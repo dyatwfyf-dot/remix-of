@@ -40,6 +40,7 @@ export default function YearSelector() {
         value={selectedYear}
         onChange={(e) => {
           const year = Number(e.target.value);
+          if (year > 2026) startNewYear(year);
           setFiscalYear(year);
           setSelectedYear(year);
         }}
