@@ -634,6 +634,8 @@ export async function downloadReportPdf(options: {
   orientation?: ReportOrientation;
   marginMm?: number;
   fitToContent?: boolean;
+  /** Keep the preview toolbar available before opening the browser print dialog. */
+  preparePdfExport?: boolean;
   /** نافذة محجوزة أثناء نقرة المستخدم لتجنب حظر التقارير الكبيرة كنافذة منبثقة. */
   preopenedWindow?: Window | null;
 }) {
@@ -657,7 +659,9 @@ export async function downloadReportPdf(options: {
     defaultPageSize: settings.pageSize,
     defaultMarginMm: settings.marginMm,
     fitToContent: options.fitToContent ?? false,
-    preparePdfExport: true,
+    // Reports can opt into manual export so users can first adjust the in-browser
+    // print controls (paper, orientation, margins, fit, typography and spacing).
+    preparePdfExport: options.preparePdfExport ?? true,
     downloadFileName: options.fileName,
     preopenedWindow: options.preopenedWindow,
   });
