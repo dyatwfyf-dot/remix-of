@@ -172,11 +172,22 @@ const INSTALLMENTS_SUMMARY_REPORT_CSS = `
 
 /* Unified visual system for the individual trainee statement, used in every year and export path. */
 const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
+  /* Isolated statement layout: no global element or body rules. */
+  #paperContainer #tableContainer .container {
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
+  }
+  #paperContainer #tableContainer .page-frame,
+  #paperContainer #tableContainer .page-frame * { box-sizing: border-box !important; }
   #paperContainer #tableContainer .page-frame {
-    width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
-    padding: 5mm !important; border: 1.5px solid #173b59 !important;
-    border-radius: 10px !important; background: #ffffff !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    min-height: 0 !important; padding: 5mm !important;
+    display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
+    border: 1.5px solid #173b59 !important; border-radius: 10px !important;
+    background: #ffffff !important;
     box-shadow: inset 0 0 0 1px #e7d7b5, 0 3px 12px rgba(20, 48, 70, .08) !important;
+    font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
   }
   #paperContainer #tableContainer .statement-title {
     margin: 0 0 12px !important; padding: 10px 12px !important;
@@ -184,12 +195,13 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     border-radius: 7px 7px 2px 2px !important;
     background: #123b5d !important; color: #ffffff !important;
     font-family: var(--print-header-font-family, "Cairo", Tahoma, Arial, sans-serif) !important;
-    font-weight: var(--print-header-font-weight, 900) !important;
-    text-align: center !important; letter-spacing: 0 !important;
+    font-size: 21px !important; font-weight: var(--print-header-font-weight, 900) !important;
+    line-height: 1.45 !important; text-align: center !important; letter-spacing: 0 !important;
   }
   #paperContainer #tableContainer .info-grid {
     display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important; margin: 0 0 12px !important;
+    page-break-inside: avoid !important; break-inside: avoid !important;
   }
   #paperContainer #tableContainer .info-box {
     min-width: 0 !important; min-height: 17mm !important; padding: 9px 8px !important;
@@ -198,7 +210,8 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     border: 1px solid #cfdae4 !important; border-top: 4px solid #47718f !important;
     border-radius: 9px !important; background: #f1f5f9 !important;
     box-shadow: 0 2px 5px rgba(18, 59, 93, .06) !important;
-    text-align: center !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+    text-align: center !important; page-break-inside: avoid !important; break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   #paperContainer #tableContainer .info-box:nth-child(1) { background: #eaf2fa !important; border-color: #c7d8e8 !important; border-top-color: #2c6289 !important; }
   #paperContainer #tableContainer .info-box:nth-child(2) { background: #f8f3e8 !important; border-color: #e7dcc3 !important; border-top-color: #b58a43 !important; }
@@ -207,13 +220,14 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer .info-lbl {
     width: 100% !important; margin: 0 !important; color: #50677b !important;
     font-family: var(--print-header-font-family, "Cairo", Tahoma, Arial, sans-serif) !important;
-    font-weight: 800 !important; line-height: 1.35 !important; text-align: center !important;
+    font-size: 14px !important; font-weight: 800 !important; line-height: 1.35 !important; text-align: center !important;
   }
   #paperContainer #tableContainer .info-val {
     width: 100% !important; color: #173b59 !important;
     font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
-    font-weight: 900 !important; line-height: 1.4 !important; text-align: center !important;
-    white-space: normal !important; overflow-wrap: break-word !important; word-break: normal !important;
+    font-size: 18px !important; font-weight: 900 !important; line-height: 1.4 !important;
+    text-align: center !important; white-space: normal !important;
+    overflow-wrap: break-word !important; word-break: normal !important; hyphens: none !important;
   }
   #paperContainer #tableContainer .info-box:nth-child(2) .info-lbl { color: #79633f !important; }
   #paperContainer #tableContainer .info-box:nth-child(2) .info-val { color: #4f3e20 !important; }
@@ -222,7 +236,8 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   #paperContainer #tableContainer .info-box:nth-child(4) .info-lbl { color: #645d86 !important; }
   #paperContainer #tableContainer .info-box:nth-child(4) .info-val { color: #3d365f !important; }
   #paperContainer #tableContainer .table-wrapper {
-    min-width: 0 !important; overflow: hidden !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    display: flex !important; flex-direction: column !important;
     border: 1px solid #c5d2de !important; border-radius: 9px !important;
     background: #ffffff !important; box-shadow: 0 2px 7px rgba(18, 59, 93, .07) !important;
   }
@@ -233,27 +248,45 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
   }
   #paperContainer #tableContainer table.trainee-account-statement th,
   #paperContainer #tableContainer table.trainee-account-statement td {
-    box-sizing: border-box !important; border: 1px solid #cbd6e0 !important;
+    box-sizing: border-box !important; min-width: 0 !important;
+    border: 1px solid #cbd6e0 !important;
     text-align: center !important; vertical-align: middle !important;
+    font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
+    font-size: var(--print-cell-font-size, 16px) !important;
+    font-weight: var(--print-data-font-weight, 800) !important;
+    font-style: var(--print-table-font-style, normal) !important;
+    line-height: var(--print-cell-line-height, 1.4) !important;
+    padding: var(--print-cell-padding, 4px 5px) !important;
+    white-space: normal !important; overflow-wrap: break-word !important;
+    word-break: normal !important; hyphens: none !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   #paperContainer #tableContainer table.trainee-account-statement thead th {
     background: #123b5d !important; background-color: #123b5d !important; background-image: none !important;
     color: #ffffff !important; border-color: #0b2c45 !important; border-bottom: 3px solid #c6a15a !important;
     font-family: var(--print-header-font-family, "Cairo", Tahoma, Arial, sans-serif) !important;
+    font-size: var(--print-header-font-size, 16px) !important;
     font-weight: var(--print-header-font-weight, 900) !important;
-    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement thead th * { background: transparent !important; color: #ffffff !important; }
+  #paperContainer #tableContainer table.trainee-account-statement thead th * {
+    background: transparent !important; color: #ffffff !important;
+    font-family: inherit !important; font-weight: inherit !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr > td {
     background: #ffffff !important; color: #26384a !important;
-    font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
-    font-weight: var(--print-data-font-weight, 800) !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr:nth-child(even):not(.row-fees):not(.row-due-old):not(.row-total-due):not(.row-paid):not(.row-unpaid):not(.row-total-paid):not(.row-final) > td { background: #f6f9fc !important; }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td { background: #fbf3df !important; color: #76551d !important; font-weight: 800 !important; }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td { background: #eaf5ef !important; color: #245b3d !important; font-weight: 800 !important; }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td { background: #f1f4f7 !important; color: #59697a !important; }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr:nth-child(even):not(.row-fees):not(.row-due-old):not(.row-total-due):not(.row-paid):not(.row-unpaid):not(.row-total-paid):not(.row-final) > td {
+    background: #f6f9fc !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-due-old > td {
+    background: #fbf3df !important; color: #76551d !important; font-weight: 800 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-paid > td {
+    background: #eaf5ef !important; color: #245b3d !important; font-weight: 800 !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-unpaid > td {
+    background: #f1f4f7 !important; color: #59697a !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td,
@@ -263,28 +296,43 @@ const TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS = `
     font-weight: var(--print-data-font-weight, 900) !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td { background: #0d314e !important; background-color: #0d314e !important; border-top: 3px solid #c6a15a !important; }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-final > td {
+    background: #0d314e !important; background-color: #0d314e !important; border-top: 3px solid #c6a15a !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-fees > td,
   #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-due > td,
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td { border-top: 2px solid #c6a15a !important; }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-fees,.row-total-due,.row-total-paid,.row-final) > td * { background: transparent !important; color: #ffffff !important; font-weight: inherit !important; }
-  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-due-old,.row-paid,.row-unpaid) > td * { background: transparent !important; color: inherit !important; }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr.row-total-paid > td {
+    border-top: 2px solid #c6a15a !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-fees,.row-total-due,.row-total-paid,.row-final) > td * {
+    background: transparent !important; color: #ffffff !important; font-weight: inherit !important;
+  }
+  #paperContainer #tableContainer table.trainee-account-statement tbody tr:is(.row-due-old,.row-paid,.row-unpaid) > td * {
+    background: transparent !important; color: inherit !important;
+  }
   #paperContainer #tableContainer table.trainee-account-statement td.lbl { font-weight: 800 !important; }
-  #paperContainer #tableContainer table.trainee-account-statement td.num { direction: ltr !important; unicode-bidi: isolate !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: keep-all !important; font-variant-numeric: tabular-nums !important; }
+  #paperContainer #tableContainer table.trainee-account-statement td.num {
+    direction: ltr !important; unicode-bidi: isolate !important;
+    white-space: nowrap !important; overflow-wrap: normal !important; word-break: keep-all !important;
+    font-variant-numeric: tabular-nums !important;
+  }
   #paperContainer #tableContainer .foot {
     margin-top: 16mm !important; padding-top: 5mm !important;
     display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 12px !important;
     border-top: 1px solid #cbd6e0 !important; color: #52677a !important;
     font-family: var(--print-data-font-family, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif) !important;
-    font-weight: 800 !important; page-break-inside: avoid !important; break-inside: avoid !important;
+    font-size: 14px !important; font-weight: 800 !important;
+    page-break-inside: avoid !important; break-inside: avoid !important;
   }
   @media print {
-    #paperContainer #tableContainer .page-frame, #paperContainer #tableContainer .info-box,
+    #paperContainer #tableContainer .page-frame,
+    #paperContainer #tableContainer .info-box,
     #paperContainer #tableContainer table.trainee-account-statement th,
-    #paperContainer #tableContainer table.trainee-account-statement td { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    #paperContainer #tableContainer table.trainee-account-statement td {
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+    }
   }
-`;
-// All PDF reports use the shared native vector-print engine and physical paper layout.
+`;// All PDF reports use the shared native vector-print engine and physical paper layout.
 const downloadDetailedHtmlPdf = downloadReportPdf;
 
 // شبكة إحصائيات علوية بتصميم عصري
@@ -2478,25 +2526,6 @@ td.t-fees { background: ${colorTokens.fees} !important; }
           : "الحالة: تم السداد بالكامل";
 
     // تنسيقات CSS محلية لقص الصفحة على حدود كشف المتدرب وتوحيد خط التقرير
-    const statementCss = `
-      ${reportArabicFontFacesCss}
-      * { box-sizing: border-box; font-family: ${reportArabicFontStack} !important; }
-      html, body { margin: 0; padding: 0; width: 100%; min-height: auto; direction: rtl; background: #fff; color: #26384a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .container { width: 100%; min-height: 0; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: flex-start; }
-      .page-frame { width: 100%; min-height: 0; padding: 5mm; display: flex; flex-direction: column; justify-content: flex-start; }
-      .statement-title { margin: 0 0 12px; padding: 10px 12px; font-size: 21px; font-weight: 900; line-height: 1.45; text-align: center; }
-      .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid; }
-      .info-box { min-width: 0; min-height: 17mm; padding: 9px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
-      .info-lbl { width: 100%; margin: 0; font-size: 14px; line-height: 1.35; text-align: center; }
-      .info-val { width: 100%; font-size: 18px; line-height: 1.4; text-align: center; white-space: normal; overflow-wrap: break-word; word-break: normal; }
-      .table-wrapper { min-width: 0; display: flex; flex-direction: column; }
-      .page-frame table.trainee-account-statement { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; direction: rtl; margin: 0; }
-      .page-frame table.trainee-account-statement th, .page-frame table.trainee-account-statement td { text-align: center; vertical-align: middle; padding: 8px 12px; font-size: 17px; line-height: 1.45; white-space: normal; overflow-wrap: break-word; word-break: normal; }
-      .page-frame table.trainee-account-statement td.num { direction: ltr; unicode-bidi: isolate; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-variant-numeric: tabular-nums; }
-      .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16mm; padding-top: 5mm; page-break-inside: avoid; break-inside: avoid; }
-      @media print { body { margin: 0; padding: 0; } .print-toolbar { display: none !important; } .page-frame { min-height: 0; } }
-    `
-
     const body = `
       <div class="container">
         <div class="page-frame">
@@ -2537,7 +2566,6 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     return {
       title: `كشف_حساب_${safeName}_${year}_${reportDate}`,
       body,
-      css: statementCss,
     };
   };
 
@@ -2899,11 +2927,11 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     );
     if (!reservation.ok) return;
     try {
-      const { title, body, css } = generateAccountStatement(row, year);
+      const { title, body } = generateAccountStatement(row, year);
       await downloadTraineeStatementPdf({
         title,
         body,
-        css: `${css}\n${TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS}`,
+        css: TRAINEE_ACCOUNT_STATEMENT_FINAL_CSS,
         fileName: `${title}.pdf`,
         pageSize: "A4",
         orientation: "portrait",
@@ -2925,12 +2953,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     );
     if (!reservation.ok) return;
     try {
-      const { title, body, css } = generateAccountStatement(row, year);
+      const { title, body } = generateAccountStatement(row, year);
       const opened = openBrowserPrintPreview({
         title,
         reportDateLabel,
         tableHtml: body,
-        contentCss: css,
+        contentCss: "",
         defaultOrientation: "portrait",
         defaultPageSize: "A4",
         defaultMarginMm: 0,
