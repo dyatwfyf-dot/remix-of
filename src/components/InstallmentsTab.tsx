@@ -451,7 +451,6 @@ const SortIcon = ({
   );
 };
 
-
 function FutureInstallmentsYearPanel({
   year,
   onEditRow,
@@ -475,25 +474,53 @@ function FutureInstallmentsYearPanel({
   const [search, setSearch] = useState("");
   const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "300000" });
   const months = useMemo(
-    () => ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`),
+    () =>
+      [
+        "يناير",
+        "فبراير",
+        "مارس",
+        "ابريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "اغسطس",
+        "سبتمبر",
+        "اكتوبر",
+        "نوفمبر",
+        "ديسمبر",
+      ].map((month) => `${month} ${year}`),
     [year],
   );
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
     return rows
       .map((row, index) => ({ row, index }))
-      .filter(({ row }) => !term || [row.name, row.batch, row.specialty].some((value) => String(value || "").toLowerCase().includes(term)));
+      .filter(
+        ({ row }) =>
+          !term ||
+          [row.name, row.batch, row.specialty].some((value) =>
+            String(value || "")
+              .toLowerCase()
+              .includes(term),
+          ),
+      );
   }, [rows, search]);
-  const totals = useMemo(() => ({
-    due: rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0) + (Number(row.fees) || 0), 0),
-    paid: rows.reduce((sum, row) => sum + (Number(row.totalPaid) || 0), 0),
-    remaining: rows.reduce((sum, row) => sum + (Number(row.remaining) || 0), 0),
-  }), [rows]);
+  const totals = useMemo(
+    () => ({
+      due: rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0) + (Number(row.fees) || 0), 0),
+      paid: rows.reduce((sum, row) => sum + (Number(row.totalPaid) || 0), 0),
+      remaining: rows.reduce((sum, row) => sum + (Number(row.remaining) || 0), 0),
+    }),
+    [rows],
+  );
   const saveRow = (index: number, changes: Partial<Installment>) => {
     const updated = rows.map((row, rowIndex) => {
       if (rowIndex !== index) return row;
       const next = { ...row, ...changes };
-      const totalPaid = Object.values(next.payments || {}).reduce((sum, amount) => sum + (Number(amount) || 0), 0);
+      const totalPaid = Object.values(next.payments || {}).reduce(
+        (sum, amount) => sum + (Number(amount) || 0),
+        0,
+      );
       const totalDue = (Number(next.prevDue) || 0) + (Number(next.fees) || 0);
       return { ...next, totalPaid, remaining: Math.max(0, totalDue - totalPaid) };
     });
@@ -511,12 +538,22 @@ function FutureInstallmentsYearPanel({
       toast.error("يرجى إدخال اسم المتدرب");
       return;
     }
-    if (rows.some((row) => row.name.trim() === name && String(row.batch || "").trim() === newRow.batch.trim())) {
+    if (
+      rows.some(
+        (row) => row.name.trim() === name && String(row.batch || "").trim() === newRow.batch.trim(),
+      )
+    ) {
       toast.error("المتدرب موجود بالفعل في جدول هذه السنة");
       return;
     }
-    const normalizedBatch = newRow.batch.replace(/[أإآٱ]/g, "ا").replace(/\s+/g, "").toLowerCase();
-    const isFirstBatch = normalizedBatch.includes("اولى") || normalizedBatch.endsWith("1") || normalizedBatch.endsWith("١");
+    const normalizedBatch = newRow.batch
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/\s+/g, "")
+      .toLowerCase();
+    const isFirstBatch =
+      normalizedBatch.includes("اولى") ||
+      normalizedBatch.endsWith("1") ||
+      normalizedBatch.endsWith("١");
     const fees = isFirstBatch ? 0 : Math.max(0, Number(newRow.fees) || 0);
     const payments = Object.fromEntries(months.map((month) => [month, 0]));
     const item: Installment = {
@@ -537,20 +574,57 @@ function FutureInstallmentsYearPanel({
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
   const printFutureYear = () => {
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
-    const headers = ["م", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "المسدد", "المتبقي", "ملاحظات"];
+    const escapeHtml = (value: unknown) =>
+      String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;");
+    const headers = [
+      "م",
+      "اسم المتدرب",
+      "الدفعة",
+      "التخصص",
+      "مدور سابق",
+      "رسوم السنة",
+      ...months,
+      ...customColumns.map((column) => column.name),
+      "المسدد",
+      "المتبقي",
+      "ملاحظات",
+    ];
     const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
-    const body = rows.map((row, index) => {
-      const cells = [index + 1, row.name, row.batch, row.specialty, row.prevDue, row.fees, ...months.map((month) => row.payments?.[month] || 0), ...customColumns.map((column) => row.customData?.[column.name] ?? ""), row.totalPaid, row.remaining, row.notes || ""];
-      return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
-    }).join("");
-    const tableHtml = "<table class=\"installments-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+    const body = rows
+      .map((row, index) => {
+        const cells = [
+          index + 1,
+          row.name,
+          row.batch,
+          row.specialty,
+          row.prevDue,
+          row.fees,
+          ...months.map((month) => row.payments?.[month] || 0),
+          ...customColumns.map((column) => row.customData?.[column.name] ?? ""),
+          row.totalPaid,
+          row.remaining,
+          row.notes || "",
+        ];
+        return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
+      })
+      .join("");
+    const tableHtml =
+      '<table class="installments-table"><thead><tr>' +
+      head +
+      "</tr></thead><tbody>" +
+      body +
+      "</tbody></table>";
     const opened = openBrowserPrintPreview({
       title: "جدول الأقساط للعام " + year,
       reportDateLabel,
       tableHtml,
       contentCss: reportDocumentCss,
-      finalCss: "#tableContainer table.installments-table{width:100%!important;border-collapse:collapse!important;direction:rtl!important;font-size:9px!important}#tableContainer th,#tableContainer td{border:1px solid #111!important;padding:4px!important;text-align:center!important;color:#111!important}#tableContainer th{background:#e7d7b5!important;font-weight:800!important}",
+      finalCss:
+        "#tableContainer table.installments-table{width:100%!important;border-collapse:collapse!important;direction:rtl!important;font-size:9px!important}#tableContainer th,#tableContainer td{border:1px solid #111!important;padding:4px!important;text-align:center!important;color:#111!important}#tableContainer th{background:#e7d7b5!important;font-weight:800!important}",
       defaultOrientation: "landscape",
       defaultPageSize: "A3",
       defaultMarginMm: 3,
@@ -559,31 +633,62 @@ function FutureInstallmentsYearPanel({
   };
   const exportFutureYear = async () => {
     try {
-      const headers = ["#", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "إجمالي المسدد", "المتبقي", "ملاحظات"];
+      const headers = [
+        "#",
+        "اسم المتدرب",
+        "الدفعة",
+        "التخصص",
+        "مدور سابق",
+        "رسوم السنة",
+        ...months,
+        ...customColumns.map((column) => column.name),
+        "إجمالي المسدد",
+        "المتبقي",
+        "ملاحظات",
+      ];
       const data = rows.map((row, index) => [
-        index + 1, row.name, row.batch, row.specialty, Number(row.prevDue) || 0, Number(row.fees) || 0,
+        index + 1,
+        row.name,
+        row.batch,
+        row.specialty,
+        Number(row.prevDue) || 0,
+        Number(row.fees) || 0,
         ...months.map((month) => Number(row.payments?.[month]) || 0),
         ...customColumns.map((column) => row.customData?.[column.name] ?? ""),
-        Number(row.totalPaid) || 0, Number(row.remaining) || 0, row.notes || "",
+        Number(row.totalPaid) || 0,
+        Number(row.remaining) || 0,
+        row.notes || "",
       ]);
       const totalRow = [
-        "الإجمالي", "", "", "",
+        "الإجمالي",
+        "",
+        "",
+        "",
         rows.reduce((sum, row) => sum + (Number(row.prevDue) || 0), 0),
         rows.reduce((sum, row) => sum + (Number(row.fees) || 0), 0),
-        ...months.map((month) => rows.reduce((sum, row) => sum + (Number(row.payments?.[month]) || 0), 0)),
+        ...months.map((month) =>
+          rows.reduce((sum, row) => sum + (Number(row.payments?.[month]) || 0), 0),
+        ),
         ...customColumns.map(() => ""),
-        totals.paid, totals.remaining, "",
+        totals.paid,
+        totals.remaining,
+        "",
       ];
       const workbook = await createExcelWorkbook();
       const worksheet = workbook.addWorksheet(`أقساط ${year}`, { views: [{ rightToLeft: true }] });
       const imageId = await loadReportLetterhead(workbook);
-      const dataStartRow = addReportHeader(workbook, worksheet, {
-        title: `أقساط العام ${year}`,
-        reportDateLabel,
-        recordCount: rows.length,
-        totalColumns: headers.length,
-        palette: getExcelPalette(`أقساط العام ${year}`),
-      }, imageId);
+      const dataStartRow = addReportHeader(
+        workbook,
+        worksheet,
+        {
+          title: `أقساط العام ${year}`,
+          reportDateLabel,
+          recordCount: rows.length,
+          totalColumns: headers.length,
+          palette: getExcelPalette(`أقساط العام ${year}`),
+        },
+        imageId,
+      );
       appendRows(worksheet, [headers, ...data, totalRow], dataStartRow);
       formatWorksheet(worksheet, {
         headerRow: dataStartRow,
@@ -603,8 +708,15 @@ function FutureInstallmentsYearPanel({
     if (!file) return;
     try {
       const imported = await importInstallmentsInWorker(file, year);
-      const byName = new Map(rows.map((row) => [String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row]));
-      imported.forEach((row) => byName.set(String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row));
+      const byName = new Map(
+        rows.map((row) => [
+          String(row.name || "").trim() + "|" + String(row.batch || "").trim(),
+          row,
+        ]),
+      );
+      imported.forEach((row) =>
+        byName.set(String(row.name || "").trim() + "|" + String(row.batch || "").trim(), row),
+      );
       setRows(year, Array.from(byName.values()));
       toast.success(`تم استيراد ${imported.length} سجل أقساط للعام ${year}`);
     } catch (error) {
@@ -614,52 +726,136 @@ function FutureInstallmentsYearPanel({
     }
   };
 
-
   return (
     <div className="mizan-installments-tab w-full space-y-4 p-2 sm:p-4" dir="rtl">
       <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-lg">
         <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-sky-800 to-sky-600 px-4 py-4 text-white">
           <div>
             <h2 className="text-lg font-black">📊 جدول الأقساط للعام {year}</h2>
-            <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
+            <p className="text-xs font-semibold text-sky-100">
+              بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة
+            </p>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Download className="inline h-4 w-4" /> تصدير Excel</button>
-            <button type="button" onClick={printFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Printer className="inline h-4 w-4" /> طباعة</button>
-            <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
-            <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
+            <button
+              type="button"
+              onClick={exportFutureYear}
+              className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"
+            >
+              <Download className="inline h-4 w-4" /> تصدير Excel
+            </button>
+            <button
+              type="button"
+              onClick={printFutureYear}
+              className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"
+            >
+              <Printer className="inline h-4 w-4" /> طباعة
+            </button>
+            <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800">
+              <Upload className="inline h-4 w-4" /> استيراد Excel
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                className="hidden"
+                onChange={handleImportFutureYear}
+              />
+            </label>
+            <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">
+              {rows.length} متدرب
+            </div>
           </div>
         </header>
         <div className="grid grid-cols-1 gap-2 border-b bg-sky-50 p-3 sm:grid-cols-4">
-          <input value={newRow.name} onChange={(e) => {
-            const value = e.target.value;
-            const match = trainees.find((trainee) => trainee.name === value);
-            setNewRow((current) => ({ ...current, name: value, batch: match?.batch || current.batch, specialty: match?.specialty || current.specialty }));
-          }} list={`installment-trainees-${year}`} placeholder="اسم المتدرب" className="rounded-lg border bg-white px-3 py-2 text-sm" />
-          <datalist id={`installment-trainees-${year}`}>{trainees.map((trainee) => <option key={trainee.name} value={trainee.name} />)}</datalist>
-          <input value={newRow.batch} onChange={(e) => setNewRow((current) => ({ ...current, batch: e.target.value }))} placeholder="الدفعة" className="rounded-lg border bg-white px-3 py-2 text-sm" />
-          <input value={newRow.specialty} onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))} placeholder="التخصص" className="rounded-lg border bg-white px-3 py-2 text-sm" />
+          <input
+            value={newRow.name}
+            onChange={(e) => {
+              const value = e.target.value;
+              const match = trainees.find((trainee) => trainee.name === value);
+              setNewRow((current) => ({
+                ...current,
+                name: value,
+                batch: match?.batch || current.batch,
+                specialty: match?.specialty || current.specialty,
+              }));
+            }}
+            list={`installment-trainees-${year}`}
+            placeholder="اسم المتدرب"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
+          <datalist id={`installment-trainees-${year}`}>
+            {trainees.map((trainee) => (
+              <option key={trainee.name} value={trainee.name} />
+            ))}
+          </datalist>
+          <input
+            value={newRow.batch}
+            onChange={(e) => setNewRow((current) => ({ ...current, batch: e.target.value }))}
+            placeholder="الدفعة"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
+          <input
+            value={newRow.specialty}
+            onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))}
+            placeholder="التخصص"
+            className="rounded-lg border bg-white px-3 py-2 text-sm"
+          />
           <div className="flex gap-2">
-            <input type="number" min="0" value={newRow.fees} onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))} placeholder="رسوم السنة" className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm" />
-            <button type="button" onClick={addRow} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"><Plus className="inline h-4 w-4" /> إضافة</button>
+            <input
+              type="number"
+              min="0"
+              value={newRow.fees}
+              onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))}
+              placeholder="رسوم السنة"
+              className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm"
+            />
+            <button
+              type="button"
+              onClick={addRow}
+              className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"
+            >
+              <Plus className="inline h-4 w-4" /> إضافة
+            </button>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="بحث باسم المتدرب أو الدفعة أو التخصص" className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="بحث باسم المتدرب أو الدفعة أو التخصص"
+            className="min-w-[220px] flex-1 rounded-lg border px-3 py-2 text-sm"
+          />
           <div className="flex flex-wrap gap-2 text-xs font-black">
             <span className="rounded-lg bg-sky-100 px-3 py-2">المستحق: {fmt(totals.due)}</span>
             <span className="rounded-lg bg-emerald-100 px-3 py-2">المسدد: {fmt(totals.paid)}</span>
-            <span className="rounded-lg bg-rose-100 px-3 py-2">المتبقي: {fmt(totals.remaining)}</span>
+            <span className="rounded-lg bg-rose-100 px-3 py-2">
+              المتبقي: {fmt(totals.remaining)}
+            </span>
           </div>
         </div>
         <div className="max-w-full overflow-x-auto">
           <table className="min-w-[1450px] w-full border-collapse text-center text-xs">
             <thead className="sticky top-0 bg-sky-800 text-white">
               <tr>
-                <th className="border p-2">م</th><th className="border p-2">اسم المتدرب</th><th className="border p-2">الدفعة</th><th className="border p-2">التخصص</th><th className="border p-2">مدور سابق</th><th className="border p-2">رسوم السنة</th>
-                {months.map((month) => <th key={month} className="border p-2">{month}</th>)}
-                {customColumns.map((column) => <th key={column.name} className="border p-2">{column.name}</th>)}
-                <th className="border p-2">الإجمالي المسدد</th><th className="border p-2">المتبقي</th><th className="border p-2">ملاحظات</th><th className="border p-2">إجراء</th>
+                <th className="border p-2">م</th>
+                <th className="border p-2">اسم المتدرب</th>
+                <th className="border p-2">الدفعة</th>
+                <th className="border p-2">التخصص</th>
+                <th className="border p-2">مدور سابق</th>
+                <th className="border p-2">رسوم السنة</th>
+                {months.map((month) => (
+                  <th key={month} className="border p-2">
+                    {month}
+                  </th>
+                ))}
+                {customColumns.map((column) => (
+                  <th key={column.name} className="border p-2">
+                    {column.name}
+                  </th>
+                ))}
+                <th className="border p-2">الإجمالي المسدد</th>
+                <th className="border p-2">المتبقي</th>
+                <th className="border p-2">ملاحظات</th>
+                <th className="border p-2">إجراء</th>
               </tr>
             </thead>
             <tbody>
@@ -667,25 +863,128 @@ function FutureInstallmentsYearPanel({
                 <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50">
                   <td className="border p-2">{index + 1}</td>
                   <td className="border p-2 font-black">{row.name}</td>
-                  <td className="border p-2">{row.batch}</td><td className="border p-2">{row.specialty}</td>
-                  <td className="border p-1"><input aria-label={`مدور سابق ${row.name}`} type="number" defaultValue={row.prevDue} onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
-                  <td className="border p-1"><input aria-label={`رسوم السنة ${row.name}`} type="number" defaultValue={row.fees} onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })} className="w-24 rounded border px-1 py-1 text-center" /></td>
-                  {months.map((month) => <td key={month} className="border p-1"><input aria-label={`${month} ${row.name}`} type="number" min="0" defaultValue={row.payments?.[month] || 0} onBlur={(e) => savePayment(index, month, e.target.value)} className="w-24 rounded border px-1 py-1 text-center" /></td>)}
-                  {customColumns.map((column) => <td key={column.name} className="border p-1"><input aria-label={`${column.name} ${row.name}`} defaultValue={row.customData?.[column.name] ?? ""} onBlur={(e) => saveRow(index, { customData: { ...(row.customData || {}), [column.name]: e.target.value } })} className="w-28 rounded border px-1 py-1" /></td>)}
-                  <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
-                  <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
+                  <td className="border p-2">{row.batch}</td>
+                  <td className="border p-2">{row.specialty}</td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`مدور سابق ${row.name}`}
+                      type="number"
+                      defaultValue={row.prevDue}
+                      onBlur={(e) => saveRow(index, { prevDue: Number(e.target.value) || 0 })}
+                      className="w-24 rounded border px-1 py-1 text-center"
+                    />
+                  </td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`رسوم السنة ${row.name}`}
+                      type="number"
+                      defaultValue={row.fees}
+                      onBlur={(e) => saveRow(index, { fees: Number(e.target.value) || 0 })}
+                      className="w-24 rounded border px-1 py-1 text-center"
+                    />
+                  </td>
+                  {months.map((month) => (
+                    <td key={month} className="border p-1">
+                      <input
+                        aria-label={`${month} ${row.name}`}
+                        type="number"
+                        min="0"
+                        defaultValue={row.payments?.[month] || 0}
+                        onBlur={(e) => savePayment(index, month, e.target.value)}
+                        className="w-24 rounded border px-1 py-1 text-center"
+                      />
+                    </td>
+                  ))}
+                  {customColumns.map((column) => (
+                    <td key={column.name} className="border p-1">
+                      <input
+                        aria-label={`${column.name} ${row.name}`}
+                        defaultValue={row.customData?.[column.name] ?? ""}
+                        onBlur={(e) =>
+                          saveRow(index, {
+                            customData: {
+                              ...(row.customData || {}),
+                              [column.name]: e.target.value,
+                            },
+                          })
+                        }
+                        className="w-28 rounded border px-1 py-1"
+                      />
+                    </td>
+                  ))}
+                  <td className="border p-2 font-bold text-emerald-800">
+                    {fmt(row.totalPaid || 0)}
+                  </td>
+                  <td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
+                  <td className="border p-1">
+                    <input
+                      aria-label={`ملاحظات ${row.name}`}
+                      defaultValue={row.notes || ""}
+                      onBlur={(e) => saveRow(index, { notes: e.target.value })}
+                      className="w-32 rounded border px-1 py-1"
+                    />
+                  </td>
                   <td className="border p-1">
                     <div className="flex min-w-max flex-nowrap items-center justify-center gap-1">
-                      <button type="button" onClick={() => onEditRow(row, index, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2" title="تعديل بيانات المتدرب" aria-label={`تعديل بيانات ${row.name}`}><Edit className="h-4 w-4 text-emerald-300" /></button>
-                      <button type="button" onClick={() => onPrintStatement(row, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2" title="طباعة أو حفظ كشف حساب المتدرب PDF" aria-label={`كشف حساب ${row.name} لعام ${year}`}><Printer className="h-4 w-4 text-sky-300" /></button>
-                      <button type="button" onClick={() => onOpenFeeDemand(row)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2" title="إعداد مطالبة مالية للمتدرب" aria-label={`مطالبة مالية ${row.name}`}><ClipboardList className="h-4 w-4 text-amber-300" /></button>
-                      <button type="button" onClick={() => onPrintExamFees(row, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2" title="معاينة كشف رسوم الامتحانات والقيد والتسجيل" aria-label={`كشف رسوم الامتحانات ${row.name} لعام ${year}`}><FileSpreadsheet className="h-4 w-4 text-fuchsia-300" /></button>
-                      <button type="button" onClick={() => onDeleteRow(index, row.name, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2" title="حذف صف المتدرب" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4 text-rose-300" /></button>
+                      <button
+                        type="button"
+                        onClick={() => onEditRow(row, index, year)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2"
+                        title="تعديل بيانات المتدرب"
+                        aria-label={`تعديل بيانات ${row.name}`}
+                      >
+                        <Edit className="h-4 w-4 text-emerald-300" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPrintStatement(row, year)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2"
+                        title="طباعة أو حفظ كشف حساب المتدرب PDF"
+                        aria-label={`كشف حساب ${row.name} لعام ${year}`}
+                      >
+                        <Printer className="h-4 w-4 text-sky-300" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenFeeDemand(row)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2"
+                        title="إعداد مطالبة مالية للمتدرب"
+                        aria-label={`مطالبة مالية ${row.name}`}
+                      >
+                        <ClipboardList className="h-4 w-4 text-amber-300" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPrintExamFees(row, year)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2"
+                        title="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
+                        aria-label={`كشف رسوم الامتحانات ${row.name} لعام ${year}`}
+                      >
+                        <FileSpreadsheet className="h-4 w-4 text-fuchsia-300" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteRow(index, row.name, year)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2"
+                        title="حذف صف المتدرب"
+                        aria-label={`حذف ${row.name}`}
+                      >
+                        <Trash className="h-4 w-4 text-rose-300" />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {filteredRows.length === 0 && <tr><td colSpan={months.length + customColumns.length + 12} className="p-8 text-slate-500">لا توجد سجلات مطابقة لهذه السنة.</td></tr>}
+              {filteredRows.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={months.length + customColumns.length + 12}
+                    className="p-8 text-slate-500"
+                  >
+                    لا توجد سجلات مطابقة لهذه السنة.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -2328,7 +2627,10 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     if (!confirm(`هل أنت متأكد من حذف صف المتدرب "${name}" من جدول ${year}؟`)) return;
     if (year >= 2027) {
       const currentRows = useStore.getState().installmentsByYear[String(year)] || [];
-      setInstallmentsForYear(year, currentRows.filter((_: any, i: number) => i !== rowIndex));
+      setInstallmentsForYear(
+        year,
+        currentRows.filter((_: any, i: number) => i !== rowIndex),
+      );
     } else if (year === 2026) {
       updateInstallments((installments || []).filter((_: any, i: number) => i !== rowIndex));
     }
@@ -2544,7 +2846,20 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         ? MONTHS_2025
         : year === 2026
           ? MONTHS_2026
-          : ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`);
+          : [
+              "يناير",
+              "فبراير",
+              "مارس",
+              "ابريل",
+              "مايو",
+              "يونيو",
+              "يوليو",
+              "اغسطس",
+              "سبتمبر",
+              "اكتوبر",
+              "نوفمبر",
+              "ديسمبر",
+            ].map((month) => `${month} ${year}`);
 
     // 2. المبالغ والمستحقات
     const fees = cleanNumber(row?.fees);
@@ -2679,7 +2994,8 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         !Number.isFinite(paymentDate.getTime()) ||
         paymentDate.getFullYear() < 2022 ||
         (installmentYear !== undefined && paymentDate.getFullYear() !== installmentYear)
-      ) return;
+      )
+        return;
       // يعتمد إثبات السداد على مبلغ التوريد الفعلي فقط، لا على مبلغ الحافظة.
       const paidAmount = cleanNumber(record.notifyAmount);
       if (paidAmount <= 0) return;
@@ -3481,447 +3797,458 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         />
       )}
       {fiscalYear < 2027 && (
-      <>
-      {/* ========== واجهة جدول 2025 ========== */}
-      <div style={{ display: fiscalYear === 2025 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
-        <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-2 sm:px-6 py-2.5 sm:py-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2">
-          <div className="min-w-0">
-            <h2 className={`${HEADING_MOBILE} text-white`}>📊 أقساط ومستندات العام 2025</h2>
-            <p className="text-lg text-sky-100">يشمل جميع الدفعات لعامي 2024 و 2025</p>
-          </div>
-          <div className="installments-controls-2025 w-full grid grid-cols-2 gap-2 items-center">
-            <div className="installments-search-2025 relative col-span-2 w-full sm:w-auto">
-              <Search className="w-8 h-4 absolute right-2.5 top-2.5 text-sky-500" />
-              <input
-                type="text"
-                placeholder="بحث (الاسم، الدفعة، المساق)..."
-                value={search2025}
-                onChange={(e) => {
-                  setSearch2025(e.target.value);
-                  setPage2025(1);
-                }}
-                className="pl-3 pr-8 py-2 rounded-lg text-sm border border-sky-300 outline-none focus:ring-2 focus:ring-sky-300 w-full sm:w-48 text-slate-800 shadow-sm"
-              />
-            </div>
-            <label
-              aria-label="استيراد ملف أقساط 2025"
-              className={`installments-action-2025 installments-action-2025--import relative w-full cursor-pointer ${importingYear !== null ? "opacity-60 pointer-events-none" : ""}`}
-            >
-              <Upload className="h-5 w-5" aria-hidden="true" />
-              <span>{importingYear === 2025 ? "جارٍ الاستيراد…" : "استيراد الملف"}</span>
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                disabled={importingYear !== null}
-                onChange={(e) => importFile(e, 2025)}
-                className="absolute h-0 w-0 opacity-0 overflow-hidden"
-              />
-            </label>
-
-            <div className="installments-direct-actions-2025">
-              <button
-                type="button"
-                onClick={() => exportToExcel(2025)}
-                className="installments-action-2025 installments-action-2025--export"
-                title="تصدير أقساط 2025 إلى Excel"
-              >
-                <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
-                <span>تصدير Excel</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPrintSettingsYear(2025)}
-                className="installments-action-2025 installments-action-2025--detailed-print"
-                title="إعدادات وطباعة تفصيلية لأقساط 2025"
-              >
-                <Printer className="h-5 w-5" aria-hidden="true" />
-                <span>طباعة تفصيلية</span>
-              </button>
-            </div>
-
-            <TabActions
-              title="أقساط العام 2025"
-              rows={installments2025 || []}
-              columns={[
-                { key: "name", label: "اسم المتدرب" },
-                { key: "batch", label: "الدفعة" },
-                { key: "specialty", label: "المساق" },
-                { key: "fees", label: "الرسوم" },
-                { key: "totalPaid", label: "المسدد" },
-                { key: "remaining", label: "المتبقي" },
-              ]}
-              fileName="اقساط-2025"
-              numericKeys={["fees", "totalPaid", "remaining"]}
-              onClear={() => clearInstallments("2025")}
-              printLabel="الأقساط/إجمالي"
-              pdfLayout="wide-centered"
-              pdfOrientation="portrait"
-              pdfMarginMm={1}
-              pdfCss={INSTALLMENTS_SUMMARY_REPORT_CSS}
-              additionalWebActions={installments2025WebActions}
-              className="installments-tab-actions-2025"
-            />
-          </div>
-        </div>
-
-        {importError && (
-          <div className="bg-red-50 border-b border-red-200 p-3 flex gap-2">
-            <AlertCircle className="w-5 h-5 text-red-600" />
-            <p className="text-sm text-red-700">{importError}</p>
-          </div>
-        )}
-
-        <div className="p-1 sm:p-3">
-          <StatsGrid stats={stats2025} columns={3} />
+        <>
+          {/* ========== واجهة جدول 2025 ========== */}
           <div
-            className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-slate-700"
-            aria-live="polite"
+            style={{ display: fiscalYear === 2025 ? "block" : "none" }}
+            className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden"
           >
-            <span>
-              عرض {filteredRows2025.length ? (currentPage2025 - 1) * INSTALLMENT_PAGE_SIZE + 1 : 0}–
-              {Math.min(currentPage2025 * INSTALLMENT_PAGE_SIZE, filteredRows2025.length)} من{" "}
-              {filteredRows2025.length} سجل
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={currentPage2025 <= 1}
-                onClick={() => setPage2025((page) => Math.max(1, page - 1))}
-                className="rounded border px-2 py-1 disabled:opacity-40"
-              >
-                السابق
-              </button>
-              <span>
-                {currentPage2025} / {totalPages2025}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage2025 >= totalPages2025}
-                onClick={() => setPage2025((page) => Math.min(totalPages2025, page + 1))}
-                className="rounded border px-2 py-1 disabled:opacity-40"
-              >
-                التالي
-              </button>
+            <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-2 sm:px-6 py-2.5 sm:py-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2">
+              <div className="min-w-0">
+                <h2 className={`${HEADING_MOBILE} text-white`}>📊 أقساط ومستندات العام 2025</h2>
+                <p className="text-lg text-sky-100">يشمل جميع الدفعات لعامي 2024 و 2025</p>
+              </div>
+              <div className="installments-controls-2025 w-full grid grid-cols-2 gap-2 items-center">
+                <div className="installments-search-2025 relative col-span-2 w-full sm:w-auto">
+                  <Search className="w-8 h-4 absolute right-2.5 top-2.5 text-sky-500" />
+                  <input
+                    type="text"
+                    placeholder="بحث (الاسم، الدفعة، المساق)..."
+                    value={search2025}
+                    onChange={(e) => {
+                      setSearch2025(e.target.value);
+                      setPage2025(1);
+                    }}
+                    className="pl-3 pr-8 py-2 rounded-lg text-sm border border-sky-300 outline-none focus:ring-2 focus:ring-sky-300 w-full sm:w-48 text-slate-800 shadow-sm"
+                  />
+                </div>
+                <label
+                  aria-label="استيراد ملف أقساط 2025"
+                  className={`installments-action-2025 installments-action-2025--import relative w-full cursor-pointer ${importingYear !== null ? "opacity-60 pointer-events-none" : ""}`}
+                >
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                  <span>{importingYear === 2025 ? "جارٍ الاستيراد…" : "استيراد الملف"}</span>
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls"
+                    disabled={importingYear !== null}
+                    onChange={(e) => importFile(e, 2025)}
+                    className="absolute h-0 w-0 opacity-0 overflow-hidden"
+                  />
+                </label>
+
+                <div className="installments-direct-actions-2025">
+                  <button
+                    type="button"
+                    onClick={() => exportToExcel(2025)}
+                    className="installments-action-2025 installments-action-2025--export"
+                    title="تصدير أقساط 2025 إلى Excel"
+                  >
+                    <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                    <span>تصدير Excel</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPrintSettingsYear(2025)}
+                    className="installments-action-2025 installments-action-2025--detailed-print"
+                    title="إعدادات وطباعة تفصيلية لأقساط 2025"
+                  >
+                    <Printer className="h-5 w-5" aria-hidden="true" />
+                    <span>طباعة تفصيلية</span>
+                  </button>
+                </div>
+
+                <TabActions
+                  title="أقساط العام 2025"
+                  rows={installments2025 || []}
+                  columns={[
+                    { key: "name", label: "اسم المتدرب" },
+                    { key: "batch", label: "الدفعة" },
+                    { key: "specialty", label: "المساق" },
+                    { key: "fees", label: "الرسوم" },
+                    { key: "totalPaid", label: "المسدد" },
+                    { key: "remaining", label: "المتبقي" },
+                  ]}
+                  fileName="اقساط-2025"
+                  numericKeys={["fees", "totalPaid", "remaining"]}
+                  onClear={() => clearInstallments("2025")}
+                  printLabel="الأقساط/إجمالي"
+                  pdfLayout="wide-centered"
+                  pdfOrientation="portrait"
+                  pdfMarginMm={1}
+                  pdfCss={INSTALLMENTS_SUMMARY_REPORT_CSS}
+                  additionalWebActions={installments2025WebActions}
+                  className="installments-tab-actions-2025"
+                />
+              </div>
             </div>
-          </div>
-          <div className="overflow-auto max-h-[72vh] rounded-lg border border-slate-200 shadow-sm relative">
-            <table className="installments-table installments-table-2025 min-w-max table-auto text-sm sm:text-base font-semibold">
-              <thead className="bg-gradient-to-b from-sky-700 to-sky-800 font-bold border-b-2 border-sky-900  [&>tr>th]:!text-white sticky top-0 z-20 shadow-md">
-                <tr>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                    #
-                  </th>
-                  <th
-                    className="installments-2025-name-cell text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("name")}
+
+            {importError && (
+              <div className="bg-red-50 border-b border-red-200 p-3 flex gap-2">
+                <AlertCircle className="w-5 h-5 text-red-600" />
+                <p className="text-sm text-red-700">{importError}</p>
+              </div>
+            )}
+
+            <div className="p-1 sm:p-3">
+              <StatsGrid stats={stats2025} columns={3} />
+              <div
+                className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-slate-700"
+                aria-live="polite"
+              >
+                <span>
+                  عرض{" "}
+                  {filteredRows2025.length ? (currentPage2025 - 1) * INSTALLMENT_PAGE_SIZE + 1 : 0}–
+                  {Math.min(currentPage2025 * INSTALLMENT_PAGE_SIZE, filteredRows2025.length)} من{" "}
+                  {filteredRows2025.length} سجل
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={currentPage2025 <= 1}
+                    onClick={() => setPage2025((page) => Math.max(1, page - 1))}
+                    className="rounded border px-2 py-1 disabled:opacity-40"
                   >
-                    <div className="flex items-center justify-center gap-1">
-                      اسم المتدرب <SortIcon sortConfig={sortConfig2025} columnKey="name" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("batch")}
+                    السابق
+                  </button>
+                  <span>
+                    {currentPage2025} / {totalPages2025}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentPage2025 >= totalPages2025}
+                    onClick={() => setPage2025((page) => Math.min(totalPages2025, page + 1))}
+                    className="rounded border px-2 py-1 disabled:opacity-40"
                   >
-                    <div className="flex items-center justify-center gap-1">
-                      الدفعة <SortIcon sortConfig={sortConfig2025} columnKey="batch" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("specialty")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      المساق <SortIcon sortConfig={sortConfig2025} columnKey="specialty" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("fees")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      الرسوم <SortIcon sortConfig={sortConfig2025} columnKey="fees" />
-                    </div>
-                  </th>
-                  {MONTHS_2025.map((m) => (
-                    <th
-                      key={m}
-                      className="text-center border-l border-white/25 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    >
-                      {m}
-                    </th>
-                  ))}
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("totalPaid")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      المسدد <SortIcon sortConfig={sortConfig2025} columnKey="totalPaid" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                    onClick={() => handleSort2025("remaining")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      المتبقي <SortIcon sortConfig={sortConfig2025} columnKey="remaining" />
-                    </div>
-                  </th>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                    إجراءات
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows2025.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={8 + MONTHS_2025.length}
-                      className="text-center text-slate-400 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
-                    >
-                      لا توجد بيانات (يرجى التأكد من استيراد الملف أو تعديل البحث)
-                    </td>
-                  </tr>
-                ) : (
-                  <>
-                    {pageRows2025.map((r: any, i: number) => {
-                      const originalIndex = originalIndex2025.get(r) ?? -1;
-                      return (
-                        <tr
-                          key={i}
-                          className="border-t border-slate-200 hover:bg-slate-50/80 transition-colors"
-                        >
-                          <td className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {(currentPage2025 - 1) * INSTALLMENT_PAGE_SIZE + i + 1}
-                          </td>
-                          <td className="installments-2025-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {r.name}
-                          </td>
-                          <td className="text-center text-black whitespace-nowrap bg-cyan-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {r.batch || "—"}
-                          </td>
-                          <td className="text-center text-black whitespace-nowrap bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {r.specialty || "—"}
-                          </td>
-                          <td className="text-center numeric-cell font-mono font-semibold text-black whitespace-nowrap bg-blue-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {fmt(r.fees)}
-                          </td>
-                          {MONTHS_2025.map((m) => {
-                            const paid = Number(r.payments?.[m]) || 0;
-                            return (
-                              <td
-                                key={m}
-                                className="numeric-cell text-center bg-slate-50/50 border-l border-slate-200 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                              >
-                                {paid > 0 ? (
-                                  <span className="text-black font-bold numeric-cell font-mono">
-                                    {fmt(paid)}
-                                  </span>
-                                ) : (
-                                  <span className="text-slate-300">—</span>
-                                )}
-                              </td>
-                            );
-                          })}
-                          <td className="text-center numeric-cell font-mono text-black font-bold bg-emerald-50/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {fmt(r.totalPaid)}
-                          </td>
-                          <td className="text-center numeric-cell font-mono text-black font-bold bg-rose-50/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            {fmt(r.remaining)}
-                          </td>
-                          <td className="text-center whitespace-nowrap flex justify-center gap-1 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                            <button
-                              onClick={() => {
-                                setEditRowData(r);
-                                setEditRowModal({ year: 2025, row: r, index: originalIndex });
-                              }}
-                              className="p-1 bg-sky-50 text-amber-600 rounded border border-amber-200 hover:bg-amber-500 hover:text-white transition-colors"
-                              title="تعديل الصف"
-                            >
-                              <Edit className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => printStatement(r, 2025)}
-                              className="p-1 bg-blue-50 text-blue-600 rounded border border-blue-200 hover:bg-blue-500 hover:text-white transition-colors"
-                              title="طباعة الكشف"
-                            >
-                              <Printer className={ICON_MOBILE} />
-                            </button>
-                            <button
-                              onClick={() => handleExportPdf(r, 2025)}
-                              className="p-1 bg-emerald-50 text-emerald-600 rounded border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-colors"
-                              title="تصدير PDF (متوافق مع شاومي)"
-                            >
-                              <FileText className={ICON_MOBILE} />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    <tr className="border-t-2 border-sky-800 bg-sky-100/80 font-extrabold">
-                      <td
-                        className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                        colSpan={4}
+                    التالي
+                  </button>
+                </div>
+              </div>
+              <div className="overflow-auto max-h-[72vh] rounded-lg border border-slate-200 shadow-sm relative">
+                <table className="installments-table installments-table-2025 min-w-max table-auto text-sm sm:text-base font-semibold">
+                  <thead className="bg-gradient-to-b from-sky-700 to-sky-800 font-bold border-b-2 border-sky-900  [&>tr>th]:!text-white sticky top-0 z-20 shadow-md">
+                    <tr>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                        #
+                      </th>
+                      <th
+                        className="installments-2025-name-cell text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("name")}
                       >
-                        الإجماليات
-                      </td>
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                        {fmt(totals2025.fees)}
-                      </td>
+                        <div className="flex items-center justify-center gap-1">
+                          اسم المتدرب <SortIcon sortConfig={sortConfig2025} columnKey="name" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("batch")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          الدفعة <SortIcon sortConfig={sortConfig2025} columnKey="batch" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("specialty")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          المساق <SortIcon sortConfig={sortConfig2025} columnKey="specialty" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("fees")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          الرسوم <SortIcon sortConfig={sortConfig2025} columnKey="fees" />
+                        </div>
+                      </th>
                       {MONTHS_2025.map((m) => (
-                        <td
+                        <th
                           key={m}
-                          className="text-center numeric-cell font-mono text-black border-l border-slate-200 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                          className="text-center border-l border-white/25 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
                         >
-                          {totals2025.months[m] > 0 ? fmt(totals2025.months[m]) : "—"}
-                        </td>
+                          {m}
+                        </th>
                       ))}
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                        {fmt(totals2025.paid)}
-                      </td>
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
-                        {fmt(totals2025.remaining)}
-                      </td>
-                      <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"></td>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("totalPaid")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          المسدد <SortIcon sortConfig={sortConfig2025} columnKey="totalPaid" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                        onClick={() => handleSort2025("remaining")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          المتبقي <SortIcon sortConfig={sortConfig2025} columnKey="remaining" />
+                        </div>
+                      </th>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                        إجراءات
+                      </th>
                     </tr>
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      {/* ========== واجهة جدول 2026 ========== */}
-      <div style={{ display: fiscalYear === 2026 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
-        <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-4 sm:px-6 py-4 flex flex-col gap-4">
-          {/* العنوان والوصف */}
-          <div className="min-w-0">
-            <h2 className="text-xl font-extrabold text-white">📊 سجل أقساط العام الحالي 2026</h2>
-            <p className="text-lg sm:text-sm font-bold text-white/90 mt-1">
-              بيانات المسدد والرصيد المدور لعام 2026
-            </p>
-          </div>
-
-          {/* شبكة الأزرار والحقول (كل 2 أزرار/عناصر في سطر) */}
-          <div className="installments-controls-2026 grid grid-cols-2 gap-2 w-full">
-            {/* السطر 1: البحث + التنسيق الشرطي */}
-            <div className="installments-search-2026 relative w-full col-span-2 sm:col-span-2">
-              <Search className="w-15 h-5 absolute right-2.5 top-2 text-yellow-700 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="بحث (الاسم، الدفعة، المساق)..."
-                value={search2026}
-                onChange={(e) => {
-                  setSearch2026(e.target.value);
-                  setPage2026(1);
-                }}
-                className="pl-3 pr-8 py-1.5 rounded-lg text-sm border border-black outline-none focus:ring-2 focus:ring-sky-300 w-full text-white shadow-sm placeholder:text-white/70"
-              />
+                  </thead>
+                  <tbody>
+                    {filteredRows2025.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={8 + MONTHS_2025.length}
+                          className="text-center text-slate-400 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
+                        >
+                          لا توجد بيانات (يرجى التأكد من استيراد الملف أو تعديل البحث)
+                        </td>
+                      </tr>
+                    ) : (
+                      <>
+                        {pageRows2025.map((r: any, i: number) => {
+                          const originalIndex = originalIndex2025.get(r) ?? -1;
+                          return (
+                            <tr
+                              key={i}
+                              className="border-t border-slate-200 hover:bg-slate-50/80 transition-colors"
+                            >
+                              <td className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {(currentPage2025 - 1) * INSTALLMENT_PAGE_SIZE + i + 1}
+                              </td>
+                              <td className="installments-2025-name-cell text-center font-semibold text-black bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {r.name}
+                              </td>
+                              <td className="text-center text-black whitespace-nowrap bg-cyan-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {r.batch || "—"}
+                              </td>
+                              <td className="text-center text-black whitespace-nowrap bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {r.specialty || "—"}
+                              </td>
+                              <td className="text-center numeric-cell font-mono font-semibold text-black whitespace-nowrap bg-blue-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {fmt(r.fees)}
+                              </td>
+                              {MONTHS_2025.map((m) => {
+                                const paid = Number(r.payments?.[m]) || 0;
+                                return (
+                                  <td
+                                    key={m}
+                                    className="numeric-cell text-center bg-slate-50/50 border-l border-slate-200 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                                  >
+                                    {paid > 0 ? (
+                                      <span className="text-black font-bold numeric-cell font-mono">
+                                        {fmt(paid)}
+                                      </span>
+                                    ) : (
+                                      <span className="text-slate-300">—</span>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                              <td className="text-center numeric-cell font-mono text-black font-bold bg-emerald-50/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {fmt(r.totalPaid)}
+                              </td>
+                              <td className="text-center numeric-cell font-mono text-black font-bold bg-rose-50/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                {fmt(r.remaining)}
+                              </td>
+                              <td className="text-center whitespace-nowrap flex justify-center gap-1 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                                <button
+                                  onClick={() => {
+                                    setEditRowData(r);
+                                    setEditRowModal({ year: 2025, row: r, index: originalIndex });
+                                  }}
+                                  className="p-1 bg-sky-50 text-amber-600 rounded border border-amber-200 hover:bg-amber-500 hover:text-white transition-colors"
+                                  title="تعديل الصف"
+                                >
+                                  <Edit className={ICON_MOBILE} />
+                                </button>
+                                <button
+                                  onClick={() => printStatement(r, 2025)}
+                                  className="p-1 bg-blue-50 text-blue-600 rounded border border-blue-200 hover:bg-blue-500 hover:text-white transition-colors"
+                                  title="طباعة الكشف"
+                                >
+                                  <Printer className={ICON_MOBILE} />
+                                </button>
+                                <button
+                                  onClick={() => handleExportPdf(r, 2025)}
+                                  className="p-1 bg-emerald-50 text-emerald-600 rounded border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-colors"
+                                  title="تصدير PDF (متوافق مع شاومي)"
+                                >
+                                  <FileText className={ICON_MOBILE} />
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        <tr className="border-t-2 border-sky-800 bg-sky-100/80 font-extrabold">
+                          <td
+                            className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                            colSpan={4}
+                          >
+                            الإجماليات
+                          </td>
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                            {fmt(totals2025.fees)}
+                          </td>
+                          {MONTHS_2025.map((m) => (
+                            <td
+                              key={m}
+                              className="text-center numeric-cell font-mono text-black border-l border-slate-200 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                            >
+                              {totals2025.months[m] > 0 ? fmt(totals2025.months[m]) : "—"}
+                            </td>
+                          ))}
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                            {fmt(totals2025.paid)}
+                          </td>
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base">
+                            {fmt(totals2025.remaining)}
+                          </td>
+                          <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"></td>
+                        </tr>
+                      </>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
+          </div>
+          {/* ========== واجهة جدول 2026 ========== */}
+          <div
+            style={{ display: fiscalYear === 2026 ? "block" : "none" }}
+            className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden"
+          >
+            <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-4 sm:px-6 py-4 flex flex-col gap-4">
+              {/* العنوان والوصف */}
+              <div className="min-w-0">
+                <h2 className="text-xl font-extrabold text-white">
+                  📊 سجل أقساط العام الحالي 2026
+                </h2>
+                <p className="text-lg sm:text-sm font-bold text-white/90 mt-1">
+                  بيانات المسدد والرصيد المدور لعام 2026
+                </p>
+              </div>
 
-            <button
-              onClick={() => setCondFormatModal(true)}
-              className={`apk-only-actions installment-action-btn installment-action-format w-full px-2 py-1.5 rounded-md text-sm font-extrabold shadow transition-colors flex items-center justify-center gap-1 ${
-                condFormatRules.length
-                  ? "bg-yellow-900 text-yellow-900 animate-pulse"
-                  : "bg-white/20 text-black hover:bg-white/30"
-              }`}
-              title="تلوين الصفوف حسب نص معين"
-            >
-              <Palette className={ICON_MOBILE} />
-              <span>
-                {condFormatRules.length ? `تنسيق نشط (${condFormatRules.length})` : "تنسيق شرطي"}
-              </span>
-            </button>
+              {/* شبكة الأزرار والحقول (كل 2 أزرار/عناصر في سطر) */}
+              <div className="installments-controls-2026 grid grid-cols-2 gap-2 w-full">
+                {/* السطر 1: البحث + التنسيق الشرطي */}
+                <div className="installments-search-2026 relative w-full col-span-2 sm:col-span-2">
+                  <Search className="w-15 h-5 absolute right-2.5 top-2 text-yellow-700 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="بحث (الاسم، الدفعة، المساق)..."
+                    value={search2026}
+                    onChange={(e) => {
+                      setSearch2026(e.target.value);
+                      setPage2026(1);
+                    }}
+                    className="pl-3 pr-8 py-1.5 rounded-lg text-sm border border-black outline-none focus:ring-2 focus:ring-sky-300 w-full text-white shadow-sm placeholder:text-white/70"
+                  />
+                </div>
 
-            {/* السطر 2: إضافة طالب جديد + إضافة عمود جديد */}
-            <button
-              onClick={() => setNewRowModal2026(true)}
-              className="apk-only-actions installment-action-btn installment-action-student w-full px-2 py-1.5 bg-blue-900 text-white rounded-md text-sm sm:text-sm font-bold shadow hover:bg-blue-800 transition-colors flex items-center justify-center gap-1"
-            >
-              <Plus className={ICON_MOBILE} />
-              <span>طالب جديد</span>
-            </button>
+                <button
+                  onClick={() => setCondFormatModal(true)}
+                  className={`apk-only-actions installment-action-btn installment-action-format w-full px-2 py-1.5 rounded-md text-sm font-extrabold shadow transition-colors flex items-center justify-center gap-1 ${
+                    condFormatRules.length
+                      ? "bg-yellow-900 text-yellow-900 animate-pulse"
+                      : "bg-white/20 text-black hover:bg-white/30"
+                  }`}
+                  title="تلوين الصفوف حسب نص معين"
+                >
+                  <Palette className={ICON_MOBILE} />
+                  <span>
+                    {condFormatRules.length
+                      ? `تنسيق نشط (${condFormatRules.length})`
+                      : "تنسيق شرطي"}
+                  </span>
+                </button>
 
-            <button
-              onClick={() => setNewColModal(true)}
-              className="apk-only-actions installment-action-btn installment-action-column w-full px-2 py-1.5 bg-amber-800 text-white rounded-md text-xs sm:text-sm font-bold shadow hover:bg-amber-700 transition-colors flex items-center justify-center gap-1"
-            >
-              <Plus className={ICON_MOBILE} />
-              <span>عمود جديد</span>
-            </button>
+                {/* السطر 2: إضافة طالب جديد + إضافة عمود جديد */}
+                <button
+                  onClick={() => setNewRowModal2026(true)}
+                  className="apk-only-actions installment-action-btn installment-action-student w-full px-2 py-1.5 bg-blue-900 text-white rounded-md text-sm sm:text-sm font-bold shadow hover:bg-blue-800 transition-colors flex items-center justify-center gap-1"
+                >
+                  <Plus className={ICON_MOBILE} />
+                  <span>طالب جديد</span>
+                </button>
 
-            {/* السطر 3: إضافة قسط + استيراد */}
-            <button
-              onClick={() => setNewPaymentModal(true)}
-              className="apk-only-actions installment-action-btn installment-action-payment w-full px-2 py-1.5 bg-red-700 text-white rounded-md text-sm font-bold shadow hover:bg-red-800 transition-colors flex items-center justify-center gap-1 truncate"
-            >
-              <Plus className={ICON_MOBILE} aria-hidden="true" />
-              <span>إضافة قسط</span>
-            </button>
+                <button
+                  onClick={() => setNewColModal(true)}
+                  className="apk-only-actions installment-action-btn installment-action-column w-full px-2 py-1.5 bg-amber-800 text-white rounded-md text-xs sm:text-sm font-bold shadow hover:bg-amber-700 transition-colors flex items-center justify-center gap-1"
+                >
+                  <Plus className={ICON_MOBILE} />
+                  <span>عمود جديد</span>
+                </button>
 
-            <label
-              className={`apk-only-actions installment-action-btn installment-action-import relative w-full px-2 py-1.5 bg-white text-sky-700 rounded-md text-sm font-bold cursor-pointer shadow hover:bg-sky-50 transition-colors flex items-center justify-center gap-1 text-center ${importingYear !== null ? "opacity-60 pointer-events-none" : ""}`}
-            >
-              <Upload className={ICON_MOBILE} aria-hidden="true" />
-              <span>{importingYear === 2026 ? "جارٍ الاستيراد…" : "استيراد"}</span>
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                disabled={importingYear !== null}
-                onChange={(e) => importFile(e, 2026)}
-                className="absolute h-0 w-0 opacity-0 overflow-hidden"
-              />
-            </label>
+                {/* السطر 3: إضافة قسط + استيراد */}
+                <button
+                  onClick={() => setNewPaymentModal(true)}
+                  className="apk-only-actions installment-action-btn installment-action-payment w-full px-2 py-1.5 bg-red-700 text-white rounded-md text-sm font-bold shadow hover:bg-red-800 transition-colors flex items-center justify-center gap-1 truncate"
+                >
+                  <Plus className={ICON_MOBILE} aria-hidden="true" />
+                  <span>إضافة قسط</span>
+                </button>
 
-            {/* السطر 4: تصدير إلى Excel + طباعة تفصيلية */}
-            <button
-              onClick={() => exportToExcel(2026)}
-              className={`installment-action-btn installment-action-excel w-full ${BTN_COMPACT} bg-green-100 text-green-900 rounded-md font-bold shadow hover:bg-green-200 transition-colors flex items-center justify-center gap-1 text-sm`}
-            >
-              <FileSpreadsheet className={ICON_MOBILE} />
-              <span>تصدير Excel</span>
-            </button>
+                <label
+                  className={`apk-only-actions installment-action-btn installment-action-import relative w-full px-2 py-1.5 bg-white text-sky-700 rounded-md text-sm font-bold cursor-pointer shadow hover:bg-sky-50 transition-colors flex items-center justify-center gap-1 text-center ${importingYear !== null ? "opacity-60 pointer-events-none" : ""}`}
+                >
+                  <Upload className={ICON_MOBILE} aria-hidden="true" />
+                  <span>{importingYear === 2026 ? "جارٍ الاستيراد…" : "استيراد"}</span>
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls"
+                    disabled={importingYear !== null}
+                    onChange={(e) => importFile(e, 2026)}
+                    className="absolute h-0 w-0 opacity-0 overflow-hidden"
+                  />
+                </label>
 
-            <button
-              onClick={() => setPrintSettingsYear(2026)}
-              className={`installment-action-btn installment-action-print w-full ${BTN_COMPACT} bg-green-800 text-black rounded-md font-bold shadow hover:bg-green-700 transition-colors flex items-center justify-center gap-1 text-sm`}
-            >
-              <Printer className={ICON_MOBILE} />
-              <span>طباعة تفصيلية</span>
-            </button>
+                {/* السطر 4: تصدير إلى Excel + طباعة تفصيلية */}
+                <button
+                  onClick={() => exportToExcel(2026)}
+                  className={`installment-action-btn installment-action-excel w-full ${BTN_COMPACT} bg-green-100 text-green-900 rounded-md font-bold shadow hover:bg-green-200 transition-colors flex items-center justify-center gap-1 text-sm`}
+                >
+                  <FileSpreadsheet className={ICON_MOBILE} />
+                  <span>تصدير Excel</span>
+                </button>
 
-            {/* السطر 5: مكون TabActions (يمتد على العمودين مع تنسيق الأزرار الداخلية 2 في كل سطر) */}
-            <TabActions
-              title="أقساط العام 2026"
-              rows={(installments || []).map((r: any) => {
-                const customValues: any = { ...r.customData };
-                extraCols2026.forEach((col) => {
-                  if (col.type === "formula")
-                    customValues[col.name] = evaluateFormula(col.formula || "", r);
-                });
-                return { ...r, ...customValues };
-              })}
-              columns={[
-                { key: "name", label: "اسم المتدرب" },
-                { key: "batch", label: "الدفعة" },
-                { key: "specialty", label: "المساق" },
-                { key: "prevDue", label: "المتبقي من 2025" },
-                { key: "fees", label: "الرسوم" },
-                { key: "totalPaid", label: "المسدد" },
-                { key: "remaining", label: "المتبقي" },
-                { key: "notes", label: "الملاحظات" },
-                ...extraCols2026.map((c) => ({ key: c.name, label: c.name })),
-              ]}
-              fileName="اقساط-2026"
-              numericKeys={["prevDue", "fees", "totalPaid", "remaining"]}
-              onClear={() => clearInstallments()}
-              printLabel="الأقساط/إجمالي"
-              pdfLayout="wide-centered"
-              pdfOrientation="landscape"
-              pdfMarginMm={1}
-              pdfCss={INSTALLMENTS_SUMMARY_REPORT_CSS}
-              pdfFinalCss={`
+                <button
+                  onClick={() => setPrintSettingsYear(2026)}
+                  className={`installment-action-btn installment-action-print w-full ${BTN_COMPACT} bg-green-800 text-black rounded-md font-bold shadow hover:bg-green-700 transition-colors flex items-center justify-center gap-1 text-sm`}
+                >
+                  <Printer className={ICON_MOBILE} />
+                  <span>طباعة تفصيلية</span>
+                </button>
+
+                {/* السطر 5: مكون TabActions (يمتد على العمودين مع تنسيق الأزرار الداخلية 2 في كل سطر) */}
+                <TabActions
+                  title="أقساط العام 2026"
+                  rows={(installments || []).map((r: any) => {
+                    const customValues: any = { ...r.customData };
+                    extraCols2026.forEach((col) => {
+                      if (col.type === "formula")
+                        customValues[col.name] = evaluateFormula(col.formula || "", r);
+                    });
+                    return { ...r, ...customValues };
+                  })}
+                  columns={[
+                    { key: "name", label: "اسم المتدرب" },
+                    { key: "batch", label: "الدفعة" },
+                    { key: "specialty", label: "المساق" },
+                    { key: "prevDue", label: "المتبقي من 2025" },
+                    { key: "fees", label: "الرسوم" },
+                    { key: "totalPaid", label: "المسدد" },
+                    { key: "remaining", label: "المتبقي" },
+                    { key: "notes", label: "الملاحظات" },
+                    ...extraCols2026.map((c) => ({ key: c.name, label: c.name })),
+                  ]}
+                  fileName="اقساط-2026"
+                  numericKeys={["prevDue", "fees", "totalPaid", "remaining"]}
+                  onClear={() => clearInstallments()}
+                  printLabel="الأقساط/إجمالي"
+                  pdfLayout="wide-centered"
+                  pdfOrientation="landscape"
+                  pdfMarginMm={1}
+                  pdfCss={INSTALLMENTS_SUMMARY_REPORT_CSS}
+                  pdfFinalCss={`
           #tableContainer table.installments-summary-2026 thead th,
           #tableContainer table.installments-summary-2026 tbody td {
             border: 1px solid #000000 !important;
@@ -3936,68 +4263,69 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             font-weight: 900 !important;
           }
         `}
-              printRowStyle={getConditionalRowPrintStyle}
-              printTableClassName="installments-summary-2026"
-              additionalWebActions={installments2026WebActions}
-              className="installments-summary-actions col-span-full grid grid-cols-2 gap-2 w-full 
+                  printRowStyle={getConditionalRowPrintStyle}
+                  printTableClassName="installments-summary-2026"
+                  additionalWebActions={installments2026WebActions}
+                  className="installments-summary-actions col-span-full grid grid-cols-2 gap-2 w-full 
 [&>button]:w-auto 
 [&>button]:min-w-auto
 [&>button]:justify-center 
 [&>button]:px-2 
 [&>button]:py-1.5 [&>button]:text-xs [&>button]:font-bold [&>button]:rounded-md [&>button]:shadow"
-            />
+                />
 
-            {/* السطر 6: زر تصدير PDF تفصيلي (يمتد عبر العرض الكامل لختام المجموعة) */}
-            <button
-              className="apk-only-actions installment-action-btn installment-action-pdf min-w-auto flex-items-center justify-center gap-1 px-3 py-2 bg-[#10528e] text-white rounded-md text-sm font-bold shadow-sm hover:bg-[#0d4272] active:scale-95 transition-all disabled:opacity-50"
-              type="button"
-              onClick={handleDetailedPdf2026}
-              disabled={detailedPdfBusy2026}
-              title="تصدير تقرير الأقساط التفصيلي لعام 2026"
-            >
-              <Download
-                className={`${ICON_MOBILE} ${detailedPdfBusy2026 ? "animate-pulse" : ""}`}
-              />
-              <span>{detailedPdfBusy2026 ? "جارٍ التحضير…" : "تصدير PDF تفصيلي"}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="p-1 sm:p-3">
-          <StatsGrid stats={stats2026} columns={3} />
-          <div
-            className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-slate-700"
-            aria-live="polite"
-          >
-            <span>
-              عرض {filteredRows2026.length ? (currentPage2026 - 1) * INSTALLMENT_PAGE_SIZE + 1 : 0}–
-              {Math.min(currentPage2026 * INSTALLMENT_PAGE_SIZE, filteredRows2026.length)} من{" "}
-              {filteredRows2026.length} سجل
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={currentPage2026 <= 1}
-                onClick={() => setPage2026((page) => Math.max(1, page - 1))}
-                className="rounded border px-2 py-1 disabled:opacity-40"
-              >
-                السابق
-              </button>
-              <span>
-                {currentPage2026} / {totalPages2026}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage2026 >= totalPages2026}
-                onClick={() => setPage2026((page) => Math.min(totalPages2026, page + 1))}
-                className="rounded border px-2 py-1 disabled:opacity-40"
-              >
-                التالي
-              </button>
+                {/* السطر 6: زر تصدير PDF تفصيلي (يمتد عبر العرض الكامل لختام المجموعة) */}
+                <button
+                  className="apk-only-actions installment-action-btn installment-action-pdf min-w-auto flex-items-center justify-center gap-1 px-3 py-2 bg-[#10528e] text-white rounded-md text-sm font-bold shadow-sm hover:bg-[#0d4272] active:scale-95 transition-all disabled:opacity-50"
+                  type="button"
+                  onClick={handleDetailedPdf2026}
+                  disabled={detailedPdfBusy2026}
+                  title="تصدير تقرير الأقساط التفصيلي لعام 2026"
+                >
+                  <Download
+                    className={`${ICON_MOBILE} ${detailedPdfBusy2026 ? "animate-pulse" : ""}`}
+                  />
+                  <span>{detailedPdfBusy2026 ? "جارٍ التحضير…" : "تصدير PDF تفصيلي"}</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div className="overflow-auto max-h-[72vh] rounded-lg border border-slate-200 shadow-sm relative">
-            <style>{`
+
+            <div className="p-1 sm:p-3">
+              <StatsGrid stats={stats2026} columns={3} />
+              <div
+                className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-slate-700"
+                aria-live="polite"
+              >
+                <span>
+                  عرض{" "}
+                  {filteredRows2026.length ? (currentPage2026 - 1) * INSTALLMENT_PAGE_SIZE + 1 : 0}–
+                  {Math.min(currentPage2026 * INSTALLMENT_PAGE_SIZE, filteredRows2026.length)} من{" "}
+                  {filteredRows2026.length} سجل
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={currentPage2026 <= 1}
+                    onClick={() => setPage2026((page) => Math.max(1, page - 1))}
+                    className="rounded border px-2 py-1 disabled:opacity-40"
+                  >
+                    السابق
+                  </button>
+                  <span>
+                    {currentPage2026} / {totalPages2026}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={currentPage2026 >= totalPages2026}
+                    onClick={() => setPage2026((page) => Math.min(totalPages2026, page + 1))}
+                    className="rounded border px-2 py-1 disabled:opacity-40"
+                  >
+                    التالي
+                  </button>
+                </div>
+              </div>
+              <div className="overflow-auto max-h-[72vh] rounded-lg border border-slate-200 shadow-sm relative">
+                <style>{`
               .installments-table-2026 tbody td[data-col-key="fees"] { background-color: #eaf2ff !important; }
               .installments-table-2026 tbody td[data-col-key="prevDue"] { background-color: #f3e8ff !important; }
               .installments-table-2026 tbody td[data-col-key="totalPaid"] { background-color: #e6f7ee !important; }
@@ -4009,399 +4337,408 @@ td.t-fees { background: ${colorTokens.fees} !important; }
               .installments-table-2026 tbody tr[data-notes-tone="blue"] > td { background-color: #e0f2fe !important; }
               .installments-table-2026 tbody tr[data-notes-tone="emerald"] > td { background-color: #ecfdf5 !important; }
             `}</style>
-            <table className="installments-table installments-table-2026 w-auto min-w-auto table-auto text-xs sm:text-base font-semibold">
-              <thead className="bg-gradient-to-b from-sky-300 via-sky-400 to-sky-500 font-extrabold border-b-2 border-sky-700 text-black sticky top-0 z-20 shadow-md">
-                <tr>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-xl sm:!text-base text-white border-l border-sky-700/30">
-                    #
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-white border-l border-sky-700/30"
-                    onClick={() => handleSort2026("name")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      اسم المتدرب <SortIcon sortConfig={sortConfig2026} columnKey="name" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("batch")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      دفعة <SortIcon sortConfig={sortConfig2026} columnKey="batch" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("specialty")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      المساق <SortIcon sortConfig={sortConfig2026} columnKey="specialty" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("prevDue")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      المتبقي من 2025 <SortIcon sortConfig={sortConfig2026} columnKey="prevDue" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("fees")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      الرسوم <SortIcon sortConfig={sortConfig2026} columnKey="fees" />
-                    </div>
-                  </th>
-                  {MONTHS_2026.map((m) => (
-                    <th
-                      key={m}
-                      className="text-center border-l border-sky-700/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black"
-                    >
-                      {m.trim()}
-                    </th>
-                  ))}
-                  {extraCols2026.map((col) => (
-                    <th
-                      key={col.name}
-                      className="text-center border-l border-sky-700/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black"
-                    >
-                      <div className="flex items-center justify-center gap-1">
-                        {col.name}
-                        <button
-                          onClick={() =>
-                            setEditColModal({
-                              oldName: col.name,
-                              name: col.name,
-                              type: col.type,
-                              options: col.options?.join(",") || "",
-                              formula: col.formula || "",
-                            })
-                          }
-                          className="p-0.5 bg-black/10 hover:bg-black/20 rounded transition-all"
-                          title="تعديل أو حذف العمود"
+                <table className="installments-table installments-table-2026 w-auto min-w-auto table-auto text-xs sm:text-base font-semibold">
+                  <thead className="bg-gradient-to-b from-sky-300 via-sky-400 to-sky-500 font-extrabold border-b-2 border-sky-700 text-black sticky top-0 z-20 shadow-md">
+                    <tr>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-xl sm:!text-base text-white border-l border-sky-700/30">
+                        #
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-white border-l border-sky-700/30"
+                        onClick={() => handleSort2026("name")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          اسم المتدرب <SortIcon sortConfig={sortConfig2026} columnKey="name" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("batch")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          دفعة <SortIcon sortConfig={sortConfig2026} columnKey="batch" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("specialty")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          المساق <SortIcon sortConfig={sortConfig2026} columnKey="specialty" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("prevDue")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          المتبقي من 2025{" "}
+                          <SortIcon sortConfig={sortConfig2026} columnKey="prevDue" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("fees")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          الرسوم <SortIcon sortConfig={sortConfig2026} columnKey="fees" />
+                        </div>
+                      </th>
+                      {MONTHS_2026.map((m) => (
+                        <th
+                          key={m}
+                          className="text-center border-l border-sky-700/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black"
                         >
-                          <Settings className={ICON_MOBILE} />
-                        </button>
-                      </div>
-                    </th>
-                  ))}
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("totalPaid")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      مسدد 2026 <SortIcon sortConfig={sortConfig2026} columnKey="totalPaid" />
-                    </div>
-                  </th>
-                  <th
-                    className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
-                    onClick={() => handleSort2026("remaining")}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      الرصيد المتبقي <SortIcon sortConfig={sortConfig2026} columnKey="remaining" />
-                    </div>
-                  </th>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30">
-                    الملاحظات
-                  </th>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30">
-                    حالة
-                  </th>
-                  <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black">
-                    إجراءات
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRows2026.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={11 + MONTHS_2026.length + extraCols2026.length}
-                      className="text-center text-slate-400 !px1 !py-1 !text-sm sm:!text-base whitespace-nowrap"
-                    >
-                      لا توجد بيانات (يرجى التأكد من استيراد الملف أو تعديل البحث)
-                    </td>
-                  </tr>
-                ) : (
-                  <>
-                    {pageRows2026.map((r: any, i: number) => {
-                      const status = getStatusText(r.remaining);
-                      const originalIndex = originalIndex2026.get(r) ?? -1;
-                      const rowBgClass = getConditionalRowClass(r);
-                      const academicStatusValue = getInstallmentAcademicStatus(r);
-                      const notesStatusTone =
-                        getNotesStatusTone(academicStatusValue) || getNotesStatusTone(r.notes);
-                      const suspensionRowClass =
-                        notesStatusTone === "violet" ? "[&>td]:!bg-violet-200" : "";
+                          {m.trim()}
+                        </th>
+                      ))}
+                      {extraCols2026.map((col) => (
+                        <th
+                          key={col.name}
+                          className="text-center border-l border-sky-700/30 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black"
+                        >
+                          <div className="flex items-center justify-center gap-1">
+                            {col.name}
+                            <button
+                              onClick={() =>
+                                setEditColModal({
+                                  oldName: col.name,
+                                  name: col.name,
+                                  type: col.type,
+                                  options: col.options?.join(",") || "",
+                                  formula: col.formula || "",
+                                })
+                              }
+                              className="p-0.5 bg-black/10 hover:bg-black/20 rounded transition-all"
+                              title="تعديل أو حذف العمود"
+                            >
+                              <Settings className={ICON_MOBILE} />
+                            </button>
+                          </div>
+                        </th>
+                      ))}
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("totalPaid")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          مسدد 2026 <SortIcon sortConfig={sortConfig2026} columnKey="totalPaid" />
+                        </div>
+                      </th>
+                      <th
+                        className="text-center whitespace-nowrap cursor-pointer hover:bg-black/5 transition-colors !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30"
+                        onClick={() => handleSort2026("remaining")}
+                      >
+                        <div className="flex items-center justify-center gap-1">
+                          الرصيد المتبقي{" "}
+                          <SortIcon sortConfig={sortConfig2026} columnKey="remaining" />
+                        </div>
+                      </th>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30">
+                        الملاحظات
+                      </th>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black border-l border-sky-700/30">
+                        حالة
+                      </th>
+                      <th className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base text-black">
+                        إجراءات
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRows2026.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={11 + MONTHS_2026.length + extraCols2026.length}
+                          className="text-center text-slate-400 !px1 !py-1 !text-sm sm:!text-base whitespace-nowrap"
+                        >
+                          لا توجد بيانات (يرجى التأكد من استيراد الملف أو تعديل البحث)
+                        </td>
+                      </tr>
+                    ) : (
+                      <>
+                        {pageRows2026.map((r: any, i: number) => {
+                          const status = getStatusText(r.remaining);
+                          const originalIndex = originalIndex2026.get(r) ?? -1;
+                          const rowBgClass = getConditionalRowClass(r);
+                          const academicStatusValue = getInstallmentAcademicStatus(r);
+                          const notesStatusTone =
+                            getNotesStatusTone(academicStatusValue) || getNotesStatusTone(r.notes);
+                          const suspensionRowClass =
+                            notesStatusTone === "violet" ? "[&>td]:!bg-violet-200" : "";
 
-                      return (
-                        <tr
-                          key={i}
-                          data-notes-tone={notesStatusTone || undefined}
-                          className={`border-t border-slate-200 transition-colors ${rowBgClass} ${suspensionRowClass}`}
-                        >
-                          <td className="text-center text-black font-mono whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
-                            {(currentPage2026 - 1) * INSTALLMENT_PAGE_SIZE + i + 1}
-                          </td>
-                          <td className="text-center font-bold text-black whitespace-nowrap bg-fuchsia-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
-                            <input
-                              value={r.name || ""}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "name", e.target.value)
-                              }
-                              className="w-auto min-w-max bg-transparent text-center text-black font-bold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                            />
-                          </td>
-                          <td className="text-center text-black whitespace-nowrap bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
-                            <input
-                              value={r.batch || ""}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "batch", e.target.value)
-                              }
-                              className="w-full min-w-0 bg-transparent text-center text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                              placeholder="—"
-                            />
-                          </td>
-                          <td className="text-center text-black whitespace-nowrap bg-sky-50/60 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
-                            <input
-                              value={r.specialty || ""}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "specialty", e.target.value)
-                              }
-                              className="w-full min-w-0 bg-transparent text-center text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                              placeholder="—"
-                            />
-                          </td>
-                          <td
-                            data-col-key="prevDue"
-                            className="text-center numeric-cell font-mono text-black font-semibold bg-sky-50/40 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
-                          >
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              value={fmt(cleanNumber(r.prevDue))}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "prevDue", e.target.value)
-                              }
-                              className="w-full min-w-0 bg-transparent text-center font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                            />
-                          </td>
-                          <td
-                            data-col-key="fees"
-                            className="text-center numeric-cell font-mono text-black font-semibold whitespace-nowrap bg-sky-50/50 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
-                          >
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              value={fmt(cleanNumber(r.fees))}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "fees", e.target.value)
-                              }
-                              className="w-full min-w-0 bg-transparent text-center font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                            />
-                          </td>
-                          {MONTHS_2026.map((m) => {
-                            const paid = Number(r.payments?.[m]) || 0;
-                            const cellId = `${r.name}-${m}`;
-                            return (
+                          return (
+                            <tr
+                              key={i}
+                              data-notes-tone={notesStatusTone || undefined}
+                              className={`border-t border-slate-200 transition-colors ${rowBgClass} ${suspensionRowClass}`}
+                            >
+                              <td className="text-center text-black font-mono whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
+                                {(currentPage2026 - 1) * INSTALLMENT_PAGE_SIZE + i + 1}
+                              </td>
+                              <td className="text-center font-bold text-black whitespace-nowrap bg-fuchsia-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
+                                <input
+                                  value={r.name || ""}
+                                  onChange={(e) =>
+                                    update2026CellValue(originalIndex, "name", e.target.value)
+                                  }
+                                  className="w-auto min-w-max bg-transparent text-center text-black font-bold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                />
+                              </td>
+                              <td className="text-center text-black whitespace-nowrap bg-sky-50/70 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
+                                <input
+                                  value={r.batch || ""}
+                                  onChange={(e) =>
+                                    update2026CellValue(originalIndex, "batch", e.target.value)
+                                  }
+                                  className="w-full min-w-0 bg-transparent text-center text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                  placeholder="—"
+                                />
+                              </td>
+                              <td className="text-center text-black whitespace-nowrap bg-sky-50/60 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
+                                <input
+                                  value={r.specialty || ""}
+                                  onChange={(e) =>
+                                    update2026CellValue(originalIndex, "specialty", e.target.value)
+                                  }
+                                  className="w-full min-w-0 bg-transparent text-center text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                  placeholder="—"
+                                />
+                              </td>
                               <td
-                                key={m}
-                                className="numeric-cell text-center relative bg-white/40 border-l border-slate-200 hover:bg-yellow-50 cursor-pointer group transition-colors whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
-                                onMouseEnter={() => setHoveredCell(cellId)}
-                                onMouseLeave={() => setHoveredCell(null)}
+                                data-col-key="prevDue"
+                                className="text-center numeric-cell font-mono text-black font-semibold bg-sky-50/40 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
                               >
                                 <input
                                   type="text"
                                   inputMode="decimal"
-                                  value={paid > 0 ? fmt(paid) : ""}
+                                  value={fmt(cleanNumber(r.prevDue))}
                                   onChange={(e) =>
-                                    update2026PaymentValue(originalIndex, m, e.target.value)
+                                    update2026CellValue(originalIndex, "prevDue", e.target.value)
                                   }
-                                  className="w-full min-w-0 bg-transparent text-center numeric-cell font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                  className="w-full min-w-0 bg-transparent text-center font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                />
+                              </td>
+                              <td
+                                data-col-key="fees"
+                                className="text-center numeric-cell font-mono text-black font-semibold whitespace-nowrap bg-sky-50/50 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
+                              >
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={fmt(cleanNumber(r.fees))}
+                                  onChange={(e) =>
+                                    update2026CellValue(originalIndex, "fees", e.target.value)
+                                  }
+                                  className="w-full min-w-0 bg-transparent text-center font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                />
+                              </td>
+                              {MONTHS_2026.map((m) => {
+                                const paid = Number(r.payments?.[m]) || 0;
+                                const cellId = `${r.name}-${m}`;
+                                return (
+                                  <td
+                                    key={m}
+                                    className="numeric-cell text-center relative bg-white/40 border-l border-slate-200 hover:bg-yellow-50 cursor-pointer group transition-colors whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"
+                                    onMouseEnter={() => setHoveredCell(cellId)}
+                                    onMouseLeave={() => setHoveredCell(null)}
+                                  >
+                                    <input
+                                      type="text"
+                                      inputMode="decimal"
+                                      value={paid > 0 ? fmt(paid) : ""}
+                                      onChange={(e) =>
+                                        update2026PaymentValue(originalIndex, m, e.target.value)
+                                      }
+                                      className="w-full min-w-0 bg-transparent text-center numeric-cell font-mono text-black font-semibold !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
+                                      placeholder="—"
+                                    />
+                                  </td>
+                                );
+                              })}
+
+                              {extraCols2026.map((col) => (
+                                <td
+                                  key={col.name}
+                                  className="border-l border-slate-200 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
+                                >
+                                  {col.type === "select" ? (
+                                    <select
+                                      className="w-full min-w-0 text-center text-black font-semibold bg-transparent outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1 !text-sm sm:!text-base"
+                                      value={r.customData?.[col.name] || ""}
+                                      onChange={(e) =>
+                                        updateCustomColValue(
+                                          originalIndex,
+                                          col.name,
+                                          e.target.value,
+                                        )
+                                      }
+                                    >
+                                      <option value="">- اختر -</option>
+                                      {col.options?.map((opt, idx) => (
+                                        <option key={idx} value={opt}>
+                                          {opt}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : col.type === "formula" ? (
+                                    <div className="text-center min-w-0 numeric-cell font-mono !text-sm sm:!text-base font-semibold text-yellow-700 bg-white/50 px-1 rounded">
+                                      {fmt(Number(evaluateFormula(col.formula || "", r) || 0))}
+                                    </div>
+                                  ) : (
+                                    <input
+                                      type="text"
+                                      className="w-full min-w-0 text-center text-black font-semibold bg-transparent outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1 !text-sm sm:!text-base"
+                                      value={r.customData?.[col.name] || ""}
+                                      onChange={(e) =>
+                                        updateCustomColValue(
+                                          originalIndex,
+                                          col.name,
+                                          e.target.value,
+                                        )
+                                      }
+                                      placeholder="—"
+                                    />
+                                  )}
+                                </td>
+                              ))}
+
+                              <td
+                                data-col-key="totalPaid"
+                                className="text-center numeric-cell font-mono text-black font-bold bg-emerald-50/50 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
+                              >
+                                {fmt(Number(r.totalPaid || 0))}
+                              </td>
+                              <td
+                                data-col-key="remaining"
+                                className="text-center numeric-cell font-mono text-black font-bold bg-rose-50/40 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
+                              >
+                                {fmt(Number(r.remaining || 0))}
+                              </td>
+                              <td className="text-center bg-amber-50/40 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200 whitespace-nowrap">
+                                <input
+                                  type="text"
+                                  value={r.notes || ""}
+                                  onChange={(e) =>
+                                    update2026CellValue(originalIndex, "notes", e.target.value)
+                                  }
+                                  className="w-full min-w-0 bg-transparent text-center text-black font-medium !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
                                   placeholder="—"
                                 />
                               </td>
-                            );
-                          })}
 
+                              <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full !text-xs sm:!text-sm font-bold ${status.bg} ${status.color}`}
+                                >
+                                  {status.text}
+                                </span>
+                              </td>
+                              <td className="!px-1 !py-1.5 sm:!px-2 sm:!py-2">
+                                <div className="flex min-w-max flex-nowrap items-center justify-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditRowData(r);
+                                      setEditRowModal({ year: 2026, row: r, index: originalIndex });
+                                    }}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                    title="تعديل بيانات المتدرب"
+                                    aria-label="تعديل بيانات المتدرب"
+                                  >
+                                    <Edit className="h-5 w-5 text-emerald-300" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => printStatement(r, 2026)}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2 shadow-md transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                                    title="طباعة أو حفظ كشف حساب المتدرب PDF"
+                                    aria-label="طباعة أو حفظ كشف حساب المتدرب PDF"
+                                  >
+                                    <Printer className="h-5 w-5 text-sky-300" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openFeeDemand(r)}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                    title="إعداد مطالبة مالية للمتدرب"
+                                    aria-label="إعداد مطالبة مالية للمتدرب"
+                                  >
+                                    <ClipboardList className="h-5 w-5 text-amber-300" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => printExamFeesStatement(r)}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                                    title="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
+                                    aria-label="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
+                                  >
+                                    <FileSpreadsheet className="h-5 w-5 text-fuchsia-300" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteRow2026(originalIndex, r.name)}
+                                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                                    title="حذف صف المتدرب"
+                                    aria-label="حذف صف المتدرب"
+                                  >
+                                    <Trash className="h-5 w-5 text-rose-300" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        <tr className="total-row border-t-2 border-black bg-sky-100 font-extrabold !text-black">
+                          <td
+                            className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
+                            colSpan={4}
+                          >
+                            الإجماليات
+                          </td>
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
+                            {fmt(Number(totals2026.prevDue || 0))}
+                          </td>
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
+                            {fmt(Number(totals2026.fees || 0))}
+                          </td>
+
+                          {MONTHS_2026.map((m) => (
+                            <td
+                              key={m}
+                              className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
+                            >
+                              {totals2026.months[m] > 0 ? fmt(Number(totals2026.months[m])) : "—"}
+                            </td>
+                          ))}
                           {extraCols2026.map((col) => (
                             <td
                               key={col.name}
-                              className="border-l border-slate-200 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base whitespace-nowrap"
+                              className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
                             >
-                              {col.type === "select" ? (
-                                <select
-                                  className="w-full min-w-0 text-center text-black font-semibold bg-transparent outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1 !text-sm sm:!text-base"
-                                  value={r.customData?.[col.name] || ""}
-                                  onChange={(e) =>
-                                    updateCustomColValue(originalIndex, col.name, e.target.value)
-                                  }
-                                >
-                                  <option value="">- اختر -</option>
-                                  {col.options?.map((opt, idx) => (
-                                    <option key={idx} value={opt}>
-                                      {opt}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : col.type === "formula" ? (
-                                <div className="text-center min-w-0 numeric-cell font-mono !text-sm sm:!text-base font-semibold text-yellow-700 bg-white/50 px-1 rounded">
-                                  {fmt(Number(evaluateFormula(col.formula || "", r) || 0))}
-                                </div>
-                              ) : (
-                                <input
-                                  type="text"
-                                  className="w-full min-w-0 text-center text-black font-semibold bg-transparent outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1 !text-sm sm:!text-base"
-                                  value={r.customData?.[col.name] || ""}
-                                  onChange={(e) =>
-                                    updateCustomColValue(originalIndex, col.name, e.target.value)
-                                  }
-                                  placeholder="—"
-                                />
-                              )}
+                              —
                             </td>
                           ))}
-
-                          <td
-                            data-col-key="totalPaid"
-                            className="text-center numeric-cell font-mono text-black font-bold bg-emerald-50/50 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
-                          >
-                            {fmt(Number(r.totalPaid || 0))}
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
+                            {fmt(Number(totals2026.paid || 0))}
                           </td>
-                          <td
-                            data-col-key="remaining"
-                            className="text-center numeric-cell font-mono text-black font-bold bg-rose-50/40 whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200"
-                          >
-                            {fmt(Number(r.remaining || 0))}
+                          <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
+                            {fmt(Number(totals2026.remaining || 0))}
                           </td>
-                          <td className="text-center bg-amber-50/40 !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200 whitespace-nowrap">
-                            <input
-                              type="text"
-                              value={r.notes || ""}
-                              onChange={(e) =>
-                                update2026CellValue(originalIndex, "notes", e.target.value)
-                              }
-                              className="w-full min-w-0 bg-transparent text-center text-black font-medium !text-sm sm:!text-base outline-none focus:bg-white focus:ring-2 ring-yellow-400 rounded px-1"
-                              placeholder="—"
-                            />
+                          <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
+                            —
                           </td>
-
-                          <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-slate-200">
-                            <span
-                              className={`px-2 py-0.5 rounded-full !text-xs sm:!text-sm font-bold ${status.bg} ${status.color}`}
-                            >
-                              {status.text}
-                            </span>
-                          </td>
-                          <td className="!px-1 !py-1.5 sm:!px-2 sm:!py-2">
-                            <div className="flex min-w-max flex-nowrap items-center justify-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditRowData(r);
-                                  setEditRowModal({ year: 2026, row: r, index: originalIndex });
-                                }}
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                                title="تعديل بيانات المتدرب"
-                                aria-label="تعديل بيانات المتدرب"
-                              >
-                                <Edit className="h-5 w-5 text-emerald-300" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => printStatement(r, 2026)}
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2 shadow-md transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-                                title="طباعة أو حفظ كشف حساب المتدرب PDF"
-                                aria-label="طباعة أو حفظ كشف حساب المتدرب PDF"
-                              >
-                                <Printer className="h-5 w-5 text-sky-300" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openFeeDemand(r)}
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-                                title="إعداد مطالبة مالية للمتدرب"
-                                aria-label="إعداد مطالبة مالية للمتدرب"
-                              >
-                                <ClipboardList className="h-5 w-5 text-amber-300" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => printExamFeesStatement(r)}
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-                                title="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
-                                aria-label="معاينة كشف رسوم الامتحانات والقيد والتسجيل"
-                              >
-                                <FileSpreadsheet className="h-5 w-5 text-fuchsia-300" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteRow2026(originalIndex, r.name)}
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                                title="حذف صف المتدرب"
-                                aria-label="حذف صف المتدرب"
-                              >
-                                <Trash className="h-5 w-5 text-rose-300" />
-                              </button>
-                            </div>
-                          </td>
+                          <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"></td>
+                          <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"></td>
                         </tr>
-                      );
-                    })}
-                    <tr className="total-row border-t-2 border-black bg-sky-100 font-extrabold !text-black">
-                      <td
-                        className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
-                        colSpan={4}
-                      >
-                        الإجماليات
-                      </td>
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
-                        {fmt(Number(totals2026.prevDue || 0))}
-                      </td>
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
-                        {fmt(Number(totals2026.fees || 0))}
-                      </td>
-
-                      {MONTHS_2026.map((m) => (
-                        <td
-                          key={m}
-                          className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
-                        >
-                          {totals2026.months[m] > 0 ? fmt(Number(totals2026.months[m])) : "—"}
-                        </td>
-                      ))}
-                      {extraCols2026.map((col) => (
-                        <td
-                          key={col.name}
-                          className="text-center text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"
-                        >
-                          —
-                        </td>
-                      ))}
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
-                        {fmt(Number(totals2026.paid || 0))}
-                      </td>
-                      <td className="text-center numeric-cell font-mono text-black whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
-                        {fmt(Number(totals2026.remaining || 0))}
-                      </td>
-                      <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300">
-                        —
-                      </td>
-                      <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base border-l border-sky-300"></td>
-                      <td className="text-center whitespace-nowrap !px-1 !py-1.5 sm:!px-2 sm:!py-2 !text-sm sm:!text-base"></td>
-                    </tr>
-                  </>
-                )}
-              </tbody>
-            </table>
+                      </>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      </>
+        </>
       )}
 
       {/* ========== النوافذ المنبثقة ========== */}
