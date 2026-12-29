@@ -613,11 +613,7 @@ function FutureInstallmentsYearPanel({
       event.target.value = "";
     }
   };
-  const removeRow = (index: number) => {
-    const row = rows[index];
-    if (!row || !confirm(`حذف سجل ${row.name} من جدول ${year}؟`)) return;
-    setRows(year, rows.filter((_, rowIndex) => rowIndex !== index));
-  };
+
 
   return (
     <div className="mizan-installments-tab w-full space-y-4 p-2 sm:p-4" dir="rtl">
@@ -2658,7 +2654,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
 
   const downloadTraineeStatementPdf = downloadReportPdf;
 
-  const openFeeDemand = (row: any) => {
+  const openFeeDemand = (row: any, installmentYear?: number) => {
     const normalizeName = (value: unknown) =>
       String(value ?? "")
         .trim()
@@ -2674,7 +2670,11 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     (hafiza || []).forEach((record: any) => {
       if (normalizeName(record.name) !== targetName) return;
       const paymentDate = new Date(record.notifyDate || record.date || "");
-      if (!Number.isFinite(paymentDate.getTime()) || paymentDate.getFullYear() < 2022) return;
+      if (
+        !Number.isFinite(paymentDate.getTime()) ||
+        paymentDate.getFullYear() < 2022 ||
+        (installmentYear !== undefined && paymentDate.getFullYear() !== installmentYear)
+      ) return;
       // يعتمد إثبات السداد على مبلغ التوريد الفعلي فقط، لا على مبلغ الحافظة.
       const paidAmount = cleanNumber(record.notifyAmount);
       if (paidAmount <= 0) return;
@@ -3470,7 +3470,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             setEditRowModal({ year, row, index });
           }}
           onPrintStatement={printStatement}
-          onOpenFeeDemand={openFeeDemand}
+          onOpenFeeDemand={(row) => openFeeDemand(row, fiscalYear)}
           onPrintExamFees={printExamFeesStatement}
           onDeleteRow={deleteInstallmentRow}
         />
