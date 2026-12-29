@@ -135,7 +135,7 @@ function waitForElementLoad(
   });
 }
 
-async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void> {
+async function waitForPrintFrameAssets(frame: HTMLIFrameElement): Promise<void> {
   const doc = frame.contentDocument;
   if (!doc) throw new Error("تعذر قراءة محتوى التقرير");
 
@@ -182,7 +182,7 @@ async function waitForNativeReportFrame(frame: HTMLIFrameElement): Promise<void>
 async function printWithNativePrinter(name: string, html: string): Promise<void> {
   const frame = mountNativeReportFrame(html);
   try {
-    await waitForNativeReportFrame(frame);
+    await waitForPrintFrameAssets(frame);
 
     const { Printer } = await import("@capgo/capacitor-printer");
     if (typeof Printer.printIframe === "function") {
@@ -258,31 +258,6 @@ function printViaIframe(html: string): boolean {
       iframe.remove();
     };
 
-    const waitForElement = (element: HTMLLinkElement | HTMLImageElement) =>
-      new Promise<void>((resolve) => {
-        let finished = false;
-        const finish = () => {
-          if (finished) return;
-          finished = true;
-          window.clearTimeout(timeoutId);
-          element.removeEventListener("load", finish);
-          element.removeEventListener("error", finish);
-          resolve();
-        };
-        const timeoutId = window.setTimeout(finish, 1500);
-        element.addEventListener("load", finish, { once: true });
-        element.addEventListener("error", finish, { once: true });
-        if ((element as HTMLImageElement).complete || (element as HTMLLinkElement).sheet) finish();
-      });
-
-    const stylesheets = Array.from(doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
-      .filter((link) => !link.sheet)
-      .map((link) => waitForElement(link));
-    const images = Array.from(doc.images)
-      .filter((image) => !image.complete)
-      .map((image) => waitForElement(image));
-    const fontsReady = doc.fonts?.ready?.catch(() => undefined) ?? Promise.resolve();
-
     const trigger = () => {
       if (done) return;
       done = true;
@@ -308,15 +283,11 @@ function printViaIframe(html: string): boolean {
       }
     };
 
-    void Promise.race([
-      Promise.all([fontsReady, ...stylesheets, ...images]),
-      new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
-    ])
-      .then(() => {
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(trigger);
-        });
-      })
+    // Use the same complete resource wait as native printing. The previous
+    // 1.5-second race could print before Arabic fonts or late-loading images
+    // were ready, most visibly on long reports and popup-blocked browsers.
+    void waitForPrintFrameAssets(iframe)
+      .then(trigger)
       .catch((error) => {
         console.error(
           "[Print] Resource preparation failed; continuing with available assets:",
