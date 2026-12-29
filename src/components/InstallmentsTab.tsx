@@ -700,8 +700,9 @@ function FutureInstallmentsYearPanel({
             <span className="rounded-lg bg-rose-100 px-3 py-2">المتبقي: {fmt(totals.remaining)}</span>
           </div>
         </div>
+        <style>{`.future-installments-year-table tbody tr[data-row-color="true"] > td { background-color: var(--future-row-color) !important; }`}</style>
         <div className="max-w-full overflow-x-auto">
-          <table className="min-w-[1450px] w-full border-collapse text-center text-xs">
+          <table className="future-installments-year-table min-w-[1450px] w-full border-collapse text-center text-xs">
             <thead className="sticky top-0 bg-sky-800 text-white">
               <tr>
                 <th className="border p-2">م</th><th className="border p-2">اسم المتدرب</th><th className="border p-2">الدفعة</th><th className="border p-2">التخصص</th><th className="border p-2">مدور سابق</th><th className="border p-2">رسوم السنة</th>
@@ -712,7 +713,7 @@ function FutureInstallmentsYearPanel({
             </thead>
             <tbody>
               {filteredRows.map(({ row, index }) => (
-                <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50" style={getFutureRowColor(row) ? { backgroundColor: getFutureRowColor(row) } : undefined}>
+                <tr key={row.name + "-" + index} data-row-color={getFutureRowColor(row) ? "true" : undefined} className="odd:bg-white even:bg-slate-50" style={getFutureRowColor(row) ? ({ ["--future-row-color" as any]: getFutureRowColor(row) } as React.CSSProperties) : undefined}>
                   <td className="border p-2">{index + 1}</td>
                   <td className="border p-2 font-black">{row.name}</td>
                   <td className="border p-2">{row.batch}</td><td className="border p-2">{row.specialty}</td>
