@@ -1210,7 +1210,12 @@ export default function InstallmentsTab() {
   // تصدير ملف Excel مصحح ومكتمل
   const exportToExcel = async (year: number) => {
     try {
-      const monthsList = year === 2025 ? MONTHS_2025 : MONTHS_2026;
+      const monthsList =
+      year === 2025
+        ? MONTHS_2025
+        : year === 2026
+          ? MONTHS_2026
+          : ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`);
       const rows = year === 2025 ? filteredRows2025 : filteredRows2026;
       const extraCols = year === 2026 ? extraCols2026 : [];
 
@@ -2553,7 +2558,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
 
     // 4. إجمالي المطلوب والمتبقي
     // استعادة المعادلة السابقة لكشف الحساب: في 2026 يظهر الرصيد المدور فقط، وفي 2025 تظهر الرسوم.
-    const dueTotal = year === 2026 ? prevDue : fees;
+    const dueTotal = year === 2026 ? prevDue : year >= 2027 ? prevDue + fees : fees;
     const normalizedBatch = String(row?.batch ?? "")
       .trim()
       .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -2589,9 +2594,9 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       </div>`;
 
     const prevRow =
-      year === 2026
+      year >= 2026
         ? `<tr class="installments-statement-row row-due-old">
-            <td class="lbl">متبقي من العام 2025 (مدور)</td>
+            <td class="lbl">متبقي من العام ${year - 1} (مدور)</td>
             <td class="num">${escapeHtml(fmt(prevDue))}</td>
           </tr>`
         : "";
