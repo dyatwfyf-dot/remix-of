@@ -1210,12 +1210,7 @@ export default function InstallmentsTab() {
   // تصدير ملف Excel مصحح ومكتمل
   const exportToExcel = async (year: number) => {
     try {
-      const monthsList =
-      year === 2025
-        ? MONTHS_2025
-        : year === 2026
-          ? MONTHS_2026
-          : ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`);
+      const monthsList = year === 2025 ? MONTHS_2025 : MONTHS_2026;
       const rows = year === 2025 ? filteredRows2025 : filteredRows2026;
       const extraCols = year === 2026 ? extraCols2026 : [];
 
@@ -2544,7 +2539,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
   // تم تعديل هذه الدالة لتتوافق بشكل أفضل مع صيغة حفظ PDF واللغة العربية
   const generateAccountStatement = (row: any, year: number) => {
     // 1. تحديد قائمة الأشهر بناءً على السنة المختارة
-    const monthsList = year === 2025 ? MONTHS_2025 : MONTHS_2026;
+    const monthsList =
+      year === 2025
+        ? MONTHS_2025
+        : year === 2026
+          ? MONTHS_2026
+          : ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`);
 
     // 2. المبالغ والمستحقات
     const fees = cleanNumber(row?.fees);
