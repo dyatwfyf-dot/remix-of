@@ -777,6 +777,7 @@ export default function InstallmentsTab() {
     const migrationKey = "installments-notes-2026-to-future-v1";
     try {
       if (localStorage.getItem(migrationKey) === "done") return;
+      if (!Array.isArray(installments) || installments.length === 0) return;
 
       const normalizeIdentity = (value: unknown) => String(value ?? "")
         .normalize("NFKC")
