@@ -664,21 +664,63 @@ function FutureInstallmentsYearPanel({
 
 
   return (
-    <div className="mizan-installments-tab w-full space-y-4 p-2 sm:p-4" dir="rtl">
-      <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-lg">
-        <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-sky-800 to-sky-600 px-4 py-4 text-white">
+    <div className="mizan-installments-tab future-installments-panel w-full space-y-4 p-2 sm:p-4" dir="rtl">
+      <style>{`
+        .future-installments-panel .future-entry-grid input {
+          min-width: 0; width: 100%; min-height: 42px; border: 1px solid #9ca3af;
+          border-radius: 9px; background: #fff; padding: 8px 11px; color: #172033;
+          font-size: 13px; font-weight: 650; text-align: right; outline: none;
+          box-shadow: inset 0 1px 2px rgba(15,23,42,.05);
+        }
+        .future-installments-panel .future-entry-grid input:focus {
+          border-color: #0f766e; box-shadow: 0 0 0 2px rgba(13,148,136,.15);
+        }
+        .future-installments-panel .future-installments-year-table {
+          border-collapse: separate !important; border-spacing: 0 !important;
+          background: #fff; color: #172033; font-size: 12px;
+        }
+        .future-installments-panel .future-installments-year-table thead th {
+          position: sticky; top: 0; z-index: 2; padding: 10px 7px !important;
+          background: #164e63 !important; color: #fff !important;
+          border: 1px solid #0e3948 !important; font-weight: 900 !important;
+          white-space: nowrap; vertical-align: middle;
+        }
+        .future-installments-panel .future-installments-year-table tbody td {
+          padding: 7px 6px !important; border: 1px solid #64748b !important;
+          color: #172033 !important; vertical-align: middle; background-clip: padding-box;
+        }
+        .future-installments-panel .future-installments-year-table tbody tr:nth-child(even) > td {
+          background-color: #f0fdfa;
+        }
+        .future-installments-panel .future-installments-year-table tbody tr:hover > td {
+          box-shadow: inset 0 0 0 999px rgba(13,148,136,.055);
+        }
+        .future-installments-panel .future-installments-year-table tbody input {
+          min-height: 34px; max-width: 100%; border: 1px solid #94a3b8;
+          border-radius: 6px; background: #f8fafc; color: #111827;
+          padding: 5px 7px; font-size: 12px; font-weight: 700;
+        }
+        .future-installments-panel .future-installments-year-table tbody input:focus {
+          outline: 2px solid #0f766e; outline-offset: 1px; background: #fff;
+        }
+        .future-installments-panel .future-installments-year-table tbody tr[data-row-color="true"] > td {
+          background-color: var(--future-row-color) !important;
+        }
+      `}</style>
+      <section className="overflow-hidden rounded-2xl border border-teal-300 bg-white shadow-lg">
+        <header className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-teal-900 to-cyan-800 px-4 py-4 text-white">
           <div>
             <h2 className="text-lg font-black">📊 جدول الأقساط للعام {year}</h2>
             <p className="text-xs font-semibold text-sky-100">بيانات مستقلة لهذه السنة، مع رصيد مرحّل من السنة السابقة</p>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Download className="inline h-4 w-4" /> تصدير Excel</button>
+            <button type="button" onClick={exportFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-teal-900"><Download className="inline h-4 w-4" /> تصدير Excel</button>
             <button type="button" onClick={printFutureYear} className="rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Printer className="inline h-4 w-4" /> طباعة</button>
             <label className="cursor-pointer rounded-xl bg-white px-3 py-2 text-xs font-black text-sky-800"><Upload className="inline h-4 w-4" /> استيراد Excel<input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImportFutureYear} /></label>
             <div className="rounded-xl bg-white/15 px-3 py-2 text-sm font-black">{rows.length} متدرب</div>
           </div>
         </header>
-        <div className="grid grid-cols-1 gap-2 border-b bg-sky-50 p-3 sm:grid-cols-4">
+        <div className="future-entry-grid grid grid-cols-2 gap-2 border-b border-teal-200 bg-teal-50 p-3">
           <input value={newRow.name} onChange={(e) => {
             const value = e.target.value;
             const match = trainees.find((trainee) => trainee.name === value);
@@ -689,7 +731,7 @@ function FutureInstallmentsYearPanel({
           <input value={newRow.specialty} onChange={(e) => setNewRow((current) => ({ ...current, specialty: e.target.value }))} placeholder="التخصص" className="rounded-lg border bg-white px-3 py-2 text-sm" />
           <div className="flex gap-2">
             <input type="number" min="0" value={newRow.fees} onChange={(e) => setNewRow((current) => ({ ...current, fees: e.target.value }))} placeholder="رسوم السنة" className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm" />
-            <button type="button" onClick={addRow} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-black text-white"><Plus className="inline h-4 w-4" /> إضافة</button>
+            <button type="button" onClick={addRow} className="rounded-lg bg-teal-800 px-4 py-2 text-sm font-black text-white"><Plus className="inline h-4 w-4" /> إضافة</button>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 p-3">
@@ -703,7 +745,7 @@ function FutureInstallmentsYearPanel({
         <style>{`.future-installments-year-table tbody tr[data-row-color="true"] > td { background-color: var(--future-row-color) !important; }`}</style>
         <div className="max-w-full overflow-x-auto">
           <table className="future-installments-year-table min-w-[1450px] w-full border-collapse text-center text-xs">
-            <thead className="sticky top-0 bg-sky-800 text-white">
+            <thead className="sticky top-0 bg-cyan-900 text-white">
               <tr>
                 <th className="border p-2">م</th><th className="border p-2">اسم المتدرب</th><th className="border p-2">الدفعة</th><th className="border p-2">التخصص</th><th className="border p-2">مدور سابق</th><th className="border p-2">رسوم السنة</th>
                 {months.map((month) => <th key={month} className="border p-2">{month}</th>)}
