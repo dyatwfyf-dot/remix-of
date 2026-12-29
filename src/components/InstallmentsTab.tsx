@@ -452,7 +452,21 @@ const SortIcon = ({
 };
 
 
-function FutureInstallmentsYearPanel({ year }: { year: number }) {
+function FutureInstallmentsYearPanel({
+  year,
+  onEditRow,
+  onPrintStatement,
+  onOpenFeeDemand,
+  onPrintExamFees,
+  onDeleteRow,
+}: {
+  year: number;
+  onEditRow: (row: Installment, index: number, year: number) => void;
+  onPrintStatement: (row: Installment, year: number) => void;
+  onOpenFeeDemand: (row: Installment) => void;
+  onPrintExamFees: (row: Installment, year: number) => void;
+  onDeleteRow: (index: number, name: string, year: number) => void;
+}) {
   const rows = useStore((state) => state.installmentsByYear[String(year)] || []);
   const setRows = useStore((state) => state.setInstallmentsForYear);
   const trainees = useStore((state) => state.trainees);
@@ -599,11 +613,7 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
       event.target.value = "";
     }
   };
-  const removeRow = (index: number) => {
-    const row = rows[index];
-    if (!row || !confirm(`حذف سجل ${row.name} من جدول ${year}؟`)) return;
-    setRows(year, rows.filter((_, rowIndex) => rowIndex !== index));
-  };
+
 
   return (
     <div className="mizan-installments-tab w-full space-y-4 p-2 sm:p-4" dir="rtl">
@@ -664,7 +674,15 @@ function FutureInstallmentsYearPanel({ year }: { year: number }) {
                   {customColumns.map((column) => <td key={column.name} className="border p-1"><input aria-label={`${column.name} ${row.name}`} defaultValue={row.customData?.[column.name] ?? ""} onBlur={(e) => saveRow(index, { customData: { ...(row.customData || {}), [column.name]: e.target.value } })} className="w-28 rounded border px-1 py-1" /></td>)}
                   <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
                   <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
-                  <td className="border p-1"><button type="button" onClick={() => removeRow(index)} className="rounded-lg bg-rose-100 p-2 text-rose-700" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4" /></button></td>
+                  <td className="border p-1">
+                    <div className="flex min-w-max flex-nowrap items-center justify-center gap-1">
+                      <button type="button" onClick={() => onEditRow(row, index, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2" title="تعديل بيانات المتدرب" aria-label={`تعديل بيانات ${row.name}`}><Edit className="h-4 w-4 text-emerald-300" /></button>
+                      <button type="button" onClick={() => onPrintStatement(row, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-blue-700 bg-blue-950 p-2" title="طباعة أو حفظ كشف حساب المتدرب PDF" aria-label={`كشف حساب ${row.name} لعام ${year}`}><Printer className="h-4 w-4 text-sky-300" /></button>
+                      <button type="button" onClick={() => onOpenFeeDemand(row)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-amber-700 bg-amber-950 p-2" title="إعداد مطالبة مالية للمتدرب" aria-label={`مطالبة مالية ${row.name}`}><ClipboardList className="h-4 w-4 text-amber-300" /></button>
+                      <button type="button" onClick={() => onPrintExamFees(row, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-violet-700 bg-violet-950 p-2" title="معاينة كشف رسوم الامتحانات والقيد والتسجيل" aria-label={`كشف رسوم الامتحانات ${row.name} لعام ${year}`}><FileSpreadsheet className="h-4 w-4 text-fuchsia-300" /></button>
+                      <button type="button" onClick={() => onDeleteRow(index, row.name, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2" title="حذف صف المتدرب" aria-label={`حذف ${row.name}`}><Trash className="h-4 w-4 text-rose-300" /></button>
+                    </div>
+                  </td>
                 </tr>
               ))}
               {filteredRows.length === 0 && <tr><td colSpan={months.length + customColumns.length + 12} className="p-8 text-slate-500">لا توجد سجلات مطابقة لهذه السنة.</td></tr>}
@@ -687,6 +705,7 @@ export default function InstallmentsTab() {
     installmentConditionalRules2026,
     setInstallmentCustomColumns2026,
     setInstallmentConditionalRules2026,
+    setInstallmentsForYear,
   } = useStore(
     useShallow((state) => ({
       installments: state.installments,
@@ -697,6 +716,7 @@ export default function InstallmentsTab() {
       installmentConditionalRules2026: state.installmentConditionalRules2026,
       setInstallmentCustomColumns2026: state.setInstallmentCustomColumns2026,
       setInstallmentConditionalRules2026: state.setInstallmentConditionalRules2026,
+      setInstallmentsForYear: state.setInstallmentsForYear,
     })),
   ) as any;
   const { reportDate, reportDateLabel } = useReportDate();
@@ -2153,6 +2173,23 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       };
       list[editRowModal.index] = updatedRow;
       updateInstallments2025(list);
+    } else if (editRowModal.year >= 2027) {
+      const currentRows = useStore.getState().installmentsByYear[String(editRowModal.year)] || [];
+      const list = [...currentRows];
+      const totalPaid = Object.values(editRowData.payments || {}).reduce(
+        (sum: number, amount: any) => sum + cleanNumber(amount),
+        0,
+      );
+      const updatedRow = {
+        ...editRowData,
+        totalPaid,
+        remaining: Math.max(
+          0,
+          cleanNumber(editRowData.prevDue) + cleanNumber(editRowData.fees) - totalPaid,
+        ),
+      };
+      list[editRowModal.index] = updatedRow;
+      setInstallmentsForYear(editRowModal.year, list);
     } else {
       const list = [...(installments || [])];
       const updatedRow = {
@@ -2286,10 +2323,15 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     updateInstallments(list);
   };
 
-  const deleteRow2026 = (rowIndex: number, name: string) => {
+  const deleteInstallmentRow = (rowIndex: number, name: string, year: number) => {
     if (rowIndex < 0) return;
-    if (!confirm(`هل أنت متأكد من حذف صف المتدرب "${name}" من جدول 2026؟`)) return;
-    updateInstallments((installments || []).filter((_: any, i: number) => i !== rowIndex));
+    if (!confirm(`هل أنت متأكد من حذف صف المتدرب "${name}" من جدول ${year}؟`)) return;
+    if (year >= 2027) {
+      const currentRows = useStore.getState().installmentsByYear[String(year)] || [];
+      setInstallmentsForYear(year, currentRows.filter((_: any, i: number) => i !== rowIndex));
+    } else if (year === 2026) {
+      updateInstallments((installments || []).filter((_: any, i: number) => i !== rowIndex));
+    }
     toast.success("تم حذف الصف");
   };
 
@@ -2497,7 +2539,12 @@ td.t-fees { background: ${colorTokens.fees} !important; }
   // تم تعديل هذه الدالة لتتوافق بشكل أفضل مع صيغة حفظ PDF واللغة العربية
   const generateAccountStatement = (row: any, year: number) => {
     // 1. تحديد قائمة الأشهر بناءً على السنة المختارة
-    const monthsList = year === 2025 ? MONTHS_2025 : MONTHS_2026;
+    const monthsList =
+      year === 2025
+        ? MONTHS_2025
+        : year === 2026
+          ? MONTHS_2026
+          : ["يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"].map((month) => `${month} ${year}`);
 
     // 2. المبالغ والمستحقات
     const fees = cleanNumber(row?.fees);
@@ -2511,7 +2558,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
 
     // 4. إجمالي المطلوب والمتبقي
     // استعادة المعادلة السابقة لكشف الحساب: في 2026 يظهر الرصيد المدور فقط، وفي 2025 تظهر الرسوم.
-    const dueTotal = year === 2026 ? prevDue : fees;
+    const dueTotal = year === 2026 ? prevDue : year >= 2027 ? prevDue + fees : fees;
     const normalizedBatch = String(row?.batch ?? "")
       .trim()
       .replace(/[ًٌٍَُِّْـ]/g, "")
@@ -2547,9 +2594,9 @@ td.t-fees { background: ${colorTokens.fees} !important; }
       </div>`;
 
     const prevRow =
-      year === 2026
+      year >= 2026
         ? `<tr class="installments-statement-row row-due-old">
-            <td class="lbl">متبقي من العام 2025 (مدور)</td>
+            <td class="lbl">متبقي من العام ${year - 1} (مدور)</td>
             <td class="num">${escapeHtml(fmt(prevDue))}</td>
           </tr>`
         : "";
@@ -2612,7 +2659,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
 
   const downloadTraineeStatementPdf = downloadReportPdf;
 
-  const openFeeDemand = (row: any) => {
+  const openFeeDemand = (row: any, installmentYear?: number) => {
     const normalizeName = (value: unknown) =>
       String(value ?? "")
         .trim()
@@ -2628,7 +2675,11 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     (hafiza || []).forEach((record: any) => {
       if (normalizeName(record.name) !== targetName) return;
       const paymentDate = new Date(record.notifyDate || record.date || "");
-      if (!Number.isFinite(paymentDate.getTime()) || paymentDate.getFullYear() < 2022) return;
+      if (
+        !Number.isFinite(paymentDate.getTime()) ||
+        paymentDate.getFullYear() < 2022 ||
+        (installmentYear !== undefined && paymentDate.getFullYear() !== installmentYear)
+      ) return;
       // يعتمد إثبات السداد على مبلغ التوريد الفعلي فقط، لا على مبلغ الحافظة.
       const paidAmount = cleanNumber(record.notifyAmount);
       if (paidAmount <= 0) return;
@@ -3053,7 +3104,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
   };
 
   // كشف لسداد رسوم الامتحانات والقيد والتسجيل من حوافظ التوريد.
-  const printExamFeesStatement = (row: any) => {
+  const printExamFeesStatement = (row: any, installmentYear?: number) => {
     const traineeName = String(row?.name || "").trim();
     if (!traineeName) return toast.error("اسم المتدرب غير محدد");
     const reservation = reserveInstallmentsPreviewWindow(
@@ -3079,6 +3130,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             !date ||
             Number.isNaN(date.getTime()) ||
             date.getFullYear() < 2022 ||
+            (installmentYear !== undefined && date.getFullYear() !== installmentYear) ||
             amount <= 0 ||
             (!isExamFee && !isRegistrationFee)
           )
@@ -3413,10 +3465,23 @@ td.t-fees { background: ${colorTokens.fees} !important; }
     },
   ];
 
-  if (fiscalYear >= 2027) return <FutureInstallmentsYearPanel year={fiscalYear} />;
-
   return (
     <div className="mizan-installments-tab w-full space-y-4 sm:space-y-6 p-0" dir="rtl">
+      {fiscalYear >= 2027 && (
+        <FutureInstallmentsYearPanel
+          year={fiscalYear}
+          onEditRow={(row, index, year) => {
+            setEditRowData({ ...row });
+            setEditRowModal({ year, row, index });
+          }}
+          onPrintStatement={printStatement}
+          onOpenFeeDemand={(row) => openFeeDemand(row, fiscalYear)}
+          onPrintExamFees={printExamFeesStatement}
+          onDeleteRow={deleteInstallmentRow}
+        />
+      )}
+      {fiscalYear < 2027 && (
+      <>
       {/* ========== واجهة جدول 2025 ========== */}
       <div style={{ display: fiscalYear === 2025 ? "block" : "none" }} className="w-full bg-gradient-to-b from-sky-50/60 to-white shadow-lg border border-sky-100 rounded-2xl overflow-hidden">
         <div className="bg-gradient-to-l from-sky-800 via-sky-600 to-sky-600 px-2 sm:px-6 py-2.5 sm:py-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center flex-wrap gap-2">
@@ -4336,6 +4401,9 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         </div>
       </div>
 
+      </>
+      )}
+
       {/* ========== النوافذ المنبثقة ========== */}
 
       <Modal
@@ -4576,7 +4644,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
               />
             </div>
           )}
-          {editRowModal?.year === 2026 && (
+          {editRowModal?.year >= 2026 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 المتبقي من 2025 (المدور)
@@ -4585,6 +4653,18 @@ td.t-fees { background: ${colorTokens.fees} !important; }
                 type="number"
                 value={editRowData?.prevDue || 0}
                 onChange={(e) => setEditRowData({ ...editRowData, prevDue: e.target.value })}
+                className="w-full p-2 border rounded-md text-sm"
+              />
+            </div>
+          )}
+          {editRowModal?.year >= 2027 && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">رسوم السنة</label>
+              <input
+                type="number"
+                min="0"
+                value={editRowData?.fees || 0}
+                onChange={(e) => setEditRowData({ ...editRowData, fees: e.target.value })}
                 className="w-full p-2 border rounded-md text-sm"
               />
             </div>
