@@ -813,6 +813,45 @@ export default function InstallmentsTab() {
   const { reportDate, reportDateLabel } = useReportDate();
   const futureInstallmentsByYear = useStore((state) => state.installmentsByYear);
 
+  // ترحيل ملاحظات 2026 إلى السنوات المستقبلية الموجودة مرة واحدة،
+  // مع استبدال النص السابق عند تطابق اسم المتدرب والدفعة.
+  useEffect(() => {
+    const migrationKey = "installments-notes-2026-to-future-v1";
+    try {
+      if (localStorage.getItem(migrationKey) === "done") return;
+      if (!Array.isArray(installments) || installments.length === 0) return;
+      const normalizeIdentity = (value: unknown) => String(value ?? "")
+        .normalize("NFKC")
+        .replace(/[ًٌٍَُِّْـ]/g, "")
+        .replace(/[إأآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\\s+/g, " ")
+        .trim()
+        .toLocaleLowerCase("ar");
+      const sourceByIdentity = new Map<string, string>();
+      installments.forEach((row: any) => {
+        const identity = `${normalizeIdentity(row.name)}::${normalizeIdentity(row.batch)}`;
+        if (identity !== "::") sourceByIdentity.set(identity, String(row.notes ?? ""));
+      });
+      Object.entries(futureInstallmentsByYear || {}).forEach(([yearKey, yearRows]) => {
+        const year = Number(yearKey);
+        if (!Number.isFinite(year) || year <= 2026 || !Array.isArray(yearRows)) return;
+        let changed = false;
+        const updatedRows = yearRows.map((row: any) => {
+          const notes = sourceByIdentity.get(`${normalizeIdentity(row.name)}::${normalizeIdentity(row.batch)}`);
+          if (notes === undefined || String(row.notes ?? "") === notes) return row;
+          changed = true;
+          return { ...row, notes };
+        });
+        if (changed) setInstallmentsForYear(year, updatedRows);
+      });
+      localStorage.setItem(migrationKey, "done");
+    } catch (error) {
+      console.error("تعذر ترحيل ملاحظات أقساط 2026 إلى السنوات القادمة:", error);
+    }
+  }, [installments, futureInstallmentsByYear, setInstallmentsForYear]);
+
   // مزامنة الأعمدة المرحلة تلقائياً من كل سنة إلى السنة التالية.
   // تُحدّث بيانات المتدرب الأساسية والمدور السابق فقط، مع إبقاء رسوم السنة
   // ودفعاتها وملاحظاتها وأعمدتها المخصصة مستقلة لكل سنة.
