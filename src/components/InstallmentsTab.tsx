@@ -813,48 +813,113 @@ export default function InstallmentsTab() {
   const { reportDate, reportDateLabel } = useReportDate();
   const futureInstallmentsByYear = useStore((state) => state.installmentsByYear);
 
-  // ترحيل ملاحظات 2026 إلى السنوات المستقبلية الموجودة مرة واحدة،
-  // مع استبدال النص السابق عند تطابق اسم المتدرب والدفعة.
+  // مزامنة الأعمدة المرحلة تلقائياً من كل سنة إلى السنة التالية.
+  // تُحدّث بيانات المتدرب الأساسية والمدور السابق فقط، مع إبقاء رسوم السنة
+  // ودفعاتها وملاحظاتها وأعمدتها المخصصة مستقلة لكل سنة.
   useEffect(() => {
-    const migrationKey = "installments-notes-2026-to-future-v1";
-    try {
-      if (localStorage.getItem(migrationKey) === "done") return;
-      if (!Array.isArray(installments) || installments.length === 0) return;
+    if (!Array.isArray(installments) || installments.length === 0) return;
 
-      const normalizeIdentity = (value: unknown) => String(value ?? "")
-        .normalize("NFKC")
-        .replace(/[ًٌٍَُِّْـ]/g, "")
-        .replace(/[إأآ]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLocaleLowerCase("ar");
-      const sourceByIdentity = new Map<string, string>();
-      installments.forEach((row: any) => {
-        const name = normalizeIdentity(row.name);
-        const batch = normalizeIdentity(row.batch);
-        if (name && batch) sourceByIdentity.set(`${name}::${batch}`, String(row.notes ?? ""));
+    const normalizeIdentity = (value: unknown) => String(value ?? "")
+      .normalize("NFKC")
+      .replace(/[ًٌٍَُِّْـ]/g, "")
+      .replace(/[إأآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase("ar");
+    const identityOf = (row: any) =>
+      `${normalizeIdentity(row?.name)}::${normalizeIdentity(row?.batch)}`;
+    const sameValue = (a: unknown, b: unknown) => Object.is(a ?? "", b ?? "");
+
+    let previousRows: any[] = installments;
+    let changedAnyYear = false;
+    const nextByYear: Record<string, any[]> = { ...(futureInstallmentsByYear || {}) };
+    const years = Object.keys(nextByYear)
+      .map(Number)
+      .filter((year) => Number.isInteger(year) && year > 2026 && Array.isArray(nextByYear[String(year)]))
+      .sort((a, b) => a - b);
+
+    years.forEach((year) => {
+      const currentRows = nextByYear[String(year)] || [];
+      const previousByIdentity = new Map<string, any>();
+      previousRows.forEach((row) => {
+        const identity = identityOf(row);
+        if (identity !== "::") previousByIdentity.set(identity, row);
       });
 
-      Object.entries(futureInstallmentsByYear || {}).forEach(([yearKey, yearRows]) => {
-        const year = Number(yearKey);
-        if (!Number.isFinite(year) || year <= 2026 || !Array.isArray(yearRows)) return;
-        let changed = false;
-        const updatedRows = yearRows.map((row: any) => {
-          const identity = `${normalizeIdentity(row.name)}::${normalizeIdentity(row.batch)}`;
-          if (identity === "::" || !sourceByIdentity.has(identity)) return row;
-          const notes = sourceByIdentity.get(identity)!;
-          if (String(row.notes ?? "") === notes) return row;
-          changed = true;
-          return { ...row, notes };
+      let changed = false;
+      const updatedRows = currentRows.map((row) => {
+        const source = previousByIdentity.get(identityOf(row));
+        if (!source) return row;
+        const carried = Math.max(0, Number(source.remaining) || 0);
+        const totalPaid = Object.values(row.payments || {}).reduce(
+          (sum: number, amount: any) => sum + (Number(amount) || 0), 0,
+        );
+        const fees = Number(row.fees) || 0;
+        const next = {
+          ...row,
+          name: source.name,
+          batch: source.batch,
+          specialty: source.specialty,
+          phone: source.phone || row.phone || "",
+          prevDue: carried,
+          totalPaid,
+          remaining: Math.max(0, carried + fees - totalPaid),
+        };
+        if (
+          !sameValue(row.name, next.name) ||
+          !sameValue(row.batch, next.batch) ||
+          !sameValue(row.specialty, next.specialty) ||
+          !sameValue(row.phone, next.phone) ||
+          Number(row.prevDue) !== carried ||
+          Number(row.totalPaid) !== totalPaid ||
+          Number(row.remaining) !== next.remaining
+        ) changed = true;
+        return changed ? next : row;
+      });
+
+      // إضافة المتدربين الجدد من السنة السابقة دون حذف السجلات الإضافية
+      // الموجودة في السنة الحالية أو المساس بمدفوعاتها وإعداداتها.
+      const existingIdentities = new Set(updatedRows.map(identityOf));
+      previousRows.forEach((source) => {
+        const identity = identityOf(source);
+        if (identity === "::" || existingIdentities.has(identity)) return;
+        const carried = Math.max(0, Number(source.remaining) || 0);
+        const fees = Number(source.fees) || 0;
+        updatedRows.push({
+          no: source.no ?? null,
+          name: source.name,
+          batch: source.batch,
+          specialty: source.specialty,
+          phone: source.phone || "",
+          fees,
+          prevDue: carried,
+          payments: {},
+          totalPaid: 0,
+          remaining: carried + fees,
+          notes: "",
+          customData: {},
         });
-        if (changed) setInstallmentsForYear(year, updatedRows);
+        existingIdentities.add(identity);
+        changed = true;
       });
 
-      localStorage.setItem(migrationKey, "done");
-    } catch (error) {
-      console.error("تعذر ترحيل ملاحظات أقساط 2026 إلى السنوات القادمة:", error);
+      if (changed) {
+        nextByYear[String(year)] = updatedRows;
+        changedAnyYear = true;
+      }
+      previousRows = changed ? updatedRows : currentRows;
+    });
+
+    if (changedAnyYear) {
+      years.forEach((year) => {
+        const original = futureInstallmentsByYear?.[String(year)] || [];
+        const updated = nextByYear[String(year)] || [];
+        if (updated !== original && JSON.stringify(updated) !== JSON.stringify(original)) {
+          setInstallmentsForYear(year, updated);
+        }
+      });
     }
   }, [installments, futureInstallmentsByYear, setInstallmentsForYear]);
 
