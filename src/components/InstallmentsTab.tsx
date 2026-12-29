@@ -471,7 +471,53 @@ function FutureInstallmentsYearPanel({
   const setRows = useStore((state) => state.setInstallmentsForYear);
   const trainees = useStore((state) => state.trainees);
   const customColumns = useStore((state) => state.getCustomColumnsForYear(year));
+  const conditionalRules = useStore((state) => state.getConditionalRulesForYear(year));
   const { reportDate, reportDateLabel } = useReportDate();
+
+  // نفس أولوية ألوان الحالات وقواعد التنسيق الشرطي المستخدمة في جدول 2026،
+  // مع قراءة القواعد المحفوظة للسنة الحالية فقط.
+  const getFutureRowColor = (row: Installment): string => {
+    const normalize = (value: unknown) => String(value ?? "").trim()
+      .replace(/[ًٌٍَُِّْـ]/g, "").replace(/[إأآ]/g, "ا")
+      .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\\s+/g, " ")
+      .toLocaleLowerCase("ar");
+    const status = normalize(row.notes);
+    const has = (words: string[]) => words.some((word) => status.includes(normalize(word)));
+    const temporarySuspension = status.includes("قيد") &&
+      ["موقت", "مؤقت", "موقتا", "مؤقتا"].some((word) => status.includes(normalize(word))) &&
+      ["ايقاف", "وقف", "موقوف"].some((word) => status.includes(normalize(word)));
+    const statusColors: Record<string, string> = {
+      pink: "#fbcfe8", red: "#fecaca", yellow: "#fef08a", green: "#bbf7d0",
+      violet: "#ddd6fe", orange: "#fed7aa", blue: "#e0f2fe", emerald: "#ecfdf5",
+    };
+    let tone: string | null = null;
+    if (has(["انقطاع عن التدريب/انسحاب", "انقطاع عن التدريب", "انقطاع", "منقطع", "طي قيد وجوبي"])) tone = "pink";
+    else if (has(["انسحاب اختياري", "منسحب", "انسحاب", "انسحب", "انسحبت", "مستقيل"])) tone = "red";
+    else if (has(["مفصول", "فصل", "راسب"])) tone = "yellow";
+    else if (has(["متخرج", "خريج", "تخرج"])) tone = "green";
+    else if (temporarySuspension) tone = "violet";
+    else if (has(["موقوف", "معتذر"])) tone = "orange";
+    else if (has(["مؤجل", "تأجيل"])) tone = "blue";
+    else if (has(["مستمر", "منتظم", "على راس العمل"])) tone = "emerald";
+    if (tone) return statusColors[tone];
+
+    const searchable = [row.name, row.batch, row.specialty, row.prevDue, row.fees,
+      row.totalPaid, row.remaining, row.notes, ...Object.values(row.payments || {}),
+      ...Object.values(row.customData || {})].map((value) => String(value ?? "").toLowerCase());
+    const rule = (conditionalRules || []).find((item) => {
+      const term = String(item.text || "").trim().toLowerCase();
+      return term && searchable.some((value) => value.includes(term));
+    });
+    const colorMap: Record<string, string> = {
+      "bg-sky-100": "#e0f2fe", "bg-blue-100": "#dbeafe", "bg-indigo-100": "#e0e7ff",
+      "bg-violet-100": "#ede9fe", "bg-purple-100": "#f3e8ff", "bg-pink-100": "#fce7f3",
+      "bg-rose-100": "#ffe4e6", "bg-red-100": "#fee2e2", "bg-orange-100": "#ffedd5",
+      "bg-amber-100": "#fef3c7", "bg-yellow-100": "#fef9c3", "bg-lime-100": "#ecfccb",
+      "bg-green-100": "#dcfce7", "bg-emerald-100": "#d1fae5", "bg-teal-100": "#ccfbf1",
+      "bg-cyan-100": "#cffafe", "bg-slate-100": "#f1f5f9", "bg-gray-100": "#f3f4f6",
+    };
+    return rule?.color ? colorMap[rule.color] || "" : "";
+  };
   const [search, setSearch] = useState("");
   const [newRow, setNewRow] = useState({ name: "", batch: "", specialty: "", fees: "300000" });
   const months = useMemo(
@@ -542,7 +588,9 @@ function FutureInstallmentsYearPanel({
     const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
     const body = rows.map((row, index) => {
       const cells = [index + 1, row.name, row.batch, row.specialty, row.prevDue, row.fees, ...months.map((month) => row.payments?.[month] || 0), ...customColumns.map((column) => row.customData?.[column.name] ?? ""), row.totalPaid, row.remaining, row.notes || ""];
-      return "<tr>" + cells.map((cell) => "<td>" + escapeHtml(cell) + "</td>").join("") + "</tr>";
+      const rowColor = getFutureRowColor(row);
+      const cellStyle = rowColor ? ' style="background-color:' + rowColor + ' !important;-webkit-print-color-adjust:exact;print-color-adjust:exact"' : "";
+      return "<tr>" + cells.map((cell) => "<td" + cellStyle + ">" + escapeHtml(cell) + "</td>").join("") + "</tr>";
     }).join("");
     const tableHtml = "<table class=\"installments-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
     const opened = openBrowserPrintPreview({
@@ -664,7 +712,7 @@ function FutureInstallmentsYearPanel({
             </thead>
             <tbody>
               {filteredRows.map(({ row, index }) => (
-                <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50">
+                <tr key={row.name + "-" + index} className="odd:bg-white even:bg-slate-50" style={getFutureRowColor(row) ? { backgroundColor: getFutureRowColor(row) } : undefined}>
                   <td className="border p-2">{index + 1}</td>
                   <td className="border p-2 font-black">{row.name}</td>
                   <td className="border p-2">{row.batch}</td><td className="border p-2">{row.specialty}</td>
@@ -673,7 +721,7 @@ function FutureInstallmentsYearPanel({
                   {months.map((month) => <td key={month} className="border p-1"><input aria-label={`${month} ${row.name}`} type="number" min="0" defaultValue={row.payments?.[month] || 0} onBlur={(e) => savePayment(index, month, e.target.value)} className="w-24 rounded border px-1 py-1 text-center" /></td>)}
                   {customColumns.map((column) => <td key={column.name} className="border p-1"><input aria-label={`${column.name} ${row.name}`} defaultValue={row.customData?.[column.name] ?? ""} onBlur={(e) => saveRow(index, { customData: { ...(row.customData || {}), [column.name]: e.target.value } })} className="w-28 rounded border px-1 py-1" /></td>)}
                   <td className="border p-2 font-bold text-emerald-800">{fmt(row.totalPaid || 0)}</td><td className="border p-2 font-black text-rose-700">{fmt(row.remaining || 0)}</td>
-                  <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" /></td>
+                  <td className="border p-1"><input aria-label={`ملاحظات ${row.name}`} defaultValue={row.notes || ""} onBlur={(e) => saveRow(index, { notes: e.target.value })} className="w-32 rounded border px-1 py-1" style={getFutureRowColor(row) ? { backgroundColor: getFutureRowColor(row), color: "#172033", fontWeight: 700 } : undefined} /></td>
                   <td className="border p-1">
                     <div className="flex min-w-max flex-nowrap items-center justify-center gap-1">
                       <button type="button" onClick={() => onEditRow(row, index, year)} className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-emerald-700 bg-emerald-950 p-2" title="تعديل بيانات المتدرب" aria-label={`تعديل بيانات ${row.name}`}><Edit className="h-4 w-4 text-emerald-300" /></button>
