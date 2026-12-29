@@ -479,7 +479,7 @@ function FutureInstallmentsYearPanel({
   const getFutureRowColor = (row: Installment): string => {
     const normalize = (value: unknown) => String(value ?? "").trim()
       .replace(/[ًٌٍَُِّْـ]/g, "").replace(/[إأآ]/g, "ا")
-      .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\\s+/g, " ")
+      .replace(/ى/g, "ي").replace(/\s+/g, " "))
       .toLocaleLowerCase("ar");
     const status = normalize(row.notes);
     const has = (words: string[]) => words.some((word) => status.includes(normalize(word)));
