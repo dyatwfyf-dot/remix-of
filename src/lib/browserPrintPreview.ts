@@ -57,6 +57,22 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     : (options.preopenedWindow ?? window.open("", "_blank"));
   // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
+  if (sourceTableHtml.length > 30_000_000) {
+    try { previewWindow?.close(); } catch {}
+    window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
+    return false;
+  }
+  const visibleSourceText = sourceTableHtml
+    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
+    .trim();
+  if (!visibleSourceText && !/<(?:img|svg|canvas)\\b/i.test(sourceTableHtml)) {
+    try { previewWindow?.close(); } catch {}
+    window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
+    return false;
+  }
   const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
