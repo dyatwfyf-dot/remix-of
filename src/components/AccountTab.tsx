@@ -2,7 +2,7 @@ import "./AccountTab.css";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { getYearFromDate, useStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
-import { fmt, today } from "@/lib/format";
+import { cleanDateDigits, fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
 import { toast } from "sonner";
 import { importExcelInWorker } from "@/lib/excelImportWorkerClient";
@@ -319,8 +319,6 @@ export default function AccountsTab() {
       const num = Number(val);
       return isNaN(num) ? 0 : num;
     };
-    const cleanDate = (dateStr: string) => String(dateStr ?? "").replace(/[^\d]/g, "");
-
     const activeYear = useStore.getState().selectedYear;
     const hafiza2026 = source.filter((h: any) => getYearFromDate(h?.date) === activeYear);
 
@@ -401,7 +399,7 @@ export default function AccountsTab() {
       }
 
       const hasDiff =
-        cleanDate(existing.date) !== cleanDate(mappedData.date) ||
+        cleanDateDigits(existing.date) !== cleanDateDigits(mappedData.date) ||
         normalizeStr(existing.hafizaNo) !== mappedData.hafizaNo ||
         normalizeStr(existing.notifyNo) !== mappedData.notifyNo ||
         normalizeStr(existing.notifyDate) !== mappedData.notifyDate ||
