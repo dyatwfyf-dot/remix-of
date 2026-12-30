@@ -44,7 +44,7 @@ export const reportDocumentCss = `
   .sub, .meta { text-align: center; color: #000000; font-size: 18px; margin-bottom: 8px; font-weight: 700; }
   table {
     width: 100%; 
-    max-width: 100%;
+    max-width: auto;
     border-collapse: collapse; 
     table-layout: auto; 
     text-align: center; 
@@ -190,9 +190,9 @@ background: #0437bb !important;
 /* Unified report table theme shared by the downloaded PDF renderer. */
 table.reports-data-table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;direction:rtl!important;text-align:center!important}
 table.reports-data-table th,table.reports-data-table td{box-sizing:border-box!important;border:1px solid #17212b!important;text-align:center!important;vertical-align:middle!important;font-family:${reportArabicFontStack}!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-table.reports-data-table thead th{background:linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e)!important;color:#111!important;font-weight:900!important;white-space:normal!important;overflow-wrap: break-word !important}
+table.reports-data-table thead th{background:linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e)!important;color:#111!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
 table.reports-data-table tbody td{background:#fff!important;color:#111!important;font-weight:750!important}
-table.reports-data-table tbody tr.total-row>td,table.reports-data-table tbody tr.report-grand-total-row>td{background:#0437bb!important;color:#fff!important;font-weight:900!important}
+table.reports-data-table tbody tr.total-row>td,table.reports-data-table tbody tr.report-grand-total-row>td{background:#0871ce!important;color:#fff!important;font-weight:900!important}
 table.reports-data-table tbody tr.total-row>td *,table.reports-data-table tbody tr.report-grand-total-row>td *{background:transparent!important;color:#fff!important}
 table.reports-data-table tbody tr.reports-trainee-total-row:not(.total-row):not(.report-grand-total-row)>td{background:#d9f0ec!important;color:#102c2a!important;font-weight:900!important}
 table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row)>td{background:#fff4d9!important;color:#211b0c!important;font-weight:850!important}
@@ -204,7 +204,7 @@ export const reportContainmentCss = `
   ${reportArabicFontFacesCss}
   .report-page-content { 
     width: 100%; 
-    max-width: 100%; 
+    max-width: auto; 
   }
   .report-page-content th
   {
@@ -218,7 +218,7 @@ font-size: 16px !important;
 font-weight: 800!important;
 line-height: 1.35!important;
 border: 1px solid #000000 !important;
-    color: #000000 !important;
+    color: #ffffff !important;
   }
   .report-page-content td {
    min-width: auto !important;
@@ -301,7 +301,7 @@ border: 1px solid #000000 !important;
     line-height: 1.3 !important;
     min-width: 0 !important;
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
   }
   .report-page-content .sig-name {
     font-family: ${reportArabicFontStack} !important;
@@ -314,7 +314,14 @@ border: 1px solid #000000 !important;
     border-bottom: 1px dotted #000000 !important;
     min-width: 0 !important;
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  .report-page-content table {
+    width: 100% !important; 
+    max-width: auto !important;
+    table-layout: auto !important; 
+    border: 1px solid #000000 !important;
+
   }
   /* Shared Excel-like print layout for every report table and every PDF export. */
   .report-page-content table {
@@ -334,7 +341,7 @@ border: 1px solid #000000 !important;
     vertical-align: middle !important;
     line-height: 1.3 !important;
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
     word-break: normal !important;
   }
   .report-page-content table th,
@@ -390,7 +397,7 @@ border: 1px solid #000000 !important;
   .report-page-content table td:not(.num):not(.numeric-cell):not(.date-cell):not(.compact-cell):not(.ref-cell):not(.idx):not(.reports-numeric-cell):not(.reports-no-wrap-cell),
   .report-page-content table td:not(.num):not(.numeric-cell):not(.date-cell):not(.compact-cell):not(.ref-cell):not(.idx):not(.reports-numeric-cell):not(.reports-no-wrap-cell) .pdf-cell-text {
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
     word-break: normal !important;
   }
   .report-page-content table td.num,
@@ -425,11 +432,19 @@ border: 1px solid #000000 !important;
   }
   .report-page-content table tr.pdf-oversized-row td {
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
     font-size: 12px !important;
     line-height: 1.25 !important;
   }
 
+  .report-page-content tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]),
+  .report-page-content tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]) .pdf-cell-text {
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    border: 1px solid #000000 !important;
+
+  }
   .report-page-content tbody td.desc-cell,
   .report-page-content tbody td.details-cell,
   .report-page-content tbody td.description-cell,
@@ -438,10 +453,11 @@ border: 1px solid #000000 !important;
   .report-page-content tbody td.details-cell .pdf-cell-text,
   .report-page-content tbody td.description-cell .pdf-cell-text,
   .report-page-content tbody td[data-col-key="description"] .pdf-cell-text {
+  border: 1px solid #000000 !important;
     white-space: normal !important;
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-    min-width: 0 !important; 
+    word-break: break-word !important;
+    overflow-wrap: normal !important;
+    min-width: auto !important; 
     text-align: center !important;
   }
   .report-page-content .num, .report-page-content .numeric-cell, .report-page-content .date-cell,
@@ -453,17 +469,14 @@ border: 1px solid #000000 !important;
     word-break: keep-all !important; 
   }
   .report-page-content .pdf-cell-text {
+  border: 1px solid #000000 !important;
     font-family: ${reportArabicFontStack} !important;
     font-size: 16px !important;
     text-align: center !important;
     vertical-align: middle !important;
   }
-  .report-page-content thead { display: table-header-group !important; }
-  .report-page-content tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-  @media print {
-    .report-page-content thead { display: table-header-group !important; }
-    .report-page-content tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-  }
+  .report-page-content thead { display: table-header-group; }
+  .report-page-content tr { break-inside: avoid; }
   .report-page-content .report-letterhead-cell { 
     background: var(--report-paper) !important; 
     border: none !important; 
@@ -480,6 +493,7 @@ border: 1px solid #000000 !important;
      remain consistent between the report view, browser preview, and PDF render. */
   .report-page-content table th,
   .report-page-content table td {
+  border: 1px solid #000000 !important;
     display: table-cell !important;
     vertical-align: middle !important;
     text-align: center !important;
@@ -491,6 +505,8 @@ border: 1px solid #000000 !important;
     vertical-align: middle !important;
   }
   .report-page-content .pdf-cell-text {
+  border: 1px solid #000000 !important;
+
     display: inline-block !important;
     vertical-align: middle !important;
     font-size: 16px !important;
@@ -537,7 +553,7 @@ background: #0437bb !important;
     max-width: 280px !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
   }
   .report-page-content table.reports-data-table tbody td.text-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.name-cell .pdf-cell-text,
@@ -546,12 +562,13 @@ background: #0437bb !important;
   .report-page-content table.reports-data-table tbody td.desc-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.details-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.description-cell .pdf-cell-text {
-    display: inline-block !important;
+    display: flex !important;
     width: auto !important;
-    max-width: 100% !important;
+    max-width: auto !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
+    border: 1px solid #000000 !important;
   }
   .report-page-content table.reports-data-table tbody td.num,
   .report-page-content table.reports-data-table tbody td.numeric-cell,
@@ -565,13 +582,25 @@ background: #0437bb !important;
   .report-page-content table.reports-data-table tbody td.compact-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.ref-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.idx .pdf-cell-text {
-    max-width: 100% !important;
+border: 1px solid #000000 !important;
+    max-width: auto !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
   }
 
 
+/* Unified report table theme shared by the downloaded PDF renderer. */
+table.reports-data-table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;direction:rtl!important;text-align:center!important}
+table.reports-data-table th,table.reports-data-table td{box-sizing:border-box!important;border:1px solid #17212b!important;text-align:center!important;vertical-align:middle!important;font-family:${reportArabicFontStack}!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+table.reports-data-table thead th{background:linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e)!important;color:#111!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
+table.reports-data-table tbody td{background:#fff!important;color:#111!important;font-weight:750!important}
+table.reports-data-table tbody tr.total-row>td,table.reports-data-table tbody tr.report-grand-total-row>td{background:#0871ce!important;color:#fff!important;font-weight:900!important}
+table.reports-data-table tbody tr.total-row>td *,table.reports-data-table tbody tr.report-grand-total-row>td *{background:transparent!important;color:#fff!important}
+table.reports-data-table tbody tr.reports-trainee-total-row:not(.total-row):not(.report-grand-total-row)>td{background:#d9f0ec!important;color:#102c2a!important;font-weight:900!important}
+table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row)>td{background:#fff4d9!important;color:#211b0c!important;font-weight:850!important}
+table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row)>td{background:#e8f1f7!important;color:#142b3d!important;font-weight:900!important}
+table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#17212b!important;font-weight:900!important}
 `;
 /** All PDF entry points use the same persistent Chrome preview and print settings.
  * The browser's Save as PDF preserves searchable Arabic text, not screenshots.
