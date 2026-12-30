@@ -25,7 +25,7 @@ import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import {
@@ -4064,6 +4064,11 @@ export default function ReportsTab() {
 
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!preopenedWindow) {
+      toast.error("تعذر فتح معاينة المطالبة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
     const escapeHtml = (value: unknown) =>
       String(value ?? "").replace(
         /[&<>"']/g,
@@ -4387,6 +4392,7 @@ export default function ReportsTab() {
   `;
 
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title,
       reportDateLabel,
       tableHtml,
