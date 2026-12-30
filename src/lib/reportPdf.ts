@@ -316,13 +316,6 @@ border: 1px solid #000000 !important;
     white-space: normal !important;
     overflow-wrap: break-word !important;
   }
-  .report-page-content table {
-    width: 100% !important; 
-    max-width: 100% !important;
-    table-layout: auto !important; 
-    border: 1px solid #000000 !important;
-
-  }
   /* Shared Excel-like print layout for every report table and every PDF export. */
   .report-page-content table {
     width: 100% !important;
