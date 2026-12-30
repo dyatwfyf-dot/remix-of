@@ -193,7 +193,7 @@ export const reportContainmentCss = `
   ${reportArabicFontFacesCss}
   .report-page-content { 
     width: 100%; 
-    max-width: auto; 
+    max-width: 100%; 
   }
   .report-page-content th
   {
@@ -578,7 +578,7 @@ border: 1px solid #000000 !important;
   }
 
 
-/* Report table theme is defined once in the shared base rules. */;
+/* Report table theme is defined once in the shared base rules. */
 /** All PDF entry points use the same persistent Chrome preview and print settings.
  * The browser's Save as PDF preserves searchable Arabic text, not screenshots.
  */
@@ -673,8 +673,9 @@ export async function downloadReportDocumentPdf(
   html: string,
   title: string,
   orientation?: ReportOrientation,
+  reservedWindow?: Window | null,
 ) {
-  const preopenedWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
+  const preopenedWindow = reservedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
   if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
@@ -689,6 +690,6 @@ export async function downloadReportDocumentPdf(
     css,
     preopenedWindow,
     ...(orientation === undefined ? {} : { orientation }),
-    fileName: `${title.replace(/[\/:*?"<>|]/g, "-")}.pdf`,
+    fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
   });
 }
