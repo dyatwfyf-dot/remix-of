@@ -1116,11 +1116,14 @@ const AppTabs: React.FC = () => {
   };
 
   const handlePdf = async () => {
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
     try {
+      const html = buildAllMonthsHtml();
       await downloadReportDocumentPdf(
-        buildAllMonthsHtml(),
+        html,
         `سجل النفقات-${reportDate}`,
         "landscape",
+        preopenedWindow,
       );
       toast.success("تم فتح واجهة الطباعة؛ اختر «حفظ كملف PDF» لإتمام التصدير");
     } catch (error) {
