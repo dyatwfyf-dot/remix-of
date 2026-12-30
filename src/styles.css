@@ -1129,10 +1129,7 @@ table:has(> tbody tr:first-child th:first-child:is(.serial-number-column, [data-
   background:var(--hafiza-paper) !important;
   box-shadow:0 5px 0 #dfd2b9,0 9px 20px rgba(75,54,31,.10) !important;
 }
-.mizan-hafiza-tab [class*="rounded-2xl"][class*="shadow-lg"] > :first-child,
-.mizan-hafiza-tab [class*="rounded-2xl"][class*="shadow-md"] > :first-child {
-  border-color:var(--hafiza-line) !important;
-}
+
 .mizan-hafiza-tab :where(.bg-\[hsla\(214\,92\%\,47\%\,1\)\]) {
   background:linear-gradient(110deg,#785039,#a66f47) !important;
 }
@@ -1202,7 +1199,7 @@ table:has(> tbody tr:first-child th:first-child:is(.serial-number-column, [data-
 @media (max-width:640px) {
   .mizan-hafiza-tab { padding:.55rem !important; }
   .mizan-hafiza-tab > div:first-child { padding:.85rem !important; }
-  .mizan-hafiza-tab > div:nth-child(2) { padding:.65rem !important; }
+  
   .mizan-hafiza-tab .grid.grid-cols-3 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:.6rem !important; }
   .mizan-hafiza-tab .grid.grid-cols-2 { gap:.55rem !important; }
   .mizan-hafiza-tab > div:nth-child(2) button,
