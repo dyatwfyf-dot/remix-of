@@ -12,7 +12,7 @@ import { Printer, FileSpreadsheet, Trash2, Download, Loader2 } from "lucide-reac
 import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
-import { reportDocumentCss } from "@/lib/reportPdf";
+import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
@@ -195,30 +195,21 @@ export default function TabActions({
       const orientation =
         (pdfOrientation as "portrait" | "landscape") ||
         (printableColumnCount > 7 ? "landscape" : "portrait");
-      const opened = openBrowserPrintPreview({
+      await downloadReportPdf({
         title,
-        reportDateLabel,
-        tableHtml: tableHtml(),
-        contentCss: pdfCss ? `${reportDocumentCss}\n${pdfCss}` : reportDocumentCss,
-        finalCss: pdfFinalCss || "",
-        defaultOrientation: orientation,
-        defaultPageSize: "A4",
-        ...(pdfMarginMm === undefined ? {} : { defaultMarginMm: pdfMarginMm }),
+        body: tableHtml(),
+        css: [pdfCss, pdfFinalCss].filter(Boolean).join("\n"),
+        orientation,
+        pageSize: "A4",
+        ...(pdfMarginMm === undefined ? {} : { marginMm: pdfMarginMm }),
         preparePdfExport: true,
-        downloadFileName: `${fileName}-${reportDate || new Date().toISOString().slice(0, 10)}.pdf`,
+        fileName: `${fileName}-${reportDate || new Date().toISOString().slice(0, 10)}.pdf`,
         preopenedWindow,
       });
-      if (!opened) {
-        try {
-          preopenedWindow?.close();
-        } catch {}
-        toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
-        return;
-      }
       toast.success(
         nativePrinting
-          ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
-          : "تم تجهيز معاينة PDF؛ اضغط زر «تصدير PDF» داخل النافذة لفتح خيارات الحفظ",
+          ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كـ PDF» من خيارات الطباعة"
+          : "تم تجهيز المعاينة؛ اضغط «حفظ كـ PDF» داخل النافذة لإتمام الحفظ",
       );
     } catch (err) {
       try {
