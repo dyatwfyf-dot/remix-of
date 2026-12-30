@@ -686,14 +686,16 @@ export async function downloadReportDocumentPdf(
   if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
-  const parsed = new DOMParser().parseFromString(html, "text/html");
-  parsed.querySelectorAll("script").forEach((script) => script.remove());
-  const css = Array.from(parsed.querySelectorAll("style"))
-    .map((style) => style.textContent || "")
+  // Extract only the body and style text without building a second full DOM.
+  // The shared preview performs the single required parse/sanitization pass.
+  const cleanHtml = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "");
+  const css = Array.from(cleanHtml.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style\\s*>/gi))
+    .map((match) => match[1] || "")
     .join("\n");
+  const body = cleanHtml.match(/<body\\b[^>]*>([\\s\\S]*?)<\\/body\\s*>/i)?.[1] ?? cleanHtml;
   await downloadReportPdf({
     title,
-    body: parsed.body.innerHTML,
+    body,
     css,
     preopenedWindow,
     ...(orientation === undefined ? {} : { orientation }),
