@@ -28,6 +28,8 @@ import { useReportDate } from "@/lib/reportDate";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
+import { escapeHtml } from "@/lib/printTableHtml";
+import { formatMoney } from "@/lib/format";
 import {
   reportArabicFontFacesCss,
   reportArabicFontStack,
@@ -545,14 +547,6 @@ const buildTraineeInstallmentReportRowsForYear = (
     }),
   );
 };
-const formatCurrency = (val?: number | string | null): string => {
-  return (Number(val) || 0).toLocaleString("en-US", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-    useGrouping: true,
-  });
-};
-
 // Parse both raw amounts (8000) and already-formatted values (8.000).
 // In these reports, a dot between three-digit groups is a thousands separator,
 // not a decimal point. This also keeps the browser print clone from turning
@@ -1714,7 +1708,7 @@ const buildReportsScreenPrintHtml = (
     cards.innerHTML = traineeFeeCards
       .map(
         ({ label, color, amount }) =>
-          `<article class="reports-trainee-fee-card reports-trainee-fee-card--${color}"><span>${label}</span><strong>${formatCurrency(amount)} ريال</strong></article>`,
+          `<article class="reports-trainee-fee-card reports-trainee-fee-card--${color}"><span>${label}</span><strong>${formatMoney(amount)} ريال</strong></article>`,
       )
       .join("");
     printShell.appendChild(cards);
@@ -4064,18 +4058,6 @@ export default function ReportsTab() {
 
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "").replace(
-        /[&<>"']/g,
-        (char) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[char] || char,
-      );
     const traineeName = String(feeDemandTrainee.trainee || feeDemandTrainee.name || "").trim();
     const selectedFeeCategory = String(feeDemandTrainee.claimFeeCategory || "");
     const clinicalFeeLabel =
@@ -5365,7 +5347,7 @@ export default function ReportsTab() {
                                     {formatCustodyCurrency(val)}
                                   </span>
                                 ) : (
-                                  formatCurrency(val)
+                                  formatMoney(val)
                                 )
                               ) : (
                                 <span className="reports-cell-content" title={String(val)}>
@@ -5430,7 +5412,7 @@ export default function ReportsTab() {
                   className={`reports-trainee-fee-card reports-trainee-fee-card--${card.color}`}
                 >
                   <span>{card.label}</span>
-                  <strong>{formatCurrency(card.amount)} ريال</strong>
+                  <strong>{formatMoney(card.amount)} ريال</strong>
                 </article>
               ))}
             </section>
