@@ -27,6 +27,7 @@ import ImportButton from "@/components/ImportButton";
 import TabActions, { greenPrintHeaderCss } from "@/components/TabActions";
 import type { WebActionItem } from "@/components/WebActionMenu";
 import type { Journal } from "@/lib/store";
+import { findColByName } from "@/lib/journalTemplate";
 import { useTableControls } from "@/hooks/useTableControls";
 import "./JournalTab.css";
 
@@ -399,6 +400,8 @@ export default function JournalTab() {
           account: debitLine.account,
           debitAccount: debitLine.account,
           creditAccount: creditLine.account,
+          debitCol: findColByName(debitLine.account, "debit") || undefined,
+          creditCol: findColByName(creditLine.account, "credit") || undefined,
           debit: allocatedAmount,
           credit: allocatedAmount,
         });
