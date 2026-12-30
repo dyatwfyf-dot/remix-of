@@ -97,7 +97,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // documents; this reduces peak memory and long main-thread pauses.
     tableHtml = sourceTableHtml
       .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
-      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => \`url(\${quote}\${new URL(path, window.location.origin).href}\${quote})\`);
+      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => "url(" + quote + new URL(path, window.location.origin).href + quote + ")");
   } else {
     const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
