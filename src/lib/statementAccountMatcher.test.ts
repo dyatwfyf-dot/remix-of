@@ -3,7 +3,7 @@ import * as XLSX from "xlsx";
 import { DEBIT_ACCOUNTS, CREDIT_ACCOUNTS } from "@/lib/accounts";
 import { TEMPLATE, findColByName } from "@/lib/journalTemplate";
 import { matchStatementAccount, normForMatch } from "@/lib/statementAccountMatcher";
-import { buildMonthlySheet, buildMonthlyStatementRows } from "@/lib/exportImport";
+import { buildMonthlySheet, buildQuarterlySheet, buildMonthlyStatementRows } from "@/lib/exportImport";
 import type { Journal } from "@/lib/store";
 
 const entry = (overrides: Partial<Journal> = {}): Journal => ({
@@ -99,5 +99,9 @@ describe("monthly statement posting", () => {
     const resourceRow = rows.find((row) => row[0] === "حساب الموارد العامة المشتركة");
     expect(usageRow?.[3]).toBe(250);
     expect(resourceRow?.[4]).toBe(250);
+    const quarterSheet = buildQuarterlySheet(journal, 2026, 1, XLSX);
+    const quarterRows = XLSX.utils.sheet_to_json<(string | number)[]>(quarterSheet, { header: 1 });
+    expect(quarterRows.find((row) => row[0] === "الاستخدامات")?.[3]).toBe(250);
+    expect(quarterRows.find((row) => row[0] === "حساب الموارد العامة المشتركة")?.[4]).toBe(250);
   });
 });
