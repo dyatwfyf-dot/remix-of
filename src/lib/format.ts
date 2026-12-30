@@ -40,3 +40,15 @@ export const todayLocal = (): string => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
+
+/** Return the digit-only form used when comparing legacy date strings. */
+export const cleanDateDigits = (value: unknown): string =>
+  String(value ?? "").replace(/[^\\d]/g, "");
+
+/** Format a calendar date as DD/MM/YYYY for legacy financial statements. */
+export const formatDateDmy = (date: Date): string =>
+  String(date.getDate()).padStart(2, "0") +
+  "/" +
+  String(date.getMonth() + 1).padStart(2, "0") +
+  "/" +
+  date.getFullYear();
