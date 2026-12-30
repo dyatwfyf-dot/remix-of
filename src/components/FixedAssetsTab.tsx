@@ -604,6 +604,50 @@ export default function FixedAssetsTab() {
     }
   };
 
+  const printAssetLabel = () => {
+    if (!labelAsset) return;
+    const source = document.querySelector<HTMLElement>(".fa-asset-label");
+    if (!source) {
+      toast.error("تعذر العثور على بطاقة تعريف الأصل للطباعة");
+      return;
+    }
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة البطاقة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+    const opened = openBrowserPrintPreview({
+      preopenedWindow,
+      title: `بطاقة تعريف الأصل - ${labelAsset.code}`,
+      tableHtml: source.cloneNode(true).outerHTML,
+      contentCss: reportDocumentCss,
+      finalCss: `
+        #paperContainer.sheet-paper { padding:0 !important; }
+        #tableContainer { position:relative !important; min-height:250mm !important; padding:0 !important; background:#fff !important; }
+        #tableContainer .fa-asset-label {
+          position:absolute !important; top:20mm !important; left:50% !important;
+          transform:translateX(-50%) !important; width:100mm !important; max-width:none !important;
+          margin:0 !important; border:2px solid #173e59 !important; border-radius:12px !important;
+          padding:22px !important; text-align:center !important; background:#fff !important; color:#173e59 !important;
+          box-sizing:border-box !important;
+        }
+        #tableContainer .fa-asset-label > strong { font-size:14px !important; font-weight:950 !important; }
+        #tableContainer .fa-asset-label h3 { margin:12px 0 8px !important; font-size:19px !important; font-weight:950 !important; }
+        #tableContainer .fa-asset-label p { font-size:13px !important; }
+        #tableContainer .fa-asset-label small { display:block !important; margin-top:8px !important; color:#647b89 !important; font-size:10px !important; }
+        #tableContainer .fa-code39 { display:block !important; width:100% !important; height:66px !important; margin:12px auto 4px !important; }
+        @media print { @page { size:A4 portrait; margin:10mm; } }
+      `,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 10,
+    });
+    if (!opened) {
+      try { preopenedWindow?.close(); } catch {}
+      toast.error("تعذر تجهيز معاينة بطاقة الأصل");
+    }
+  };
+
   const openMovementPrintPreview = () => {
     if (!movementAsset) return;
     const preopenedWindow = reserveBrowserPrintPreviewWindow();
@@ -1722,7 +1766,7 @@ export default function FixedAssetsTab() {
               </div>
             </div>
             <footer className="fa-modal-footer">
-              <button type="button" className="fa-secondary-button" onClick={() => window.print()}>
+              <button type="button" className="fa-secondary-button" onClick={printAssetLabel}>
                 <Printer className="h-4 w-4" /> طباعة البطاقة
               </button>
               <button
