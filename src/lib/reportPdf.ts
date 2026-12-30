@@ -650,7 +650,7 @@ export async function downloadReportPdf(options: {
   const preopenedWindow = options.preopenedWindow !== undefined
     ? options.preopenedWindow
     : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
-  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+  if (typeof window !== "undefined" && !isNativePrintingAvailable() && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
   if (!options.body || !options.body.trim() || !/<(?:table|article|section|main|div)\b/i.test(options.body)) {
@@ -688,17 +688,17 @@ export async function downloadReportDocumentPdf(
   }
   // Extract only the body and style text without building a second full DOM.
   // The shared preview performs the single required parse/sanitization pass.
-  const cleanHtml = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "");
-  const css = Array.from(cleanHtml.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style\\s*>/gi))
+  const cleanHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+  const css = Array.from(cleanHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi))
     .map((match) => match[1] || "")
     .join("\n");
-  const body = cleanHtml.match(/<body\\b[^>]*>([\\s\\S]*?)<\\/body\\s*>/i)?.[1] ?? cleanHtml;
+  const body = cleanHtml.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? cleanHtml;
   await downloadReportPdf({
     title,
     body,
     css,
     preopenedWindow,
     ...(orientation === undefined ? {} : { orientation }),
-    fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
+    fileName: `${title.replace(/[\/:*?"<>|]/g, "-")}.pdf`,
   });
 }
