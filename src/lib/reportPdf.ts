@@ -597,7 +597,7 @@ export async function downloadRenderedReportPdf(
   const preopenedWindow = options.preopenedWindow !== undefined
     ? options.preopenedWindow
     : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
-  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+  if (typeof window !== "undefined" && !isNativePrintingAvailable() && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
   const css = Array.from(source.ownerDocument.querySelectorAll("style"))
@@ -647,7 +647,9 @@ export async function downloadReportPdf(options: {
   preopenedWindow?: Window | null;
 }) {
   // Reserve synchronously before any parsing, sizing, or asynchronous work.
-  const preopenedWindow = options.preopenedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
+  const preopenedWindow = options.preopenedWindow !== undefined
+    ? options.preopenedWindow
+    : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
   if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
