@@ -86,7 +86,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // Validate content without stripping the entire HTML into another large
   // temporary string. This stays bounded in memory for very large report tables.
   const hasVisibleText =
-    /<(?:td|th|p|div|span|h[1-6]|label|strong|b|small|li|a|option|caption|button|time|code|pre)\b[^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
+    /<(?!script\b|style\b)[a-z][^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
     (!sourceTableHtml.includes("<") && sourceTableHtml.trim().length > 0);
   const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(sourceTableHtml);
   const hasVisualContent = /<(?:img|svg|canvas)\b/i.test(sourceTableHtml);
