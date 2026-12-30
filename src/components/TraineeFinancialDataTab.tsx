@@ -1320,15 +1320,15 @@ export default function TraineeFinancialDataTab() {
 
   const printTemporaryReceipt = () => {
     if (!receiptTrainee) return;
-    const preopenedWindow = reserveBrowserPrintPreviewWindow();
-    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
-      toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
-      return;
-    }
     const selectedFee = receiptFeeOptions.find((item) => item.key === receiptFeeKey);
     const amount = parseAmount(receiptAmount);
     if (!selectedFee || amount <= 0 || amount > selectedFee.amount) {
       toast.error("يجب أن يكون مبلغ السند أكبر من صفر وألا يتجاوز قيمة الرسم المحدد في الجدول.");
+      return;
+    }
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
     }
     const name = normalize(receiptTrainee[HEADERS[2]]) || "................................";
