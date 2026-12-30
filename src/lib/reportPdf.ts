@@ -187,7 +187,85 @@ background: #0437bb !important;
   .num, .numeric-cell, .date-cell, .idx { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 
 
-/* Unified report table theme is defined once in the base table rules above. */
+/* One authoritative table theme for every shared PDF export. */
+  table.reports-data-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: auto !important;
+    direction: rtl !important;
+    text-align: center !important;
+  }
+  table.reports-data-table th,
+  table.reports-data-table td {
+    box-sizing: border-box !important;
+    border: 1px solid #000000 !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+    font-family: ${reportArabicFontStack} !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  table.reports-data-table thead th {
+    background: #FFD700 !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  table.reports-data-table tbody td {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-weight: 750 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  table.reports-data-table tbody td.num,
+  table.reports-data-table tbody td.numeric-cell,
+  table.reports-data-table tbody td.date-cell,
+  table.reports-data-table tbody td.idx,
+  table.reports-data-table tbody td.reports-numeric-cell,
+  table.reports-data-table tbody td.reports-no-wrap-cell {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  table.reports-data-table tbody tr.total-row > td,
+  table.reports-data-table tbody tr.report-grand-total-row > td {
+    background: #0437bb !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+  }
+  table.reports-data-table tbody tr.total-row > td *,
+  table.reports-data-table tbody tr.report-grand-total-row > td * {
+    background: transparent !important;
+    color: #ffffff !important;
+  }
+  table.reports-data-table tbody tr.reports-trainee-total-row:not(.total-row):not(.report-grand-total-row) > td {
+    background: #d9f0ec !important;
+    color: #102c2a !important;
+    font-weight: 900 !important;
+  }
+  table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row) > td {
+    background: #fff4d9 !important;
+    color: #211b0c !important;
+    font-weight: 850 !important;
+  }
+  table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row) > td {
+    background: #e8f1f7 !important;
+    color: #142b3d !important;
+    font-weight: 900 !important;
+  }
+  table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row) > td {
+    background: #e9eef3 !important;
+    color: #17212b !important;
+    font-weight: 900 !important;
+  }
 `;
 
 export const reportContainmentCss = `
@@ -208,7 +286,7 @@ font-size: 16px !important;
 font-weight: 800!important;
 line-height: 1.35!important;
 border: 1px solid #000000 !important;
-    color: #ffffff !important;
+    color: #000000 !important;
   }
   .report-page-content td {
    min-width: auto !important;
