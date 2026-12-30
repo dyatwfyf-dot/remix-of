@@ -4064,8 +4064,9 @@ export default function ReportsTab() {
 
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
-    const preopenedWindow = reserveBrowserPrintPreviewWindow();
-    if (!preopenedWindow) {
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
+    if (!nativePrinting && !preopenedWindow) {
       toast.error("تعذر فتح معاينة المطالبة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
     }
