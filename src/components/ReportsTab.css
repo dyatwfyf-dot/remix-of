@@ -591,7 +591,7 @@
     border-bottom-color:#083344!important;
     text-shadow:0 1px 2px rgba(8,47,73,.36)!important;
   }
-  .mizan-reports-tab .reports-table-scroll .reports-data-table thead tr.reports-column-header-row th * {color:#fff!important}
+  
   .mizan-reports-tab .reports-table-scroll .reports-data-table tbody td {
     color:#183444!important;
     border-color:#d4e5e9!important;
@@ -1107,9 +1107,7 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-.mizan-reports-tab .reports-actions-panel .reports-action-toolbar {
-  margin: 0 !important;
-}
+
 .report-option-picker-overlay {
   position: fixed !important;
   inset: 0 !important;
@@ -1658,13 +1656,7 @@
 
 /* Final print override for Tawfiq custody: keep amount numerals compact. */
 @media print {
-  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"],
-  .mizan-reports-tab table.reports-tawfiq-custody-table tbody td[data-col-key="amount"] .reports-custody-amount-value {
-    font-size:14px!important;
-    font-weight:900!important;
-    line-height:1.25!important;
-    font-variant-numeric:tabular-nums!important;
-  }
+  
 }
 
 

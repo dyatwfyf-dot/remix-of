@@ -32,6 +32,7 @@ import {
   saveBlobToInternalStorage,
 } from "@/lib/nativeFileStorage";
 import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
+import { todayLocal } from "@/lib/format";
 import {
   calculateBillableStudyYears,
   calculateUnifiedTraineeFinancials,
@@ -968,10 +969,7 @@ export default function TraineeFinancialDataTab() {
   >([]);
   const [receiptFeeKey, setReceiptFeeKey] = useState("");
   const [receiptSerial, setReceiptSerial] = useState("");
-  const [receiptDate, setReceiptDate] = useState(() => {
-    const today = new Date();
-    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  });
+  const [receiptDate, setReceiptDate] = useState(todayLocal);
   const [receiptAmount, setReceiptAmount] = useState("");
   const [showExamScheduleReport, setShowExamScheduleReport] = useState(false);
   const [examScheduleYear, setExamScheduleYear] = useState(new Date().getFullYear());
@@ -1307,15 +1305,12 @@ export default function TraineeFinancialDataTab() {
       toast.error("لا توجد رسوم موجبة مسجلة لهذا المتدرب في جدول البيانات المالية.");
       return;
     }
-    const today = new Date();
     setReceiptTrainee(trainee);
     setReceiptFeeOptions(candidates);
     setReceiptFeeKey(candidates[0].key);
     setReceiptAmount(String(candidates[0].amount));
     setReceiptSerial("");
-    setReceiptDate(
-      `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`,
-    );
+    setReceiptDate(todayLocal());
   };
 
   const printTemporaryReceipt = () => {

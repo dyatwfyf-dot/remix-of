@@ -5,10 +5,9 @@ import "./InstallmentsTab.css";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useStore, type Installment, type InstallmentCustomColumn } from "@/lib/store";
-import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
-import { fmt } from "@/lib/format";
+import { fmt, formatDateDmy } from "@/lib/format";
 import { importInstallmentsInWorker } from "@/lib/excelImportWorkerClient";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { toast } from "sonner";
@@ -42,7 +41,7 @@ import PrintSettingsModal, {
 } from "./PrintSettingsModal";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { useReportDate } from "@/lib/reportDate";
-import { reportLetterheadHtml } from "@/lib/printTableHtml";
+import { escapeHtml, reportLetterheadHtml } from "@/lib/printTableHtml";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import {
   reportArabicFontFacesCss,
@@ -110,14 +109,6 @@ const cleanNumber = (val: any): number => {
   if (!val || isNaN(Number(String(val).replace(/[^0-9.-]/g, "")))) return 0;
   return Number(String(val).replace(/[^0-9.-]/g, "")) || 0;
 };
-
-const escapeHtml = (value: any): string =>
-  String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
 const safePdfFileName = (value: any): string =>
   String(value || "متدرب")
@@ -585,7 +576,6 @@ function FutureInstallmentsYearPanel({
   const printFutureYear = () => {
     const reservation = reserveInstallmentsPreviewWindow("تعذر فتح معاينة جدول الأقساط؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
     if (!reservation.ok) return;
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
     const headers = ["م", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "المسدد", "المتبقي", "ملاحظات"];
     const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
     const body = rows.map((row, index) => {
@@ -789,7 +779,7 @@ function FutureInstallmentsYearPanel({
 }
 
 export default function InstallmentsTab() {
-  const fiscalYear = useFiscalYear((state) => state.year);
+  const fiscalYear = useStore((state) => state.selectedYear);
   const {
     installments,
     hafiza,
@@ -2942,18 +2932,6 @@ td.t-fees { background: ${colorTokens.fees} !important; }
 
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "").replace(
-        /[&<>"']/g,
-        (char) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[char] || char,
-      );
     const traineeName = String(feeDemandTrainee.name || "").trim();
     const outstandingFees = [
       {
@@ -3402,40 +3380,6 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         return;
       }
 
-      const formatDate = (date: Date) =>
-        String(date.getDate()).padStart(2, "0") +
-        "/" +
-        String(date.getMonth() + 1).padStart(2, "0") +
-        "/" +
-        date.getFullYear();
-      const monthlyTotals = new Map<string, { category: string; label: string; amount: number }>();
-      const yearlyTotals = new Map<string, { category: string; year: number; amount: number }>();
-      const categoryTotals = new Map<string, number>();
-      payments.forEach((payment: any) => {
-        const key = payment.category + "|" + payment.year + "-" + payment.month;
-        const monthName = payment.date.toLocaleDateString("ar", { month: "long" });
-        const current = monthlyTotals.get(key);
-        if (current) current.amount += payment.amount;
-        else
-          monthlyTotals.set(key, {
-            category: payment.category,
-            label: monthName + " " + payment.year,
-            amount: payment.amount,
-          });
-        const yearKey = payment.category + "|" + payment.year;
-        const yearly = yearlyTotals.get(yearKey);
-        if (yearly) yearly.amount += payment.amount;
-        else
-          yearlyTotals.set(yearKey, {
-            category: payment.category,
-            year: payment.year,
-            amount: payment.amount,
-          });
-        categoryTotals.set(
-          payment.category,
-          (categoryTotals.get(payment.category) || 0) + payment.amount,
-        );
-      });
 
       const totalPaid = payments.reduce((sum: number, payment: any) => sum + payment.amount, 0);
       const safeName = safePdfFileName(traineeName);
@@ -3448,7 +3392,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             '"><td>' +
             payment.year +
             '</td><td class="num">' +
-            formatDate(payment.date) +
+            formatDateDmy(payment.date) +
             "</td><td>" +
             escapeHtml(payment.hafizaNo || "—") +
             "</td><td>" +

@@ -1,9 +1,8 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import schema from "@/data/revenueTemplate.json";
 import { exportRevenueStatement } from "@/lib/exportImport";
 import { useReportDate } from "@/lib/reportDate";
-import { useFiscalYear } from "@/lib/fiscalYear";
 
 // استيراد الأيقونات لإضفاء لمسة بصرية حديثة متناسقة مع الهوية الجديدة
 import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } from "lucide-react";
@@ -84,10 +83,8 @@ export default function RevenueTab() {
   const { reportDate } = useReportDate();
 
   // 2. إدارة حالة التاريخ المحاسبي الحالي
-  const fiscalYear = useFiscalYear((state) => state.year);
-  const setFiscalYear = useFiscalYear((state) => state.setYear);
-  const [year, setYear] = useState(fiscalYear);
-  useEffect(() => setYear(fiscalYear), [fiscalYear]);
+  const year = useStore((state) => state.selectedYear);
+  const setFiscalYear = useStore((state) => state.setSelectedYear);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
 
   // دالة مساعدة لجلب المبالغ بأمان من المخزن وتفادي القيم غير المعرفة (Undefined)

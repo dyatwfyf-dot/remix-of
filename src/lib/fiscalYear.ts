@@ -1,6 +1,3 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-
 /** First fiscal year the system tracks (current-account / custody data starts here). */
 export const FIRST_FISCAL_YEAR = 2026;
 
@@ -27,10 +24,8 @@ export const writeYearNumber = (baseKey: string, year: number, value: number) =>
   if (typeof window !== "undefined") localStorage.setItem(`${baseKey}_${year}`, String(value));
 };
 
-type FiscalYearState = { year: number; setYear: (y: number) => void };
-
-export const useFiscalYear = create<FiscalYearState>()(
-  persist((set) => ({ year: defaultFiscalYear(), setYear: (year) => set({ year }) }), {
-    name: "fiscal-year-v1",
-  }),
-);
+/**
+ * مصدر السنة النشط أصبح selectedYear داخل store.ts.
+ * تبقى هذه الوحدة لحساب السنوات المتاحة وإعدادات السنوات فقط؛
+ * لا تنشئ مخزناً ثانياً للسنة حتى لا تتضارب حالات Zustand.
+ */

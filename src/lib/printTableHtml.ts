@@ -61,12 +61,13 @@ export const runningLetterheadCss = `
   }
 `;
 
-export const escapeHtml = (s: any) =>
-  String(s ?? "")
+export const escapeHtml = (value: unknown, fallback = "") =>
+  String(value ?? fallback)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 /**
  * استخراج اسم المدير من النص المدمج بصيغة "<العنوان> - <الاسم>"

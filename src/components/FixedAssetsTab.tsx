@@ -25,6 +25,8 @@ import * as XLSX from "xlsx";
 import { Capacitor } from "@capacitor/core";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
+import { formatLocalDate, formatMoney, today } from "@/lib/format";
+import { escapeHtml } from "@/lib/printTableHtml";
 import { toast } from "sonner";
 import {
   useStore,
@@ -66,7 +68,6 @@ const VALUE_BASES = [
   { value: "unknown", label: "القيمة غير محددة" },
 ] as const;
 
-const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "",
   category: "furniture",
@@ -134,8 +135,6 @@ const purchaseMethodLabel = (value?: FixedAsset["purchaseMethod"]) =>
   ({ bank_check: "شيك بنكي", cash_custody: "عهدة نقدية", credit: "آجل", unspecified: "غير محدد" })[
     value || "unspecified"
   ];
-const formatMoney = (value: number) =>
-  new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
 const assetQuantity = (asset: Pick<FixedAsset, "quantity">) =>
   Math.max(1, Math.floor(Number(asset.quantity) || 1));
 const assetUnitPrice = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) =>
@@ -144,12 +143,6 @@ const assetUnitPrice = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acqu
     : (Number(asset.acquisitionValue) || 0) / assetQuantity(asset);
 const assetTotal = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) =>
   assetQuantity(asset) * assetUnitPrice(asset);
-const formatDate = (value: string) => {
-  if (!value) return "غير محدد";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("ar-YE");
-};
-
 const CODE39: Record<string, string> = {
   "0": "nnnwwnwnn",
   "1": "wnnwnnnnw",
@@ -525,18 +518,6 @@ export default function FixedAssetsTab() {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
     }
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "").replace(
-        /[&<>"']/g,
-        (character) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[character] || character,
-      );
     const reportDate = new Date().toLocaleDateString("ar-YE");
     const rows = filteredAssets
       .map(
@@ -617,6 +598,50 @@ export default function FixedAssetsTab() {
     }
   };
 
+  const printAssetLabel = () => {
+    if (!labelAsset) return;
+    const source = document.querySelector<HTMLElement>(".fa-asset-label");
+    if (!source) {
+      toast.error("تعذر العثور على بطاقة تعريف الأصل للطباعة");
+      return;
+    }
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة البطاقة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
+    const opened = openBrowserPrintPreview({
+      preopenedWindow,
+      title: `بطاقة تعريف الأصل - ${labelAsset.code}`,
+      tableHtml: (source.cloneNode(true) as HTMLElement).outerHTML,
+      contentCss: reportDocumentCss,
+      finalCss: `
+        #paperContainer.sheet-paper { padding:0 !important; }
+        #tableContainer { position:relative !important; min-height:250mm !important; padding:0 !important; background:#fff !important; }
+        #tableContainer .fa-asset-label {
+          position:absolute !important; top:20mm !important; left:50% !important;
+          transform:translateX(-50%) !important; width:100mm !important; max-width:none !important;
+          margin:0 !important; border:2px solid #173e59 !important; border-radius:12px !important;
+          padding:22px !important; text-align:center !important; background:#fff !important; color:#173e59 !important;
+          box-sizing:border-box !important;
+        }
+        #tableContainer .fa-asset-label > strong { font-size:14px !important; font-weight:950 !important; }
+        #tableContainer .fa-asset-label h3 { margin:12px 0 8px !important; font-size:19px !important; font-weight:950 !important; }
+        #tableContainer .fa-asset-label p { font-size:13px !important; }
+        #tableContainer .fa-asset-label small { display:block !important; margin-top:8px !important; color:#647b89 !important; font-size:10px !important; }
+        #tableContainer .fa-code39 { display:block !important; width:100% !important; height:66px !important; margin:12px auto 4px !important; }
+        @media print { @page { size:A4 portrait; margin:10mm; } }
+      `,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 10,
+    });
+    if (!opened) {
+      try { preopenedWindow?.close(); } catch {}
+      toast.error("تعذر تجهيز معاينة بطاقة الأصل");
+    }
+  };
+
   const openMovementPrintPreview = () => {
     if (!movementAsset) return;
     const preopenedWindow = reserveBrowserPrintPreviewWindow();
@@ -624,21 +649,10 @@ export default function FixedAssetsTab() {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
     }
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "—").replace(
-        /[&<>"']/g,
-        (character) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[character] || character,
-      );
+    const escapeMovementHtml = (value: unknown) => escapeHtml(value, "—");
     const handover = movementType === "handover";
     const documentTitle = handover ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل ثابت";
-    const reportDate = formatDate(movementForm.date || today());
+    const reportDate = formatLocalDate(movementForm.date || today());
     const oldCustodian = movementAsset.custodian || "غير محدد";
     const newCustodian = movementForm.custodian || "غير محدد";
     const oldLocation = movementAsset.location || "غير محدد";
@@ -651,20 +665,20 @@ export default function FixedAssetsTab() {
             <div><strong>المجلس الطبي</strong><span>الإدارة المالية والإدارية</span><span>سجل الأصول الثابتة والعهد</span></div>
           </div>
           <div class="minutes-document-ref">
-            <span>رقم المحضر</span><b>${escapeHtml(movementForm.referenceNumber || "................")}</b>
-            <span>التاريخ</span><b>${escapeHtml(reportDate)}</b>
+            <span>رقم المحضر</span><b>${escapeMovementHtml(movementForm.referenceNumber || "................")}</b>
+            <span>التاريخ</span><b>${escapeMovementHtml(reportDate)}</b>
           </div>
         </header>
         <div class="minutes-title-band"><small>وثيقة إدارية رسمية</small><h1>${documentTitle}</h1><p>خاص بتوثيق حركة أصل من الأصول الثابتة وحفظ مسؤولية العهدة</p></div>
         <section class="minutes-section">
           <h2><span>01</span> بيانات الأصل</h2>
           <div class="minutes-data-grid">
-            <div><label>رقم الأصل</label><b dir="ltr">${escapeHtml(movementAsset.code)}</b></div>
-            <div><label>اسم الأصل</label><b>${escapeHtml(movementAsset.name)}</b></div>
-            <div><label>التصنيف</label><b>${escapeHtml(categoryLabel(movementAsset.category))}</b></div>
-            <div><label>الرقم التسلسلي</label><b>${escapeHtml(movementAsset.serialNumber || "غير محدد")}</b></div>
-            <div><label>الكمية</label><b>${escapeHtml(formatMoney(assetQuantity(movementAsset)))}</b></div>
-            <div><label>نوع الوحدة</label><b>${escapeHtml(movementAsset.unitType || "قطعة")}</b></div>
+            <div><label>رقم الأصل</label><b dir="ltr">${escapeMovementHtml(movementAsset.code)}</b></div>
+            <div><label>اسم الأصل</label><b>${escapeMovementHtml(movementAsset.name)}</b></div>
+            <div><label>التصنيف</label><b>${escapeMovementHtml(categoryLabel(movementAsset.category))}</b></div>
+            <div><label>الرقم التسلسلي</label><b>${escapeMovementHtml(movementAsset.serialNumber || "غير محدد")}</b></div>
+            <div><label>الكمية</label><b>${escapeMovementHtml(formatMoney(assetQuantity(movementAsset)))}</b></div>
+            <div><label>نوع الوحدة</label><b>${escapeMovementHtml(movementAsset.unitType || "قطعة")}</b></div>
           </div>
         </section>
         <section class="minutes-section">
@@ -674,18 +688,18 @@ export default function FixedAssetsTab() {
               ${
                 handover
                   ? `
-                <tr><th>المسلم / المسؤول السابق</th><td>${escapeHtml(oldCustodian)}</td></tr>
-                <tr><th>المستلم / المسؤول الجديد</th><td>${escapeHtml(newCustodian)}</td></tr>
+                <tr><th>المسلم / المسؤول السابق</th><td>${escapeMovementHtml(oldCustodian)}</td></tr>
+                <tr><th>المستلم / المسؤول الجديد</th><td>${escapeMovementHtml(newCustodian)}</td></tr>
               `
                   : `
-                <tr><th>الموقع السابق</th><td>${escapeHtml(oldLocation)}</td></tr>
-                <tr><th>الموقع الجديد</th><td>${escapeHtml(newLocation)}</td></tr>
-                <tr><th>المسؤول عن العهدة</th><td>${escapeHtml(newCustodian)}</td></tr>
+                <tr><th>الموقع السابق</th><td>${escapeMovementHtml(oldLocation)}</td></tr>
+                <tr><th>الموقع الجديد</th><td>${escapeMovementHtml(newLocation)}</td></tr>
+                <tr><th>المسؤول عن العهدة</th><td>${escapeMovementHtml(newCustodian)}</td></tr>
               `
               }
-              <tr><th>الإدارة</th><td>${escapeHtml(movementForm.department || "غير محددة")}</td></tr>
-              <tr><th>القسم</th><td>${escapeHtml(movementForm.section || "غير محدد")}</td></tr>
-              <tr><th>الموقع المعتمد</th><td>${escapeHtml(movementForm.location || "غير محدد")}</td></tr>
+              <tr><th>الإدارة</th><td>${escapeMovementHtml(movementForm.department || "غير محددة")}</td></tr>
+              <tr><th>القسم</th><td>${escapeMovementHtml(movementForm.section || "غير محدد")}</td></tr>
+              <tr><th>الموقع المعتمد</th><td>${escapeMovementHtml(movementForm.location || "غير محدد")}</td></tr>
             </tbody>
           </table>
         </section>
@@ -696,7 +710,7 @@ export default function FixedAssetsTab() {
               ? "أقرّ أنا المستلم الموضح اسمي أعلاه باستلام الأصل المبين في هذا المحضر، وأتعهد بالمحافظة عليه واستخدامه في الأغراض المخصصة له، وإبلاغ الإدارة عن أي تلف أو فقد أو تغيير في حالته."
               : "تم توثيق نقل الأصل الموضح أعلاه إلى الموقع والإدارة المحددين في هذا المحضر، وتحديث بيانات المسؤولية والعهدة وفق الإجراءات الإدارية المعتمدة."
           }</p>
-          <div class="minutes-notes"><b>ملاحظات إضافية:</b><span>${escapeHtml(movementForm.notes || "لا توجد ملاحظات")}</span></div>
+          <div class="minutes-notes"><b>ملاحظات إضافية:</b><span>${escapeMovementHtml(movementForm.notes || "لا توجد ملاحظات")}</span></div>
         </section>
         <section class="minutes-signatures">
           <div><b>${handover ? "المسلم" : "المسؤول السابق"}</b><span>الاسم: ........................................</span><span>التوقيع: ......................................</span><span>التاريخ: .......................................</span></div>
@@ -1747,7 +1761,7 @@ export default function FixedAssetsTab() {
               </div>
             </div>
             <footer className="fa-modal-footer">
-              <button type="button" className="fa-secondary-button" onClick={() => window.print()}>
+              <button type="button" className="fa-secondary-button" onClick={printAssetLabel}>
                 <Printer className="h-4 w-4" /> طباعة البطاقة
               </button>
               <button
@@ -1819,7 +1833,7 @@ export default function FixedAssetsTab() {
                       <span className="fa-history-dot" />
                       <div>
                         <strong>{event.summary}</strong>
-                        <time>{formatDate(event.date)}</time>
+                        <time>{formatLocalDate(event.date)}</time>
                         {event.notes && <p>{event.notes}</p>}
                       </div>
                     </li>

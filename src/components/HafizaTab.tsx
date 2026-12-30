@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./HafizaActionBar.css";
 import { getYearFromDate, useStore, type Trainee } from "@/lib/store";
-import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import { fmt, today } from "@/lib/format";
 import { DESCRIPTIONS } from "@/lib/accounts";
@@ -81,7 +80,7 @@ const empty: Form = {
 };
 
 export default function HafizaTab() {
-  const fiscalYear = useFiscalYear((state) => state.year);
+  const fiscalYear = useStore((state) => state.selectedYear);
   const { trainees, hafiza, addHafiza, deleteHafiza, clearHafiza, addTrainee, updateHafiza } =
     useStore(
       useShallow((state) => ({
