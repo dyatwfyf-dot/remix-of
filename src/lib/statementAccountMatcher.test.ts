@@ -3,7 +3,7 @@ import * as XLSX from "xlsx";
 import { DEBIT_ACCOUNTS, CREDIT_ACCOUNTS } from "@/lib/accounts";
 import { TEMPLATE, findColByName } from "@/lib/journalTemplate";
 import { matchStatementAccount, normForMatch } from "@/lib/statementAccountMatcher";
-import { buildMonthlyStatementRows } from "@/lib/exportImport";
+import { buildMonthlySheet, buildMonthlyStatementRows } from "@/lib/exportImport";
 import type { Journal } from "@/lib/store";
 
 const entry = (overrides: Partial<Journal> = {}): Journal => ({
@@ -93,6 +93,11 @@ describe("monthly statement posting", () => {
     const result = buildMonthlyStatementRows(journal, 2026, 1, 1);
     expect(result.map["الاستخدامات"].curD).toBe(250);
     expect(result.map["حساب الموارد العامة المشتركة"].curC).toBe(250);
-    expect(XLSX.utils).toBeDefined();
+    const sheet = buildMonthlySheet(journal, 2026, 1, XLSX);
+    const rows = XLSX.utils.sheet_to_json<(string | number)[]>(sheet, { header: 1 });
+    const usageRow = rows.find((row) => row[0] === "الاستخدامات");
+    const resourceRow = rows.find((row) => row[0] === "حساب الموارد العامة المشتركة");
+    expect(usageRow?.[3]).toBe(250);
+    expect(resourceRow?.[4]).toBe(250);
   });
 });
