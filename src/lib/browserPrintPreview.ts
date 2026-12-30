@@ -44,7 +44,15 @@ interface OpenBrowserPrintPreviewOptions {
 export function reserveBrowserPrintPreviewWindow(): Window | null {
   if (Capacitor.isNativePlatform() || typeof window === "undefined") return null;
   try {
-    return window.open("about:blank", "_blank");
+    const previewWindow = window.open("about:blank", "_blank");
+    if (!previewWindow || previewWindow.closed) return null;
+    // Give the reserved tab immediate feedback while a large report is rendered.
+    previewWindow.document.open();
+    previewWindow.document.write(
+      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>',
+    );
+    previewWindow.document.close();
+    return previewWindow;
   } catch {
     return null;
   }
