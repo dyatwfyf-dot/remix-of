@@ -45,14 +45,7 @@ export function reserveBrowserPrintPreviewWindow(): Window | null {
   if (Capacitor.isNativePlatform() || typeof window === "undefined") return null;
   try {
     const previewWindow = window.open("about:blank", "_blank");
-    if (!previewWindow || previewWindow.closed) return null;
-    // Give the reserved tab immediate feedback while a large report is rendered.
-    previewWindow.document.open();
-    previewWindow.document.write(
-      '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>',
-    );
-    previewWindow.document.close();
-    return previewWindow;
+    return previewWindow && !previewWindow.closed ? previewWindow : null;
   } catch {
     return null;
   }
@@ -71,7 +64,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const nativePrinting = Capacitor.isNativePlatform();
   const previewWindow = nativePrinting
     ? null
-    : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
+    : (options.preopenedWindow ?? window.open("", "_blank"));
   // Preserve the previous browser-print fallback when a popup is unavailable.
   // The shared fallback below handles both native printing and blocked popups.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
@@ -92,18 +85,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
   }
-  let tableHtml: string;
-  if (sourceTableHtml.length > 2_000_000) {
-    // Large reports already contain semantic table markup and use the shared
-    // CSS rules. Avoid constructing a second full DOM tree for multi-megabyte
-    // documents; this reduces peak memory and long main-thread pauses.
-    tableHtml = sourceTableHtml
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
-      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`)
-      .replace(/overflow-wrap\s*:\s*anywhere/gi, "overflow-wrap:break-word")
-      .replace(/word-break\s*:\s*(?:break-all|break-word|keep-all)/gi, "word-break:normal");
-  } else {
-    const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
+  const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
     const key = cell.dataset.colKey || "";
@@ -130,8 +112,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // declarations (including !important), which would otherwise defeat the
     // shared preview stylesheet. Keep natural word boundaries consistently.
     const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
-    if (overflowWrap === "anywhere") {
-      element.style.setProperty("overflow-wrap", "break-word", "important");
+    if (overflowWrap === "anywhere" || overflowWrap === "break-word") {
+      element.style.setProperty("overflow-wrap", "normal", "important");
     }
     const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
     if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
@@ -157,13 +139,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     const preserveNoWrap =
       Boolean(cell.closest("table.revenue-main-table")) ||
       (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
+    const wrapLongWordsInsideCell = isTraineeFinancialPrintTable && !preserveNoWrap;
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
       element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", preserveNoWrap ? "normal" : "break-word", "important");
+      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
       element.style.setProperty("hyphens", "none", "important");
       if (isTraineeFinancialPrintTable && !preserveNoWrap) {
         element.style.setProperty("min-width", "0", "important");
@@ -222,9 +205,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     });
     if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
   });
-    tableHtml = parsedContent.body.innerHTML;
-
-  }
+  const tableHtml = parsedContent.body.innerHTML;
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle =
     (requestedFileName ? requestedFileName.replace(/\.pdf$/i, "") : title)
@@ -733,7 +714,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]) {
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
       min-width: 0 !important;
     }
 
@@ -756,7 +737,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     tbody td[data-col-key="description"] .pdf-cell-text {
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
       text-align: center !important;
       direction: rtl !important;
       min-width: 0 !important;
@@ -773,7 +754,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
 
     .total-row td {
-      background: #0437bb !important;
+      background: #0871ce !important;
       color: #ffffff !important;
       font-weight: 900 !important;
       border-top: 2px solid #000000 !important;
@@ -823,7 +804,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   html body table tr.report-grand-total-row > td, html body table tr.total-row > td,
   html body table tr.report-grand-total-row > td.description-cell, html body table tr.total-row > td.description-cell,
   html body table tr.report-grand-total-row > td.financial-amount-cell, html body table tr.total-row > td.financial-amount-cell {
-    background: #0437bb !important; background-color: #0437bb !important; color: #ffffff !important; font-weight: 900 !important;
+    background: #0871ce !important; background-color: #0871ce !important; color: #ffffff !important; font-weight: 900 !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   html body table tr.report-grand-total-row > td *, html body table tr.total-row > td * { color: #ffffff !important; }
@@ -846,7 +827,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
     #tableContainer table .total-row td,
     #tableContainer table .report-grand-total-row td {
-      background: #0437bb !important;
+      background: #0871ce !important;
       color: #ffffff !important;
       font-weight: 900 !important;
       -webkit-print-color-adjust: exact !important;
@@ -894,7 +875,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       line-height: 1.3 !important;
       min-width: 0 !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer .sig-name {
       font-family: ${reportDataFontStack} !important;
@@ -907,7 +888,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       border-bottom: 1px dotted #000000 !important;
       min-width: 0 !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     @media print {
       #tableContainer table thead th,
@@ -918,7 +899,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
       #tableContainer table .total-row td,
       #tableContainer table .report-grand-total-row td {
-        background: #0437bb !important;
+        background: #0871ce !important;
         color: #ffffff !important;
       }
       #tableContainer table .signature-block-row,
@@ -950,7 +931,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   html body table tr.report-grand-total-row > td, html body table tr.total-row > td,
   html body table tr.report-grand-total-row > td.description-cell, html body table tr.total-row > td.description-cell,
   html body table tr.report-grand-total-row > td.financial-amount-cell, html body table tr.total-row > td.financial-amount-cell {
-    background: #0437bb !important; background-color: #0437bb !important; color: #ffffff !important; font-weight: 900 !important;
+    background: #0871ce !important; background-color: #0871ce !important; color: #ffffff !important; font-weight: 900 !important;
     -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
   }
   html body table tr.report-grand-total-row > td *, html body table tr.total-row > td * { color: #ffffff !important; }
@@ -976,7 +957,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       max-width: 280px !important;
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer table.reports-data-table tbody td.text-cell .pdf-cell-text,
     #tableContainer table.reports-data-table tbody td.name-cell .pdf-cell-text,
@@ -990,7 +971,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       max-width: 100% !important;
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer table.reports-data-table tbody td.num,
     #tableContainer table.reports-data-table tbody td.numeric-cell,
@@ -1036,7 +1017,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       height: auto !important;
       vertical-align: middle !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
       word-break: normal !important;
       line-height: var(--print-cell-line-height, 1.4) !important;
       font-size: var(--print-cell-font-size, 12px) !important;
@@ -1045,7 +1026,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table th {
       font-size: var(--print-header-font-size, 12px) !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer table td.num,
     #tableContainer table td.numeric-cell,
@@ -1130,7 +1111,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       text-align: center !important;
       vertical-align: middle !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
       word-break: normal !important;
     }
     #tableContainer table thead,
@@ -1144,7 +1125,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       line-height: 1.3 !important;
       background: linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e) !important;
       color: #111 !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer table tbody td,
     .preview-report-content table tbody td {
@@ -1195,7 +1176,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table tr.report-grand-total-row > td,
     .preview-report-content table tr.total-row > td,
     .preview-report-content table tr.report-grand-total-row > td {
-      background: #0437bb !important;
+      background: #0871ce !important;
       color: #fff !important;
       font-weight: 900 !important;
       -webkit-print-color-adjust: exact !important;
@@ -1273,14 +1254,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       font-size: var(--print-cell-font-size, 16px) !important;
       padding: var(--print-cell-padding, 4px 5px) !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
       word-break: normal !important;
     }
     #tableContainer table thead th,
     .preview-report-content table thead th {
       font-size: var(--print-header-font-size, 16px) !important;
       white-space: normal !important;
-      overflow-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
     }
     #tableContainer table td.num,
     #tableContainer table td.numeric-cell,
@@ -1305,8 +1286,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table.a4-dense-table td.ref-cell,
     #tableContainer table.a4-dense-table td.idx {
       white-space: normal !important;
-      overflow-wrap: break-word !important;
-      word-break: normal !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
     }
     #tableContainer table th .pdf-cell-text,
     #tableContainer table td .pdf-cell-text {
@@ -1476,7 +1457,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   tr.pdf-oversized-row > td *,
   tr.pdf-oversized-row > th * {
     white-space: normal !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
     word-break: normal !important;
     font-size: 12px !important;
     line-height: 1.25 !important;
@@ -1497,13 +1478,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   }
   td.desc-cell, td.description-cell, td.details-cell, td.name-cell, td.text-cell,
   td.reports-description-cell, td.reports-text-cell {
-    white-space: normal !important; overflow-wrap: break-word !important; word-break: normal !important;
+    white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
   }
   #paperContainer #tableContainer table tr.total-row > td,
   #paperContainer #tableContainer table tr.total-row > th,
   #paperContainer #tableContainer table tr.report-grand-total-row > td,
   #paperContainer #tableContainer table tr.report-grand-total-row > th {
-    background:#0437bb !important; background-color:#0437bb !important;
+    background:#0871ce !important; background-color:#0871ce !important;
     color:#ffffff !important; font-weight:900 !important;
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
   }
@@ -1760,10 +1741,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; box-sizing:border-box !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) > *, #paperContainer #tableContainer table.trainee-data-print-table :is(th,td) :is(span,b,strong,small,div,p) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; white-space:inherit !important; overflow-wrap:inherit !important; word-break:inherit !important; hyphens:none !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount), #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) * { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; direction:ltr !important; font-variant-numeric:tabular-nums !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }',
           // Explicit memo rules come after generic table rules so the selected print controls
           // affect both memo variants consistently instead of being reset by table defaults.
           '#paperContainer #tableContainer .withdrawal-sheet { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 9px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: clamp(1.15, var(--print-cell-line-height, 1.2), 1.4) !important; }',
@@ -1791,8 +1772,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // shared rule reduced 8px text to ~7px, forced one-line cells and clipped
           // long descriptions. Override those rules after the generic memo styles.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:calc(var(--print-header-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:calc(var(--print-cell-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:calc(var(--print-header-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: anywhere !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:calc(var(--print-cell-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: anywhere !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { text-align:center !important; padding-right:1mm !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }',
 
@@ -1811,8 +1792,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table !important; width:100% !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; direction:rtl !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table col.interruption-label-column { width:14% !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table col.interruption-value-column { width:19.333333% !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody th { width:14% !important; font-family:var(--print-header-font-family) !important; font-size:var(--print-header-font-size,9px) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: break-word !important; word-break:normal !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody td { width:19.333333% !important; font-family:var(--print-data-font-family) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: break-word !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody th { width:14% !important; font-family:var(--print-header-font-family) !important; font-size:var(--print-header-font-size,9px) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: anywhere !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody td { width:19.333333% !important; font-family:var(--print-data-font-family) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: anywhere !important; word-break:normal !important; }',
           // The live toolbar stylesheet previously reset section headings to 1.05x and a pale background.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-section h3 { margin:0 0 1mm !important; padding:1.5mm 2mm !important; border:1px solid #17324d !important; border-right:4px solid #c69b45 !important; border-radius:1mm !important; background:#173b59 !important; color:#fff !important; font-family:var(--print-header-font-family) !important; font-size:calc(var(--print-header-font-size,9px) * 1.2) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; line-height:1.25 !important; text-align:right !important; }',
           // Use a three-track grid for the letterhead so the English department names stay on one line.
@@ -1826,7 +1807,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // Improve reading rhythm without forcing the one-page memo beyond its printable area.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-legal li, #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-actions li { margin:.7mm 0 !important; padding:.8mm 1.2mm !important; line-height:clamp(1.2,var(--print-cell-line-height,1.35),1.45) !important; text-align:justify !important; break-inside:avoid !important; page-break-inside:avoid !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures { grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:2mm !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures > div { min-width:0 !important; overflow-wrap: break-word !important; line-height:1.25 !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures > div { min-width:0 !important; overflow-wrap: anywhere !important; line-height:1.25 !important; }',
 
           '#paperContainer #tableContainer .withdrawal-sheet .memo-signatures b { font-family: var(--print-header-font-family) !important; font-size: calc(var(--print-header-font-size, 8px) * .98) !important; font-weight: var(--print-header-font-weight, 900) !important; }',
           '#paperContainer #tableContainer .reports-print-heading, #paperContainer #tableContainer .reports-print-heading * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
@@ -2471,7 +2452,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           if (printStarted) {
             window.setTimeout(function() {
               btnDownloadPdf.disabled = false;
-              btnDownloadPdf.innerText = 'حفظ كـ PDF';
+              btnDownloadPdf.innerText = '📄 تصدير PDF';
             }, 1200);
           }
         }
@@ -2636,8 +2617,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           try { updatePageSettings(); } catch (error) { console.warn('[Print] Re-fit failed:', error); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = 'حفظ كـ PDF';
-          btnDownloadPdf.title = 'اختر «حفظ كـ PDF» في نافذة الطباعة؛ إذا لم تفتح اضغط هنا';
+          btnDownloadPdf.innerText = '📄 تصدير PDF';
+          btnDownloadPdf.title = 'اختر «📄 تصدير PDF» في نافذة الطباعة؛ إذا لم تفتح اضغط هنا';
           // Desktop Chromium supports this; a real click remains available on mobile.
           if (openPdfWhenReady) printOnce();
         }).catch(function(error) {
@@ -2648,7 +2629,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           try { updatePageSettings(); } catch (fitError) { console.warn('[Print] Fallback re-fit failed:', fitError); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = 'حفظ كـ PDF';
+          btnDownloadPdf.innerText = '📄 تصدير PDF';
           btnDownloadPdf.title = 'قد تُستخدم خطوط بديلة عند تعذر تحميل خط محلي';
           if (shouldPreparePdfExport) printOnce();
         }).finally(function() { preparationInProgress = false; });
@@ -2722,7 +2703,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         table { max-width: 100% !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,
-        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; text-overflow:clip !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }
         @media print { html, body { background: #fff !important; } }
       `;
