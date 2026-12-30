@@ -63,12 +63,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     return false;
   }
   const visibleSourceText = sourceTableHtml
-    .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style\\s*>/gi, "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
     .trim();
-  if (!visibleSourceText && !/<(?:img|svg|canvas)\\b/i.test(sourceTableHtml)) {
+  if (!visibleSourceText && !/<(?:img|svg|canvas)\b/i.test(sourceTableHtml)) {
     try { previewWindow?.close(); } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
