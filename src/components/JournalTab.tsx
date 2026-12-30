@@ -140,8 +140,8 @@ function AccountDropdownCell({
           ${
             value
               ? isDebit
-                ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100/70"
-                : "border-cyan-300 bg-rose-50 text-rose-950 hover:bg-rose-100/70"
+                ? "border-emerald-500 bg-emerald-200 text-emerald-950 ring-2 ring-emerald-400/40 hover:bg-emerald-200"
+                : "border-rose-500 bg-rose-200 text-rose-950 ring-2 ring-rose-400/40 hover:bg-rose-200"
               : "border-dashed border-indigo-200 bg-indigo-50/40 text-slate-400 hover:border-purple-400 hover:bg-white"
           }`}
       >
@@ -155,13 +155,12 @@ function AccountDropdownCell({
         <>
           <div className="fixed inset-0 z-[998] bg-slate-950/50 backdrop-blur-sm md:hidden" />
           <div
-            className="fixed inset-x-0 bottom-0 z-[999] max-h-[75vh] overflow-hidden rounded-t-3xl border border-indigo-100 bg-white shadow-2xl
-              md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:left-0 md:top-full md:mt-1.5 md:max-h-[62vh] md:w-[370px] md:rounded-2xl"
+            className="fixed inset-0 z-[999] flex h-[100dvh] w-screen max-h-none flex-col overflow-hidden rounded-none border-0 bg-white shadow-2xl"
             dir="rtl"
           >
-            <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-slate-200 md:hidden" />
+            <div className="hidden" />
             <div
-              className={`mt-2 flex items-center gap-2 px-3 py-3 md:mt-0
+              className={`flex shrink-0 items-center gap-2 px-3 py-4
               ${isDebit ? "bg-gradient-to-l from-emerald-800 to-teal-700" : "bg-gradient-to-l from-rose-800 to-orange-700"}`}
             >
               <Search className="h-4 w-4 shrink-0 text-white" />
@@ -186,7 +185,7 @@ function AccountDropdownCell({
               {filtered.length} حساب متاح
             </div>
 
-            <div className="overflow-y-auto overscroll-contain" style={{ maxHeight: "56vh" }}>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
               {filtered.length === 0 ? (
                 <p className="p-8 text-center text-sm font-bold text-slate-400">
                   لا توجد نتائج مطابقة
@@ -197,7 +196,7 @@ function AccountDropdownCell({
                     key={acc}
                     type="button"
                     onClick={() => pick(acc)}
-                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-3 py-3 text-right text-xs sm:text-sm font-semibold leading-relaxed transition-colors last:border-0
+                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
                       ${
                         value === acc
                           ? isDebit
