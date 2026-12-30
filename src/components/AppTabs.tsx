@@ -1114,16 +1114,24 @@ const AppTabs: React.FC = () => {
   };
 
   const handlePdf = async () => {
+    // Reserve the preview synchronously before building the full-year report HTML.
+    const preopenedWindow = window.open("", "_blank");
+    if (!preopenedWindow || preopenedWindow.closed) {
+      toast.error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة للموقع ثم أعد المحاولة.");
+      return;
+    }
     try {
       await downloadReportDocumentPdf(
         buildAllMonthsHtml(),
         `سجل النفقات-${reportDate}`,
         "landscape",
+        preopenedWindow,
       );
       toast.success("تم فتح واجهة الطباعة؛ اختر «حفظ كملف PDF» لإتمام التصدير");
     } catch (error) {
+      try { preopenedWindow.close(); } catch {}
       console.error(error);
-      toast.error("تعذر فتح واجهة تصدير سجل النفقات");
+      toast.error(error instanceof Error ? error.message : "تعذر تجهيز ملف PDF؛ أعد المحاولة.");
     }
   };
 
