@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "./browserPrintPreview";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
@@ -444,7 +445,6 @@ border: 1px solid #000000 !important;
   .report-page-content tbody td.details-cell .pdf-cell-text,
   .report-page-content tbody td.description-cell .pdf-cell-text,
   .report-page-content tbody td[data-col-key="description"] .pdf-cell-text {
-  border: 1px solid #000000 !important;
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
@@ -588,6 +588,10 @@ function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null
   return reserveBrowserPrintPreviewWindow();
 }
 
+function showPdfPreparationError(message: string): void {
+  if (typeof window !== "undefined") window.alert(message);
+}
+
 function estimateReportColumnCount(html: string): number {
   let maximum = 1;
   const tablePattern = /<table\b/gi;
@@ -652,6 +656,9 @@ export async function downloadRenderedReportPdf(
 export async function downloadReportPdf(options: {
   title: string;
   body: string;
+  /** CSS inserted after the shared base typography but before containment/theme rules. */
+  contentCss?: string;
+  /** Final CSS overrides applied after every shared table rule. */
   css?: string;
   fileName: string;
   pageSize?: ReportPaperSize;
@@ -665,16 +672,23 @@ export async function downloadReportPdf(options: {
 }) {
   // Reserve the popup synchronously, before scanning even the first HTML byte.
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
+  if (!preopenedWindow && !Capacitor.isNativePlatform()) {
+    const message = "تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
+  }
   if (options.body.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
-    throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
+    const message = "حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   const columnCount = estimateReportColumnCount(options.body);
   const settings = resolveReportPrintSettings(options, columnCount);
   const opened = openBrowserPrintPreview({
     title: options.title,
     tableHtml: options.body,
-    contentCss: `${reportDocumentCss}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
+    contentCss: `${reportDocumentCss}\n${options.contentCss ?? ""}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
     finalCss: options.css ?? "",
     defaultOrientation: settings.orientation,
     defaultPageSize: settings.pageSize,
@@ -694,9 +708,16 @@ export async function downloadReportDocumentPdf(
   reservedWindow?: Window | null,
 ) {
   const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
+  if (!preopenedWindow && !Capacitor.isNativePlatform()) {
+    const message = "تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
+  }
   if (html.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
-    throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
+    const message = "حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   // Extract only the body and style blocks with bounded string operations; avoid
   // building a second full DOM tree for documents that already contain huge tables.

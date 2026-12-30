@@ -74,13 +74,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
   // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
+  if (popupUnavailable) {
+    window.alert("تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    return false;
+  }
   if (sourceTableHtml.length > 30_000_000) {
     try { previewWindow?.close(); } catch {}
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
     return false;
   }
   const visibleSourceText = sourceTableHtml
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
@@ -90,7 +94,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
   }
-  const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
+  let tableHtml: string;
+  if (sourceTableHtml.length > 2_000_000) {
+    // Large reports already contain semantic table markup and use the shared
+    // CSS rules. Avoid constructing a second full DOM tree for multi-megabyte
+    // documents; this reduces peak memory and long main-thread pauses.
+    tableHtml = sourceTableHtml
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`)
+      .replace(/overflow-wrap\s*:\s*anywhere/gi, "overflow-wrap:break-word")
+      .replace(/word-break\s*:\s*(?:break-all|break-word|keep-all)/gi, "word-break:normal");
+  } else {
+    const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
     const key = cell.dataset.colKey || "";
@@ -117,8 +132,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // declarations (including !important), which would otherwise defeat the
     // shared preview stylesheet. Keep natural word boundaries consistently.
     const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
-    if (overflowWrap === "anywhere" || overflowWrap === "break-word") {
-      element.style.setProperty("overflow-wrap", "normal", "important");
+    if (overflowWrap === "anywhere") {
+      element.style.setProperty("overflow-wrap", "break-word", "important");
     }
     const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
     if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
@@ -144,14 +159,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     const preserveNoWrap =
       Boolean(cell.closest("table.revenue-main-table")) ||
       (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
-    const wrapLongWordsInsideCell = isTraineeFinancialPrintTable && !preserveNoWrap;
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
       element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
+      element.style.setProperty("overflow-wrap", preserveNoWrap ? "normal" : "break-word", "important");
       element.style.setProperty("hyphens", "none", "important");
       if (isTraineeFinancialPrintTable && !preserveNoWrap) {
         element.style.setProperty("min-width", "0", "important");
@@ -210,7 +224,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     });
     if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
   });
-  const tableHtml = parsedContent.body.innerHTML;
+    tableHtml = parsedContent.body.innerHTML;
+
+  }
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle =
     (requestedFileName ? requestedFileName.replace(/\.pdf$/i, "") : title)
@@ -2748,19 +2764,63 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     return false;
   }
 
+  const showPreviewWriteError = () => {
+    try {
+      if (newWin.closed) return;
+      newWin.document.open();
+      newWin.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`);
+      newWin.document.close();
+    } catch (error) {
+      console.error("[Print] Could not display preview error:", error);
+    }
+  };
+
   try {
-    newWin.document.open();
-    newWin.document.write(html);
-    newWin.document.close();
-    // Explicitly set the document title after writing the preview. This ensures
-    // Android Chrome uses the report name instead of displaying "about:blank".
-    newWin.document.title = documentTitle;
+    const targetDocument = newWin.document;
+    targetDocument.open();
+    // Small letters and receipts are written in one pass to preserve their
+    // immediate, natural-size preview. Large reports are streamed in chunks so
+    // Chromium can process input and paint between writes instead of blocking
+    // the main thread with one very large document.write call.
+    if (html.length <= 750_000) {
+      targetDocument.write(html);
+      targetDocument.close();
+      targetDocument.title = documentTitle;
+      return true;
+    }
+
+    let offset = 0;
+    const chunkSize = 512_000;
+    const writeNextChunk = () => {
+      try {
+        if (newWin.closed) return;
+        let end = Math.min(offset + chunkSize, html.length);
+        // Do not split a UTF-16 surrogate pair at a chunk boundary.
+        if (end < html.length) {
+          const lastCodeUnit = html.charCodeAt(end - 1);
+          const nextCodeUnit = html.charCodeAt(end);
+          if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff && nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
+            end -= 1;
+          }
+        }
+        targetDocument.write(html.slice(offset, end));
+        offset = end;
+        if (offset < html.length) {
+          window.setTimeout(writeNextChunk, 0);
+          return;
+        }
+        targetDocument.close();
+        targetDocument.title = documentTitle;
+      } catch (error) {
+        console.error("[Print] Failed while streaming a large preview:", error);
+        showPreviewWriteError();
+      }
+    };
+    window.setTimeout(writeNextChunk, 0);
     return true;
   } catch (error) {
     console.error("[Print] Failed to populate preview window", error);
-    try {
-      newWin.close();
-    } catch {}
+    showPreviewWriteError();
     return false;
   }
 }
