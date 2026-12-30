@@ -41,6 +41,15 @@ interface OpenBrowserPrintPreviewOptions {
   preopenedWindow?: Window | null;
 }
 
+export function reserveBrowserPrintPreviewWindow(): Window | null {
+  if (Capacitor.isNativePlatform() || typeof window === "undefined") return null;
+  try {
+    return window.open("about:blank", "_blank");
+  } catch {
+    return null;
+  }
+}
+
 export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions) {
   const {
     title,
@@ -54,7 +63,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const nativePrinting = Capacitor.isNativePlatform();
   const previewWindow = nativePrinting
     ? null
-    : (options.preopenedWindow ?? window.open("", "_blank"));
+    : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
   // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   if (sourceTableHtml.length > 30_000_000) {
