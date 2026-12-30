@@ -5,7 +5,6 @@ import "./InstallmentsTab.css";
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useStore, type Installment, type InstallmentCustomColumn } from "@/lib/store";
-import { useFiscalYear } from "@/lib/fiscalYear";
 import { useShallow } from "zustand/react/shallow";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { fmt } from "@/lib/format";
@@ -789,7 +788,7 @@ function FutureInstallmentsYearPanel({
 }
 
 export default function InstallmentsTab() {
-  const fiscalYear = useFiscalYear((state) => state.year);
+  const fiscalYear = useStore((state) => state.selectedYear);
   const {
     installments,
     hafiza,
