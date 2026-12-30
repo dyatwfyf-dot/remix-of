@@ -135,7 +135,7 @@ export default function TabActions({
     // Reserve the popup synchronously in the click gesture, before building
     // a potentially large HTML string for a report with many records.
     const nativePrinting = isNativePrintingAvailable();
-    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
     if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
       toast.error("تم منع فتح نافذة المتصفح، يرجى السماح بالنوافذ المنبثقة (Popups) في كروم");
       return;
