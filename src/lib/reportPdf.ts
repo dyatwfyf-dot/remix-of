@@ -683,7 +683,7 @@ export async function downloadReportDocumentPdf(
   const preopenedWindow = reservedWindow !== undefined
     ? reservedWindow
     : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
-  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+  if (typeof window !== "undefined" && !isNativePrintingAvailable() && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
   // Extract only the body and style text without building a second full DOM.
@@ -699,6 +699,6 @@ export async function downloadReportDocumentPdf(
     css,
     preopenedWindow,
     ...(orientation === undefined ? {} : { orientation }),
-    fileName: `${title.replace(/[\/:*?"<>|]/g, "-")}.pdf`,
+    fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
   });
 }
