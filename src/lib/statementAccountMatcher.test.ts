@@ -86,6 +86,13 @@ describe("monthly statement posting", () => {
     ]);
   });
 
+  it("applies a user-selected account mapping to the same posting engine", () => {
+    const journal = [entry({ id: "manual-1", debitAccount: "اسم حساب غير معروف", creditAccount: "حساب الموارد العامة المشتركة", debit: 75, credit: 75 })];
+    const result = buildMonthlyStatementRows(journal, 2026, 1, 1, { "manual-1:debit": "الاستخدامات" });
+    expect(result.map["الاستخدامات"].curD).toBe(75);
+    expect(result.unmatchedEntries).toHaveLength(0);
+  });
+
   it("uses the same shared aggregation path for Excel monthly and quarterly exports", () => {
     const journal = [
       entry({ debitAccount: "الباب الاول", debitCol: "F", creditAccount: "حساب الموارد العامة المشتركة", creditCol: "S", debit: 250, credit: 250 }),
