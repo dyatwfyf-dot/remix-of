@@ -43,7 +43,7 @@ export const reportDocumentCss = `
   .sub, .meta { text-align: center; color: #000000; font-size: 18px; margin-bottom: 8px; font-weight: 700; }
   table {
     width: 100%; 
-    max-width: auto;
+    max-width: 100%;
     border-collapse: collapse; 
     table-layout: auto; 
     text-align: center; 
@@ -186,17 +186,7 @@ background: #0437bb !important;
   .num, .numeric-cell, .date-cell, .idx { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 
 
-/* Unified report table theme shared by the downloaded PDF renderer. */
-table.reports-data-table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;direction:rtl!important;text-align:center!important}
-table.reports-data-table th,table.reports-data-table td{box-sizing:border-box!important;border:1px solid #17212b!important;text-align:center!important;vertical-align:middle!important;font-family:${reportArabicFontStack}!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-table.reports-data-table thead th{background:linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e)!important;color:#111!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
-table.reports-data-table tbody td{background:#fff!important;color:#111!important;font-weight:750!important}
-table.reports-data-table tbody tr.total-row>td,table.reports-data-table tbody tr.report-grand-total-row>td{background:#0871ce!important;color:#fff!important;font-weight:900!important}
-table.reports-data-table tbody tr.total-row>td *,table.reports-data-table tbody tr.report-grand-total-row>td *{background:transparent!important;color:#fff!important}
-table.reports-data-table tbody tr.reports-trainee-total-row:not(.total-row):not(.report-grand-total-row)>td{background:#d9f0ec!important;color:#102c2a!important;font-weight:900!important}
-table.reports-data-table tbody tr.reports-trainee-summary-row:not(.total-row):not(.report-grand-total-row)>td{background:#fff4d9!important;color:#211b0c!important;font-weight:850!important}
-table.reports-data-table tbody tr.reports-fee-row:not(.total-row):not(.report-grand-total-row)>td{background:#e8f1f7!important;color:#142b3d!important;font-weight:900!important}
-table.reports-data-table tbody tr.reports-period-row:not(.total-row):not(.report-grand-total-row)>td{background:#e9eef3!important;color:#17212b!important;font-weight:900!important}
+/* Unified report table theme is defined once in the base table rules above. */
 `;
 
 export const reportContainmentCss = `
@@ -300,7 +290,7 @@ border: 1px solid #000000 !important;
     line-height: 1.3 !important;
     min-width: 0 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
   }
   .report-page-content .sig-name {
     font-family: ${reportArabicFontStack} !important;
@@ -313,11 +303,11 @@ border: 1px solid #000000 !important;
     border-bottom: 1px dotted #000000 !important;
     min-width: 0 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
   }
   .report-page-content table {
     width: 100% !important; 
-    max-width: auto !important;
+    max-width: 100% !important;
     table-layout: auto !important; 
     border: 1px solid #000000 !important;
 
@@ -340,7 +330,7 @@ border: 1px solid #000000 !important;
     vertical-align: middle !important;
     line-height: 1.3 !important;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     word-break: normal !important;
   }
   .report-page-content table th,
@@ -396,7 +386,7 @@ border: 1px solid #000000 !important;
   .report-page-content table td:not(.num):not(.numeric-cell):not(.date-cell):not(.compact-cell):not(.ref-cell):not(.idx):not(.reports-numeric-cell):not(.reports-no-wrap-cell),
   .report-page-content table td:not(.num):not(.numeric-cell):not(.date-cell):not(.compact-cell):not(.ref-cell):not(.idx):not(.reports-numeric-cell):not(.reports-no-wrap-cell) .pdf-cell-text {
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     word-break: normal !important;
   }
   .report-page-content table td.num,
@@ -431,7 +421,7 @@ border: 1px solid #000000 !important;
   }
   .report-page-content table tr.pdf-oversized-row td {
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     font-size: 12px !important;
     line-height: 1.25 !important;
   }
@@ -454,7 +444,7 @@ border: 1px solid #000000 !important;
   .report-page-content tbody td[data-col-key="description"] .pdf-cell-text {
   border: 1px solid #000000 !important;
     white-space: normal !important;
-    word-break: break-word !important;
+    word-break: normal !important;
     overflow-wrap: normal !important;
     min-width: auto !important; 
     text-align: center !important;
@@ -468,7 +458,7 @@ border: 1px solid #000000 !important;
     word-break: keep-all !important; 
   }
   .report-page-content .pdf-cell-text {
-  border: 1px solid #000000 !important;
+    border: 0 !important;
     font-family: ${reportArabicFontStack} !important;
     font-size: 16px !important;
     text-align: center !important;
@@ -504,8 +494,7 @@ border: 1px solid #000000 !important;
     vertical-align: middle !important;
   }
   .report-page-content .pdf-cell-text {
-  border: 1px solid #000000 !important;
-
+    border: 0 !important;
     display: inline-block !important;
     vertical-align: middle !important;
     font-size: 16px !important;
@@ -552,7 +541,7 @@ background: #0437bb !important;
     max-width: 280px !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
   }
   .report-page-content table.reports-data-table tbody td.text-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.name-cell .pdf-cell-text,
@@ -561,13 +550,13 @@ background: #0437bb !important;
   .report-page-content table.reports-data-table tbody td.desc-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.details-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.description-cell .pdf-cell-text {
-    display: flex !important;
+    display: inline-block !important;
     width: auto !important;
-    max-width: auto !important;
+    max-width: 100% !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: anywhere !important;
-    border: 1px solid #000000 !important;
+    overflow-wrap: break-word !important;
+    border: 0 !important;
   }
   .report-page-content table.reports-data-table tbody td.num,
   .report-page-content table.reports-data-table tbody td.numeric-cell,
@@ -582,7 +571,7 @@ background: #0437bb !important;
   .report-page-content table.reports-data-table tbody td.ref-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.idx .pdf-cell-text {
 border: 1px solid #000000 !important;
-    max-width: auto !important;
+    max-width: 100% !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow-wrap: normal !important;
@@ -612,17 +601,45 @@ export async function downloadRenderedReportPdf(
     orientation?: ReportOrientation;
     marginMm?: number;
     fitToContent?: boolean;
+    preopenedWindow?: Window | null;
   },
 ) {
+  const preopenedWindow = options.preopenedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
+  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+    throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+  }
   const css = Array.from(source.ownerDocument.querySelectorAll("style"))
     .map((style) => style.textContent || "")
     .join("\n");
   await downloadReportPdf({
     ...options,
+    preopenedWindow,
     title: options.fileName.replace(/\.pdf$/i, ""),
     body: source.outerHTML,
     css,
   });
+}
+
+function estimateReportColumnCount(markup: string): number {
+  // Read only the first table's colgroup or header row. Avoid constructing a
+  // second full DOM tree for large reports just to choose print orientation.
+  const firstTable = markup.match(/<table\\b[\\s\\S]*?<\\/table\\s*>/i)?.[0] ?? markup;
+  const colgroup = firstTable.match(/<colgroup\\b[^>]*>([\\s\\S]*?)<\\/colgroup\\s*>/i)?.[1];
+  if (colgroup) {
+    const columns = colgroup.match(/<col\\b[^>]*>/gi) ?? [];
+    if (columns.length) return columns.reduce((sum, col) => {
+      const span = Number(col.match(/\\bspan\\s*=\\s*["']?(\\d+)/i)?.[1] ?? 1);
+      return sum + (Number.isFinite(span) && span > 0 ? span : 1);
+    }, 0);
+  }
+  const header = firstTable.match(/<thead\\b[\\s\\S]*?<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>[\\s\\S]*?<\\/thead\\s*>/i)?.[1]
+    ?? firstTable.match(/<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>/i)?.[1]
+    ?? "";
+  const cells = header.match(/<(?:th|td)\\b[^>]*>/gi) ?? [];
+  return Math.max(1, cells.reduce((sum, cell) => {
+    const span = Number(cell.match(/\\bcolspan\\s*=\\s*["']?(\\d+)/i)?.[1] ?? 1);
+    return sum + (Number.isFinite(span) && span > 0 ? span : 1);
+  }, 0));
 }
 
 export async function downloadReportPdf(options: {
@@ -634,45 +651,44 @@ export async function downloadReportPdf(options: {
   orientation?: ReportOrientation;
   marginMm?: number;
   fitToContent?: boolean;
-  /** Keep the preview toolbar available before opening the browser print dialog. */
   preparePdfExport?: boolean;
-  /** نافذة محجوزة أثناء نقرة المستخدم لتجنب حظر التقارير الكبيرة كنافذة منبثقة. */
   preopenedWindow?: Window | null;
 }) {
-  // No await before opening: retain the original user gesture even for long reports.
-  const parsed = new DOMParser().parseFromString(options.body, "text/html");
-  const tables = Array.from(parsed.querySelectorAll("table"));
-  const columnCount = tables.reduce((maximum, table) => {
-    const rows = Array.from(table.tHead?.rows ?? table.rows);
-    return Math.max(
-      maximum,
-      ...rows.map((row) => Array.from(row.cells).reduce((count, cell) => count + cell.colSpan, 0)),
-    );
-  }, 1);
+  // Reserve synchronously before any parsing, sizing, or asynchronous work.
+  const preopenedWindow = options.preopenedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
+  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+    throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+  }
+  if (!options.body || !options.body.trim() || !/<(?:table|article|section|main|div)\\b/i.test(options.body)) {
+    try { preopenedWindow?.close(); } catch {}
+    throw new Error("لا توجد بيانات كافية لإنشاء ملف PDF.");
+  }
+  const columnCount = estimateReportColumnCount(options.body);
   const settings = resolveReportPrintSettings(options, columnCount);
   const opened = openBrowserPrintPreview({
     title: options.title,
     tableHtml: options.body,
-    contentCss: `${reportDocumentCss}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
+    contentCss: `${reportDocumentCss}\\n${reportContainmentCss}\\n${reportsCompactColumnsCss}\\n${reportTableThemeCss}\\n${excelLikePrintTablesCss}`,
     finalCss: options.css ?? "",
     defaultOrientation: settings.orientation,
     defaultPageSize: settings.pageSize,
     defaultMarginMm: settings.marginMm,
     fitToContent: options.fitToContent ?? false,
-    // Reports can opt into manual export so users can first adjust the in-browser
-    // print controls (paper, orientation, margins, fit, typography and spacing).
     preparePdfExport: options.preparePdfExport ?? true,
     downloadFileName: options.fileName,
-    preopenedWindow: options.preopenedWindow,
+    preopenedWindow,
   });
-  if (!opened) throw new Error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+  if (!opened) throw new Error("تعذر تجهيز معاينة PDF. أعد المحاولة بعد السماح بالنوافذ المنبثقة.");
 }
-
 export async function downloadReportDocumentPdf(
   html: string,
   title: string,
   orientation?: ReportOrientation,
 ) {
+  const preopenedWindow = typeof window !== "undefined" ? window.open("", "_blank") : null;
+  if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
+    throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+  }
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script").forEach((script) => script.remove());
   const css = Array.from(parsed.querySelectorAll("style"))
@@ -682,6 +698,7 @@ export async function downloadReportDocumentPdf(
     title,
     body: parsed.body.innerHTML,
     css,
+    preopenedWindow,
     ...(orientation === undefined ? {} : { orientation }),
     fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
   });
