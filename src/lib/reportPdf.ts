@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "./browserPrintPreview";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
@@ -589,43 +590,41 @@ function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null
 }
 
 function estimateReportColumnCount(html: string): number {
-  let maximum = 1;
-  const tablePattern = /<table\b/gi;
-  let tableMatch: RegExpExecArray | null;
-  while ((tableMatch = tablePattern.exec(html)) !== null) {
-    const tableStart = tableMatch.index;
-    const closePattern = /<\/table\s*>/ig;
-    closePattern.lastIndex = tablePattern.lastIndex;
-    const tableEndMatch = closePattern.exec(html);
-    const tableEnd = tableEndMatch?.index ?? Math.min(html.length, tableStart + 256_000);
-    const tableHtml = html.slice(tableStart, tableEnd);
-    const colgroup = /<colgroup\b[^>]*>([\s\S]*?)<\/colgroup\s*>/i.exec(tableHtml)?.[1];
+  const tableStart = html.search(/<table\\b/i);
+  if (tableStart < 0) return 1;
+  const tableEndMatch = /<\\/table\\s*>/i.exec(html.slice(tableStart));
+  const tableHtml = tableEndMatch
+    ? html.slice(tableStart, tableStart + tableEndMatch.index)
+    : html.slice(tableStart, tableStart + 256_000);
+
+  const colgroup = /<colgroup\\b[^>]*>([\\s\\S]*?)<\\/colgroup\\s*>/i.exec(tableHtml)?.[1];
+  if (colgroup) {
     let count = 0;
-    if (colgroup) {
-      const columns = colgroup.match(/<col\b[^>]*>/gi) ?? [];
-      for (const column of columns) {
-        const span = /\bspan\s*=\s*["']?(\d+)/i.exec(column);
-        count += Math.max(1, Number(span?.[1] ?? 1));
-      }
+    const columns = colgroup.match(/<col\\b[^>]*>/gi) ?? [];
+    for (const column of columns) {
+      const span = /\\bspan\\s*=\\s*["']?(\\d+)/i.exec(column);
+      count += Math.max(1, Number(span?.[1] ?? 1));
     }
-    if (!count) {
-      const head = /<thead\b[^>]*>([\s\S]*?)<\/thead\s*>/i.exec(tableHtml)?.[1];
-      const firstRow = head
-        ? /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(head)?.[1]
-        : /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(tableHtml)?.[1];
-      const cells = firstRow?.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
-      for (const cell of cells) {
-        const span = /\bcolspan\s*=\s*["']?(\d+)/i.exec(cell);
-        count += Math.max(1, Number(span?.[1] ?? 1));
-      }
+    if (count) return count;
+  }
+
+  const head = /<thead\\b[^>]*>([\\s\\S]*?)<\\/thead\\s*>/i.exec(tableHtml)?.[1];
+  const headerRows = head?.match(/<tr\\b[^>]*>[\\s\\S]*?<\\/tr\\s*>/gi) ?? [];
+  const rowsToInspect = headerRows.length
+    ? headerRows
+    : (tableHtml.match(/<tr\\b[^>]*>[\\s\\S]*?<\\/tr\\s*>/i) ?? []);
+  let maximum = 1;
+  for (const row of rowsToInspect) {
+    let columns = 0;
+    const cells = row.match(/<(?:th|td)\\b[^>]*>/gi) ?? [];
+    for (const cell of cells) {
+      const span = /\\bcolspan\\s*=\\s*["']?(\\d+)/i.exec(cell);
+      columns += Math.max(1, Number(span?.[1] ?? 1));
     }
-    maximum = Math.max(maximum, count || 1);
-    if (!tableEndMatch) break;
-    tablePattern.lastIndex = tableEnd + tableEndMatch[0].length;
+    maximum = Math.max(maximum, columns);
   }
   return maximum;
 }
-
 export async function downloadRenderedReportPdf(
   source: HTMLElement,
   options: {
@@ -665,7 +664,7 @@ export async function downloadReportPdf(options: {
 }) {
   // Reserve the popup synchronously, before scanning even the first HTML byte.
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
-  if (options.body.length > 30_000_000) {
+  if (!preopenedWindow && !Capacitor.isNativePlatform()) {\n    throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");\n  }\n  if (options.body.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
@@ -694,7 +693,7 @@ export async function downloadReportDocumentPdf(
   reservedWindow?: Window | null,
 ) {
   const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
-  if (html.length > 30_000_000) {
+  if (!preopenedWindow && !Capacitor.isNativePlatform()) {\n    throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");\n  }\n  if (html.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
