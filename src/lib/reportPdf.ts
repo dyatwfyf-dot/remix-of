@@ -601,27 +601,27 @@ function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null
 }
 
 function estimateReportColumnCount(html: string): number {
-  const tableStart = html.search(/<table\\b/i);
+  const tableStart = html.search(/<table\b/i);
   if (tableStart < 0) return 1;
-  const tableEndMatch = /<\\/table\\s*>/i.exec(html.slice(tableStart));
+  const tableEndMatch = /<\/table\s*>/i.exec(html.slice(tableStart));
   const tableHtml = tableEndMatch ? html.slice(tableStart, tableStart + tableEndMatch.index) : html.slice(tableStart, tableStart + 256_000);
-  const colgroup = /<colgroup\\b[^>]*>([\\s\\S]*?)<\\/colgroup\\s*>/i.exec(tableHtml)?.[1];
+  const colgroup = /<colgroup\b[^>]*>([\s\S]*?)<\/colgroup\s*>/i.exec(tableHtml)?.[1];
   if (colgroup) {
     let count = 0;
-    const columns = colgroup.match(/<col\\b[^>]*>/gi) ?? [];
+    const columns = colgroup.match(/<col\b[^>]*>/gi) ?? [];
     for (const column of columns) {
-      const span = /\\bspan\\s*=\\s*["']?(\\d+)/i.exec(column);
+      const span = /\bspan\s*=\s*["']?(\d+)/i.exec(column);
       count += Math.max(1, Number(span?.[1] ?? 1));
     }
     if (count) return count;
   }
-  const head = /<thead\\b[^>]*>([\\s\\S]*?)<\\/thead\\s*>/i.exec(tableHtml)?.[1];
-  const firstRow = head ? /<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>/i.exec(head)?.[1] : /<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>/i.exec(tableHtml)?.[1];
+  const head = /<thead\b[^>]*>([\s\S]*?)<\/thead\s*>/i.exec(tableHtml)?.[1];
+  const firstRow = head ? /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(head)?.[1] : /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(tableHtml)?.[1];
   if (!firstRow) return 1;
   let count = 0;
-  const cells = firstRow.match(/<(?:th|td)\\b[^>]*>/gi) ?? [];
+  const cells = firstRow.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
   for (const cell of cells) {
-    const span = /\\bcolspan\\s*=\\s*["']?(\\d+)/i.exec(cell);
+    const span = /\bcolspan\s*=\s*["']?(\d+)/i.exec(cell);
     count += Math.max(1, Number(span?.[1] ?? 1));
   }
   return Math.max(1, count);
@@ -640,10 +640,10 @@ export async function downloadRenderedReportPdf(
   const preopenedWindow = reservePdfPreviewWindow();
   const css = Array.from(source.ownerDocument.querySelectorAll("style"))
     .map((style) => style.textContent || "")
-    .join("\\n");
+    .join("\n");
   await downloadReportPdf({
     ...options,
-    title: options.fileName.replace(/\\.pdf$/i, ""),
+    title: options.fileName.replace(/\.pdf$/i, ""),
     body: source.outerHTML,
     css,
     preopenedWindow,
@@ -675,7 +675,7 @@ export async function downloadReportPdf(options: {
   const opened = openBrowserPrintPreview({
     title: options.title,
     tableHtml: options.body,
-    contentCss: `${reportDocumentCss}\\n${reportContainmentCss}\\n${reportsCompactColumnsCss}\\n${reportTableThemeCss}\\n${excelLikePrintTablesCss}`,
+    contentCss: `${reportDocumentCss}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
     finalCss: options.css ?? "",
     defaultOrientation: settings.orientation,
     defaultPageSize: settings.pageSize,
@@ -700,17 +700,17 @@ export async function downloadReportDocumentPdf(
   }
   // Extract only the body and style blocks with bounded string operations; avoid
   // building a second full DOM tree for documents that already contain huge tables.
-  const safeHtml = html.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "");
-  const css = Array.from(safeHtml.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style\\s*>/gi))
+  const safeHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+  const css = Array.from(safeHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi))
     .map((match) => match[1] || "")
-    .join("\\n");
-  const body = /<body\\b[^>]*>([\\s\\S]*?)<\\/body\\s*>/i.exec(safeHtml)?.[1] ?? safeHtml;
+    .join("\n");
+  const body = /<body\b[^>]*>([\s\S]*?)<\/body\s*>/i.exec(safeHtml)?.[1] ?? safeHtml;
   await downloadReportPdf({
     title,
     body,
     css,
     ...(orientation === undefined ? {} : { orientation }),
-    fileName: `${title.replace(/[\\\\/:*?"<>|]/g, "-")}.pdf`,
+    fileName: `${title.replace(/[\\/:*?"<>|]/g, "-")}.pdf`,
     preopenedWindow,
   });
 }
