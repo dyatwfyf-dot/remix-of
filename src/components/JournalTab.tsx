@@ -28,6 +28,8 @@ import TabActions, { greenPrintHeaderCss } from "@/components/TabActions";
 import type { WebActionItem } from "@/components/WebActionMenu";
 import type { Journal } from "@/lib/store";
 import { findColByName } from "@/lib/journalTemplate";
+import { ALL_ACCOUNTS as OFFICIAL_JOURNAL_ACCOUNTS } from "@/lib/accounts";
+import monthlyStatementSchema from "@/data/monthlyStatement.json";
 import { useTableControls } from "@/hooks/useTableControls";
 import "./JournalTab.css";
 
@@ -42,49 +44,8 @@ const JOURNAL_COLS = [
   { key: "credit", label: "دائن" },
 ] as const;
 
-const ALL_EXCEL_ACCOUNTS = [
-  "الباب الاول (الأجور والمرتبات)",
-  "الباب الثاني (النفقات التشغيلية)",
-  "الباب الثالث (الدعم والموارد)",
-  "الباب الرابع (اكتساب الأصول غير المالية)",
-  "حساب البنك نفقات تشغيلية محلية",
-  "حساب البنك اكتساب اصول غير مالية",
-  "حساب البنك موارد محلية",
-  "حساب البنك موارد عامة مشتركة",
-  "حساب البنك حسابات جارية",
-  "ح/ النقدية للصندوق",
-  "حسابات سلف الحسابات الجارية",
-  "حساب السلف على الأجور",
-  "حساب السلف المؤقتة",
-  "حساب المبالغ المدفوعة مقدما",
-  "ح/ المدينين مالية",
-  "ح/ الدائنين مالية",
-  "حساب الموارد العامة المشتركة",
-  "حساب الموارد المشتركة",
-  "حساب الحسابات الجارية",
-  "حساب المساهمات الذاتية",
-  "حساب المبالغ الدائنة تحت التسوية",
-  "حساب البنك امانات",
-  "حساب التزامات سلع وخدمات وممتلكات",
-  "حساب التزامات اكتساب اصول ثابتة",
-  "حساب التزامات اكتساب اصول غير منتجة",
-  "حساب تسوية الموارد المحصلة مقدما",
-  "حساب الموارد المستحقة",
-  "حساب النفقات المقدمة عن سلع وخدمات",
-  "حساب مرتجع الاجور",
-  "حساب التامينات المتنوعة",
-  "حساب المبالغ الدائنة المحصلة للغير",
-  "حساب دائنون التزمات قائمة",
-  "حساب تسوية المستحقات والمقدمات المدينة",
-  "حساب الكفالات",
-  "حساب امانات الكفالات",
-  "حساب الديون المستحقة للحكومة",
-  "حساب متابعة مطلوبات الحكومة",
-  "حساب اكتساب الاصول غير المالية",
-  "حساب مراقبة اكتساب الاصول غير المالية",
-  "حساب الاستخدامات",
-  "حساب الموارد",
-];
+const STATEMENT_ACCOUNTS = (monthlyStatementSchema as { groups: { accounts: string[] }[] }).groups.flatMap((group) => group.accounts);
+const ALL_EXCEL_ACCOUNTS = [...new Set([...OFFICIAL_JOURNAL_ACCOUNTS, ...STATEMENT_ACCOUNTS])];
 
 interface EntryLine {
   id: string;
