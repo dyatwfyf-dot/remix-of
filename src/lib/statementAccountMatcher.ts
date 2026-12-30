@@ -13,20 +13,20 @@ export type StatementMatchOptions = {
 
 export const normForMatch = (value: string): string =>
   String(value ?? "")
-    .replace(/[\\u064B-\\u0652\\u0670\\u0640]/g, "")
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
     .replace(/[أإآٱ]/g, "ا")
     .replace(/[ىي]/g, "ي")
     .replace(/ة/g, "ه")
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ي")
     .replace(/ء/g, "")
-    .replace(/ح\\s*[\\/\\\\]\\s*/g, "حساب ")
-    .replace(/[()\\[\\]{}<>.,،؛:!؟?\\-_/\\\\+*=|]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/ح\s*[\/\\]\s*/g, "حساب ")
+    .replace(/[()\[\]{}<>.,،؛:!؟?\-_/\\+*=|]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 
 const coreName = (value: string) =>
-  normForMatch(value).replace(/^(?:حسابات|حساب|ح)\\s+/, "").trim();
+  normForMatch(value).replace(/^(?:حسابات|حساب|ح)\s+/, "").trim();
 const tokens = (value: string) => coreName(value).split(" ").filter(Boolean);
 
 const ACCOUNT_INDEX = ACCOUNTS.map((name) => ({
@@ -105,40 +105,6 @@ const CHAPTER_TO_STATEMENT_ACCOUNT: Record<string, string> = {
   [normForMatch("حساب دائنون التزمات قائمة")]: "حساب دائنون التزامات قائمة",
 };
 
-export function matchStatementAccount(raw: string): string | null {
-  if (!raw) return null;
-  const n = normForMatch(raw);
-  if (!n) return null;
-
-  const chapterMatch = CHAPTER_TO_STATEMENT_ACCOUNT[n];
-  if (chapterMatch) return chapterMatch;
-
-  const exact = ALL_STATEMENT_NORM.find((a) => a.norm === n);
-  if (exact) return exact.name;
-
-  // لا نستخدم أول نتيجة جزئية؛ فقد تتشابه أسماء حسابات متعددة (مثل حسابات البنك).
-  const partialMatches = ALL_STATEMENT_NORM.filter((a) => n.includes(a.norm));
-  if (partialMatches.length) {
-    const longestLength = Math.max(...partialMatches.map((a) => a.norm.length));
-    const longest = partialMatches.filter((a) => a.norm.length === longestLength);
-    if (longest.length === 1) return longest[0].name;
-  }
-
-  // المطابقة التقريبية لا تعتمد إلا إذا كانت النتيجة فريدة ومرتفعة الثقة.
-  const rawToks = tokensForMatch(raw);
-  if (!rawToks.length) return null;
-  const scored = ALL_STATEMENT_NORM.filter((a) => a.toks.length > 0)
-    .map((a) => {
-      const common = a.toks.filter((t) => rawToks.includes(t)).length;
-      return { name: a.name, score: common / Math.max(a.toks.length, rawToks.length) };
-    })
-    .filter((a) => a.score >= 0.85)
-    .sort((a, b) => b.score - a.score);
-  if (!scored.length) return null;
-  if (scored.length > 1 && scored[0].score === scored[1].score) return null;
-  return scored[0].name;
-}
-
 
 const SIDE_SPECIFIC: Record<string, { debit: string; credit: string }> = {
   [normForMatch("الباب الاول")]: { debit: "الاستخدامات", credit: "الموارد" },
@@ -167,7 +133,6 @@ const EXPLICIT_ALIASES: Record<string, string> = {
 };
 
 const COLUMN_META = new Map(TEMPLATE.cols.map((column) => [column.col.toUpperCase(), column]));
-const isGenericAmountColumn = (value: string) => ["مدينة", "دائنة"].includes(normForMatch(value));
 
 export function matchStatementAccount(
   raw: string,
@@ -175,47 +140,44 @@ export function matchStatementAccount(
 ): string | null {
   if (!raw?.trim()) return null;
   const normalized = normForMatch(raw);
-  if (!normalized) return null;
+  if (!normalized || ["مدينة", "دائنة"].includes(normalized)) return null;
   const colMeta = opts.col ? COLUMN_META.get(opts.col.toUpperCase()) : undefined;
   const section = normForMatch(opts.section || colMeta?.section || "");
   const col = (opts.col || "").toUpperCase();
 
-  if (isGenericAmountColumn(raw)) return null;
-
   const chapter = SIDE_SPECIFIC[normalized];
   if (chapter) {
-    if (["F", "G"].includes(col) || section === normForMatch("الاستخدامات")) {
-      if (opts.side === "credit" && !["F", "G"].includes(col)) return chapter.credit;
-      return chapter.debit;
-    }
-    if (["BA", "BB"].includes(col) || section === normForMatch("الموارد")) return chapter.credit;
-    if (opts.side) return chapter[opts.side];
-    return null;
+    if (["F", "G"].includes(col)) return opts.side === "credit" ? null : chapter.debit;
+    if (["BA", "BB"].includes(col)) return opts.side === "debit" ? null : chapter.credit;
+    if (section === normForMatch("الاستخدامات")) return opts.side === "credit" ? null : chapter.debit;
+    if (section === normForMatch("الموارد")) return opts.side === "debit" ? null : chapter.credit;
+    return opts.side ? chapter[opts.side] : null;
   }
 
   const explicit = EXPLICIT_ALIASES[normalized] || CHAPTER_TO_STATEMENT_ACCOUNT[normalized];
-  if (explicit && ACCOUNT_INDEX.some((account) => account.name === explicit)) return explicit;
+  if (explicit && ACCOUNTS.includes(explicit)) return explicit;
 
+  const core = coreName(raw);
   const exact = ACCOUNT_INDEX.filter((account) =>
-    account.normalized === normalized || account.core === coreName(raw)
+    account.normalized === normalized || account.core === core
   );
   if (exact.length === 1) return exact[0].name;
   if (exact.length > 1) return null;
 
-  const core = coreName(raw);
   const partial = ACCOUNT_INDEX.filter((account) =>
     account.core.length >= 8 && (core === account.core || core.includes(account.core) || account.core.includes(core))
-  ).sort((a, b) => b.core.length - a.core.length);
-  if (partial.length && (partial.length === 1 || partial[0].core.length > partial[1].core.length)) {
+  ).sort((left, right) => right.core.length - left.core.length);
+  if (partial.length && (!partial[1] || partial[0].core.length > partial[1].core.length)) {
     return partial[0].name;
   }
 
   const rawTokens = tokens(raw);
   if (!rawTokens.length) return null;
-  const scored = ACCOUNT_INDEX.map((account) => {
-    const overlap = account.tokens.filter((token) => rawTokens.includes(token)).length;
-    return { name: account.name, score: overlap / Math.max(account.tokens.length, rawTokens.length) };
-  }).filter((item) => item.score >= 0.9).sort((a, b) => b.score - a.score);
+  const scored = ACCOUNT_INDEX.map((account) => ({
+    name: account.name,
+    score: account.tokens.filter((token) => rawTokens.includes(token)).length /
+      Math.max(account.tokens.length, rawTokens.length),
+  })).filter((item) => item.score >= 0.9).sort((left, right) => right.score - left.score);
   if (!scored.length || (scored[1] && scored[0].score === scored[1].score)) return null;
   return scored[0].name;
 }
@@ -227,5 +189,5 @@ export const getStatementAccountSuggestions = (raw: string, limit = 5) => {
     name: account.name,
     score: account.tokens.filter((token) => rawTokens.includes(token)).length /
       Math.max(account.tokens.length, rawTokens.length),
-  })).filter((item) => item.score > 0.25).sort((a, b) => b.score - a.score).slice(0, limit);
+  })).filter((item) => item.score > 0.25).sort((left, right) => right.score - left.score).slice(0, limit);
 };
