@@ -72,7 +72,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const previewWindow = nativePrinting
     ? null
     : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
-  // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
+  // A blocked popup is reported before any expensive HTML parsing or layout work.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   if (popupUnavailable) {
     window.alert("تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
@@ -83,13 +83,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
     return false;
   }
-  const visibleSourceText = sourceTableHtml
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
-    .trim();
-  if (!visibleSourceText && !/<(?:img|svg|canvas|input|select|textarea)\b/i.test(sourceTableHtml)) {
+  // Validate content without stripping the entire HTML into another large
+  // temporary string. This stays bounded in memory for very large report tables.
+  const hasVisibleText =
+    /<(?:td|th|p|div|span|h[1-6]|label|strong|b|small|li|a|option|caption|button|time|code|pre)\b[^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
+    (!sourceTableHtml.includes("<") && sourceTableHtml.trim().length > 0);
+  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(sourceTableHtml);
+  const hasVisualContent = /<(?:img|svg|canvas)\b/i.test(sourceTableHtml);
+  if (!hasVisibleText && !hasFormValue && !hasVisualContent) {
     try { previewWindow?.close(); } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
@@ -2201,16 +2202,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.height = '';
         paperContainer.style.transform = 'none';
 
-        const table = paperContainer.querySelector('table');
+        const previewTables = Array.from(paperContainer.querySelectorAll('table'));
+        const table = previewTables[0] || null;
         const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
-        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
-        // Count the full width of every header row, including columns whose
-        // header cells span multiple rows. Using only the final row omits those
-        // row-spanned identity columns and miscalculates the base font size.
-        const columnCount = Math.max(1, ...headerRows.map(function(row) {
-          return Array.from(row.cells).reduce(function(total, cell) {
-            return total + (cell.colSpan || 1);
-          }, 0);
+        // Use the widest table in a multi-section report. Count every header
+        // row and colspan, including row-spanned identity columns.
+        const columnCount = Math.max(1, ...previewTables.map(function(reportTable) {
+          const headerRows = reportTable.tHead ? Array.from(reportTable.tHead.rows) : [];
+          return Math.max(1, ...headerRows.map(function(row) {
+            return Array.from(row.cells).reduce(function(total, cell) {
+              return total + (cell.colSpan || 1);
+            }, 0);
+          }));
         }));
         const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
