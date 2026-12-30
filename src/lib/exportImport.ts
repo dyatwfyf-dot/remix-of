@@ -224,6 +224,7 @@ export async function exportToExcel(
     openingBalance: number;
   },
   reportDate?: string,
+  manualMatches: Record<string, string> = {},
 ) {
   const XLSX = await import("xlsx");
   const {
@@ -2054,8 +2055,9 @@ export function buildMonthlySheet(
   year: number,
   month: number,
   XLSX: typeof XLSXTypes,
+  manualMatches: Record<string, string> = {},
 ): XLSXTypes.WorkSheet {
-  const { map } = buildMonthlyStatementRows(journal, year, month, month);
+  const { map } = buildMonthlyStatementRows(journal, year, month, month, manualMatches);
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
@@ -2157,10 +2159,11 @@ export function buildQuarterlySheet(
   year: number,
   quarter: number,
   XLSX: typeof XLSXTypes,
+  manualMatches: Record<string, string> = {},
 ): XLSXTypes.WorkSheet {
   const startMonth = (quarter - 1) * 3 + 1;
   const endMonth = quarter * 3;
-  const { map } = buildMonthlyStatementRows(journal, year, startMonth, endMonth);
+  const { map } = buildMonthlyStatementRows(journal, year, startMonth, endMonth, manualMatches);
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
@@ -2276,7 +2279,7 @@ export async function exportMonthlyStatement(
   const workbook = await createExcelWorkbook();
   const imageId = await loadReportLetterhead(workbook);
   for (let m = 1; m <= 12; m++) {
-    const source = buildMonthlySheet(journal, year, m, XLSX);
+    const source = buildMonthlySheet(journal, year, m, XLSX, manualMatches);
     const range = XLSX.utils.decode_range(source["!ref"] || "A1");
     appendXlsxSheet(
       workbook,
@@ -2294,7 +2297,7 @@ export async function exportMonthlyStatement(
   }
   const qNames = ["الأول", "الثاني", "الثالث", "الرابع"];
   for (let q = 1; q <= 4; q++) {
-    const source = buildQuarterlySheet(journal, year, q, XLSX);
+    const source = buildQuarterlySheet(journal, year, q, XLSX, manualMatches);
     const range = XLSX.utils.decode_range(source["!ref"] || "A1");
     appendXlsxSheet(
       workbook,
@@ -2318,6 +2321,7 @@ export function buildMonthlyStatementRows(
   year: number,
   startMonth: number,
   endMonth: number,
+  manualMatches: Record<string, string> = {},
 ) {
   const map: Record<string, { prevD: number; prevC: number; curD: number; curC: number }> = {};
   const unmatchedEntries: Array<{
@@ -2343,8 +2347,8 @@ export function buildMonthlyStatementRows(
     const creditRaw = j.creditAccount || j.creditCol || "";
     const debitAmount = Number(j.debit) || 0;
     const creditAmount = Number(j.credit) || 0;
-    const dMatchedName = matchStatementAccount(debitRaw, { side: "debit", col: j.debitCol || (debitRaw ? findColByName(debitRaw, "debit") || undefined : undefined) });
-    const cMatchedName = matchStatementAccount(creditRaw, { side: "credit", col: j.creditCol || (creditRaw ? findColByName(creditRaw, "credit") || undefined : undefined) });
+    const dMatchedName = manualMatches[`${j.id}:debit`] || matchStatementAccount(debitRaw, { side: "debit", col: j.debitCol || (debitRaw ? findColByName(debitRaw, "debit") || undefined : undefined) });
+    const cMatchedName = manualMatches[`${j.id}:credit`] || matchStatementAccount(creditRaw, { side: "credit", col: j.creditCol || (creditRaw ? findColByName(creditRaw, "credit") || undefined : undefined) });
     const dKey = dMatchedName ? normName(dMatchedName) : "";
     const cKey = cMatchedName ? normName(cMatchedName) : "";
 
