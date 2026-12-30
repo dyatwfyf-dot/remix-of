@@ -25,7 +25,7 @@ import { importTraineeFinancialsInWorker } from "@/lib/excelImportWorkerClient";
 import database from "@/data/traineeFinancialDatabase.json";
 import { useStore, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import {
   deliverBlobToUser,
   isNativeFileStorageAvailable,
@@ -1320,6 +1320,11 @@ export default function TraineeFinancialDataTab() {
 
   const printTemporaryReceipt = () => {
     if (!receiptTrainee) return;
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
     const selectedFee = receiptFeeOptions.find((item) => item.key === receiptFeeKey);
     const amount = parseAmount(receiptAmount);
     if (!selectedFee || amount <= 0 || amount > selectedFee.amount) {
@@ -1470,6 +1475,7 @@ font-weight:700; }
       }
     `;
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: `سند قبض مؤقت - ${escapeHtml(name)}`,
       tableHtml: body,
       contentCss,
@@ -1482,6 +1488,11 @@ font-weight:700; }
   };
 
   const printFinancialAuthorization = (trainee: TraineeFinancialRecord) => {
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
     const value = (key: string) => normalize(trainee[key]);
     const traineeName = value(HEADERS[2]);
     const female = resolveTraineeGender(trainee, traineeName) === "female";
@@ -1576,6 +1587,7 @@ font-weight:700; }
 
     `;
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: `تفويض مالي - ${escapeHtml(value(HEADERS[2]))}`,
       tableHtml: body,
       contentCss,
@@ -3153,6 +3165,11 @@ font-style:var(--print-table-font-style,normal); }
 
   const printTraineeAccountCard = () => {
     if (!cardTrainee) return;
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة كشف بطاقة الحساب؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
     const value = (key: string, fallback = "—") =>
       String(cardTrainee[key] ?? "").trim() || fallback;
     const academicStatus =
@@ -3231,6 +3248,7 @@ font-style:var(--print-table-font-style,normal); }
       @media print { @page { size:A4 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: `كشف بطاقة حساب متدرب - ${escapeHtml(String(cardTrainee[HEADERS[2]] ?? ""))}`,
       tableHtml: body,
       contentCss,
