@@ -1,4 +1,3 @@
-import { useFiscalYear } from "@/lib/fiscalYear";
 import React, { useMemo, useState, useEffect } from "react";
 import {
   addReportHeader,
@@ -653,7 +652,7 @@ export default function ExpensesTab() {
   const [store, setStore] = useState<Store>(() => loadStore());
   const accounts = useStore((state) => state.accounts);
   const { reportDate, reportDateLabel } = useReportDate();
-  const year = useFiscalYear((state) => state.year);
+  const year = useStore((state) => state.selectedYear);
   const [view, setView] = useState<string>("cover");
 
   useEffect(() => {
