@@ -2202,16 +2202,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.height = '';
         paperContainer.style.transform = 'none';
 
-        const table = paperContainer.querySelector('table');
+        const previewTables = Array.from(paperContainer.querySelectorAll('table'));
+        const table = previewTables[0] || null;
         const isTraineeDataTable = !!table?.matches('table.trainee-data-print-table');
-        const headerRows = table?.tHead ? Array.from(table.tHead.rows) : [];
-        // Count the full width of every header row, including columns whose
-        // header cells span multiple rows. Using only the final row omits those
-        // row-spanned identity columns and miscalculates the base font size.
-        const columnCount = Math.max(1, ...headerRows.map(function(row) {
-          return Array.from(row.cells).reduce(function(total, cell) {
-            return total + (cell.colSpan || 1);
-          }, 0);
+        // Use the widest table in a multi-section report. Count every header
+        // row and colspan, including row-spanned identity columns.
+        const columnCount = Math.max(1, ...previewTables.map(function(reportTable) {
+          const headerRows = reportTable.tHead ? Array.from(reportTable.tHead.rows) : [];
+          return Math.max(1, ...headerRows.map(function(row) {
+            return Array.from(row.cells).reduce(function(total, cell) {
+              return total + (cell.colSpan || 1);
+            }, 0);
+          }));
         }));
         const isReportsTabTable = table?.id === 'reports-table';
         const isLedgerTable = !!table?.matches(
