@@ -72,12 +72,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const previewWindow = nativePrinting
     ? null
     : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
-  // A blocked popup is reported before any expensive HTML parsing or layout work.
+  // Preserve the previous browser-print fallback when a popup is unavailable.
+  // The shared fallback below handles both native printing and blocked popups.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
-  if (popupUnavailable) {
-    window.alert("تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
-    return false;
-  }
   if (sourceTableHtml.length > 30_000_000) {
     try { previewWindow?.close(); } catch {}
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
