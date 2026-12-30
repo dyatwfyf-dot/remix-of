@@ -25,7 +25,7 @@ import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import {
@@ -4109,6 +4109,12 @@ export default function ReportsTab() {
       toast.info("لا توجد رسوم مستحقة غير مسددة لهذا المتدرب");
       return;
     }
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
+    if (!nativePrinting && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة المطالبة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      return;
+    }
     const outstandingFeeText = outstandingFees
       .map(
         (fee) =>
@@ -4387,6 +4393,7 @@ export default function ReportsTab() {
   `;
 
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title,
       reportDateLabel,
       tableHtml,
