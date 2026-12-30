@@ -2049,7 +2049,7 @@ export async function importFromExcel(
   return result;
 }
 
-function buildMonthlySheet(
+export function buildMonthlySheet(
   journal: Journal[],
   year: number,
   month: number,
@@ -2152,7 +2152,7 @@ function buildMonthlySheet(
   return ws;
 }
 
-function buildQuarterlySheet(
+export function buildQuarterlySheet(
   journal: Journal[],
   year: number,
   quarter: number,
