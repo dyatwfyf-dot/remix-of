@@ -1,5 +1,6 @@
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { openBrowserPrintPreview } from "./browserPrintPreview";
+import { isNativePrintingAvailable } from "./nativePrinter";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
 import { escapeHtml, reportLetterheadHtml } from "./printTableHtml";
 import { reportTableThemeCss } from "./reportTheme";
@@ -593,7 +594,9 @@ export async function downloadRenderedReportPdf(
     preopenedWindow?: Window | null;
   },
 ) {
-  const preopenedWindow = options.preopenedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
+  const preopenedWindow = options.preopenedWindow !== undefined
+    ? options.preopenedWindow
+    : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
   if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
@@ -675,7 +678,9 @@ export async function downloadReportDocumentPdf(
   orientation?: ReportOrientation,
   reservedWindow?: Window | null,
 ) {
-  const preopenedWindow = reservedWindow ?? (typeof window !== "undefined" ? window.open("", "_blank") : null);
+  const preopenedWindow = reservedWindow !== undefined
+    ? reservedWindow
+    : (typeof window !== "undefined" && !isNativePrintingAvailable() ? window.open("", "_blank") : null);
   if (typeof window !== "undefined" && (!preopenedWindow || preopenedWindow.closed)) {
     throw new Error("تعذر فتح نافذة معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
   }
