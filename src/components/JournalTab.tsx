@@ -27,7 +27,7 @@ import ImportButton from "@/components/ImportButton";
 import TabActions, { greenPrintHeaderCss } from "@/components/TabActions";
 import type { WebActionItem } from "@/components/WebActionMenu";
 import type { Journal } from "@/lib/store";
-import { findColByName } from "@/lib/journalTemplate";
+import { findColByName, TEMPLATE } from "@/lib/journalTemplate";
 import { ALL_ACCOUNTS as OFFICIAL_JOURNAL_ACCOUNTS } from "@/lib/accounts";
 import monthlyStatementSchema from "@/data/monthlyStatement.json";
 import { useTableControls } from "@/hooks/useTableControls";
@@ -45,7 +45,8 @@ const JOURNAL_COLS = [
 ] as const;
 
 const STATEMENT_ACCOUNTS = (monthlyStatementSchema as { groups: { accounts: string[] }[] }).groups.flatMap((group) => group.accounts);
-const ALL_EXCEL_ACCOUNTS = [...new Set([...OFFICIAL_JOURNAL_ACCOUNTS, ...STATEMENT_ACCOUNTS])];
+const TEMPLATE_ACCOUNTS = TEMPLATE.cols.map((column) => column.name?.trim()).filter((name): name is string => Boolean(name && !["مدينة", "دائنة"].includes(name)));
+const ALL_EXCEL_ACCOUNTS = [...new Set([...OFFICIAL_JOURNAL_ACCOUNTS, ...STATEMENT_ACCOUNTS, ...TEMPLATE_ACCOUNTS])];
 
 interface EntryLine {
   id: string;
