@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { useFiscalYear, getAvailableYears } from "@/lib/fiscalYear";
+import { getAvailableYears } from "@/lib/fiscalYear";
 import { useStore } from "@/lib/store";
 import { useReportDate } from "@/lib/reportDate";
 import { buildMonthlyStatementRows, exportMonthlyStatement, normName } from "@/lib/exportImport";
@@ -248,10 +248,9 @@ export default function MonthlyStatementTab() {
   const { reportDate, reportDateLabel } = useReportDate();
   const tableRef = useRef<HTMLTableElement>(null);
 
-  const fiscalYear = useFiscalYear((s) => s.year);
-  const setFiscalYear = useFiscalYear((s) => s.setYear);
-  const [year, setYear] = useState(fiscalYear);
-  React.useEffect(() => setYear(fiscalYear), [fiscalYear]);
+  const fiscalYear = useStore((s) => s.selectedYear);
+  const setFiscalYear = useStore((s) => s.setSelectedYear);
+  const year = fiscalYear;
   const [mode, setMode] = useState<ReportPeriodMode>("month");
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [quarter, setQuarter] = useState(Math.floor(new Date().getMonth() / 3) + 1);
