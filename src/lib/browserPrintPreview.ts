@@ -2748,19 +2748,63 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     return false;
   }
 
+  const showPreviewWriteError = () => {
+    try {
+      if (newWin.closed) return;
+      newWin.document.open();
+      newWin.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`);
+      newWin.document.close();
+    } catch (error) {
+      console.error("[Print] Could not display preview error:", error);
+    }
+  };
+
   try {
-    newWin.document.open();
-    newWin.document.write(html);
-    newWin.document.close();
-    // Explicitly set the document title after writing the preview. This ensures
-    // Android Chrome uses the report name instead of displaying "about:blank".
-    newWin.document.title = documentTitle;
+    const targetDocument = newWin.document;
+    targetDocument.open();
+    // Small letters and receipts are written in one pass to preserve their
+    // immediate, natural-size preview. Large reports are streamed in chunks so
+    // Chromium can process input and paint between writes instead of blocking
+    // the main thread with one very large document.write call.
+    if (html.length <= 750_000) {
+      targetDocument.write(html);
+      targetDocument.close();
+      targetDocument.title = documentTitle;
+      return true;
+    }
+
+    let offset = 0;
+    const chunkSize = 512_000;
+    const writeNextChunk = () => {
+      try {
+        if (newWin.closed) return;
+        let end = Math.min(offset + chunkSize, html.length);
+        // Do not split a UTF-16 surrogate pair at a chunk boundary.
+        if (end < html.length) {
+          const lastCodeUnit = html.charCodeAt(end - 1);
+          const nextCodeUnit = html.charCodeAt(end);
+          if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff && nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
+            end -= 1;
+          }
+        }
+        targetDocument.write(html.slice(offset, end));
+        offset = end;
+        if (offset < html.length) {
+          window.setTimeout(writeNextChunk, 0);
+          return;
+        }
+        targetDocument.close();
+        targetDocument.title = documentTitle;
+      } catch (error) {
+        console.error("[Print] Failed while streaming a large preview:", error);
+        showPreviewWriteError();
+      }
+    };
+    window.setTimeout(writeNextChunk, 0);
     return true;
   } catch (error) {
     console.error("[Print] Failed to populate preview window", error);
-    try {
-      newWin.close();
-    } catch {}
+    showPreviewWriteError();
     return false;
   }
 }
