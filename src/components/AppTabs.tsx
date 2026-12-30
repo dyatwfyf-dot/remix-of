@@ -23,7 +23,7 @@ const encodeExcelCol = (colIndex: number): string => {
 import { useReportDate } from "@/lib/reportDate";
 import { toast } from "sonner";
 import { reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { downloadReportDocumentPdf } from "@/lib/reportPdf";
 import { importUsageInWorker } from "@/lib/excelImportWorkerClient";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
@@ -1096,10 +1096,12 @@ const AppTabs: React.FC = () => {
   };
 
   const handlePrint = () => {
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
     const html = buildAllMonthsHtml();
     const parsed = new DOMParser().parseFromString(html, "text/html");
     parsed.querySelectorAll("script").forEach((script) => script.remove());
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: "سجل مفردات الاستخدامات والنفقات العامة",
       reportDateLabel,
       tableHtml: parsed.body.innerHTML,
