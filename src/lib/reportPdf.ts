@@ -666,7 +666,8 @@ export async function downloadReportPdf(options: {
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
   if (!preopenedWindow && !Capacitor.isNativePlatform()) {
     throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
-  }\n  if (options.body.length > 30_000_000) {
+  }
+  if (options.body.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
@@ -697,7 +698,8 @@ export async function downloadReportDocumentPdf(
   const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
   if (!preopenedWindow && !Capacitor.isNativePlatform()) {
     throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
-  }\n  if (html.length > 30_000_000) {
+  }
+  if (html.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
