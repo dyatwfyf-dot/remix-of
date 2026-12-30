@@ -52,171 +52,6 @@ const MONTHS_NAMES = [
   "ديسمبر",
 ];
 
-// ── تنظيف وتوحيد النصوص العربية وتجاوز كافة الفوارق الإملائية ─────────────────
-export const cleanArabic = (s: string) => {
-  return String(s || "")
-    .replace(/[\u064B-\u0652\u0670\u0640]/g, "") // التشكيل والتطويل
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/[ىي]/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/ؤ/g, "و")
-    .replace(/ئ/g, "ي")
-    .replace(/ء/g, "")
-    .replace(/\u062D\s*[\/\\]\s*/g, "حساب ") // ح/ -> حساب
-    .replace(/[()\[\]./\\،,:\-_+]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-};
-
-// استخراج جوهر اسم الحساب بحذف كلمة (حساب / حسابات / ح)
-export const coreAccountName = (s: string) => {
-  return cleanArabic(s)
-    .replace(/^(حساب|حسابات|ح)\s+/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-};
-
-// ── قاموس المرادفات الموسع للأبواب والحسابات الشائعة ─────────────────────────
-const EXACT_ALIASES: Record<string, string> = {
-  // ── الباب الأول والباب الثاني (الاستخدامات) ──
-  [cleanArabic("الباب الاول")]: "الاستخدامات",
-  [cleanArabic("الباب الأول")]: "الاستخدامات",
-  [cleanArabic("باب اول")]: "الاستخدامات",
-  [cleanArabic("باب أول")]: "الاستخدامات",
-  [cleanArabic("الباب 1")]: "الاستخدامات",
-  [cleanArabic("باب 1")]: "الاستخدامات",
-  [cleanArabic("الباب1")]: "الاستخدامات",
-  [cleanArabic("الأجور والمرتبات")]: "الاستخدامات",
-  [cleanArabic("الاجور والمرتبات")]: "الاستخدامات",
-  [cleanArabic("اجور ومرتبات")]: "الاستخدامات",
-  [cleanArabic("مرتبات واجور")]: "الاستخدامات",
-  [cleanArabic("نفقات الباب الاول")]: "الاستخدامات",
-  [cleanArabic("استخدامات الباب الاول")]: "الاستخدامات",
-  [cleanArabic("الاستخدامات - الباب الاول")]: "الاستخدامات",
-
-  [cleanArabic("الباب الثاني")]: "الاستخدامات",
-  [cleanArabic("باب ثاني")]: "الاستخدامات",
-  [cleanArabic("الباب 2")]: "الاستخدامات",
-  [cleanArabic("باب 2")]: "الاستخدامات",
-  [cleanArabic("الباب2")]: "الاستخدامات",
-  [cleanArabic("النفقات التشغيلية")]: "الاستخدامات",
-  [cleanArabic("نفقات تشغيلية")]: "الاستخدامات",
-  [cleanArabic("نفقات التشغيل")]: "الاستخدامات",
-  [cleanArabic("مصاريف تشغيلية")]: "الاستخدامات",
-  [cleanArabic("نفقات الباب الثاني")]: "الاستخدامات",
-  [cleanArabic("استخدامات الباب الثاني")]: "الاستخدامات",
-  [cleanArabic("الاستخدامات - الباب الثاني")]: "الاستخدامات",
-
-  [cleanArabic("الباب الاول والثاني")]: "الاستخدامات",
-  [cleanArabic("الباب الأول والثاني")]: "الاستخدامات",
-  [cleanArabic("الباب الاول والباب الثاني")]: "الاستخدامات",
-
-  // ── الباب الثالث (الموارد) ──
-  [cleanArabic("الباب الثالث")]: "الموارد",
-  [cleanArabic("باب ثالث")]: "الموارد",
-  [cleanArabic("الباب 3")]: "الموارد",
-  [cleanArabic("باب 3")]: "الموارد",
-  [cleanArabic("الباب3")]: "الموارد",
-  [cleanArabic("الدعم والموارد")]: "الموارد",
-  [cleanArabic("دعم وموارد")]: "الموارد",
-  [cleanArabic("الموارد")]: "الموارد",
-  [cleanArabic("موارد الباب الثالث")]: "الموارد",
-  [cleanArabic("الايرادات")]: "الموارد",
-  [cleanArabic("الإيرادات")]: "الموارد",
-
-  // ── الباب الرابع (اكتساب الأصول غير المالية) ──
-  [cleanArabic("الباب الرابع")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("باب رابع")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("الباب 4")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("باب 4")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("الباب4")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("اكتساب الأصول غير المالية")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("اكتساب الاصول غير الماليه")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("شراء أصول")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("شراء اصول")]: "حساب اكتساب الأصول غير المالية",
-  [cleanArabic("الاصول غير المالية")]: "حساب اكتساب الأصول غير المالية",
-
-  // ── النقدية والبنوك والحسابات الوسيطة ──
-  [cleanArabic("النقدية")]: "حساب النقدية",
-  [cleanArabic("نقدية")]: "حساب النقدية",
-  [cleanArabic("نقدية بالصندوق")]: "حساب النقدية",
-  [cleanArabic("صندوق المركز")]: "حساب النقدية",
-  [cleanArabic("الصندوق")]: "حساب النقدية",
-  [cleanArabic("صندوق")]: "حساب النقدية",
-
-  [cleanArabic("البنك موارد")]: "حساب البنك موارد",
-  [cleanArabic("بنك موارد")]: "حساب البنك موارد",
-  [cleanArabic("البنك موارد محلية")]: "حساب البنك موارد محلية",
-  [cleanArabic("بنك موارد محلية")]: "حساب البنك موارد محلية",
-  [cleanArabic("البنك استخدامات")]: "حساب البنك استخدامات",
-  [cleanArabic("بنك استخدامات")]: "حساب البنك استخدامات",
-  [cleanArabic("البنك نفقات تشغيلية محلية")]: "حساب البنك نفقات تشغيلية محلية",
-  [cleanArabic("بنك نفقات تشغيلية")]: "حساب البنك نفقات تشغيلية محلية",
-  [cleanArabic("البنك اكتساب اصول غير مالية محلية")]: "حساب البنك اكتساب أصول غير مالية محلية",
-  [cleanArabic("البنك موارد عامة مشتركة")]: "حساب البنك موارد عامة مشتركة",
-  [cleanArabic("البنك موارد مشتركة")]: "حساب البنك موارد مشتركة",
-  [cleanArabic("البنك حسابات جارية")]: "حساب البنك حسابات جارية",
-  [cleanArabic("البنك مساهمات ذاتية")]: "حساب البنك مساهمات ذاتية",
-  [cleanArabic("البنك امانات")]: "حساب البنك أمانات",
-
-  [cleanArabic("السلف المؤقتة")]: "حساب السلف المؤقتة",
-  [cleanArabic("سلف مؤقتة")]: "حساب السلف المؤقتة",
-  [cleanArabic("سلف الحسابات الجارية")]: "حساب سلف الحسابات الجارية",
-  [cleanArabic("السلف على الأجور")]: "حساب السلف على الأجور",
-  [cleanArabic("سلف الأجور")]: "حساب السلف على الأجور",
-  [cleanArabic("المدينين مالية")]: "حساب المدينين (مالية)",
-  [cleanArabic("مدينين مالية")]: "حساب المدينين (مالية)",
-  [cleanArabic("الدائنين مالية")]: "حساب الدائنين (مالية)",
-  [cleanArabic("دائنين مالية")]: "حساب الدائنين (مالية)",
-  [cleanArabic("التأمينات المتنوعة")]: "حساب التأمينات المتنوعة",
-  [cleanArabic("تامينات متنوعة")]: "حساب التأمينات المتنوعة",
-  [cleanArabic("مرتجع الأجور")]: "حساب مرتجع الأجور",
-  [cleanArabic("مرتجع اجور")]: "حساب مرتجع الأجور",
-  [cleanArabic("تسوية المنصرف بالزيادة")]: "حساب تسوية المنصرف بالزيادة",
-  [cleanArabic("المبالغ الدائنة تحت التسوية")]: "حساب المبالغ الدائنة تحت التسوية",
-  [cleanArabic("مبالغ دائنة تحت التسوية")]: "حساب المبالغ الدائنة تحت التسوية",
-  [cleanArabic("دائنة تحت التسوية")]: "حساب المبالغ الدائنة تحت التسوية",
-  [cleanArabic("الامانات المتنوعة")]: "حساب الأمانات المتنوعة",
-  [cleanArabic("أمانات متنوعة")]: "حساب الأمانات المتنوعة",
-  [cleanArabic("امانات متنوعة")]: "حساب الأمانات المتنوعة",
-  [cleanArabic("أمانات")]: "حساب الأمانات المتنوعة",
-  [cleanArabic("امانات")]: "حساب الأمانات المتنوعة",
-};
-
-// ── مطابقة ذكية فائقة المرونة لأسماء الحسابات ──────────────────────────────
-const ALL_ACCOUNTS_CLEAN = ALL_ACCOUNTS.map((a) => ({
-  original: a,
-  cleaned: cleanArabic(a),
-  core: coreAccountName(a),
-}));
-
-export const matchAccount = (raw: string): string | null => {
-  if (!raw) return null;
-  const c = cleanArabic(raw);
-  const core = coreAccountName(raw);
-  if (!c) return null;
-
-  if (EXACT_ALIASES[c]) return EXACT_ALIASES[c];
-  if (EXACT_ALIASES[core]) return EXACT_ALIASES[core];
-
-  const exact = ALL_ACCOUNTS_CLEAN.find((a) => a.cleaned === c);
-  if (exact) return exact.original;
-
-  const coreMatch = ALL_ACCOUNTS_CLEAN.find((a) => a.core === core);
-  if (coreMatch) return coreMatch.original;
-
-  const contains = ALL_ACCOUNTS_CLEAN.find(
-    (a) =>
-      a.cleaned.includes(c) ||
-      c.includes(a.cleaned) ||
-      a.core.includes(core) ||
-      core.includes(a.core),
-  );
-  if (contains) return contains.original;
-
-  return null;
-};
-
 // ── تحليل التاريخ واستخراج الشهر والسنة بدقة ─────────────────────────────────
 function parseJournalDate(dateStr?: string | number): { year: number; month: number } | null {
   if (!dateStr) return null;
@@ -255,12 +90,13 @@ export default function MonthlyStatementTab() {
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [quarter, setQuarter] = useState(Math.floor(new Date().getMonth() / 3) + 1);
   const [halfYear, setHalfYear] = useState(new Date().getMonth() < 6 ? 1 : 2);
+  const [manualMatches, setManualMatches] = useState<Record<string, string>>({});
 
   const { startMonth, endMonth } = getPeriodRange({ mode, year, month, quarter, halfYear });
 
   // مصدر موحد للمجاميع: الشاشة وPDF وExcel تعتمد نفس الترحيل والمطابقة
   const { data, matchedEntriesCount, activeMonths, unmatchedEntries } = useMemo(() => {
-    const statement = buildMonthlyStatementRows(journal, year, startMonth, endMonth);
+    const statement = buildMonthlyStatementRows(journal, year, startMonth, endMonth, manualMatches);
     const map = Object.fromEntries(
       Object.entries(statement.map).map(([key, row]) => [
         key,
@@ -292,7 +128,7 @@ export default function MonthlyStatementTab() {
       activeMonths: Array.from(active).sort((a, b) => a - b),
       unmatchedEntries: statement.unmatchedEntries,
     };
-  }, [journal, year, startMonth, endMonth]);
+  }, [journal, year, startMonth, endMonth, manualMatches]);
 
   // احتساب الإجماليات العامة وتجميع الأرصدة بدون مقاصة (مجموع أرصدة الحسابات)
   const totals = useMemo(() => {
@@ -459,7 +295,7 @@ export default function MonthlyStatementTab() {
             </button>
             <button
               type="button"
-              onClick={() => void exportMonthlyStatement(journal, year, reportDate)}
+              onClick={() => void exportMonthlyStatement(journal, year, reportDate, manualMatches)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-teal-100 text-emerald-700 border border-emerald-200 font-bold text-xs rounded-xl shadow-sm hover:shadow-md active:scale-95 transition-all"
               title="تصدير إلى Excel"
             >
@@ -548,15 +384,23 @@ export default function MonthlyStatementTab() {
                 بدلاً من إضافتها إلى حساب غير صحيح.
               </span>
             </div>
-            <div className="mt-1 text-xs leading-6">
-              {Array.from(
-                new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)),
-              )
-                .slice(0, 6)
-                .join("، ")}
-              {new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)).size > 6
-                ? "، ..."
-                : ""}
+            <div className="mt-2 max-h-72 overflow-y-auto rounded-xl border border-amber-200 bg-white/80">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 bg-amber-100 text-amber-950">
+                  <tr><th className="p-2 text-right">الحساب الخام</th><th className="p-2">القسم</th><th className="p-2">الجانب</th><th className="p-2 text-left">المبلغ</th><th className="p-2">الحساب المستهدف</th></tr>
+                </thead>
+                <tbody>
+                  {unmatchedEntries.map((entry, index) => (
+                    <tr key={`${entry.id}-${entry.side}-${index}`} className="border-t border-amber-100">
+                      <td className="p-2 text-right font-bold">{entry.account}</td>
+                      <td className="p-2 text-center">{entry.section || "—"}</td>
+                      <td className="p-2 text-center">{entry.side}</td>
+                      <td className="p-2 text-left tabular-nums">{entry.amount.toLocaleString()}</td>
+                      <td className="p-2"><select aria-label={`الحساب المستهدف للحركة ${entry.account}`} value={manualMatches[`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`] || ""} onChange={(event) => setManualMatches((current) => ({ ...current, [`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`]: event.target.value }))} className="max-w-44 rounded-lg border border-amber-300 bg-white p-1 text-xs"><option value="">اختر الحساب…</option>{ALL_ACCOUNTS.map((account) => <option key={account} value={account}>{account}</option>)}</select></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
