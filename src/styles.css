@@ -138,6 +138,25 @@
   --border: var(--primary-200);
   --input: var(--primary-200);
   --ring: var(--primary-500);
+
+  /* Semantic Mizan design tokens shared by tab styles and reports. */
+  --mizan-color-primary: var(--primary);
+  --mizan-color-primary-strong: var(--primary-700);
+  --mizan-color-primary-ink: var(--primary-900);
+  --mizan-color-surface: var(--card);
+  --mizan-color-text: var(--foreground);
+  --mizan-color-muted: var(--muted-foreground);
+  --mizan-color-border: var(--border);
+  --mizan-color-success: var(--success);
+  --mizan-color-danger: var(--destructive);
+  --mizan-font-ui: var(--font-ui);
+  --mizan-font-heading: var(--font-heading);
+  --mizan-font-data: var(--font-data);
+  --mizan-font-report: var(--font-report);
+  --mizan-space-1: 0.25rem;
+  --mizan-space-2: 0.5rem;
+  --mizan-space-3: 0.75rem;
+  --mizan-space-4: 1rem;
 }
 
 .dark {
@@ -178,8 +197,8 @@
       radial-gradient(800px 450px at -10% 108%, oklch(0.735 0.070 232 / 0.20), transparent 60%),
       var(--color-background);
 
-    color: var(--color-foreground);
-    font-family: var(--font-ui);
+    color: var(--mizan-color-text);
+    font-family: var(--mizan-font-ui);
     font-weight: 600;
     letter-spacing: 0;
     width: 100%;
@@ -196,12 +215,12 @@
     min-height: 100dvh;
     padding-top: env(safe-area-inset-top, 0px);
   }
-  h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 800; letter-spacing: 0 }
+  h1, h2, h3, h4 { font-family: var(--mizan-font-heading); font-weight: 800; letter-spacing: 0 }
 
   /* Cairo هو الخط الموحد لواجهة التطبيق وبقية التبويبات؛ التقارير تستخدم IBM Plex Sans Arabic. */
   .apk-tabs-ui,
   .apk-tabs-ui * {
-    font-family: var(--font-ui) !important;
+    font-family: var(--mizan-font-ui) !important;
   }
 
   .apk-tabs-ui { font-size: 1rem; }
@@ -221,7 +240,7 @@
   }
 
   table th {
-    font-family: var(--font-ui);
+    font-family: var(--mizan-font-ui);
     font-size: 0.88rem;
     font-weight: 800;
   }
