@@ -1,4 +1,7 @@
 import { useMemo } from "react";
+import { today as getToday } from "./format";
+import { defaultFiscalYear, FIRST_FISCAL_YEAR } from "./fiscalYear";
+export { FIRST_FISCAL_YEAR } from "./fiscalYear";
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import seedTrainees from "@/data/trainees.json";
@@ -15,8 +18,6 @@ export type Trainee = { name: string; batch: string; specialty: string };
 export type TraineeFinancialRecord = Record<string, string | number>;
 
 // أول سنة مالية يدعمها النظام (السنة التي بدأ فيها التطبيق)
-export const FIRST_FISCAL_YEAR = 2026;
-
 export type InstallmentCustomColumn = {
   name: string;
   type: "text" | "select" | "formula";
@@ -273,11 +274,7 @@ type State = {
 // 3. دوال مساعدة محلية (Local Helpers)
 // ==========================================
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const getToday = () => new Date().toISOString().split("T")[0];
-
 // أصغر سنة افتراضية: 2026 أو السنة الحالية إن كانت أحدث
-const getDefaultYear = () => Math.max(FIRST_FISCAL_YEAR, new Date().getFullYear());
-
 // استخراج السنة من تاريخ نصي (2027-03-15 أو 15/03/2027 ...) — يعيد null إن لم يُفهم
 export const getYearFromDate = (value: string | undefined | null): number | null => {
   if (!value) return null;
@@ -351,7 +348,7 @@ const recalculateRevenueMap = (accounts: Account[]): RevenueMap => {
     if (acc.revenueKey && acc.income > 0) {
       const dateStr = acc.notifyDate || acc.date;
       const d = new Date(dateStr);
-      const year = isNaN(d.getFullYear()) ? getDefaultYear() : d.getFullYear();
+      const year = isNaN(d.getFullYear()) ? defaultFiscalYear() : d.getFullYear();
       const month = isNaN(d.getMonth()) ? 1 : d.getMonth() + 1;
       const compositeKey = `${year}-${month}-${acc.revenueKey}`;
       newRevenue[compositeKey] = (newRevenue[compositeKey] || 0) + acc.income;
@@ -370,7 +367,7 @@ export const computeAvailableYears = (src: {
   revenue?: RevenueMap;
   selectedYear?: number;
 }): number[] => {
-  const years = new Set<number>([2025, FIRST_FISCAL_YEAR, getDefaultYear()]);
+  const years = new Set<number>([2025, FIRST_FISCAL_YEAR, defaultFiscalYear()]);
   if (src.selectedYear) years.add(src.selectedYear);
   (src.accounts || []).forEach((a) => {
     const y = getYearFromDate(a.date) ?? getYearFromDate(a.notifyDate);
@@ -428,7 +425,7 @@ export const useStore = create<State>()(
       installmentCustomColumns2026: [],
       installmentConditionalRules2026: [],
 
-      selectedYear: getDefaultYear(),
+      selectedYear: defaultFiscalYear(),
       installmentsByYear: {},
       installmentCustomColumnsByYear: {},
       installmentConditionalRulesByYear: {},
