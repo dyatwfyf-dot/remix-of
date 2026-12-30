@@ -200,8 +200,8 @@ function AccountDropdownCell({
                       ${
                         value === acc
                           ? isDebit
-                            ? "bg-emerald-100 text-emerald-950 font-black"
-                            : "bg-rose-100 text-rose-950 font-black"
+                            ? "bg-emerald-200 text-emerald-950 font-black ring-2 ring-inset ring-emerald-500"
+                            : "bg-rose-200 text-rose-950 font-black ring-2 ring-inset ring-rose-500"
                           : "text-slate-700 hover:bg-indigo-50/60 active:bg-indigo-100"
                       }`}
                   >
