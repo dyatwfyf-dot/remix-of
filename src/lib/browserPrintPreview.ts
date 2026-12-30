@@ -80,7 +80,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     return false;
   }
   const visibleSourceText = sourceTableHtml
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
@@ -96,8 +96,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // CSS rules. Avoid constructing a second full DOM tree for multi-megabyte
     // documents; this reduces peak memory and long main-thread pauses.
     tableHtml = sourceTableHtml
-      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "")
-      .replace(/url\\(\\s*(["']?)(\\/(?!\\/)[^"')]+)\\1\\s*\\)/gi, (_match, quote, path) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`);
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => \`url(\${quote}\${new URL(path, window.location.origin).href}\${quote})\`);
   } else {
     const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
