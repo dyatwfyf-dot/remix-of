@@ -1,6 +1,5 @@
-import { Capacitor } from "@capacitor/core";
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
-import { openBrowserPrintPreview } from "./browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "./browserPrintPreview";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
 import { escapeHtml, reportLetterheadHtml } from "./printTableHtml";
 import { reportTableThemeCss } from "./reportTheme";
@@ -587,12 +586,7 @@ background: #0437bb !important;
  */
 function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null {
   if (preopenedWindow !== undefined) return preopenedWindow;
-  if (typeof window === "undefined" || Capacitor.isNativePlatform()) return null;
-  try {
-    return window.open("about:blank", "_blank");
-  } catch {
-    return null;
-  }
+  return reserveBrowserPrintPreviewWindow();
 }
 
 function estimateReportColumnCount(html: string): number {
