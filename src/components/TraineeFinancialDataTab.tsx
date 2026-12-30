@@ -26,6 +26,7 @@ import database from "@/data/traineeFinancialDatabase.json";
 import { useStore, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { downloadReportPdf } from "@/lib/reportPdf";
 import {
   deliverBlobToUser,
   isNativeFileStorageAvailable,
@@ -4017,18 +4018,20 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         }
       }
     `;
-    const opened = openBrowserPrintPreview({
+    void downloadReportPdf({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
-      preparePdfExport: true,
-      downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
-      tableHtml,
-      contentCss,
+      body: tableHtml,
+      css: contentCss,
+      fileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
+      orientation: "landscape",
+      pageSize: "A3",
+      marginMm: 6,
       preopenedWindow,
-      defaultOrientation: "landscape",
-      defaultPageSize: "A3",
-      defaultMarginMm: 6,
+    }).catch((error) => {
+      try { preopenedWindow?.close(); } catch {}
+      console.error("[TraineeFinancialData] PDF export failed:", error);
+      toast.error(error instanceof Error ? error.message : "تعذر تجهيز ملف PDF؛ أعد المحاولة.");
     });
-    if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
   const printExamScheduleReport = () => {
