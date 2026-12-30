@@ -702,7 +702,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]) {
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
       min-width: 0 !important;
     }
 
@@ -725,7 +725,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     tbody td[data-col-key="description"] .pdf-cell-text {
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
       text-align: center !important;
       direction: rtl !important;
       min-width: 0 !important;
@@ -863,7 +863,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       line-height: 1.3 !important;
       min-width: 0 !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer .sig-name {
       font-family: ${reportDataFontStack} !important;
@@ -876,7 +876,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       border-bottom: 1px dotted #000000 !important;
       min-width: 0 !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     @media print {
       #tableContainer table thead th,
@@ -945,7 +945,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       max-width: 280px !important;
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer table.reports-data-table tbody td.text-cell .pdf-cell-text,
     #tableContainer table.reports-data-table tbody td.name-cell .pdf-cell-text,
@@ -959,7 +959,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       max-width: 100% !important;
       white-space: normal !important;
       word-break: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer table.reports-data-table tbody td.num,
     #tableContainer table.reports-data-table tbody td.numeric-cell,
@@ -1005,7 +1005,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       height: auto !important;
       vertical-align: middle !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
       word-break: normal !important;
       line-height: var(--print-cell-line-height, 1.4) !important;
       font-size: var(--print-cell-font-size, 12px) !important;
@@ -1014,7 +1014,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table th {
       font-size: var(--print-header-font-size, 12px) !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer table td.num,
     #tableContainer table td.numeric-cell,
@@ -1099,7 +1099,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       text-align: center !important;
       vertical-align: middle !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
       word-break: normal !important;
     }
     #tableContainer table thead,
@@ -1113,7 +1113,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       line-height: 1.3 !important;
       background: linear-gradient(180deg,#fff8d9,#f5d978 48%,#d7a92e) !important;
       color: #111 !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer table tbody td,
     .preview-report-content table tbody td {
@@ -1164,7 +1164,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table tr.report-grand-total-row > td,
     .preview-report-content table tr.total-row > td,
     .preview-report-content table tr.report-grand-total-row > td {
-      background: #0871ce !important;
+      background: #0437bb !important;
       color: #fff !important;
       font-weight: 900 !important;
       -webkit-print-color-adjust: exact !important;
@@ -1242,14 +1242,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       font-size: var(--print-cell-font-size, 16px) !important;
       padding: var(--print-cell-padding, 4px 5px) !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
       word-break: normal !important;
     }
     #tableContainer table thead th,
     .preview-report-content table thead th {
       font-size: var(--print-header-font-size, 16px) !important;
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
+      overflow-wrap: break-word !important;
     }
     #tableContainer table td.num,
     #tableContainer table td.numeric-cell,
@@ -1274,8 +1274,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     #tableContainer table.a4-dense-table td.ref-cell,
     #tableContainer table.a4-dense-table td.idx {
       white-space: normal !important;
-      overflow-wrap: anywhere !important;
-      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+      word-break: normal !important;
     }
     #tableContainer table th .pdf-cell-text,
     #tableContainer table td .pdf-cell-text {
@@ -1445,7 +1445,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   tr.pdf-oversized-row > td *,
   tr.pdf-oversized-row > th * {
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     word-break: normal !important;
     font-size: 12px !important;
     line-height: 1.25 !important;
@@ -1466,7 +1466,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   }
   td.desc-cell, td.description-cell, td.details-cell, td.name-cell, td.text-cell,
   td.reports-description-cell, td.reports-text-cell {
-    white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important;
+    white-space: normal !important; overflow-wrap: break-word !important; word-break: normal !important;
   }
   #paperContainer #tableContainer table tr.total-row > td,
   #paperContainer #tableContainer table tr.total-row > th,
@@ -1760,8 +1760,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // shared rule reduced 8px text to ~7px, forced one-line cells and clipped
           // long descriptions. Override those rules after the generic memo styles.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:calc(var(--print-header-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:calc(var(--print-cell-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th { font-size:calc(var(--print-header-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; line-height:1.25 !important; padding:1.2mm 1mm !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { font-size:calc(var(--print-cell-font-size,8px) + 2px) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; text-overflow:clip !important; line-height:1.3 !important; padding:1.2mm 1mm !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td:nth-child(2) { text-align:center !important; padding-right:1mm !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }',
 
@@ -1780,8 +1780,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table { display:table !important; width:100% !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; direction:rtl !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table col.interruption-label-column { width:14% !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table col.interruption-value-column { width:19.333333% !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody th { width:14% !important; font-family:var(--print-header-font-family) !important; font-size:var(--print-header-font-size,9px) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody td { width:19.333333% !important; font-family:var(--print-data-font-family) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody th { width:14% !important; font-family:var(--print-header-font-family) !important; font-size:var(--print-header-font-size,9px) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: break-word !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-details-table tbody td { width:19.333333% !important; font-family:var(--print-data-font-family) !important; font-size:var(--print-cell-font-size,9px) !important; font-weight:var(--print-data-font-weight,800) !important; font-style:var(--print-table-font-style,normal) !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap: break-word !important; word-break:normal !important; }',
           // The live toolbar stylesheet previously reset section headings to 1.05x and a pale background.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-section h3 { margin:0 0 1mm !important; padding:1.5mm 2mm !important; border:1px solid #17324d !important; border-right:4px solid #c69b45 !important; border-radius:1mm !important; background:#173b59 !important; color:#fff !important; font-family:var(--print-header-font-family) !important; font-size:calc(var(--print-header-font-size,9px) * 1.2) !important; font-weight:var(--print-header-font-weight,900) !important; font-style:var(--print-table-font-style,normal) !important; line-height:1.25 !important; text-align:right !important; }',
           // Use a three-track grid for the letterhead so the English department names stay on one line.
@@ -1795,7 +1795,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           // Improve reading rhythm without forcing the one-page memo beyond its printable area.
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-legal li, #paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .interruption-actions li { margin:.7mm 0 !important; padding:.8mm 1.2mm !important; line-height:clamp(1.2,var(--print-cell-line-height,1.35),1.45) !important; text-align:justify !important; break-inside:avoid !important; page-break-inside:avoid !important; }',
           '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures { grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:2mm !important; }',
-          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures > div { min-width:0 !important; overflow-wrap:anywhere !important; line-height:1.25 !important; }',
+          '#paperContainer #tableContainer .withdrawal-sheet.abrupt-interruption-sheet .memo-signatures > div { min-width:0 !important; overflow-wrap: break-word !important; line-height:1.25 !important; }',
 
           '#paperContainer #tableContainer .withdrawal-sheet .memo-signatures b { font-family: var(--print-header-font-family) !important; font-size: calc(var(--print-header-font-size, 8px) * .98) !important; font-weight: var(--print-header-font-weight, 900) !important; }',
           '#paperContainer #tableContainer .reports-print-heading, #paperContainer #tableContainer .reports-print-heading * { font-family: var(--print-header-font-family) !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; }',
@@ -2689,7 +2689,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         table { max-width: 100% !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table { width:100% !important; table-layout:fixed !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table th,
-        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap:anywhere !important; word-break:normal !important; text-overflow:clip !important; }
+        .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table td { text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow:visible !important; overflow-wrap: break-word !important; word-break:normal !important; text-overflow:clip !important; }
         .withdrawal-sheet.abrupt-interruption-sheet .interruption-financial-table :is(th,td) * { text-align:center !important; }
         @media print { html, body { background: #fff !important; } }
       `;
