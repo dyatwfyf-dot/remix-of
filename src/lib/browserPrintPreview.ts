@@ -90,7 +90,16 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
   }
-  const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
+  let tableHtml: string;
+  if (sourceTableHtml.length > 2_000_000) {
+    // Large reports already contain semantic table markup and use the shared
+    // CSS rules. Avoid constructing a second full DOM tree for multi-megabyte
+    // documents; this reduces peak memory and long main-thread pauses.
+    tableHtml = sourceTableHtml
+      .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>/gi, "")
+      .replace(/url\\(\\s*(["']?)(\\/(?!\\/)[^"')]+)\\1\\s*\\)/gi, (_match, quote, path) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`);
+  } else {
+    const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
   parsedContent.querySelectorAll("script").forEach((script) => script.remove());
   const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
     const key = cell.dataset.colKey || "";
@@ -210,7 +219,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     });
     if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
   });
-  const tableHtml = parsedContent.body.innerHTML;
+    tableHtml = parsedContent.body.innerHTML;
+
+  }
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle =
     (requestedFileName ? requestedFileName.replace(/\.pdf$/i, "") : title)
