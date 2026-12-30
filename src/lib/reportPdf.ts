@@ -316,13 +316,6 @@ border: 1px solid #000000 !important;
     white-space: normal !important;
     overflow-wrap: break-word !important;
   }
-  .report-page-content table {
-    width: 100% !important; 
-    max-width: 100% !important;
-    table-layout: auto !important; 
-    border: 1px solid #000000 !important;
-
-  }
   /* Shared Excel-like print layout for every report table and every PDF export. */
   .report-page-content table {
     width: 100% !important;
@@ -440,16 +433,12 @@ border: 1px solid #000000 !important;
   .report-page-content tbody td.desc-cell,
   .report-page-content tbody td.details-cell,
   .report-page-content tbody td.description-cell,
-  .report-page-content tbody td[data-col-key="description"],
-  .report-page-content tbody td.desc-cell .pdf-cell-text,
-  .report-page-content tbody td.details-cell .pdf-cell-text,
-  .report-page-content tbody td.description-cell .pdf-cell-text,
-  .report-page-content tbody td[data-col-key="description"] .pdf-cell-text {
-  border: 1px solid #000000 !important;
+  .report-page-content tbody td[data-col-key="description"] {
+    border: 1px solid #000000 !important;
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
-    min-width: 0 !important; 
+    min-width: 0 !important;
     text-align: center !important;
   }
   .report-page-content .num, .report-page-content .numeric-cell, .report-page-content .date-cell,
@@ -594,38 +583,38 @@ function showPdfPreparationError(message: string): void {
 }
 
 function estimateReportColumnCount(html: string): number {
-  const tableStart = html.search(/<table\b/i);
-  if (tableStart < 0) return 1;
-  const tableEndMatch = /<\/table\s*>/i.exec(html.slice(tableStart));
-  const tableHtml = tableEndMatch
-    ? html.slice(tableStart, tableStart + tableEndMatch.index)
-    : html.slice(tableStart, tableStart + 256_000);
-
-  const colgroup = /<colgroup\b[^>]*>([\s\S]*?)<\/colgroup\s*>/i.exec(tableHtml)?.[1];
-  if (colgroup) {
-    let count = 0;
-    const columns = colgroup.match(/<col\b[^>]*>/gi) ?? [];
-    for (const column of columns) {
-      const span = /\bspan\s*=\s*["']?(\d+)/i.exec(column);
-      count += Math.max(1, Number(span?.[1] ?? 1));
-    }
-    if (count) return count;
-  }
-
-  const head = /<thead\b[^>]*>([\s\S]*?)<\/thead\s*>/i.exec(tableHtml)?.[1];
-  const headerRows = head?.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/gi) ?? [];
-  const rowsToInspect = headerRows.length
-    ? headerRows
-    : (tableHtml.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/i) ?? []);
   let maximum = 1;
-  for (const row of rowsToInspect) {
-    let columns = 0;
-    const cells = row.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
-    for (const cell of cells) {
-      const span = /\bcolspan\s*=\s*["']?(\d+)/i.exec(cell);
-      columns += Math.max(1, Number(span?.[1] ?? 1));
+  const tableMatches = html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table\s*>/gi);
+  for (const match of tableMatches) {
+    const tableHtml = match[1] ?? "";
+    const colgroup = /<colgroup\b[^>]*>([\s\S]*?)<\/colgroup\s*>/i.exec(tableHtml)?.[1];
+    if (colgroup) {
+      let count = 0;
+      const columns = colgroup.match(/<col\b[^>]*>/gi) ?? [];
+      for (const column of columns) {
+        const span = /\bspan\s*=\s*["']?(\d+)/i.exec(column);
+        count += Math.max(1, Number(span?.[1] ?? 1));
+      }
+      if (count) {
+        maximum = Math.max(maximum, count);
+        continue;
+      }
     }
-    maximum = Math.max(maximum, columns);
+
+    const head = /<thead\b[^>]*>([\s\S]*?)<\/thead\s*>/i.exec(tableHtml)?.[1];
+    const headerRows = head?.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/gi) ?? [];
+    const rowsToInspect = headerRows.length
+      ? headerRows
+      : (tableHtml.match(/<tr\b[^>]*>[\s\S]*?<\/tr\s*>/i) ?? []);
+    for (const row of rowsToInspect) {
+      let columns = 0;
+      const cells = row.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
+      for (const cell of cells) {
+        const span = /\bcolspan\s*=\s*["']?(\d+)/i.exec(cell);
+        columns += Math.max(1, Number(span?.[1] ?? 1));
+      }
+      maximum = Math.max(maximum, columns);
+    }
   }
   return maximum;
 }
