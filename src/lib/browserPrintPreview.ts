@@ -71,15 +71,21 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const nativePrinting = Capacitor.isNativePlatform();
   const previewWindow = nativePrinting
     ? null
-    : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
+    : options.preopenedWindow !== undefined
+      ? options.preopenedWindow
+      : window.open("", "_blank");
   // A blocked popup is reported before any expensive HTML parsing or layout work.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   if (popupUnavailable) {
-    window.alert("تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    window.alert(
+      "تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.",
+    );
     return false;
   }
   if (sourceTableHtml.length > 30_000_000) {
-    try { previewWindow?.close(); } catch {}
+    try {
+      previewWindow?.close();
+    } catch {}
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
     return false;
   }
@@ -88,10 +94,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const hasVisibleText =
     /<(?!script\b|style\b)[a-z][^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
     (!sourceTableHtml.includes("<") && sourceTableHtml.trim().length > 0);
-  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(sourceTableHtml);
+  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(
+    sourceTableHtml,
+  );
   const hasVisualContent = /<(?:img|svg|canvas)\b/i.test(sourceTableHtml);
   if (!hasVisibleText && !hasFormValue && !hasVisualContent) {
-    try { previewWindow?.close(); } catch {}
+    try {
+      previewWindow?.close();
+    } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
   }
@@ -102,131 +112,143 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // documents; this reduces peak memory and long main-thread pauses.
     tableHtml = sourceTableHtml
       .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
-      .replace(/url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi, (_match, quote, path) => `url(${quote}${new URL(path, window.location.origin).href}${quote})`)
+      .replace(
+        /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
+        (_match, quote, path) =>
+          `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
+      )
       .replace(/overflow-wrap\s*:\s*anywhere/gi, "overflow-wrap:break-word")
       .replace(/word-break\s*:\s*(?:break-all|break-word|keep-all)/gi, "word-break:normal");
   } else {
     const parsedContent = new DOMParser().parseFromString(sourceTableHtml, "text/html");
-  parsedContent.querySelectorAll("script").forEach((script) => script.remove());
-  const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
-    const key = cell.dataset.colKey || "";
-    if (cell.closest("table.revenue-main-table")) return true;
-    return (
-      cell.matches(
-        ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell, .excel-numeric-cell, .excel-date-cell",
-      ) ||
-      /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(
-        key,
-      )
-    );
-  };
-  const absolutizeRootAssetUrls = (value: string) =>
-    value.replace(
-      /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
-      (_match, quote: string, path: string) =>
-        `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
-    );
-  parsedContent.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
-    const inlineStyle = element.getAttribute("style");
-    if (inlineStyle) element.setAttribute("style", absolutizeRootAssetUrls(inlineStyle));
-    // Imported tab markup sometimes carries inline `anywhere`/`break-all`
-    // declarations (including !important), which would otherwise defeat the
-    // shared preview stylesheet. Keep natural word boundaries consistently.
-    const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
-    if (overflowWrap === "anywhere") {
-      element.style.setProperty("overflow-wrap", "break-word", "important");
-    }
-    const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
-    if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
-      element.style.setProperty("word-break", "normal", "important");
-    }
-    if (element.style.getPropertyValue("hyphens").trim().toLowerCase() === "auto") {
-      element.style.setProperty("hyphens", "none", "important");
-    }
-    const cell = element.closest<HTMLTableCellElement>("td, th");
-    if (
-      element.style.getPropertyValue("white-space").trim().toLowerCase() === "nowrap" &&
-      (!cell || cell.tagName === "TH" || !isNumericOrIdentifierCell(cell))
-    ) {
-      element.style.setProperty("white-space", "normal", "important");
-    }
-  });
-  // Normalize every cell, including CSS-class-driven nowrap rules. Revenue
-  // report labels are intentionally single-line; other prose follows the shared
-  // word-wrap policy while numeric/date/reference values remain atomic.
-  parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
-    const isTraineeFinancialPrintTable = Boolean(cell.closest("table.trainee-data-print-table"));
-    const isTraineeExamStatusCell = cell.classList.contains("trainee-exam-status-cell");
-    const preserveNoWrap =
-      Boolean(cell.closest("table.revenue-main-table")) ||
-      (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
-    const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
-    cellAndText.forEach((element) => {
-      element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
-      element.style.setProperty("word-break", "normal", "important");
-      // Long Arabic labels must wrap inside their assigned column rather than
-      // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", preserveNoWrap ? "normal" : "break-word", "important");
-      element.style.setProperty("hyphens", "none", "important");
-      if (isTraineeFinancialPrintTable && !preserveNoWrap) {
-        element.style.setProperty("min-width", "0", "important");
-        element.style.setProperty("max-width", "100%", "important");
+    parsedContent.querySelectorAll("script").forEach((script) => script.remove());
+    const isNumericOrIdentifierCell = (cell: HTMLTableCellElement) => {
+      const key = cell.dataset.colKey || "";
+      if (cell.closest("table.revenue-main-table")) return true;
+      return (
+        cell.matches(
+          ".numeric-cell, .date-cell, .num, .idx, .compact-cell, .ref-cell, .font-mono, .reports-numeric-cell, .reports-no-wrap-cell, .excel-numeric-cell, .excel-date-cell",
+        ) ||
+        /(?:date|year|month|period|amount|income|expense|balance|debit|credit|fee|total|number|code|reference|check|notify|hafiza|(?:no|id))$/i.test(
+          key,
+        )
+      );
+    };
+    const absolutizeRootAssetUrls = (value: string) =>
+      value.replace(
+        /url\(\s*(["']?)(\/(?!\/)[^"')]+)\1\s*\)/gi,
+        (_match, quote: string, path: string) =>
+          `url(${quote}${new URL(path, window.location.origin).href}${quote})`,
+      );
+    parsedContent.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
+      const inlineStyle = element.getAttribute("style");
+      if (inlineStyle) element.setAttribute("style", absolutizeRootAssetUrls(inlineStyle));
+      // Imported tab markup sometimes carries inline `anywhere`/`break-all`
+      // declarations (including !important), which would otherwise defeat the
+      // shared preview stylesheet. Keep natural word boundaries consistently.
+      const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
+      if (overflowWrap === "anywhere") {
+        element.style.setProperty("overflow-wrap", "break-word", "important");
+      }
+      const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
+      if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
+        element.style.setProperty("word-break", "normal", "important");
+      }
+      if (element.style.getPropertyValue("hyphens").trim().toLowerCase() === "auto") {
+        element.style.setProperty("hyphens", "none", "important");
+      }
+      const cell = element.closest<HTMLTableCellElement>("td, th");
+      if (
+        element.style.getPropertyValue("white-space").trim().toLowerCase() === "nowrap" &&
+        (!cell || cell.tagName === "TH" || !isNumericOrIdentifierCell(cell))
+      ) {
+        element.style.setProperty("white-space", "normal", "important");
       }
     });
-    if (isTraineeFinancialPrintTable) {
-      // Clip at the cell boundary after wrapping, preventing text from painting
-      // over the next fee/exam column in both preview and printed output.
-      cell.style.setProperty("min-width", "0", "important");
-      cell.style.setProperty("max-width", "100%", "important");
-      cell.style.setProperty("overflow", "hidden", "important");
-      cell.style.setProperty("text-overflow", "clip", "important");
-    }
-  });
-  parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
-    const source = image.getAttribute("src");
-    if (!source || source.startsWith("//") || /^(?:data:|blob:|[a-z][a-z\d+.-]*:)/i.test(source))
-      return;
-    try {
-      const resolved = new URL(source, document.baseURI);
-      if (resolved.origin === window.location.origin) image.src = resolved.href;
-    } catch {
-      // Leave invalid or browser-specific image sources unchanged; they must not block printing.
-    }
-  });
-  // Enforce black text for every ordinary table-body row in the shared browser preview.
-  // Grand-total rows keep their existing white-on-blue treatment.
-  parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
-    // The trainee account statement has its own semantic row palette, including
-    // white-on-dark totals. Never flatten those colors with the shared black-text fallback.
-    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row")) return;
-    row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
-      element.style.setProperty("color", "#000000", "important");
-    });
-  });
-  // Captions precede the repeating column head and print only on the first page.
-  // Never move headings into tbody: browsers always paint thead before tbody.
-  parsedContent.querySelectorAll("table").forEach((table) => {
-    const headingRows = Array.from(table.rows).filter((row) =>
-      row.matches(
-        ".report-letterhead-row, .doc-title-row, .custody-date-row, .reports-custody-title-row, .reports-custody-date-row",
-      ),
-    );
-    if (!headingRows.length) return;
-    const caption = table.caption ?? table.createCaption();
-    caption.classList.add("report-first-page-heading");
-    headingRows.forEach((row) => {
-      Array.from(row.cells).forEach((cell) => {
-        const heading = parsedContent.createElement("div");
-        heading.className = `${row.className} ${cell.className}`;
-        heading.innerHTML = cell.innerHTML;
-        caption.appendChild(heading);
+    // Normalize every cell, including CSS-class-driven nowrap rules. Revenue
+    // report labels are intentionally single-line; other prose follows the shared
+    // word-wrap policy while numeric/date/reference values remain atomic.
+    parsedContent.querySelectorAll<HTMLTableCellElement>("th, td").forEach((cell) => {
+      const isTraineeFinancialPrintTable = Boolean(cell.closest("table.trainee-data-print-table"));
+      const isTraineeExamStatusCell = cell.classList.contains("trainee-exam-status-cell");
+      const preserveNoWrap =
+        Boolean(cell.closest("table.revenue-main-table")) ||
+        (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
+      const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
+      cellAndText.forEach((element) => {
+        element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
+        element.style.setProperty("word-break", "normal", "important");
+        // Long Arabic labels must wrap inside their assigned column rather than
+        // paint over the neighboring cell. Numeric/date cells remain atomic.
+        element.style.setProperty(
+          "overflow-wrap",
+          preserveNoWrap ? "normal" : "break-word",
+          "important",
+        );
+        element.style.setProperty("hyphens", "none", "important");
+        if (isTraineeFinancialPrintTable && !preserveNoWrap) {
+          element.style.setProperty("min-width", "0", "important");
+          element.style.setProperty("max-width", "100%", "important");
+        }
       });
-      row.remove();
+      if (isTraineeFinancialPrintTable) {
+        // Clip at the cell boundary after wrapping, preventing text from painting
+        // over the next fee/exam column in both preview and printed output.
+        cell.style.setProperty("min-width", "0", "important");
+        cell.style.setProperty("max-width", "100%", "important");
+        cell.style.setProperty("overflow", "hidden", "important");
+        cell.style.setProperty("text-overflow", "clip", "important");
+      }
     });
-    if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
-  });
+    parsedContent.querySelectorAll<HTMLImageElement>("img[src]").forEach((image) => {
+      const source = image.getAttribute("src");
+      if (!source || source.startsWith("//") || /^(?:data:|blob:|[a-z][a-z\d+.-]*:)/i.test(source))
+        return;
+      try {
+        const resolved = new URL(source, document.baseURI);
+        if (resolved.origin === window.location.origin) image.src = resolved.href;
+      } catch {
+        // Leave invalid or browser-specific image sources unchanged; they must not block printing.
+      }
+    });
+    // Enforce black text for every ordinary table-body row in the shared browser preview.
+    // Grand-total rows keep their existing white-on-blue treatment.
+    parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
+      // The trainee account statement has its own semantic row palette, including
+      // white-on-dark totals. Never flatten those colors with the shared black-text fallback.
+      if (
+        row.matches(
+          ".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row",
+        )
+      )
+        return;
+      row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
+        element.style.setProperty("color", "#000000", "important");
+      });
+    });
+    // Captions precede the repeating column head and print only on the first page.
+    // Never move headings into tbody: browsers always paint thead before tbody.
+    parsedContent.querySelectorAll("table").forEach((table) => {
+      const headingRows = Array.from(table.rows).filter((row) =>
+        row.matches(
+          ".report-letterhead-row, .doc-title-row, .custody-date-row, .reports-custody-title-row, .reports-custody-date-row",
+        ),
+      );
+      if (!headingRows.length) return;
+      const caption = table.caption ?? table.createCaption();
+      caption.classList.add("report-first-page-heading");
+      headingRows.forEach((row) => {
+        Array.from(row.cells).forEach((cell) => {
+          const heading = parsedContent.createElement("div");
+          heading.className = `${row.className} ${cell.className}`;
+          heading.innerHTML = cell.innerHTML;
+          caption.appendChild(heading);
+        });
+        row.remove();
+      });
+      if (table.tHead && !table.tHead.rows.length) table.tHead.remove();
+    });
     tableHtml = parsedContent.body.innerHTML;
-
   }
   const requestedFileName = options.downloadFileName?.trim();
   const documentTitle =
@@ -2771,7 +2793,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     try {
       if (newWin.closed) return;
       newWin.document.open();
-      newWin.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`);
+      newWin.document.write(
+        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`,
+      );
       newWin.document.close();
     } catch (error) {
       console.error("[Print] Could not display preview error:", error);
@@ -2802,7 +2826,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (end < html.length) {
           const lastCodeUnit = html.charCodeAt(end - 1);
           const nextCodeUnit = html.charCodeAt(end);
-          if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff && nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
+          if (
+            lastCodeUnit >= 0xd800 &&
+            lastCodeUnit <= 0xdbff &&
+            nextCodeUnit >= 0xdc00 &&
+            nextCodeUnit <= 0xdfff
+          ) {
             end -= 1;
           }
         }
