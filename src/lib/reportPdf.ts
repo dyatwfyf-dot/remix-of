@@ -590,32 +590,32 @@ function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null
 
 function estimateReportColumnCount(html: string): number {
   let maximum = 1;
-  const tablePattern = /<table\\b/gi;
+  const tablePattern = /<table\b/gi;
   let tableMatch: RegExpExecArray | null;
   while ((tableMatch = tablePattern.exec(html)) !== null) {
     const tableStart = tableMatch.index;
-    const closePattern = /<\\/table\\s*>/ig;
+    const closePattern = /<\/table\s*>/ig;
     closePattern.lastIndex = tablePattern.lastIndex;
     const tableEndMatch = closePattern.exec(html);
     const tableEnd = tableEndMatch?.index ?? Math.min(html.length, tableStart + 256_000);
     const tableHtml = html.slice(tableStart, tableEnd);
-    const colgroup = /<colgroup\\b[^>]*>([\\s\\S]*?)<\\/colgroup\\s*>/i.exec(tableHtml)?.[1];
+    const colgroup = /<colgroup\b[^>]*>([\s\S]*?)<\/colgroup\s*>/i.exec(tableHtml)?.[1];
     let count = 0;
     if (colgroup) {
-      const columns = colgroup.match(/<col\\b[^>]*>/gi) ?? [];
+      const columns = colgroup.match(/<col\b[^>]*>/gi) ?? [];
       for (const column of columns) {
-        const span = /\\bspan\\s*=\\s*["']?(\\d+)/i.exec(column);
+        const span = /\bspan\s*=\s*["']?(\d+)/i.exec(column);
         count += Math.max(1, Number(span?.[1] ?? 1));
       }
     }
     if (!count) {
-      const head = /<thead\\b[^>]*>([\\s\\S]*?)<\\/thead\\s*>/i.exec(tableHtml)?.[1];
+      const head = /<thead\b[^>]*>([\s\S]*?)<\/thead\s*>/i.exec(tableHtml)?.[1];
       const firstRow = head
-        ? /<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>/i.exec(head)?.[1]
-        : /<tr\\b[^>]*>([\\s\\S]*?)<\\/tr\\s*>/i.exec(tableHtml)?.[1];
-      const cells = firstRow?.match(/<(?:th|td)\\b[^>]*>/gi) ?? [];
+        ? /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(head)?.[1]
+        : /<tr\b[^>]*>([\s\S]*?)<\/tr\s*>/i.exec(tableHtml)?.[1];
+      const cells = firstRow?.match(/<(?:th|td)\b[^>]*>/gi) ?? [];
       for (const cell of cells) {
-        const span = /\\bcolspan\\s*=\\s*["']?(\\d+)/i.exec(cell);
+        const span = /\bcolspan\s*=\s*["']?(\d+)/i.exec(cell);
         count += Math.max(1, Number(span?.[1] ?? 1));
       }
     }
