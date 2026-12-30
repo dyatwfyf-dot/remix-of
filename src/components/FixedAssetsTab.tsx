@@ -624,10 +624,6 @@ export default function FixedAssetsTab() {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
     }
-    if (!preopenedWindow) {
-      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
-      return;
-    }
     const escapeHtml = (value: unknown) =>
       String(value ?? "—").replace(
         /[&<>"']/g,
