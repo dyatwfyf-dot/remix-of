@@ -681,8 +681,9 @@ export async function downloadReportDocumentPdf(
   html: string,
   title: string,
   orientation?: ReportOrientation,
+  reservedWindow?: Window | null,
 ) {
-  const preopenedWindow = reservePdfPreviewWindow();
+  const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
   if (html.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
