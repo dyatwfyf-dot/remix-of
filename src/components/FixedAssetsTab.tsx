@@ -613,7 +613,7 @@ export default function FixedAssetsTab() {
     const opened = openBrowserPrintPreview({
       preopenedWindow,
       title: `بطاقة تعريف الأصل - ${labelAsset.code}`,
-      tableHtml: source.cloneNode(true).outerHTML,
+      tableHtml: (source.cloneNode(true) as HTMLElement).outerHTML,
       contentCss: reportDocumentCss,
       finalCss: `
         #paperContainer.sheet-paper { padding:0 !important; }
