@@ -7,7 +7,7 @@ import { Capacitor } from "@capacitor/core";
 import { useStore, type Installment, type InstallmentCustomColumn } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
-import { fmt } from "@/lib/format";
+import { fmt, formatDateDmy } from "@/lib/format";
 import { importInstallmentsInWorker } from "@/lib/excelImportWorkerClient";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { toast } from "sonner";
@@ -3380,40 +3380,6 @@ td.t-fees { background: ${colorTokens.fees} !important; }
         return;
       }
 
-      const formatDate = (date: Date) =>
-        String(date.getDate()).padStart(2, "0") +
-        "/" +
-        String(date.getMonth() + 1).padStart(2, "0") +
-        "/" +
-        date.getFullYear();
-      const monthlyTotals = new Map<string, { category: string; label: string; amount: number }>();
-      const yearlyTotals = new Map<string, { category: string; year: number; amount: number }>();
-      const categoryTotals = new Map<string, number>();
-      payments.forEach((payment: any) => {
-        const key = payment.category + "|" + payment.year + "-" + payment.month;
-        const monthName = payment.date.toLocaleDateString("ar", { month: "long" });
-        const current = monthlyTotals.get(key);
-        if (current) current.amount += payment.amount;
-        else
-          monthlyTotals.set(key, {
-            category: payment.category,
-            label: monthName + " " + payment.year,
-            amount: payment.amount,
-          });
-        const yearKey = payment.category + "|" + payment.year;
-        const yearly = yearlyTotals.get(yearKey);
-        if (yearly) yearly.amount += payment.amount;
-        else
-          yearlyTotals.set(yearKey, {
-            category: payment.category,
-            year: payment.year,
-            amount: payment.amount,
-          });
-        categoryTotals.set(
-          payment.category,
-          (categoryTotals.get(payment.category) || 0) + payment.amount,
-        );
-      });
 
       const totalPaid = payments.reduce((sum: number, payment: any) => sum + payment.amount, 0);
       const safeName = safePdfFileName(traineeName);
@@ -3426,7 +3392,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             '"><td>' +
             payment.year +
             '</td><td class="num">' +
-            formatDate(payment.date) +
+            formatDateDmy(payment.date) +
             "</td><td>" +
             escapeHtml(payment.hafizaNo || "—") +
             "</td><td>" +
