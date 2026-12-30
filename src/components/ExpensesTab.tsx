@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import schemaJson from "@/lib/expensesSchema.json";
 import { useReportDate } from "@/lib/reportDate";
 import { escapeHtml, reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import {
   reportArabicFontFacesCss,
   reportArabicFontStack,
@@ -1242,6 +1242,7 @@ export default function ExpensesTab() {
               onClick={() => {
                 const el = document.getElementById("expenses-view-content");
                 if (!el) return;
+                const preopenedWindow = reserveBrowserPrintPreviewWindow();
 
                 // انقل التنسيقات المحسوبة من الواجهة نفسها إلى نسخة مستقلة للطباعة.
                 // نافذة المعاينة لا ترث ملفات Tailwind الخاصة بالتطبيق؛ لذلك لا يكفي نقل className.
@@ -1473,6 +1474,7 @@ export default function ExpensesTab() {
                 const parsed = new DOMParser().parseFromString(html, "text/html");
                 parsed.querySelectorAll("script").forEach((script) => script.remove());
                 const opened = openBrowserPrintPreview({
+                  preopenedWindow,
                   title: `المصروفات — ${activeSubTab.label} — العام المالي ${year}م`,
                   reportDateLabel,
                   tableHtml: parsed.body.innerHTML,
