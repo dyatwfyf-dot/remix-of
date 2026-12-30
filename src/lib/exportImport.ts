@@ -2325,6 +2325,7 @@ export function buildMonthlyStatementRows(
     date: string;
     side: "مدين" | "دائن";
     account: string;
+    section?: string;
     amount: number;
   }> = [];
   STATEMENT_GROUPS.forEach((g) =>
@@ -2356,7 +2357,8 @@ export function buildMonthlyStatementRows(
           id: j.id,
           date: String(j.date || ""),
           side: "مدين",
-          account: String(debitRaw || "اسم الحساب غير محدد"),
+          account: String(j.debitAccount || (j.debitCol ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.name || j.debitCol : "") || j.account || "اسم الحساب غير محدد"),
+          section: j.debitCol ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.section || undefined : undefined,
           amount: debitAmount,
         });
       }
@@ -2370,7 +2372,8 @@ export function buildMonthlyStatementRows(
           id: j.id,
           date: String(j.date || ""),
           side: "دائن",
-          account: String(creditRaw || "اسم الحساب غير محدد"),
+          account: String(j.creditAccount || (j.creditCol ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.name || j.creditCol : "") || "اسم الحساب غير محدد"),
+          section: j.creditCol ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.section || undefined : undefined,
           amount: creditAmount,
         });
       }
