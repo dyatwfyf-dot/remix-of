@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { reportsCompactColumnsCss } from "./reportsCompactColumnsCss";
 import { openBrowserPrintPreview } from "./browserPrintPreview";
 import { resolveReportPrintSettings } from "./reportPrintSettings";
@@ -592,7 +593,7 @@ border: 1px solid #000000 !important;
  */
 function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null {
   if (preopenedWindow !== undefined) return preopenedWindow;
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || Capacitor.isNativePlatform()) return null;
   try {
     return window.open("about:blank", "_blank");
   } catch {
