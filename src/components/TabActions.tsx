@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
 import { downloadReportPdf } from "@/lib/reportPdf";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 
@@ -183,7 +183,7 @@ export default function TabActions({
 
     // The reservation must precede rendering, state changes and any awaits.
     const nativePrinting = isNativePrintingAvailable();
-    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
     if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
       toast.error("تعذر فتح معاينة التقرير؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
