@@ -570,7 +570,7 @@ background: #0437bb !important;
   .report-page-content table.reports-data-table tbody td.compact-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.ref-cell .pdf-cell-text,
   .report-page-content table.reports-data-table tbody td.idx .pdf-cell-text {
-border: 1px solid #000000 !important;
+border: 0 !important;
     max-width: 100% !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
