@@ -19,3 +19,11 @@ export const arDate = (s?: string) => {
     return s;
   }
 };
+
+/** Format a monetary value with thousands separators and no decimal places. */
+export const formatMoney = (value?: number | string | null): string =>
+  (Number(value) || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+    useGrouping: true,
+  });
