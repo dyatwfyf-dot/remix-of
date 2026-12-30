@@ -198,7 +198,8 @@ export default function TabActions({
       await downloadReportPdf({
         title,
         body: tableHtml(),
-        css: [pdfCss, pdfFinalCss].filter(Boolean).join("\n"),
+        contentCss: pdfCss,
+        css: pdfFinalCss,
         fileName: `${fileName}-${reportDate || new Date().toISOString().slice(0, 10)}.pdf`,
         orientation,
         pageSize: "A4",
