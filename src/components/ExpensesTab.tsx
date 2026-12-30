@@ -1469,7 +1469,7 @@ export default function ExpensesTab() {
                   #expenses-report .numeric-cell, #expenses-report .date-cell { white-space: nowrap !important; }
                 }
                 </style></head><body>${printPageHtml}
-                <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>`;
+                </body></html>`;
                 const parsed = new DOMParser().parseFromString(html, "text/html");
                 parsed.querySelectorAll("script").forEach((script) => script.remove());
                 const opened = openBrowserPrintPreview({
