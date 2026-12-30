@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { today as getToday } from "./format";
 import { defaultFiscalYear, FIRST_FISCAL_YEAR } from "./fiscalYear";
-export { FIRST_FISCAL_YEAR } from "./fiscalYear";
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import seedTrainees from "@/data/trainees.json";
@@ -9,6 +8,7 @@ import seedInstallments from "@/data/installments.json";
 import seedTraineeFinancialDatabase from "@/data/traineeFinancialDatabase.json";
 import { INSTALLMENT_MONTHS } from "./installmentMonths";
 export { INSTALLMENT_MONTHS } from "./installmentMonths";
+export { FIRST_FISCAL_YEAR } from "./fiscalYear";
 
 // ==========================================
 // 1. تعريف الأنواع (Types)
@@ -274,7 +274,6 @@ type State = {
 // 3. دوال مساعدة محلية (Local Helpers)
 // ==========================================
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-// أصغر سنة افتراضية: 2026 أو السنة الحالية إن كانت أحدث
 // استخراج السنة من تاريخ نصي (2027-03-15 أو 15/03/2027 ...) — يعيد null إن لم يُفهم
 export const getYearFromDate = (value: string | undefined | null): number | null => {
   if (!value) return null;
