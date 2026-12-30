@@ -589,6 +589,10 @@ function reservePdfPreviewWindow(preopenedWindow?: Window | null): Window | null
   return reserveBrowserPrintPreviewWindow();
 }
 
+function showPdfPreparationError(message: string): void {
+  if (typeof window !== "undefined") window.alert(message);
+}
+
 function estimateReportColumnCount(html: string): number {
   const tableStart = html.search(/<table\b/i);
   if (tableStart < 0) return 1;
@@ -668,11 +672,15 @@ export async function downloadReportPdf(options: {
   // Reserve the popup synchronously, before scanning even the first HTML byte.
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
   if (!preopenedWindow && !Capacitor.isNativePlatform()) {
-    throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    const message = "تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   if (options.body.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
-    throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
+    const message = "حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   const columnCount = estimateReportColumnCount(options.body);
   const settings = resolveReportPrintSettings(options, columnCount);
@@ -700,11 +708,15 @@ export async function downloadReportDocumentPdf(
 ) {
   const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
   if (!preopenedWindow && !Capacitor.isNativePlatform()) {
-    throw new Error("تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    const message = "تم حظر نافذة معاينة PDF. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   if (html.length > 30_000_000) {
     try { preopenedWindow?.close(); } catch {}
-    throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
+    const message = "حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.";
+    showPdfPreparationError(message);
+    throw new Error(message);
   }
   // Extract only the body and style blocks with bounded string operations; avoid
   // building a second full DOM tree for documents that already contain huge tables.
