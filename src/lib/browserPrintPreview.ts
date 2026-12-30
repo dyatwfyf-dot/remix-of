@@ -83,13 +83,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
     return false;
   }
-  const visibleSourceText = sourceTableHtml
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, "")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
-    .trim();
-  if (!visibleSourceText && !/<(?:img|svg|canvas|input|select|textarea)\b/i.test(sourceTableHtml)) {
+  // Validate content without stripping the entire HTML into another large
+  // temporary string. This check stays bounded in memory even for very large tables.
+  const hasVisibleText =
+    /<(?:td|th|p|div|span|h[1-6]|label|strong|b|small|li|a|option|caption|button|time|code|pre)\b[^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
+    (!sourceTableHtml.includes("<") && sourceTableHtml.trim().length > 0);
+  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(sourceTableHtml);
+  const hasVisualContent = /<(?:img|svg|canvas)\b/i.test(sourceTableHtml);
+  if (!hasVisibleText && !hasFormValue && !hasVisualContent) {
     try { previewWindow?.close(); } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
