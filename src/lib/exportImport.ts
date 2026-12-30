@@ -2,6 +2,7 @@ import type * as XLSXTypes from "xlsx";
 import type { Account, Hafiza, Installment, Journal } from "./store";
 import { INSTALLMENT_MONTHS } from "./installmentMonths";
 import monthlySchema from "@/data/monthlyStatement.json";
+import { matchStatementAccount, normForMatch } from "@/lib/statementAccountMatcher";
 import revenueSchema from "@/data/revenueTemplate.json";
 import {
   getPeriodRange,
@@ -115,135 +116,6 @@ export const normHeader = (s: unknown): string => {
     .trim();
 };
 
-export const normForMatch = (s: string) => {
-  if (!s) return "";
-  return s
-    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
-    .replace(/[\u0622\u0623\u0625]/g, "\u0627")
-    .replace(/[\u0649\u064A]/g, "\u064A")
-    .replace(/\u0629/g, "\u0647")
-    .replace(/\u062D\s*\/\s*/g, "\u062D\u0633\u0627\u0628 ")
-    .replace(/[()[\]./\\،,]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-};
-
-const STOP_WORDS_FOR_MATCH = new Set(["حساب", "حسابات", "ح"]);
-
-export const tokensForMatch = (s: string) =>
-  normForMatch(s)
-    .split(" ")
-    .filter((w) => w && !STOP_WORDS_FOR_MATCH.has(w));
-
-const ALL_STATEMENT_ACCOUNTS = STATEMENT_GROUPS.flatMap((g) => g.accounts);
-const ALL_STATEMENT_NORM = ALL_STATEMENT_ACCOUNTS.map((a) => ({
-  name: a,
-  norm: normForMatch(a),
-  toks: tokensForMatch(a),
-}));
-
-export const CHAPTER_TO_STATEMENT_ACCOUNT: Record<string, string> = {
-  [normForMatch("الباب الاول")]: "الاستخدامات",
-  [normForMatch("الباب الأول")]: "الاستخدامات",
-  [normForMatch("باب اول")]: "الاستخدامات",
-  [normForMatch("باب أول")]: "الاستخدامات",
-  [normForMatch("الباب 1")]: "الاستخدامات",
-  [normForMatch("باب 1")]: "الاستخدامات",
-  [normForMatch("الباب الاول (الأجور والمرتبات)")]: "الاستخدامات",
-  [normForMatch("الباب الأول (الأجور والمرتبات)")]: "الاستخدامات",
-  [normForMatch("الأجور والمرتبات")]: "الاستخدامات",
-  [normForMatch("الاجور والمرتبات")]: "الاستخدامات",
-  [normForMatch("نفقات الباب الاول")]: "الاستخدامات",
-  [normForMatch("نفقات الباب الأول")]: "الاستخدامات",
-  [normForMatch("الاستخدامات - الباب الاول")]: "الاستخدامات",
-  [normForMatch("الاستخدامات - الباب الأول")]: "الاستخدامات",
-  [normForMatch("استخدامات الباب الاول")]: "الاستخدامات",
-  [normForMatch("استخدامات الباب الأول")]: "الاستخدامات",
-
-  [normForMatch("الباب الثاني")]: "الاستخدامات",
-  [normForMatch("باب ثاني")]: "الاستخدامات",
-  [normForMatch("الباب 2")]: "الاستخدامات",
-  [normForMatch("باب 2")]: "الاستخدامات",
-  [normForMatch("الباب الثاني (النفقات التشغيلية)")]: "الاستخدامات",
-  [normForMatch("النفقات التشغيلية")]: "الاستخدامات",
-  [normForMatch("نفقات تشغيلية")]: "الاستخدامات",
-  [normForMatch("نفقات الباب الثاني")]: "الاستخدامات",
-  [normForMatch("الاستخدامات - الباب الثاني")]: "الاستخدامات",
-  [normForMatch("استخدامات الباب الثاني")]: "الاستخدامات",
-
-  [normForMatch("الباب الاول والباب الثاني")]: "الاستخدامات",
-  [normForMatch("الباب الأول والباب الثاني")]: "الاستخدامات",
-  [normForMatch("الباب الاول والثاني")]: "الاستخدامات",
-  [normForMatch("الباب الأول والثاني")]: "الاستخدامات",
-
-  [normForMatch("الباب الثالث")]: "الموارد",
-  [normForMatch("باب ثالث")]: "الموارد",
-  [normForMatch("الباب 3")]: "الموارد",
-  [normForMatch("باب 3")]: "الموارد",
-  [normForMatch("الباب الثالث (الدعم والموارد)")]: "الموارد",
-  [normForMatch("الدعم والموارد")]: "الموارد",
-  [normForMatch("دعم وموارد")]: "الموارد",
-  [normForMatch("الموارد")]: "الموارد",
-  [normForMatch("موارد الباب الثالث")]: "الموارد",
-
-  [normForMatch("الباب الرابع")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("باب رابع")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("الباب 4")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("باب 4")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("الباب الرابع (اكتساب الأصول غير المالية)")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("اكتساب الأصول غير المالية")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("اكتساب الاصول غير الماليه")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("شراء أصول")]: "حساب اكتساب الأصول غير المالية",
-  [normForMatch("شراء اصول")]: "حساب اكتساب الأصول غير المالية",
-
-  [normForMatch("ح/ النقدية")]: "حساب النقدية",
-  [normForMatch("ح/ النقدية للصندوق")]: "حساب النقدية",
-  [normForMatch("النقدية")]: "حساب النقدية",
-  [normForMatch("البنك موارد")]: "حساب البنك موارد",
-  [normForMatch("بنك موارد")]: "حساب البنك موارد",
-  [normForMatch("البنك موارد محلية")]: "حساب البنك موارد محلية",
-  [normForMatch("بنك موارد محلية")]: "حساب البنك موارد محلية",
-  [normForMatch("البنك استخدامات")]: "حساب البنك استخدامات",
-  [normForMatch("بنك استخدامات")]: "حساب البنك استخدامات",
-  [normForMatch("حساب البنك اكتساب اصول غير مالية")]: "حساب البنك اكتساب أصول غير مالية محلية",
-  [normForMatch("حساب النفقات المقدمة عن سلع وخدمات")]:
-    "حساب النفقات المقدمة عن سلع وخدمات وممتلكات",
-  [normForMatch("حساب دائنون التزمات قائمة")]: "حساب دائنون التزامات قائمة",
-};
-
-export function matchStatementAccount(raw: string): string | null {
-  if (!raw) return null;
-  const n = normForMatch(raw);
-  if (!n) return null;
-
-  const chapterMatch = CHAPTER_TO_STATEMENT_ACCOUNT[n];
-  if (chapterMatch) return chapterMatch;
-
-  const exact = ALL_STATEMENT_NORM.find((a) => a.norm === n);
-  if (exact) return exact.name;
-
-  // لا نستخدم أول نتيجة جزئية؛ فقد تتشابه أسماء حسابات متعددة (مثل حسابات البنك).
-  const partialMatches = ALL_STATEMENT_NORM.filter((a) => n.includes(a.norm));
-  if (partialMatches.length) {
-    const longestLength = Math.max(...partialMatches.map((a) => a.norm.length));
-    const longest = partialMatches.filter((a) => a.norm.length === longestLength);
-    if (longest.length === 1) return longest[0].name;
-  }
-
-  // المطابقة التقريبية لا تعتمد إلا إذا كانت النتيجة فريدة ومرتفعة الثقة.
-  const rawToks = tokensForMatch(raw);
-  if (!rawToks.length) return null;
-  const scored = ALL_STATEMENT_NORM.filter((a) => a.toks.length > 0)
-    .map((a) => {
-      const common = a.toks.filter((t) => rawToks.includes(t)).length;
-      return { name: a.name, score: common / Math.max(a.toks.length, rawToks.length) };
-    })
-    .filter((a) => a.score >= 0.85)
-    .sort((a, b) => b.score - a.score);
-  if (!scored.length) return null;
-  if (scored.length > 1 && scored[0].score === scored[1].score) return null;
-  return scored[0].name;
-}
 
 function buildJournalSheet(journal: Journal[], XLSX: typeof XLSXTypes): XLSXTypes.WorkSheet {
   const ws: XLSXTypes.WorkSheet = {};
@@ -2183,34 +2055,7 @@ function buildMonthlySheet(
   month: number,
   XLSX: typeof XLSXTypes,
 ): XLSXTypes.WorkSheet {
-  const map: Record<string, { prevD: number; prevC: number; curD: number; curC: number }> = {};
-  STATEMENT_GROUPS.forEach((g) =>
-    g.accounts.forEach((a) => (map[normName(a)] = { prevD: 0, prevC: 0, curD: 0, curC: 0 })),
-  );
-  journal.forEach((j) => {
-    const parsedDate = parseJournalDateForReport(j.date);
-    if (!parsedDate || parsedDate.year !== year) return;
-    const m = parsedDate.month;
-    if (m > month) return;
-    const isCurrent = m === month;
-    const debitRaw = j.debitAccount || j.debitCol || j.account || "";
-    const creditRaw = j.creditAccount || j.creditCol || (j.credit ? j.account : "") || "";
-
-    const dMatched = matchStatementAccount(debitRaw);
-    const cMatched = matchStatementAccount(creditRaw);
-
-    const dKey = dMatched ? normName(dMatched) : normName(debitRaw);
-    const cKey = cMatched ? normName(cMatched) : normName(creditRaw);
-
-    if (dKey && map[dKey]) {
-      if (isCurrent) map[dKey].curD += +j.debit || 0;
-      else map[dKey].prevD += +j.debit || 0;
-    }
-    if (cKey && map[cKey]) {
-      if (isCurrent) map[cKey].curC += +j.credit || 0;
-      else map[cKey].prevC += +j.credit || 0;
-    }
-  });
+  const { map } = buildMonthlyStatementRows(journal, year, month, month);
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
@@ -2315,38 +2160,7 @@ function buildQuarterlySheet(
 ): XLSXTypes.WorkSheet {
   const startMonth = (quarter - 1) * 3 + 1;
   const endMonth = quarter * 3;
-  const map: Record<string, { prevD: number; prevC: number; curD: number; curC: number }> = {};
-  STATEMENT_GROUPS.forEach((g) =>
-    g.accounts.forEach((a) => (map[normName(a)] = { prevD: 0, prevC: 0, curD: 0, curC: 0 })),
-  );
-  journal.forEach((j) => {
-    const parsedDate = parseJournalDateForReport(j.date);
-    if (!parsedDate || parsedDate.year !== year) return;
-    const m = parsedDate.month;
-    if (m > endMonth) return;
-    const isCurrent = m >= startMonth && m <= endMonth;
-    const debitRaw = j.debitAccount || j.debitCol || j.account || "";
-    const creditRaw = j.creditAccount || j.creditCol || (j.credit ? j.account : "") || "";
-
-    const dMatched = matchStatementAccount(debitRaw);
-    const cMatched = matchStatementAccount(creditRaw);
-
-    const dKey = dMatched ? normName(dMatched) : normName(debitRaw);
-    const cKey = cMatched ? normName(cMatched) : normName(creditRaw);
-
-    if (dKey && map[dKey]) {
-      if (isCurrent) map[dKey].curD += +j.debit || 0;
-      else map[dKey].prevD += +j.debit || 0;
-    }
-    if (cKey && map[cKey]) {
-      if (isCurrent) map[cKey].curC += +j.credit || 0;
-      else map[cKey].prevC += +j.credit || 0;
-    }
-  });
-
-  const qNames = ["الأول", "الثاني", "الثالث", "الرابع"];
-  const periodLabel = `الربع ${qNames[quarter - 1]} (${MONTHLY_NAMES[startMonth - 1]} - ${MONTHLY_NAMES[endMonth - 1]}) ${year}م`;
-  const lastDay = new Date(year, endMonth, 0).getDate();
+  const { map } = buildMonthlyStatementRows(journal, year, startMonth, endMonth);
 
   const rows: (string | number)[][] = [];
   rows.push([STATEMENT_TITLE, "", "", "", "", "", "", "", ""]);
@@ -2524,12 +2338,12 @@ export function buildMonthlyStatementRows(
     if (m < 1 || m > 12 || m > endMonth) return;
     const isCurrent = m >= startMonth && m <= endMonth;
 
-    const debitRaw = j.debitAccount || j.account || j.debitCol || "";
-    const creditRaw = j.creditAccount || (j.credit ? j.account : "") || j.creditCol || "";
+    const debitRaw = j.debitAccount || j.debitCol || j.account || "";
+    const creditRaw = j.creditAccount || j.creditCol || "";
     const debitAmount = Number(j.debit) || 0;
     const creditAmount = Number(j.credit) || 0;
-    const dMatchedName = matchStatementAccount(debitRaw);
-    const cMatchedName = matchStatementAccount(creditRaw);
+    const dMatchedName = matchStatementAccount(debitRaw, { side: "debit", col: j.debitCol || (debitRaw ? findColByName(debitRaw, "debit") || undefined : undefined) });
+    const cMatchedName = matchStatementAccount(creditRaw, { side: "credit", col: j.creditCol || (creditRaw ? findColByName(creditRaw, "credit") || undefined : undefined) });
     const dKey = dMatchedName ? normName(dMatchedName) : "";
     const cKey = cMatchedName ? normName(cMatchedName) : "";
 
