@@ -2447,7 +2447,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           if (printStarted) {
             window.setTimeout(function() {
               btnDownloadPdf.disabled = false;
-              btnDownloadPdf.innerText = '📄 تصدير PDF';
+              btnDownloadPdf.innerText = 'حفظ كـ PDF';
             }, 1200);
           }
         }
@@ -2612,7 +2612,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           try { updatePageSettings(); } catch (error) { console.warn('[Print] Re-fit failed:', error); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = '📄 تصدير PDF';
+          btnDownloadPdf.innerText = 'حفظ كـ PDF';
           btnDownloadPdf.title = 'اختر «حفظ كـ PDF» في نافذة الطباعة؛ إذا لم تفتح اضغط هنا';
           // Desktop Chromium supports this; a real click remains available on mobile.
           if (openPdfWhenReady) printOnce();
@@ -2624,7 +2624,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           try { updatePageSettings(); } catch (fitError) { console.warn('[Print] Fallback re-fit failed:', fitError); }
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = '📄 تصدير PDF';
+          btnDownloadPdf.innerText = 'حفظ كـ PDF';
           btnDownloadPdf.title = 'قد تُستخدم خطوط بديلة عند تعذر تحميل خط محلي';
           if (shouldPreparePdfExport) printOnce();
         }).finally(function() { preparationInProgress = false; });
