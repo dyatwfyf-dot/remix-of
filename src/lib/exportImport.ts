@@ -2,7 +2,7 @@ import type * as XLSXTypes from "xlsx";
 import type { Account, Hafiza, Installment, Journal } from "./store";
 import { INSTALLMENT_MONTHS } from "./installmentMonths";
 import monthlySchema from "@/data/monthlyStatement.json";
-import { matchStatementAccount, normForMatch } from "@/lib/statementAccountMatcher";
+import { matchStatementAccount } from "@/lib/statementAccountMatcher";
 import revenueSchema from "@/data/revenueTemplate.json";
 import {
   getPeriodRange,
