@@ -606,7 +606,7 @@ export default function FixedAssetsTab() {
     });
     if (!opened) {
       try {
-        preopenedWindow.close();
+        preopenedWindow?.close();
       } catch {}
       toast.error("تعذر تجهيز معاينة التقرير.");
     }
