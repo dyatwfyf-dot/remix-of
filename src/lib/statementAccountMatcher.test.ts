@@ -61,7 +61,7 @@ describe("statement account matcher", () => {
   it("matches all named journal template columns unless they are generic amount columns", () => {
     for (const column of TEMPLATE.cols) {
       if (!column.name) continue;
-      const expectedGeneric = ["مدينة", "دائنة"].includes(normForMatch(column.name));
+      const expectedGeneric = ["مدينه", "داينه"].includes(normForMatch(column.name));
       const side = ["F", "G", "H", ...Array.from({ length: 0 }, () => "")].includes(column.col)
         ? "debit"
         : ["BA", "BB", "BC"].includes(column.col) ? "credit" : undefined;
