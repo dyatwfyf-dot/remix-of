@@ -43,7 +43,7 @@ export const todayLocal = (): string => {
 
 /** Return the digit-only form used when comparing legacy date strings. */
 export const cleanDateDigits = (value: unknown): string =>
-  String(value ?? "").replace(/[^\\d]/g, "");
+  String(value ?? "").replace(/[^0-9]/g, "");
 
 /** Format a calendar date as DD/MM/YYYY for legacy financial statements. */
 export const formatDateDmy = (date: Date): string =>
