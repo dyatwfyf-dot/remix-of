@@ -383,15 +383,21 @@ export default function MonthlyStatementTab() {
                 بدلاً من إضافتها إلى حساب غير صحيح.
               </span>
             </div>
-            <div className="mt-1 text-xs leading-6">
-              {Array.from(
-                new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)),
-              )
-                .slice(0, 6)
-                .join("، ")}
-              {new Set(unmatchedEntries.map((entry) => `${entry.side}: ${entry.account}`)).size > 6
-                ? "، ..."
-                : ""}
+            <div className="mt-2 max-h-72 overflow-y-auto rounded-xl border border-amber-200 bg-white/80">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 bg-amber-100 text-amber-950">
+                  <tr><th className="p-2 text-right">الحساب الخام</th><th className="p-2">الجانب</th><th className="p-2 text-left">المبلغ</th></tr>
+                </thead>
+                <tbody>
+                  {unmatchedEntries.map((entry, index) => (
+                    <tr key={`${entry.id}-${entry.side}-${index}`} className="border-t border-amber-100">
+                      <td className="p-2 text-right font-bold">{entry.account}</td>
+                      <td className="p-2 text-center">{entry.side}</td>
+                      <td className="p-2 text-left tabular-nums">{entry.amount.toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
