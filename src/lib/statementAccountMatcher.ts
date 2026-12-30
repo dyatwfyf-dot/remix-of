@@ -249,7 +249,7 @@ export function matchStatementAccount(
   const rawColumn = COLUMN_META.get(raw.trim().toUpperCase());
   const rawName = rawColumn?.name || raw;
   const normalized = normForMatch(rawName);
-  if (!normalized || ["مدينة", "دائنة"].includes(normalized)) return null;
+  if (!normalized || ["مدينه", "داينه"].includes(normalized)) return null;
   const colMeta = opts.col ? COLUMN_META.get(opts.col.toUpperCase()) : undefined;
   const section = normForMatch(opts.section || colMeta?.section || "");
   const col = (opts.col || "").toUpperCase();
