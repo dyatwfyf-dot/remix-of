@@ -4064,12 +4064,6 @@ export default function ReportsTab() {
 
   const printFeeDemand = () => {
     if (!feeDemandTrainee) return;
-    const nativePrinting = isNativePrintingAvailable();
-    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
-    if (!nativePrinting && !preopenedWindow) {
-      toast.error("تعذر فتح معاينة المطالبة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
-      return;
-    }
     const escapeHtml = (value: unknown) =>
       String(value ?? "").replace(
         /[&<>"']/g,
@@ -4113,6 +4107,12 @@ export default function ReportsTab() {
     ].filter((fee) => fee.amount > 0);
     if (!outstandingFees.length) {
       toast.info("لا توجد رسوم مستحقة غير مسددة لهذا المتدرب");
+      return;
+    }
+    const nativePrinting = isNativePrintingAvailable();
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
+    if (!nativePrinting && !preopenedWindow) {
+      toast.error("تعذر فتح معاينة المطالبة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
     }
     const outstandingFeeText = outstandingFees
