@@ -8,7 +8,7 @@ import { useFiscalYear } from "@/lib/fiscalYear";
 // استيراد الأيقونات لإضفاء لمسة بصرية حديثة متناسقة مع الهوية الجديدة
 import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } from "lucide-react";
 import "./RevenueTab.css";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 import {
   reportArabicFontFacesCss,
@@ -175,6 +175,7 @@ export default function RevenueTab() {
   const printRevenue = () => {
     const source = document.getElementById("revenue-report-content");
     if (!source) return;
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
     const printContent = source.cloneNode(true) as HTMLElement;
     const sourceAmountValues = Array.from(
       source.querySelectorAll<HTMLInputElement>(".revenue-main-table input"),
@@ -509,6 +510,7 @@ export default function RevenueTab() {
     const parsed = new DOMParser().parseFromString(html, "text/html");
     const opened = openBrowserPrintPreview({
       title,
+      preopenedWindow,
       reportDateLabel: String(reportDate),
       tableHtml: parsed.body.innerHTML,
       contentCss: css,

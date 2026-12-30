@@ -22,7 +22,7 @@ import {
   X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { toast } from "sonner";
 import {
@@ -519,6 +519,7 @@ export default function FixedAssetsTab() {
   };
 
   const openPrintPreview = () => {
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
     const escapeHtml = (value: unknown) =>
       String(value ?? "").replace(
         /[&<>"']/g,
@@ -573,12 +574,8 @@ export default function FixedAssetsTab() {
       </table>
       <div class="fa-report-signatures"><span>إعداد: ....................................</span><span>مراجعة: ....................................</span><span>اعتماد: ....................................</span></div>
     `;
-    const preopenedWindow = window.open("", "_blank");
-    if (!preopenedWindow) {
-      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
-      return;
-    }
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: "تقرير سجل الأصول الثابتة",
       tableHtml,
       contentCss: reportDocumentCss,
@@ -609,7 +606,7 @@ export default function FixedAssetsTab() {
     });
     if (!opened) {
       try {
-        preopenedWindow.close();
+        preopenedWindow?.close();
       } catch {}
       toast.error("تعذر تجهيز معاينة التقرير.");
     }
@@ -617,6 +614,7 @@ export default function FixedAssetsTab() {
 
   const openMovementPrintPreview = () => {
     if (!movementAsset) return;
+    const preopenedWindow = reserveBrowserPrintPreviewWindow();
     const escapeHtml = (value: unknown) =>
       String(value ?? "—").replace(
         /[&<>"']/g,
@@ -704,6 +702,7 @@ export default function FixedAssetsTab() {
       return;
     }
     const opened = openBrowserPrintPreview({
+      preopenedWindow,
       title: documentTitle,
       tableHtml,
       contentCss: reportDocumentCss,
