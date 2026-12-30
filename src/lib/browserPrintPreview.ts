@@ -130,8 +130,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     // declarations (including !important), which would otherwise defeat the
     // shared preview stylesheet. Keep natural word boundaries consistently.
     const overflowWrap = element.style.getPropertyValue("overflow-wrap").trim().toLowerCase();
-    if (overflowWrap === "anywhere" || overflowWrap === "break-word") {
-      element.style.setProperty("overflow-wrap", "normal", "important");
+    if (overflowWrap === "anywhere") {
+      element.style.setProperty("overflow-wrap", "break-word", "important");
     }
     const wordBreak = element.style.getPropertyValue("word-break").trim().toLowerCase();
     if (wordBreak === "break-all" || wordBreak === "break-word" || wordBreak === "keep-all") {
@@ -157,14 +157,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     const preserveNoWrap =
       Boolean(cell.closest("table.revenue-main-table")) ||
       (cell.tagName === "TD" && !isTraineeExamStatusCell && isNumericOrIdentifierCell(cell));
-    const wrapLongWordsInsideCell = isTraineeFinancialPrintTable && !preserveNoWrap;
     const cellAndText = [cell, ...Array.from(cell.querySelectorAll<HTMLElement>("*"))];
     cellAndText.forEach((element) => {
       element.style.setProperty("white-space", preserveNoWrap ? "nowrap" : "normal", "important");
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
+      element.style.setProperty("overflow-wrap", preserveNoWrap ? "normal" : "break-word", "important");
       element.style.setProperty("hyphens", "none", "important");
       if (isTraineeFinancialPrintTable && !preserveNoWrap) {
         element.style.setProperty("min-width", "0", "important");
