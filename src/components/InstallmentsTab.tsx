@@ -40,7 +40,7 @@ import PrintSettingsModal, {
   DEFAULT_PRINT_SETTINGS,
   type InstallmentsPrintSettings,
 } from "./PrintSettingsModal";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { useReportDate } from "@/lib/reportDate";
 import { reportLetterheadHtml } from "@/lib/printTableHtml";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
@@ -64,7 +64,7 @@ import {
  * installment exports are not blocked after their HTML has been generated. */
 const reserveInstallmentsPreviewWindow = (blockedMessage: string) => {
   if (Capacitor.isNativePlatform()) return { ok: true, window: null as Window | null };
-  const previewWindow = window.open("about:blank", "_blank");
+  const previewWindow = reserveBrowserPrintPreviewWindow();
   if (!previewWindow || previewWindow.closed) {
     toast.error(blockedMessage);
     return { ok: false, window: null as Window | null };
@@ -583,6 +583,8 @@ function FutureInstallmentsYearPanel({
     toast.success("تمت إضافة المتدرب إلى جدول الأقساط");
   };
   const printFutureYear = () => {
+    const reservation = reserveInstallmentsPreviewWindow("تعذر فتح معاينة جدول الأقساط؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+    if (!reservation.ok) return;
     const escapeHtml = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
     const headers = ["م", "اسم المتدرب", "الدفعة", "التخصص", "مدور سابق", "رسوم السنة", ...months, ...customColumns.map((column) => column.name), "المسدد", "المتبقي", "ملاحظات"];
     const head = headers.map((header) => "<th>" + escapeHtml(header) + "</th>").join("");
@@ -594,6 +596,7 @@ function FutureInstallmentsYearPanel({
     }).join("");
     const tableHtml = "<table class=\"installments-table\"><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>";
     const opened = openBrowserPrintPreview({
+      preopenedWindow: reservation.window,
       title: "جدول الأقساط للعام " + year,
       reportDateLabel,
       tableHtml,
