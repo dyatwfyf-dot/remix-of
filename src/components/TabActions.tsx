@@ -13,7 +13,10 @@ import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
 import { buildTableHtml } from "@/lib/printTableHtml";
 import { downloadReportPdf } from "@/lib/reportPdf";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 

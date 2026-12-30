@@ -6,7 +6,10 @@ import { buildMonthlyStatementRows, exportMonthlyStatement, normName } from "@/l
 import monthlySchema from "@/data/monthlyStatement.json";
 import { toast } from "sonner";
 import { Printer } from "lucide-react";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import {
   reportArabicFontFacesCss,
