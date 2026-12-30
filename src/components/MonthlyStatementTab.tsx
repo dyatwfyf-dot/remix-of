@@ -90,12 +90,13 @@ export default function MonthlyStatementTab() {
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [quarter, setQuarter] = useState(Math.floor(new Date().getMonth() / 3) + 1);
   const [halfYear, setHalfYear] = useState(new Date().getMonth() < 6 ? 1 : 2);
+  const [manualMatches, setManualMatches] = useState<Record<string, string>>({});
 
   const { startMonth, endMonth } = getPeriodRange({ mode, year, month, quarter, halfYear });
 
   // مصدر موحد للمجاميع: الشاشة وPDF وExcel تعتمد نفس الترحيل والمطابقة
   const { data, matchedEntriesCount, activeMonths, unmatchedEntries } = useMemo(() => {
-    const statement = buildMonthlyStatementRows(journal, year, startMonth, endMonth);
+    const statement = buildMonthlyStatementRows(journal, year, startMonth, endMonth, manualMatches);
     const map = Object.fromEntries(
       Object.entries(statement.map).map(([key, row]) => [
         key,
@@ -127,7 +128,7 @@ export default function MonthlyStatementTab() {
       activeMonths: Array.from(active).sort((a, b) => a - b),
       unmatchedEntries: statement.unmatchedEntries,
     };
-  }, [journal, year, startMonth, endMonth]);
+  }, [journal, year, startMonth, endMonth, manualMatches]);
 
   // احتساب الإجماليات العامة وتجميع الأرصدة بدون مقاصة (مجموع أرصدة الحسابات)
   const totals = useMemo(() => {
@@ -294,7 +295,7 @@ export default function MonthlyStatementTab() {
             </button>
             <button
               type="button"
-              onClick={() => void exportMonthlyStatement(journal, year, reportDate)}
+              onClick={() => void exportMonthlyStatement(journal, year, reportDate, manualMatches)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-teal-100 text-emerald-700 border border-emerald-200 font-bold text-xs rounded-xl shadow-sm hover:shadow-md active:scale-95 transition-all"
               title="تصدير إلى Excel"
             >
@@ -386,7 +387,7 @@ export default function MonthlyStatementTab() {
             <div className="mt-2 max-h-72 overflow-y-auto rounded-xl border border-amber-200 bg-white/80">
               <table className="w-full text-xs">
                 <thead className="sticky top-0 bg-amber-100 text-amber-950">
-                  <tr><th className="p-2 text-right">الحساب الخام</th><th className="p-2">الجانب</th><th className="p-2 text-left">المبلغ</th></tr>
+                  <tr><th className="p-2 text-right">الحساب الخام</th><th className="p-2">الجانب</th><th className="p-2 text-left">المبلغ</th><th className="p-2">الحساب المستهدف</th></tr>
                 </thead>
                 <tbody>
                   {unmatchedEntries.map((entry, index) => (
@@ -394,6 +395,7 @@ export default function MonthlyStatementTab() {
                       <td className="p-2 text-right font-bold">{entry.account}</td>
                       <td className="p-2 text-center">{entry.side}</td>
                       <td className="p-2 text-left tabular-nums">{entry.amount.toLocaleString()}</td>
+                      <td className="p-2"><select aria-label={`الحساب المستهدف للحركة ${entry.account}`} value={manualMatches[`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`] || ""} onChange={(event) => setManualMatches((current) => ({ ...current, [`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`]: event.target.value }))} className="max-w-44 rounded-lg border border-amber-300 bg-white p-1 text-xs"><option value="">اختر الحساب…</option>{ALL_ACCOUNTS.map((account) => <option key={account} value={account}>{account}</option>)}</select></td>
                     </tr>
                   ))}
                 </tbody>
