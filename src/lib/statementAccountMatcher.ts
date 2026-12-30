@@ -220,6 +220,11 @@ const SIDE_SPECIFIC: Record<string, { debit: string; credit: string }> = {
   [normForMatch("باب ثاني")]: { debit: "الاستخدامات", credit: "الموارد" },
   [normForMatch("الباب 1")]: { debit: "الاستخدامات", credit: "الموارد" },
   [normForMatch("الباب 2")]: { debit: "الاستخدامات", credit: "الموارد" },
+  [normForMatch("باب 1")]: { debit: "الاستخدامات", credit: "الموارد" },
+  [normForMatch("باب 2")]: { debit: "الاستخدامات", credit: "الموارد" },
+  [normForMatch("الباب1")]: { debit: "الاستخدامات", credit: "الموارد" },
+  [normForMatch("الباب2")]: { debit: "الاستخدامات", credit: "الموارد" },
+  [normForMatch("الباب الاول والثاني")]: { debit: "الاستخدامات", credit: "الموارد" },
 };
 
 const EXPLICIT_ALIASES: Record<string, string> = {
