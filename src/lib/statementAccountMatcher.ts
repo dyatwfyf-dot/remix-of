@@ -26,7 +26,9 @@ export const normForMatch = (value: string): string =>
     .trim();
 
 const coreName = (value: string) =>
-  normForMatch(value).replace(/^(?:حسابات|حساب|ح)\s+/, "").trim();
+  normForMatch(value)
+    .replace(/^(?:حسابات|حساب|ح)\s+/, "")
+    .trim();
 const tokens = (value: string) => coreName(value).split(" ").filter(Boolean);
 
 const ACCOUNT_INDEX = ACCOUNTS.map((name) => ({
@@ -104,7 +106,6 @@ const CHAPTER_TO_STATEMENT_ACCOUNT: Record<string, string> = {
     "حساب النفقات المقدمة عن سلع وخدمات وممتلكات",
   [normForMatch("حساب دائنون التزمات قائمة")]: "حساب دائنون التزامات قائمة",
 };
-
 
 const MONTHLY_EXACT_ALIASES: Record<string, string> = {
   // ── الباب الأول والباب الثاني (الاستخدامات) ──
@@ -212,7 +213,6 @@ const MONTHLY_EXACT_ALIASES: Record<string, string> = {
   [normForMatch("امانات")]: "حساب الأمانات المتنوعة",
 };
 
-
 const SIDE_SPECIFIC: Record<string, { debit: string; credit: string }> = {
   [normForMatch("الباب الاول")]: { debit: "الاستخدامات", credit: "الموارد" },
   [normForMatch("الباب الثاني")]: { debit: "الاستخدامات", credit: "الموارد" },
@@ -263,23 +263,29 @@ export function matchStatementAccount(
   if (chapter) {
     if (["F", "G"].includes(col)) return opts.side === "credit" ? null : chapter.debit;
     if (["BA", "BB"].includes(col)) return opts.side === "debit" ? null : chapter.credit;
-    if (section === normForMatch("الاستخدامات")) return opts.side === "credit" ? null : chapter.debit;
+    if (section === normForMatch("الاستخدامات"))
+      return opts.side === "credit" ? null : chapter.debit;
     if (section === normForMatch("الموارد")) return opts.side === "debit" ? null : chapter.credit;
     return opts.side ? chapter[opts.side] : null;
   }
 
-  const explicit = EXPLICIT_ALIASES[normalized] || MONTHLY_EXACT_ALIASES[normalized] || CHAPTER_TO_STATEMENT_ACCOUNT[normalized];
+  const explicit =
+    EXPLICIT_ALIASES[normalized] ||
+    MONTHLY_EXACT_ALIASES[normalized] ||
+    CHAPTER_TO_STATEMENT_ACCOUNT[normalized];
   if (explicit && ACCOUNTS.includes(explicit)) return explicit;
 
   const core = coreName(raw);
-  const exact = ACCOUNT_INDEX.filter((account) =>
-    account.normalized === normalized || account.core === core
+  const exact = ACCOUNT_INDEX.filter(
+    (account) => account.normalized === normalized || account.core === core,
   );
   if (exact.length === 1) return exact[0].name;
   if (exact.length > 1) return null;
 
-  const partial = ACCOUNT_INDEX.filter((account) =>
-    account.core.length >= 8 && (core === account.core || core.includes(account.core) || account.core.includes(core))
+  const partial = ACCOUNT_INDEX.filter(
+    (account) =>
+      account.core.length >= 8 &&
+      (core === account.core || core.includes(account.core) || account.core.includes(core)),
   ).sort((left, right) => right.core.length - left.core.length);
   if (partial.length && (!partial[1] || partial[0].core.length > partial[1].core.length)) {
     return partial[0].name;
@@ -289,9 +295,12 @@ export function matchStatementAccount(
   if (!rawTokens.length) return null;
   const scored = ACCOUNT_INDEX.map((account) => ({
     name: account.name,
-    score: account.tokens.filter((token) => rawTokens.includes(token)).length /
+    score:
+      account.tokens.filter((token) => rawTokens.includes(token)).length /
       Math.max(account.tokens.length, rawTokens.length),
-  })).filter((item) => item.score >= 0.9).sort((left, right) => right.score - left.score);
+  }))
+    .filter((item) => item.score >= 0.9)
+    .sort((left, right) => right.score - left.score);
   if (!scored.length || (scored[1] && scored[0].score === scored[1].score)) return null;
   return scored[0].name;
 }
@@ -301,7 +310,11 @@ export const getStatementAccountSuggestions = (raw: string, limit = 5) => {
   if (!rawTokens.length) return [];
   return ACCOUNT_INDEX.map((account) => ({
     name: account.name,
-    score: account.tokens.filter((token) => rawTokens.includes(token)).length /
+    score:
+      account.tokens.filter((token) => rawTokens.includes(token)).length /
       Math.max(account.tokens.length, rawTokens.length),
-  })).filter((item) => item.score > 0.25).sort((left, right) => right.score - left.score).slice(0, limit);
+  }))
+    .filter((item) => item.score > 0.25)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, limit);
 };

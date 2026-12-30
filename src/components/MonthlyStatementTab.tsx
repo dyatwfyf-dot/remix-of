@@ -6,7 +6,10 @@ import { buildMonthlyStatementRows, exportMonthlyStatement, normName } from "@/l
 import monthlySchema from "@/data/monthlyStatement.json";
 import { toast } from "sonner";
 import { Printer } from "lucide-react";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import {
   reportArabicFontFacesCss,
@@ -387,16 +390,51 @@ export default function MonthlyStatementTab() {
             <div className="mt-2 max-h-72 overflow-y-auto rounded-xl border border-amber-200 bg-white/80">
               <table className="w-full text-xs">
                 <thead className="sticky top-0 bg-amber-100 text-amber-950">
-                  <tr><th className="p-2 text-right">الحساب الخام</th><th className="p-2">القسم</th><th className="p-2">الجانب</th><th className="p-2 text-left">المبلغ</th><th className="p-2">الحساب المستهدف</th></tr>
+                  <tr>
+                    <th className="p-2 text-right">الحساب الخام</th>
+                    <th className="p-2">القسم</th>
+                    <th className="p-2">الجانب</th>
+                    <th className="p-2 text-left">المبلغ</th>
+                    <th className="p-2">الحساب المستهدف</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {unmatchedEntries.map((entry, index) => (
-                    <tr key={`${entry.id}-${entry.side}-${index}`} className="border-t border-amber-100">
+                    <tr
+                      key={`${entry.id}-${entry.side}-${index}`}
+                      className="border-t border-amber-100"
+                    >
                       <td className="p-2 text-right font-bold">{entry.account}</td>
                       <td className="p-2 text-center">{entry.section || "—"}</td>
                       <td className="p-2 text-center">{entry.side}</td>
-                      <td className="p-2 text-left tabular-nums">{entry.amount.toLocaleString()}</td>
-                      <td className="p-2"><select aria-label={`الحساب المستهدف للحركة ${entry.account}`} value={manualMatches[`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`] || ""} onChange={(event) => setManualMatches((current) => ({ ...current, [`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`]: event.target.value }))} className="max-w-44 rounded-lg border border-amber-300 bg-white p-1 text-xs"><option value="">اختر الحساب…</option>{ALL_ACCOUNTS.map((account) => <option key={account} value={account}>{account}</option>)}</select></td>
+                      <td className="p-2 text-left tabular-nums">
+                        {entry.amount.toLocaleString()}
+                      </td>
+                      <td className="p-2">
+                        <select
+                          aria-label={`الحساب المستهدف للحركة ${entry.account}`}
+                          value={
+                            manualMatches[
+                              `${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`
+                            ] || ""
+                          }
+                          onChange={(event) =>
+                            setManualMatches((current) => ({
+                              ...current,
+                              [`${entry.id}:${entry.side === "مدين" ? "debit" : "credit"}`]:
+                                event.target.value,
+                            }))
+                          }
+                          className="max-w-44 rounded-lg border border-amber-300 bg-white p-1 text-xs"
+                        >
+                          <option value="">اختر الحساب…</option>
+                          {ALL_ACCOUNTS.map((account) => (
+                            <option key={account} value={account}>
+                              {account}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

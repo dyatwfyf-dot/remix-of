@@ -116,7 +116,6 @@ export const normHeader = (s: unknown): string => {
     .trim();
 };
 
-
 function buildJournalSheet(journal: Journal[], XLSX: typeof XLSXTypes): XLSXTypes.WorkSheet {
   const ws: XLSXTypes.WorkSheet = {};
 
@@ -2347,8 +2346,19 @@ export function buildMonthlyStatementRows(
     const creditRaw = j.creditAccount || j.creditCol || "";
     const debitAmount = Number(j.debit) || 0;
     const creditAmount = Number(j.credit) || 0;
-    const dMatchedName = manualMatches[`${j.id}:debit`] || matchStatementAccount(debitRaw, { side: "debit", col: j.debitCol || (debitRaw ? findColByName(debitRaw, "debit") || undefined : undefined) });
-    const cMatchedName = manualMatches[`${j.id}:credit`] || matchStatementAccount(creditRaw, { side: "credit", col: j.creditCol || (creditRaw ? findColByName(creditRaw, "credit") || undefined : undefined) });
+    const dMatchedName =
+      manualMatches[`${j.id}:debit`] ||
+      matchStatementAccount(debitRaw, {
+        side: "debit",
+        col: j.debitCol || (debitRaw ? findColByName(debitRaw, "debit") || undefined : undefined),
+      });
+    const cMatchedName =
+      manualMatches[`${j.id}:credit`] ||
+      matchStatementAccount(creditRaw, {
+        side: "credit",
+        col:
+          j.creditCol || (creditRaw ? findColByName(creditRaw, "credit") || undefined : undefined),
+      });
     const dKey = dMatchedName ? normName(dMatchedName) : "";
     const cKey = cMatchedName ? normName(cMatchedName) : "";
 
@@ -2361,8 +2371,17 @@ export function buildMonthlyStatementRows(
           id: j.id,
           date: String(j.date || ""),
           side: "مدين",
-          account: String(j.debitAccount || (j.debitCol ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.name || j.debitCol : "") || j.account || "اسم الحساب غير محدد"),
-          section: j.debitCol ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.section || undefined : undefined,
+          account: String(
+            j.debitAccount ||
+              (j.debitCol
+                ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.name || j.debitCol
+                : "") ||
+              j.account ||
+              "اسم الحساب غير محدد",
+          ),
+          section: j.debitCol
+            ? TEMPLATE.cols.find((column) => column.col === j.debitCol)?.section || undefined
+            : undefined,
           amount: debitAmount,
         });
       }
@@ -2376,8 +2395,16 @@ export function buildMonthlyStatementRows(
           id: j.id,
           date: String(j.date || ""),
           side: "دائن",
-          account: String(j.creditAccount || (j.creditCol ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.name || j.creditCol : "") || "اسم الحساب غير محدد"),
-          section: j.creditCol ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.section || undefined : undefined,
+          account: String(
+            j.creditAccount ||
+              (j.creditCol
+                ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.name || j.creditCol
+                : "") ||
+              "اسم الحساب غير محدد",
+          ),
+          section: j.creditCol
+            ? TEMPLATE.cols.find((column) => column.col === j.creditCol)?.section || undefined
+            : undefined,
           amount: creditAmount,
         });
       }
