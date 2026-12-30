@@ -77,7 +77,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
     .trim();
-  if (!visibleSourceText && !/<(?:img|svg|canvas)\b/i.test(sourceTableHtml)) {
+  if (!visibleSourceText && !/<(?:img|svg|canvas|input|select|textarea)\b/i.test(sourceTableHtml)) {
     try { previewWindow?.close(); } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
