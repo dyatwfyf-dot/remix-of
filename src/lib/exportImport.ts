@@ -224,7 +224,6 @@ export async function exportToExcel(
     openingBalance: number;
   },
   reportDate?: string,
-  manualMatches: Record<string, string> = {},
 ) {
   const XLSX = await import("xlsx");
   const {
@@ -2264,6 +2263,7 @@ export async function exportMonthlyStatement(
   journal: Journal[],
   year: number,
   reportDate?: string,
+  manualMatches: Record<string, string> = {},
 ) {
   const XLSX = await import("xlsx");
   const {
