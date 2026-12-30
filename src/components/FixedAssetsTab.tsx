@@ -25,6 +25,8 @@ import * as XLSX from "xlsx";
 import { Capacitor } from "@capacitor/core";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
+import { formatMoney, today } from "@/lib/format";
+import { escapeHtml } from "@/lib/printTableHtml";
 import { toast } from "sonner";
 import {
   useStore,
@@ -66,7 +68,6 @@ const VALUE_BASES = [
   { value: "unknown", label: "القيمة غير محددة" },
 ] as const;
 
-const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): NewFixedAsset => ({
   name: "",
   category: "furniture",
@@ -134,8 +135,6 @@ const purchaseMethodLabel = (value?: FixedAsset["purchaseMethod"]) =>
   ({ bank_check: "شيك بنكي", cash_custody: "عهدة نقدية", credit: "آجل", unspecified: "غير محدد" })[
     value || "unspecified"
   ];
-const formatMoney = (value: number) =>
-  new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value) || 0);
 const assetQuantity = (asset: Pick<FixedAsset, "quantity">) =>
   Math.max(1, Math.floor(Number(asset.quantity) || 1));
 const assetUnitPrice = (asset: Pick<FixedAsset, "quantity" | "unitPrice" | "acquisitionValue">) =>
@@ -525,18 +524,6 @@ export default function FixedAssetsTab() {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
     }
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "").replace(
-        /[&<>"']/g,
-        (character) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[character] || character,
-      );
     const reportDate = new Date().toLocaleDateString("ar-YE");
     const rows = filteredAssets
       .map(
@@ -624,18 +611,6 @@ export default function FixedAssetsTab() {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
     }
-    const escapeHtml = (value: unknown) =>
-      String(value ?? "—").replace(
-        /[&<>"']/g,
-        (character) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[character] || character,
-      );
     const handover = movementType === "handover";
     const documentTitle = handover ? "محضر تسليم واستلام عهدة" : "محضر نقل أصل ثابت";
     const reportDate = formatDate(movementForm.date || today());
