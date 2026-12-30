@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { Capacitor } from "@capacitor/core";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { formatLocalDate, formatMoney, today } from "@/lib/format";
 import { escapeHtml } from "@/lib/printTableHtml";
@@ -637,7 +640,9 @@ export default function FixedAssetsTab() {
       defaultMarginMm: 10,
     });
     if (!opened) {
-      try { preopenedWindow?.close(); } catch {}
+      try {
+        preopenedWindow?.close();
+      } catch {}
       toast.error("تعذر تجهيز معاينة بطاقة الأصل");
     }
   };
