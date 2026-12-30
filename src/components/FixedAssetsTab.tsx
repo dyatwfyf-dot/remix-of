@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
+import { Capacitor } from "@capacitor/core";
 import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { toast } from "sonner";
@@ -520,6 +521,10 @@ export default function FixedAssetsTab() {
 
   const openPrintPreview = () => {
     const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
+      return;
+    }
     const escapeHtml = (value: unknown) =>
       String(value ?? "").replace(
         /[&<>"']/g,
@@ -615,6 +620,10 @@ export default function FixedAssetsTab() {
   const openMovementPrintPreview = () => {
     if (!movementAsset) return;
     const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!Capacitor.isNativePlatform() && !preopenedWindow) {
+      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
+      return;
+    }
     if (!preopenedWindow) {
       toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
       return;
