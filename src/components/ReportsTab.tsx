@@ -20,7 +20,7 @@ import {
 import { useStore, type Account, type Installment, type TraineeFinancialRecord } from "@/lib/store";
 import { isRegistrationFeeDescription } from "@/lib/feeClassification";
 import { isInactiveTraineeStatus } from "@/lib/traineeFeeNotifications";
-import { readYearNumber, useFiscalYear, writeYearNumber } from "@/lib/fiscalYear";
+import { readYearNumber, writeYearNumber } from "@/lib/fiscalYear";
 import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
@@ -1742,8 +1742,8 @@ const buildReportsScreenPrintHtml = (
 };
 
 export default function ReportsTab() {
-  const fiscalYear = useFiscalYear((state) => state.year);
-  const setFiscalYear = useFiscalYear((state) => state.setYear);
+  const fiscalYear = useStore((state) => state.selectedYear);
+  const setFiscalYear = useStore((state) => state.setSelectedYear);
   const { reportDate, reportDateLabel } = useReportDate();
   const [printSettingsOpen, setPrintSettingsOpen] = useState(false);
   const [printSettingsIntent, setPrintSettingsIntent] = useState<"print" | "pdf">("print");
