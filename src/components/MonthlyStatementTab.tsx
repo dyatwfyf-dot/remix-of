@@ -6,7 +6,7 @@ import { buildMonthlyStatementRows, exportMonthlyStatement, normName } from "@/l
 import monthlySchema from "@/data/monthlyStatement.json";
 import { toast } from "sonner";
 import { Printer } from "lucide-react";
-import { openBrowserPrintPreview } from "@/lib/browserPrintPreview";
+import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import {
   reportArabicFontFacesCss,
@@ -342,7 +342,7 @@ export default function MonthlyStatementTab() {
     }
 
     const nativePrinting = isNativePrintingAvailable();
-    const preopenedWindow = nativePrinting ? null : window.open("about:blank", "_blank");
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
     if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
       toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
       return;
