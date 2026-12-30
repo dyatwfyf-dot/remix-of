@@ -8,7 +8,10 @@ import { useFiscalYear } from "@/lib/fiscalYear";
 // استيراد الأيقونات لإضفاء لمسة بصرية حديثة متناسقة مع الهوية الجديدة
 import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } from "lucide-react";
 import "./RevenueTab.css";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 import {
   reportArabicFontFacesCss,

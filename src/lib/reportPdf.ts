@@ -594,7 +594,7 @@ function estimateReportColumnCount(html: string): number {
   let tableMatch: RegExpExecArray | null;
   while ((tableMatch = tablePattern.exec(html)) !== null) {
     const tableStart = tableMatch.index;
-    const closePattern = /<\/table\s*>/ig;
+    const closePattern = /<\/table\s*>/gi;
     closePattern.lastIndex = tablePattern.lastIndex;
     const tableEndMatch = closePattern.exec(html);
     const tableEnd = tableEndMatch?.index ?? Math.min(html.length, tableStart + 256_000);
@@ -666,7 +666,9 @@ export async function downloadReportPdf(options: {
   // Reserve the popup synchronously, before scanning even the first HTML byte.
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
   if (options.body.length > 30_000_000) {
-    try { preopenedWindow?.close(); } catch {}
+    try {
+      preopenedWindow?.close();
+    } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
   const columnCount = estimateReportColumnCount(options.body);
@@ -695,7 +697,9 @@ export async function downloadReportDocumentPdf(
 ) {
   const preopenedWindow = reservePdfPreviewWindow(reservedWindow);
   if (html.length > 30_000_000) {
-    try { preopenedWindow?.close(); } catch {}
+    try {
+      preopenedWindow?.close();
+    } catch {}
     throw new Error("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
   }
   // Extract only the body and style blocks with bounded string operations; avoid

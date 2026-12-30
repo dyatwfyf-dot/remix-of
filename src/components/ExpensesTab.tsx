@@ -13,7 +13,10 @@ import { toast } from "sonner";
 import schemaJson from "@/lib/expensesSchema.json";
 import { useReportDate } from "@/lib/reportDate";
 import { escapeHtml, reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import {
   reportArabicFontFacesCss,
   reportArabicFontStack,

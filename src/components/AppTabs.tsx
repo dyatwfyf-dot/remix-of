@@ -23,7 +23,10 @@ const encodeExcelCol = (colIndex: number): string => {
 import { useReportDate } from "@/lib/reportDate";
 import { toast } from "sonner";
 import { reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { downloadReportDocumentPdf } from "@/lib/reportPdf";
 import { importUsageInWorker } from "@/lib/excelImportWorkerClient";
 import { excelImportErrorMessage } from "@/lib/excelImportError";

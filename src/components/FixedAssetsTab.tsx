@@ -22,7 +22,10 @@ import {
   X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { reportDocumentCss } from "@/lib/reportPdf";
 import { toast } from "sonner";
 import {
