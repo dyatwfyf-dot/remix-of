@@ -651,6 +651,9 @@ export async function downloadRenderedReportPdf(
 export async function downloadReportPdf(options: {
   title: string;
   body: string;
+  /** CSS inserted after the shared base typography but before containment/theme rules. */
+  contentCss?: string;
+  /** Final CSS overrides applied after every shared table rule. */
   css?: string;
   fileName: string;
   pageSize?: ReportPaperSize;
@@ -676,7 +679,7 @@ export async function downloadReportPdf(options: {
   const opened = openBrowserPrintPreview({
     title: options.title,
     tableHtml: options.body,
-    contentCss: `${reportDocumentCss}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
+    contentCss: `${reportDocumentCss}\n${options.contentCss ?? ""}\n${reportContainmentCss}\n${reportsCompactColumnsCss}\n${reportTableThemeCss}\n${excelLikePrintTablesCss}`,
     finalCss: options.css ?? "",
     defaultOrientation: settings.orientation,
     defaultPageSize: settings.pageSize,
