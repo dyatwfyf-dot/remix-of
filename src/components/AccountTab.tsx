@@ -1,5 +1,4 @@
 import "./AccountTab.css";
-import { useFiscalYear } from "@/lib/fiscalYear";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { getYearFromDate, useStore } from "@/lib/store";
 import { useShallow } from "zustand/react/shallow";
@@ -285,7 +284,7 @@ function LedgerStat({
 }
 
 export default function AccountsTab() {
-  const fiscalYear = useFiscalYear((state) => state.year);
+  const fiscalYear = useStore((state) => state.selectedYear);
   const { accounts, addAccount, updateAccount, deleteAccount, clearAccounts, hafiza } = useStore(
     useShallow((state) => ({
       accounts: state.accounts,
@@ -322,8 +321,8 @@ export default function AccountsTab() {
     };
     const cleanDate = (dateStr: string) => String(dateStr ?? "").replace(/[^\d]/g, "");
 
-    const activeYear = String(useFiscalYear.getState().year);
-    const hafiza2026 = source.filter((h: any) => cleanDate(h?.date).substring(0, 4) === activeYear);
+    const activeYear = useStore.getState().selectedYear;
+    const hafiza2026 = source.filter((h: any) => getYearFromDate(h?.date) === activeYear);
 
     if (hafiza2026.length === 0) {
       toast.info(`لا توجد حوافظ لعام ${activeYear}.`);
