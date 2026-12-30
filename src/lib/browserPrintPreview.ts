@@ -74,6 +74,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     : (options.preopenedWindow !== undefined ? options.preopenedWindow : window.open("", "_blank"));
   // لا نوقف إنشاء التقرير عند حظر النوافذ المنبثقة؛ سنستخدم إطار طباعة داخلياً كبديل.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
+  if (popupUnavailable) {
+    window.alert("تم حظر نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.");
+    return false;
+  }
   if (sourceTableHtml.length > 30_000_000) {
     try { previewWindow?.close(); } catch {}
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
