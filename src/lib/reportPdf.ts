@@ -437,14 +437,6 @@ border: 1px solid #000000 !important;
     line-height: 1.25 !important;
   }
 
-  .report-page-content tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]),
-  .report-page-content tbody td:not(.desc-cell):not(.details-cell):not(.description-cell):not([data-col-key="description"]) .pdf-cell-text {
-    white-space: nowrap !important;
-    word-break: keep-all !important;
-    overflow-wrap: normal !important;
-    border: 1px solid #000000 !important;
-
-  }
   .report-page-content tbody td.desc-cell,
   .report-page-content tbody td.details-cell,
   .report-page-content tbody td.description-cell,
@@ -456,8 +448,8 @@ border: 1px solid #000000 !important;
   border: 1px solid #000000 !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: normal !important;
-    min-width: auto !important; 
+    overflow-wrap: break-word !important;
+    min-width: 0 !important; 
     text-align: center !important;
   }
   .report-page-content .num, .report-page-content .numeric-cell, .report-page-content .date-cell,
@@ -474,8 +466,13 @@ border: 1px solid #000000 !important;
     text-align: center !important;
     vertical-align: middle !important;
   }
-  .report-page-content thead { display: table-header-group; }
-  .report-page-content tr { break-inside: avoid; }
+  .report-page-content thead { display: table-header-group !important; }
+  .report-page-content tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  @media print {
+    .report-page-content thead { display: table-header-group !important; }
+    .report-page-content tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+    .report-page-content tfoot { display: table-row-group !important; }
+  }
   .report-page-content .report-letterhead-cell { 
     background: var(--report-paper) !important; 
     border: none !important; 
@@ -503,8 +500,6 @@ border: 1px solid #000000 !important;
     vertical-align: middle !important;
   }
   .report-page-content .pdf-cell-text {
-  border: 1px solid #000000 !important;
-
     display: inline-block !important;
     vertical-align: middle !important;
     font-size: 16px !important;
