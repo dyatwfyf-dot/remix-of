@@ -615,6 +615,10 @@ export default function FixedAssetsTab() {
   const openMovementPrintPreview = () => {
     if (!movementAsset) return;
     const preopenedWindow = reserveBrowserPrintPreviewWindow();
+    if (!preopenedWindow) {
+      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
+      return;
+    }
     const escapeHtml = (value: unknown) =>
       String(value ?? "—").replace(
         /[&<>"']/g,
@@ -696,11 +700,6 @@ export default function FixedAssetsTab() {
         </section>
         <footer class="minutes-footer"><span>المجلس الطبي — سجل الأصول الثابتة</span><span>تحفظ نسخة ضمن ملف الأصل وسجل حركاته</span></footer>
       </article>`;
-    const preopenedWindow = window.open("", "_blank");
-    if (!preopenedWindow) {
-      toast.error("تعذر فتح نافذة المعاينة. يرجى السماح بالنوافذ المنبثقة للموقع.");
-      return;
-    }
     const opened = openBrowserPrintPreview({
       preopenedWindow,
       title: documentTitle,
