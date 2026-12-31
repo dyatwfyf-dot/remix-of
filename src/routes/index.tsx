@@ -95,8 +95,8 @@ const tabs: TabItem[] = [
   {
     value: "trainee-data",
     navTintClass: "bg-secondary border-border text-secondary-foreground",
-    label: " المتدربين",
-    shortLabel: " المتدربين",
+    label: "بيانات المتدربين",
+    shortLabel: "بيانات المتدربين",
     icon: <ContactRound className="w-5 h-5 sm:w-6 sm:h-6" />,
     activeClass: "bg-primary",
   },
@@ -500,9 +500,8 @@ function Index() {
                   >
                     {tab.icon}
                   </span>
-                  <span className="relative z-[2] whitespace-nowrap text-[11px] font-extrabold leading-tight sm:text-xs">
-                    <span className="sm:hidden">{tab.shortLabel}</span>
-                    <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="relative z-[2] text-center text-[11px] font-extrabold leading-tight sm:text-xs">
+                    {tab.label}
                   </span>
                 </button>
               );
