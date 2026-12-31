@@ -27,7 +27,7 @@ import ImportButton from "@/components/ImportButton";
 import TabActions, { greenPrintHeaderCss } from "@/components/TabActions";
 import type { WebActionItem } from "@/components/WebActionMenu";
 import type { Journal } from "@/lib/store";
-import { DEBIT_OPTIONS, CREDIT_OPTIONS, findColByName, optionLabel, TEMPLATE } from "@/lib/journalTemplate";
+import { DEBIT_OPTIONS, CREDIT_OPTIONS, findColByName, optionLabel } from "@/lib/journalTemplate";
 import { DEBIT_ACCOUNTS, CREDIT_ACCOUNTS } from "@/lib/accounts";
 import monthlyStatementSchema from "@/data/monthlyStatement.json";
 import { useTableControls } from "@/hooks/useTableControls";
@@ -44,12 +44,6 @@ const JOURNAL_COLS = [
   { key: "credit", label: "دائن" },
 ] as const;
 
-const STATEMENT_ACCOUNTS = (
-  monthlyStatementSchema as { groups: { accounts: string[] }[] }
-).groups.flatMap((group) => group.accounts);
-const TEMPLATE_ACCOUNTS = TEMPLATE.cols
-  .map((column) => column.name?.trim())
-  .filter((name): name is string => Boolean(name && !["مدينة", "دائنة"].includes(name)));
 type AccountOption = { value: string; label: string };
 
 const buildJournalAccountOptions = (side: "debit" | "credit"): AccountOption[] => {
