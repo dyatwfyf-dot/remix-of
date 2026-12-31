@@ -556,67 +556,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
     }
 
-    /* سجل بيانات المتدربين: احتفظ بتخطيط شريط إعدادات سطح المكتب على الهاتف.
-       يكون الشريط قابلاً للتمرير أفقياً بدلاً من تحويل مجموعات الإعدادات إلى صفوف رأسية. */
-    @media screen and (max-width: 560px) {
-      body.trainee-register-preview .preview-toolbar {
-        width: max-content;
-        min-width: 760px;
-        max-width: none;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px 12px;
-        padding: 10px 14px;
-      }
-      body.trainee-register-preview .toolbar-left {
-        grid-column: 1 / -1;
-        grid-template-columns: repeat(4, minmax(142px, 1fr));
-        gap: 8px;
-        padding: 9px;
-      }
-      body.trainee-register-preview .toolbar-title {
-        grid-column: 1 / -1;
-        font-size: 14px;
-      }
-      body.trainee-register-preview .toolbar-center {
-        grid-column: 1;
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-center .toolbar-control {
-        min-width: 112px;
-      }
-      body.trainee-register-preview .toolbar-center .btn-action {
-        width: auto;
-      }
-      body.trainee-register-preview .toolbar-right {
-        grid-column: 2;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-right > button {
-        width: auto;
-        min-width: 40px;
-        padding: 8px 12px;
-        font-size: 13px;
-      }
-      body.trainee-register-preview .toolbar-control {
-        gap: 5px;
-        padding: 7px 9px;
-        font-size: 12px;
-      }
-      body.trainee-register-preview .toolbar-control select,
-      body.trainee-register-preview .toolbar-control input[type="date"] {
-        min-height: 36px;
-        padding: 6px 9px;
-        font-size: 12px;
-      }
-    }
     .btn-close:hover { background: #202124; color: #fff; }
 
     /* مساحة عرض الورقة */
@@ -2675,7 +2614,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         );
 
         const contentTable = tableContainer.querySelector('table');
-        if (!contentTable) return;
+        if (!contentTable) {
+          // Receipts and authorization forms can be single-page documents without tables.
+          updatePreviewViewportFit();
+          return;
+        }
         const contentTables = isTraineeDataTable
           ? Array.from(tableContainer.querySelectorAll('table.trainee-data-print-table'))
           : [contentTable];
