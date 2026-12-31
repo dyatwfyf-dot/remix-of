@@ -36,7 +36,7 @@ interface OpenBrowserPrintPreviewOptions {
   fitToContent?: boolean;
   /** Shrink this report to one page using the selected paper size and orientation. */
   fitToSinglePage?: boolean;
-  /** Open Save as PDF after assets settle; keep a real toolbar click available for browsers requiring activation. */
+  /** Automatically open the browser print dialog after assets settle; leave unset for a manual preview/export flow. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
   /** A popup reserved synchronously by the initiating click handler. */
