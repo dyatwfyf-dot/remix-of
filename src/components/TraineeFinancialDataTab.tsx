@@ -409,6 +409,38 @@ const isTemporarySuspensionStatus = (value: unknown) => {
   return status.includes("قيد") && hasTemporaryMarker && hasSuspensionMarker;
 };
 
+// Use the first non-empty academic-status field. An empty legacy column must
+// not hide a valid status stored under one of the supported alternative keys.
+const getTraineeAcademicStatus = (row: TraineeFinancialRecord): unknown =>
+  [row["الحالة الأكاديمية"], row["حالة أكاديمية"], row["حالة المتدرب"]].find(
+    (value) => normalize(value) !== "",
+  ) ?? "";
+
+// Keep report filtering and the visible result count on the same classification rules.
+const classifyAcademicStatusReport = (value: unknown): string => {
+  const status = normalizeAcademicStatus(value);
+  if (
+    isOptionalWithdrawalStatus(status) ||
+    isTrainingInterruptionStatus(status) ||
+    isTemporarySuspensionStatus(status)
+  )
+    return "withdrawalGroup";
+  if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
+    return "dismissed";
+  if (
+    ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(
+      status,
+    )
+  )
+    return "graduate";
+  if (["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(status))
+    return "paused";
+  if (["مؤجل", "مؤجله", "مؤجلين", "مؤجلون"].includes(status)) return "postponed";
+  if (!status || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
+    return "active";
+  return "other";
+};
+
 const getTraineeMemoButtonLabel = (row: TraineeFinancialRecord): string => {
   const rawStatus = row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
   const normalized = normalizeAcademicStatus(canonicalAcademicStatusLabel(rawStatus));
@@ -1000,7 +1032,7 @@ export default function TraineeFinancialDataTab() {
   const [showExamScheduleReport, setShowExamScheduleReport] = useState(false);
   const [examScheduleYear, setExamScheduleYear] = useState(new Date().getFullYear());
   const [showAcademicStatusReport, setShowAcademicStatusReport] = useState(false);
-  const [academicReportStatus, setAcademicReportStatus] = useState("withdrawn");
+  const [academicReportStatus, setAcademicReportStatus] = useState("all");
 
   const addColumn = () => {
     const name = normalize(window.prompt("اكتب اسم العمود الجديد:") || "");
@@ -4244,6 +4276,14 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
 
+  const getAcademicStatusReportRows = (status: string) =>
+    (records || []).filter(
+      (row) =>
+        hasTraineeRecordName(row) &&
+        (status === "all" ||
+          classifyAcademicStatusReport(getTraineeAcademicStatus(row)) === status),
+    );
+
   const printAcademicStatusReport = () => {
     const statusLabels: Record<string, string> = {
       all: "جميع الحالات الأكاديمية",
@@ -4252,40 +4292,10 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       graduate: "متخرج",
       active: "مستمر",
       paused: "موقوف",
-      suspendedYear: "إيقاف قيد مؤقت (سنة)",
       postponed: "مؤجل",
       other: "حالات أخرى",
     };
-    const classifyStatus = (value: unknown) => {
-      const status = normalizeAcademicStatus(value);
-      if (
-        isOptionalWithdrawalStatus(status) ||
-        isTrainingInterruptionStatus(status) ||
-        isTemporarySuspensionStatus(status)
-      )
-        return "withdrawalGroup";
-      if (["مفصول", "مفصوله", "مفصولين", "مفصولون", "فصل", "راسب", "راسبه"].includes(status))
-        return "dismissed";
-      if (
-        ["متخرج", "متخرجه", "متخرجين", "متخرجون", "خريج", "خريجه", "خريجين", "خريجون"].includes(
-          status,
-        )
-      )
-        return "graduate";
-      if (["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(status))
-        return "paused";
-      if (["مؤجل", "مؤجله"].includes(status)) return "postponed";
-      if (!status || ["مستمر", "مستمره", "منتظم", "منتظمه", "على راس العمل"].includes(status))
-        return "active";
-      return "other";
-    };
-    const rows = (records || []).filter(
-      (row) =>
-        hasTraineeRecordName(row) &&
-        (academicReportStatus === "all" ||
-          classifyStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) ===
-            academicReportStatus),
-    );
+    const rows = getAcademicStatusReportRows(academicReportStatus);
     if (!rows.length) {
       toast.info(
         `لا توجد سجلات للمتدربين ضمن حالة «${statusLabels[academicReportStatus] || academicReportStatus}»`,
@@ -4297,8 +4307,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     if (preopenedWindow === undefined) return;
     const bodyRows = rows
       .map((row, index) => {
-        const rawAcademicStatus =
-          row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"];
+        const rawAcademicStatus = getTraineeAcademicStatus(row);
         const academicStatus = canonicalAcademicStatusLabel(rawAcademicStatus) || "غير محدد";
         const normalizedStatus = normalizeAcademicStatus(academicStatus);
         const isOptionalWithdrawal = isOptionalWithdrawalStatus(normalizedStatus);
@@ -5755,55 +5764,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
               <div className="rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm font-bold text-rose-950">
                 سيتم تضمين{" "}
                 {
-                  records.filter((row) => {
-                    if (!hasTraineeRecordName(row)) return false;
-                    const status = normalizeAcademicStatus(
-                      row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
-                    );
-                    const category =
-                      isOptionalWithdrawalStatus(status) ||
-                      isTrainingInterruptionStatus(status) ||
-                      isTemporarySuspensionStatus(status)
-                        ? "withdrawalGroup"
-                        : [
-                              "مفصول",
-                              "مفصوله",
-                              "مفصولين",
-                              "مفصولون",
-                              "فصل",
-                              "راسب",
-                              "راسبه",
-                            ].includes(status)
-                          ? "dismissed"
-                          : [
-                                "متخرج",
-                                "متخرجه",
-                                "متخرجين",
-                                "متخرجون",
-                                "خريج",
-                                "خريجه",
-                                "خريجين",
-                                "خريجون",
-                              ].includes(status)
-                            ? "graduate"
-                            : ["موقوف", "موقوفه", "موقوفين", "موقوفون", "معتذر", "معتذره"].includes(
-                                  status,
-                                )
-                              ? "paused"
-                              : ["مؤجل", "مؤجله"].includes(status)
-                                ? "postponed"
-                                : !status ||
-                                    [
-                                      "مستمر",
-                                      "مستمره",
-                                      "منتظم",
-                                      "منتظمه",
-                                      "على راس العمل",
-                                    ].includes(status)
-                                  ? "active"
-                                  : "other";
-                    return academicReportStatus === "all" || category === academicReportStatus;
-                  }).length
+                  getAcademicStatusReportRows(academicReportStatus).length
                 }{" "}
                 متدربًا في الكشف.
               </div>
