@@ -424,6 +424,56 @@ export default function RevenueTab() {
         targetCell.style.setProperty("vertical-align", "middle", "important");
       });
     });
+
+    // Re-apply the shared palette after computed source styles are copied.
+    // This prevents legacy row backgrounds from overwriting the print/export colors.
+    const copiedHeaderRows = printTable?.querySelectorAll<HTMLElement>("thead tr");
+    copiedHeaderRows?.[0]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
+      const palette =
+        index < 5 ? ["#17324d", "#ffffff"] :
+        index === 5 ? ["#0f766e", "#ffffff"] :
+        index === 6 ? ["#46627d", "#ffffff"] :
+        ["#a66a16", "#ffffff"];
+      setPrintColors(cell, palette[0], palette[1]);
+    });
+    copiedHeaderRows?.[1]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
+      const palette =
+        index < 2 ? ["#d8f0ea", "#14564e"] :
+        index < 4 ? ["#e5edf5", "#30475e"] :
+        ["#f8ebcb", "#704a11"];
+      setPrintColors(cell, palette[0], palette[1]);
+    });
+    [
+      [".revenue-grand-summary-row", "#e2ecf3", "#172f43"],
+      [".revenue-chapter-row", "#dce8f0", "#172f43"],
+      [".revenue-section-row", "#e4f1ed", "#172f43"],
+      [".revenue-item-row", "#f8f0df", "#172f43"],
+      [".revenue-detail-row", "#ffffff", "#243746"],
+      [".revenue-summary-heading-row", "#d5e2ec", "#17324d"],
+      [".revenue-chapter-total-row", "#e9eff3", "#17324d"],
+      [".revenue-grand-total-row", "#17324d", "#ffffff"],
+    ].forEach(([selector, background, color]) => paintPrintRows(selector, background, color));
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
+      "#e4f5f0",
+      "#14564e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(6), .revenue-chapter-row td:nth-child(7), .revenue-section-row td:nth-child(8), .revenue-item-row td:nth-child(8), .revenue-detail-row td:nth-child(9), .revenue-chapter-total-row td:nth-child(5)",
+      "#edf3fa",
+      "#30475e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(8), .revenue-chapter-row td:nth-child(9), .revenue-section-row td:nth-child(10), .revenue-item-row td:nth-child(10), .revenue-detail-row td:nth-child(11), .revenue-chapter-total-row td:nth-child(7)",
+      "#fcf3dd",
+      "#704a11",
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) => {
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff"));
+      const finalCell = row.querySelector<HTMLElement>("td:last-child");
+      if (finalCell) setPrintColors(finalCell, "#e9c46a", "#17324d");
+    });
+
     Array.from(
       printContent.querySelectorAll<HTMLInputElement>(".revenue-main-table input"),
     ).forEach((input, index) => {
