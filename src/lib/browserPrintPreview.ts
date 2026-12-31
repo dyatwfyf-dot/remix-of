@@ -35,7 +35,6 @@ interface OpenBrowserPrintPreviewOptions {
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
   /** Preserve desktop toolbar layout for all previews opened from the trainee tab. */
-  desktopToolbarLayout?: boolean;
   /** Automatically open the browser print dialog after assets settle; leave unset for a manual preview/export flow. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
@@ -226,7 +225,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           "'": "&#39;",
         })[character] || character,
     );
-  const isTraineeRegisterPreview = Boolean(options.desktopToolbarLayout) || tableHtml.includes('trainee-data-print-table');
+  const isTraineeRegisterPreview = tableHtml.includes('trainee-data-print-table');
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
@@ -502,115 +501,13 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
 
     @media screen and (max-width: 560px) {
-      .preview-toolbar {
-        gap: 7px;
-        padding: 8px;
-      }
-      /* Keep print settings compact and side-by-side on phones instead of
-         turning every setting into a full-width row. */
-      .toolbar-left {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
-      }
-      .toolbar-title {
-        font-size: 12px;
-        padding-bottom: 1px;
-      }
-      .toolbar-center {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
-      }
-      .toolbar-center .btn-action {
-        width: 100%;
-      }
-      .toolbar-right {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
-      }
-      .toolbar-right > button {
-        width: 100%;
-        min-width: 0;
-        padding: 7px 5px;
-        font-size: 11px;
-      }
-      .toolbar-control {
-        gap: 3px;
-        padding: 5px 6px;
-        font-size: 11px;
-      }
-      .toolbar-control select,
-      .toolbar-control input[type="date"] {
-        min-height: 32px;
-        padding: 4px 6px;
-        font-size: 11px;
-      }
-    }
-
-    /* سجل بيانات المتدربين: احتفظ بتخطيط شريط إعدادات سطح المكتب على الهاتف.
-       يكون الشريط قابلاً للتمرير أفقياً بدلاً من تحويل مجموعات الإعدادات إلى صفوف رأسية. */
-    @media screen and (max-width: 560px) {
-      body.trainee-register-preview .preview-toolbar {
-        width: max-content;
-        min-width: 760px;
-        max-width: none;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px 12px;
-        padding: 10px 14px;
-      }
-      body.trainee-register-preview .toolbar-left {
-        grid-column: 1 / -1;
-        grid-template-columns: repeat(4, minmax(142px, 1fr));
-        gap: 8px;
-        padding: 9px;
-      }
-      body.trainee-register-preview .toolbar-title {
-        grid-column: 1 / -1;
-        font-size: 14px;
-      }
-      body.trainee-register-preview .toolbar-center {
-        grid-column: 1;
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-center .toolbar-control {
-        min-width: 112px;
-      }
-      body.trainee-register-preview .toolbar-center .btn-action {
-        width: auto;
-      }
-      body.trainee-register-preview .toolbar-right {
-        grid-column: 2;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-right > button {
-        width: auto;
-        min-width: 40px;
-        padding: 8px 12px;
-        font-size: 13px;
-      }
-      body.trainee-register-preview .toolbar-control {
-        gap: 5px;
-        padding: 7px 9px;
-        font-size: 12px;
-      }
-      body.trainee-register-preview .toolbar-control select,
-      body.trainee-register-preview .toolbar-control input[type="date"] {
-        min-height: 36px;
-        padding: 6px 9px;
-        font-size: 12px;
-      }
+      .preview-toolbar { gap: 8px; padding: 9px; }
+      .toolbar-left { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
+      .toolbar-center { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
+      .toolbar-center .btn-action { width: 100%; }
+      .toolbar-right { display: grid; grid-template-columns: 1fr 1fr auto; padding: 7px; }
+      .toolbar-right > button { width: 100%; min-width: 0; padding-inline: 8px; }
+      .toolbar-control { padding: 6px 7px; }
     }
     .btn-close:hover { background: #202124; color: #fff; }
 
