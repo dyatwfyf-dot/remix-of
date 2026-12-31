@@ -506,10 +506,13 @@
   border-bottom: 1px solid #17324d !important;
 }
 
-.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td:last-child {
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td:last-child,
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td:last-child * {
   background: #e9c46a !important;
   color: #17324d !important;
   border-inline-start: 3px solid #fff1c2 !important;
+}
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td:last-child {
   font-size: 1.05em !important;
 }
 
