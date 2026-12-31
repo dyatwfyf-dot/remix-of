@@ -149,7 +149,8 @@ function AccountDropdownCell({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return accountOptions.filter(
-      (option) => !q || option.label.toLowerCase().includes(q) || option.value.toLowerCase().includes(q),
+      (option) =>
+        !q || option.label.toLowerCase().includes(q) || option.value.toLowerCase().includes(q),
     );
   }, [accountOptions, query]);
 
