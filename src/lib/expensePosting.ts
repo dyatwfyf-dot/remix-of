@@ -7,7 +7,7 @@ const normalizeExpenseText = (value: unknown): string =>
     .replace(/[أإآ]/g, "ا")
     .replace(/ة/g, "ه")
     .replace(/[ًٌٍَُِّْـ]/g, "")
-    .replace(/[\\s_-]+/g, "");
+    .replace(/[\s_-]+/g, "");
 
 /** Parse supported ledger date formats without timezone-dependent Date parsing. */
 export function parseExpensePostingDate(value: unknown): { year: number; monthIndex: number } | null {
@@ -16,8 +16,8 @@ export function parseExpensePostingDate(value: unknown): { year: number; monthIn
   }
   const text = String(value ?? "").trim();
   if (!text) return null;
-  const iso = text.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?:$|\\s)/);
-  const dmy = text.match(/^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})(?:$|\\s)/);
+  const iso = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|\s)/);
+  const dmy = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?:$|\s)/);
   const year = iso ? Number(iso[1]) : dmy ? Number(dmy[3]) : NaN;
   const month = iso ? Number(iso[2]) : dmy ? Number(dmy[2]) : NaN;
   const day = iso ? Number(iso[3]) : dmy ? Number(dmy[1]) : NaN;
@@ -46,7 +46,7 @@ export function findExpensePostingRow(
     codeByNormalized.set(key, [...(codeByNormalized.get(key) ?? []), index]);
   });
 
-  const codeMatches = [...value.matchAll(/(?:^|[^0-9])(\\d+(?:\\.\\d+){2,3})(?=$|[^0-9])/g)]
+  const codeMatches = [...value.matchAll(/(?:^|[^0-9])(\d+(?:\.\d+){2,3})(?=$|[^0-9])/g)]
     .flatMap((match) => codeByNormalized.get(normalizeExpenseText(match[1])) ?? []);
   const uniqueCodeMatches = [...new Set(codeMatches)];
   if (uniqueCodeMatches.length === 1) return uniqueCodeMatches[0];
