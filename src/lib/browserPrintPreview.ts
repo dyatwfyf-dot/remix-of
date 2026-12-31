@@ -34,8 +34,8 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
-  /** Preserve desktop toolbar layout for all previews opened from the trainee tab. */
-  desktopToolbarLayout?: boolean;
+  /** Shrink this report to one page using the selected paper size and orientation. */
+  fitToSinglePage?: boolean;
   /** Open Save as PDF after assets settle; keep a real toolbar click available for browsers requiring activation. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
@@ -226,8 +226,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           "'": "&#39;",
         })[character] || character,
     );
-  const isTraineeRegisterPreview = Boolean(options.desktopToolbarLayout) || tableHtml.includes('trainee-data-print-table');
+  // Only the actual trainee register table receives its table-specific preview class.
+  // Other reports from the same tab use the compact mobile toolbar.
+  const isTraineeRegisterPreview = tableHtml.includes('trainee-data-print-table');
   const fitToContent = options.fitToContent ?? false;
+  const fitToSinglePage = options.fitToSinglePage ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
   const defaultMargin =
@@ -551,67 +554,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
     }
 
-    /* سجل بيانات المتدربين: احتفظ بتخطيط شريط إعدادات سطح المكتب على الهاتف.
-       يكون الشريط قابلاً للتمرير أفقياً بدلاً من تحويل مجموعات الإعدادات إلى صفوف رأسية. */
-    @media screen and (max-width: 560px) {
-      body.trainee-register-preview .preview-toolbar {
-        width: max-content;
-        min-width: 760px;
-        max-width: none;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 8px 12px;
-        padding: 10px 14px;
-      }
-      body.trainee-register-preview .toolbar-left {
-        grid-column: 1 / -1;
-        grid-template-columns: repeat(4, minmax(142px, 1fr));
-        gap: 8px;
-        padding: 9px;
-      }
-      body.trainee-register-preview .toolbar-title {
-        grid-column: 1 / -1;
-        font-size: 14px;
-      }
-      body.trainee-register-preview .toolbar-center {
-        grid-column: 1;
-        display: flex;
-        flex-wrap: nowrap;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-center .toolbar-control {
-        min-width: 112px;
-      }
-      body.trainee-register-preview .toolbar-center .btn-action {
-        width: auto;
-      }
-      body.trainee-register-preview .toolbar-right {
-        grid-column: 2;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 8px;
-        padding: 8px 10px;
-      }
-      body.trainee-register-preview .toolbar-right > button {
-        width: auto;
-        min-width: 40px;
-        padding: 8px 12px;
-        font-size: 13px;
-      }
-      body.trainee-register-preview .toolbar-control {
-        gap: 5px;
-        padding: 7px 9px;
-        font-size: 12px;
-      }
-      body.trainee-register-preview .toolbar-control select,
-      body.trainee-register-preview .toolbar-control input[type="date"] {
-        min-height: 36px;
-        padding: 6px 9px;
-        font-size: 12px;
-      }
-    }
     .btn-close:hover { background: #202124; color: #fff; }
 
     /* مساحة عرض الورقة */
@@ -1683,7 +1625,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         -webkit-overflow-scrolling: touch;
       }
       #paperContainer.sheet-paper {
-        zoom: var(--preview-fit-zoom, 1);
+        zoom: var(--preview-total-zoom, var(--preview-fit-zoom, 1));
         margin: 0 auto !important;
       }
     }
@@ -1712,6 +1654,152 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
       #paperContainer.sheet-paper {
         zoom: 1 !important;
+      }
+      body.fit-single-page-mode .sheet-viewport {
+        display: flex !important;
+        position: static !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        overflow: visible !important;
+      }
+      body.fit-single-page-mode #paperContainer.sheet-paper {
+        display: block !important;
+        position: relative !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 auto !important;
+        overflow: visible !important;
+        transform: none !important;
+        zoom: var(--single-page-fit-scale, 1) !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      body.fit-single-page-mode #tableContainer {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+    }
+
+    /* Compact toolbar for Xiaomi / narrow Android screens. Each control stays
+       inside the viewport; only the page area below the toolbar scrolls. */
+    @media screen and (max-width: 640px) {
+      .preview-toolbar {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        gap: 6px !important;
+        padding: 7px !important;
+        overflow: visible !important;
+      }
+      .toolbar-left {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 5px !important;
+        padding: 6px !important;
+      }
+      .toolbar-title {
+        grid-column: 1 / -1 !important;
+        min-width: 0 !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+      }
+      .toolbar-control {
+        min-width: 0 !important;
+        gap: 3px !important;
+        padding: 4px 5px !important;
+        font-size: 10px !important;
+      }
+      .toolbar-control label {
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+      }
+      .toolbar-control select,
+      .toolbar-control input[type="date"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 32px !important;
+        padding: 3px 4px !important;
+        font-size: 10px !important;
+      }
+      .toolbar-center {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+        padding: 6px !important;
+      }
+      .toolbar-center .toolbar-control {
+        min-width: 0 !important;
+      }
+      .toolbar-center .btn-action {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 34px !important;
+        padding: 5px 3px !important;
+        font-size: 10px !important;
+      }
+      .toolbar-right {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+        padding: 6px !important;
+      }
+      .toolbar-right > button {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 35px !important;
+        padding: 5px 3px !important;
+        font-size: 10px !important;
+        white-space: normal !important;
+      }
+      body.trainee-register-preview .preview-toolbar {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 6px !important;
+        padding: 7px !important;
+      }
+      body.trainee-register-preview .toolbar-left {
+        grid-column: 1 / -1 !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      body.trainee-register-preview .toolbar-title {
+        grid-column: 1 / -1 !important;
+        font-size: 12px !important;
+      }
+      body.trainee-register-preview .toolbar-center {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        min-width: 0 !important;
+      }
+      body.trainee-register-preview .toolbar-center .toolbar-control {
+        min-width: 0 !important;
+      }
+      body.trainee-register-preview .toolbar-right {
+        grid-column: 1 / -1 !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        min-width: 0 !important;
       }
     }
   </style>
@@ -1873,8 +1961,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   <script>
     (function() {
       const fitToContent = ${fitToContent ? "true" : "false"};
+      const fitToSinglePage = ${fitToSinglePage ? "true" : "false"};
       const configuredBottomMarginMm = ${options.defaultBottomMarginMm !== undefined ? JSON.stringify(Math.max(0, options.defaultBottomMarginMm)) : "null"};
       if (fitToContent) document.body.classList.add('fit-content-mode');
+      if (fitToSinglePage) document.body.classList.add('fit-single-page-mode');
       const shouldPreparePdfExport = ${options.preparePdfExport ? "true" : "false"};
       const selOrientation = document.getElementById('selOrientation');
       const selPageSize = document.getElementById('selPageSize');
@@ -2322,8 +2412,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           ensureMultiPagePrintLayout();
           // Re-append live settings after helper styles immediately before printing.
           updatePageSettings();
-          markOversizedRowsForPrint();
-          groupReportTails();
+          updateSinglePageFitScale();
+          if (!fitToSinglePage) {
+            markOversizedRowsForPrint();
+            groupReportTails();
+          }
           window.focus();
           // Keep this call synchronous in the actual toolbar click handler.
           window.print();
@@ -2359,6 +2452,38 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         // A modest enlargement is allowed on desktop while keeping small screens overflow-free.
         const fitZoom = Math.max(0.15, Math.min(2, availableWidth / physicalWidthPx));
         paperContainer.style.setProperty('--preview-fit-zoom', fitZoom.toFixed(4));
+        updateSinglePageFitScale();
+      }
+
+      function updateSinglePageFitScale() {
+        if (!fitToSinglePage || !paperContainer) return;
+        const orientation = selOrientation.value === 'portrait' ? 'portrait' : 'landscape';
+        const pageSize = selPageSize.value;
+        const dimensions = pageSize === 'A3'
+          ? (orientation === 'portrait' ? [297, 420] : [420, 297])
+          : pageSize === 'Letter'
+            ? (orientation === 'portrait' ? [216, 279.4] : [279.4, 215.9])
+            : (orientation === 'portrait' ? [210, 297] : [297, 210]);
+        const pageWidthMm = dimensions[0];
+        const pageHeightMm = dimensions[1];
+        const marginMm = Math.max(0, parseFloat(selMargin.value) || 0);
+        const bottomMarginMm = configuredBottomMarginMm === null
+          ? Math.max(6, marginMm)
+          : configuredBottomMarginMm;
+        const pageWidthPx = Math.max(1, (pageWidthMm - 2 * marginMm) * 96 / 25.4);
+        const pageHeightPx = Math.max(1, (pageHeightMm - marginMm - bottomMarginMm) * 96 / 25.4);
+        const currentZoom = Math.max(0.01, parseFloat(window.getComputedStyle(paperContainer).zoom) || 1);
+        const paperRect = paperContainer.getBoundingClientRect();
+        const naturalWidth = Math.max(paperContainer.scrollWidth || 0, paperRect.width / currentZoom, 1);
+        const naturalHeight = Math.max(paperContainer.scrollHeight || 0, paperRect.height / currentZoom, 1);
+        const widthRatio = pageWidthPx / naturalWidth;
+        const heightRatio = pageHeightPx / naturalHeight;
+        const rawScale = Math.min(1, widthRatio, heightRatio);
+        const safeScale = Math.max(0.02, rawScale < 1 ? rawScale * 0.985 : 1);
+        const viewportZoom = Math.max(0.15, parseFloat(paperContainer.style.getPropertyValue('--preview-fit-zoom')) || 1);
+        paperContainer.style.setProperty('--single-page-fit-scale', safeScale.toFixed(4));
+        // Keep the composed preview zoom numeric for Chromium versions without CSS calc multiplication.
+        paperContainer.style.setProperty('--preview-total-zoom', (viewportZoom * safeScale).toFixed(4));
       }
 
       let previewFitFrame = 0;
@@ -2490,7 +2615,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         );
 
         const contentTable = tableContainer.querySelector('table');
-        if (!contentTable) return;
+        if (!contentTable) {
+          // Receipts and authorization forms can be single-page documents without tables.
+          updatePreviewViewportFit();
+          return;
+        }
         const contentTables = isTraineeDataTable
           ? Array.from(tableContainer.querySelectorAll('table.trainee-data-print-table'))
           : [contentTable];
@@ -2658,6 +2787,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
         updatePreviewViewportFit();
+        updateSinglePageFitScale();
       }
 
       function downloadDirectPdf() {
@@ -2697,7 +2827,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       selFontStyle.addEventListener('change', updatePageSettings);
       selHeaderFont.addEventListener('change', updatePageSettings);
       selDataFont.addEventListener('change', updatePageSettings);
-      window.addEventListener('beforeprint', updatePageSettings);
+      window.addEventListener('beforeprint', function() {
+        updatePageSettings();
+        updateSinglePageFitScale();
+      });
       window.addEventListener('afterprint', updatePageSettings);
 
       btnPrint.addEventListener('click', function(event) {

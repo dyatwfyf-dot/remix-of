@@ -1528,15 +1528,16 @@ font-weight:700; }
       }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `سند قبض مؤقت - ${escapeHtml(name)}`,
       tableHtml: body,
       contentCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
-      defaultFontSize: "13",
+      defaultMarginMm: 3,
+      defaultBottomMarginMm: 3,
+      defaultFontSize: "11",
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة في المتصفح.");
   };
@@ -1641,14 +1642,15 @@ font-weight:700; }
 
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `تفويض مالي - ${escapeHtml(value(HEADERS[2]))}`,
       tableHtml: body,
       contentCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
+      defaultMarginMm: 3,
+      defaultBottomMarginMm: 3,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -2387,7 +2389,6 @@ font-weight:700; }
     ].join("\n");
 
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: isAbruptInterruptionMemo
         ? interruptionMemoTitle + " — " + escapeHtml(name)
         : memoTitle + " — " + escapeHtml(name),
@@ -2438,6 +2439,7 @@ font-weight:700; }
       defaultBottomMarginMm: 2,
       defaultFontSize: "8",
       fitToContent: true,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة المذكرة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -3114,7 +3116,6 @@ font-style:var(--print-table-font-style,normal); }
       @media print { @page { size:A4 portrait; margin:6mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .clearance-sheet { min-height:var(--print-page-content-height,285mm); page-break-inside:avoid; break-inside:avoid; } .financial-table tr { page-break-inside:avoid; break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
       preopenedWindow,
       preparePdfExport: true,
@@ -3194,6 +3195,7 @@ font-style:var(--print-table-font-style,normal); }
       defaultBottomMarginMm: 2,
       defaultFontSize: "8",
       fitToContent: true,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -3316,14 +3318,16 @@ font-style:var(--print-table-font-style,normal); }
       @media print { @page { size:A4 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `كشف بطاقة حساب متدرب - ${escapeHtml(String(cardTrainee[HEADERS[2]] ?? ""))}`,
       tableHtml: body,
       contentCss,
-      defaultOrientation: "landscape",
+      defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 6,
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -4132,7 +4136,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
       preparePdfExport: true,
       downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
@@ -4242,7 +4245,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
       preparePdfExport: true,
       downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
@@ -4275,9 +4277,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .year-label { border:1px solid #d3bd91!important; background:#fff7e8!important; color:#725321!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
-      defaultOrientation: "landscape",
+      defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (opened) setShowExamScheduleReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
@@ -4600,7 +4605,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title,
       preparePdfExport: true,
       downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
@@ -4621,9 +4625,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer table.academic-status-table tbody td.amount { direction:ltr!important; white-space:nowrap!important; font-variant-numeric:tabular-nums!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
-      defaultOrientation: "landscape",
-      defaultPageSize: "A3",
-      defaultMarginMm: 8,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (opened) setShowAcademicStatusReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
