@@ -3876,7 +3876,7 @@ export default function ReportsTab() {
     // a user gesture. Preparing a large report can take long enough for
     // Chromium to block a later window.open() call as an unsolicited popup.
     const nativePrinting = isNativePrintingAvailable();
-    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
+    const preopenedWindow = nativePrinting ? null : reserveBrowserPrintPreviewWindow();
     if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
       toast.error(
         "تعذر فتح نافذة معاينة التقرير. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة",
@@ -3989,13 +3989,25 @@ export default function ReportsTab() {
           ? "loan-yousef"
           : source === "tawfiqCustody"
             ? "custody-tawfiq"
-            : source === "trainee"
-              ? "trainee-payments"
-              : "financial-report";
+            : source === "account"
+              ? "current-account"
+              : source === "hafiza"
+                ? "supply-vouchers"
+                : source === "expenses"
+                  ? "expenses"
+                  : source === "revenue"
+                    ? "revenue"
+                    : source === "combined"
+                      ? "combined-financial-report"
+                      : source === "trainee"
+                        ? "trainee-payments"
+                        : source === "feeTotals"
+                          ? "trainee-fee-totals"
+                          : "trainee-fee-payment-status";
       const reportPdfCss = `${reportsTabPrintCss}\n${finalCss}\n${reportsTabPrintTypographyCss}\n${source === "tawfiqCustody" ? tawfiqCustodyAmountPrintCss : ""}\n${source === "tawfiqCustody" ? tawfiqCustodySignaturesPrintCss : ""}`;
       let opened = true;
       if (printSettingsIntent === "pdf") {
-        await downloadReportPdf({
+        opened = await downloadReportPdf({
           title,
           body: tableHtml,
           css: reportPdfCss,
@@ -4029,7 +4041,7 @@ export default function ReportsTab() {
         toast.success(
           nativePrinting
             ? "تم إرسال التقرير إلى خدمة الطباعة في Android؛ اختر «حفظ كملف PDF» من خيارات الطباعة"
-            : "تم تجهيز معاينة PDF؛ اضغط «تصدير PDF» داخل النافذة لفتح خيارات الحفظ",
+            : "تم فتح نافذة تصدير التقرير؛ اختر «حفظ كملف PDF» من نافذة الطباعة",
         );
       }
     } catch (error) {
@@ -4056,7 +4068,7 @@ export default function ReportsTab() {
     });
   };
 
-  const printFeeDemand = () => {
+  const printFeeDemand = async () => {
     if (!feeDemandTrainee) return;
     const traineeName = String(feeDemandTrainee.trainee || feeDemandTrainee.name || "").trim();
     const selectedFeeCategory = String(feeDemandTrainee.claimFeeCategory || "");
@@ -4374,19 +4386,36 @@ export default function ReportsTab() {
    }
   `;
 
-    const opened = openBrowserPrintPreview({
-      preopenedWindow,
-      title,
-      reportDateLabel,
-      tableHtml,
-      contentCss: reportDocumentCss,
-      finalCss,
-      defaultOrientation: "portrait",
-      defaultPageSize: "A4",
-      defaultMarginMm: 10,
-      defaultBottomMarginMm: 0,
-    });
-    if (!opened) toast.error("تعذر فتح معاينة المطالبة، تحقق من السماح بالنوافذ المنبثقة");
+    try {
+      const opened = await downloadReportPdf({
+        title,
+        body: tableHtml,
+        css: finalCss,
+        fileName: `fee-demand-${new Date().toISOString().slice(0, 10)}.pdf`,
+        orientation: "portrait",
+        pageSize: "A4",
+        marginMm: 10,
+        defaultBottomMarginMm: 0,
+        // Keep the claim's existing preview-first workflow; PDF remains available
+        // from the preview toolbar after fonts and images have settled.
+        preparePdfExport: false,
+        preopenedWindow,
+      });
+      if (!opened) {
+        try { preopenedWindow?.close(); } catch {}
+        toast.error("تعذر فتح معاينة المطالبة؛ تحقق من خدمة الطباعة ثم أعد المحاولة");
+      } else {
+        toast.success(
+          nativePrinting
+            ? "تم إرسال المطالبة إلى خدمة الطباعة في Android؛ اختر حفظ كملف PDF"
+            : "تم فتح معاينة المطالبة؛ استخدم زر «تصدير PDF» في شريط المعاينة",
+        );
+      }
+    } catch (error) {
+      try { preopenedWindow?.close(); } catch {}
+      console.error("[Reports] Failed to export fee demand PDF:", error);
+      toast.error("تعذر تجهيز المطالبة بصيغة PDF. تحقق من خدمة الطباعة أو اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+    }
   };
   useEffect(() => {
     const reportsRoot = document.querySelector<HTMLElement>(".mizan-reports-tab");

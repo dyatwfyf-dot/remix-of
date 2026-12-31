@@ -686,12 +686,13 @@ export async function downloadReportPdf(options: {
   pageSize?: ReportPaperSize;
   orientation?: ReportOrientation;
   marginMm?: number;
+  defaultBottomMarginMm?: number;
   fitToContent?: boolean;
   /** Keep the preview toolbar available before opening the browser print dialog. */
   preparePdfExport?: boolean;
   /** نافذة محجوزة أثناء نقرة المستخدم لتجنب حظر التقارير الكبيرة كنافذة منبثقة. */
   preopenedWindow?: Window | null;
-}) {
+}): Promise<boolean> {
   // Reserve the popup synchronously, before scanning even the first HTML byte.
   const preopenedWindow = reservePdfPreviewWindow(options.preopenedWindow);
   if (!preopenedWindow && !Capacitor.isNativePlatform()) {
@@ -715,12 +716,16 @@ export async function downloadReportPdf(options: {
     defaultOrientation: settings.orientation,
     defaultPageSize: settings.pageSize,
     defaultMarginMm: settings.marginMm,
+    ...(options.defaultBottomMarginMm === undefined
+      ? {}
+      : { defaultBottomMarginMm: options.defaultBottomMarginMm }),
     fitToContent: options.fitToContent ?? false,
     preparePdfExport: options.preparePdfExport ?? true,
     downloadFileName: options.fileName,
     preopenedWindow,
   });
   if (!opened) throw new Error("تعذر فتح معاينة PDF. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.");
+  return opened;
 }
 
 export async function downloadReportDocumentPdf(
