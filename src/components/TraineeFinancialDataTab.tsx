@@ -109,6 +109,34 @@ const normalize = (value: unknown) =>
     .trim()
     .replace(/\s+/g, " ");
 
+const EMPTY_TRAINEE_FIELD_VALUES = new Set(["—", "–", "-", "غير محدد"]);
+const isEmptyTraineeFieldValue = (value: unknown): boolean => {
+  if (value === null || value === undefined) return true;
+  if (typeof value === "number") return !Number.isFinite(value) || value === 0;
+
+  const normalized = normalize(value);
+  if (!normalized || EMPTY_TRAINEE_FIELD_VALUES.has(normalized)) return true;
+
+  // Treat numeric zero as an empty placeholder whether it came from Excel as
+  // a number or as formatted Arabic/Western digit text.
+  const westernDigits = normalized.replace(/[٠-٩]/g, (digit) =>
+    String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)),
+  );
+  const numericText = westernDigits.replace(/[,٬\s]/g, "");
+  return (
+    /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(numericText) &&
+    Number(numericText) === 0
+  );
+};
+
+const hasTraineeFinancialData = (row: TraineeFinancialRecord): boolean =>
+  Object.entries(row ?? {}).some(
+    ([key, value]) =>
+      key !== HEADERS[0] &&
+      key !== REGISTRY_HEADER &&
+      !isEmptyTraineeFieldValue(value),
+  );
+
 const arabicIntegerToWords = (input: number): string => {
   const value = Math.floor(Math.abs(input));
   if (!Number.isFinite(value) || value > 999_999_999_999) return String(value);
@@ -3549,6 +3577,9 @@ font-style:var(--print-table-font-style,normal); }
     const filtered = (records || [])
       .map((row, index) => ({ row, index }))
       .filter(({ row }) => {
+        // Hide rows containing only sequence/registry numbers and blank or
+        // placeholder values. Keep incomplete records when any real field exists.
+        if (!hasTraineeFinancialData(row)) return false;
         const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
         const matchesBatch = selectedBatch === "all" || batchKey === selectedBatch;
         const matchesQuery =
@@ -3688,12 +3719,9 @@ font-style:var(--print-table-font-style,normal); }
       preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
       preopenedWindow.document.close();
     }
-    // الطباعة تعرض الأعمدة التي تحمل قيمة فعلية في السجلات المعروضة فقط؛
-    // لا يتم إخفاء أي عمود من شاشة التبويب أو من ملف Excel.
-    const printableRows = visibleRows.filter(({ row }) => {
-      const name = String(row[HEADERS[2]] ?? "").trim();
-      return name !== "" && name !== "—";
-    });
+    // الشاشة والطباعة وPDF تستخدم مجموعة السجلات نفسها بعد استبعاد الصفوف الفارغة.
+    // السجل غير المكتمل يبقى قابلاً للطباعة متى احتوى على بيانات فعلية.
+    const printableRows = visibleRows;
     const hasPrintableValue = (header: string) =>
       printableRows.length === 0 ||
       printableRows.some(({ row }) => {
@@ -3779,8 +3807,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     };
     const tableBody = printableRows
       .map(
-        ({ row, index }) =>
-          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${printColumns
+        ({ row, index }, visibleIndex) =>
+          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (visibleIndex % 2 ? "row-even" : "row-odd")}">${printColumns
             .map((header) => {
               const group = printFeeGroups.find((item) =>
                 item.columns.some((column) => column.header === header),
@@ -3796,7 +3824,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                   : printCustomColumns.includes(header)
                     ? "fee-group-custom"
                     : "";
-              const rawValue = getDisplayValue(row, header);
+              const rawValue =
+                header === HEADERS[0] ? visibleIndex + 1 : getDisplayValue(row, header);
               // Legacy exam status keys begin with "موعد", but contain status text.
               const isExamStatusColumn = Boolean(group?.columns.some((column) => column.header === header && column.label.trim() === "الحالة"));
               const isDateColumn = !isExamStatusColumn && /تاريخ|موعد|date/i.test(header);
@@ -5170,12 +5199,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             </tr>
           </thead>
           <tbody>
-            {visibleRows.map(({ row, index }) => (
+            {visibleRows.map(({ row, index }, visibleIndex) => (
               <tr
                 key={`${index}-${String(row[HEADERS[2]] ?? "")}`}
                 className={
                   getAcademicStatusRowClass(row["الحالة الأكاديمية"]) ||
-                  (index % 2 ? "bg-slate-50" : "bg-white")
+                  (visibleIndex % 2 ? "bg-slate-50" : "bg-white")
                 }
               >
                 {tableColumns.map((header) => {
@@ -5365,6 +5394,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                             );
                           })()}
                         </span>
+                      ) : header === HEADERS[0] ? (
+                        visibleIndex + 1
                       ) : (
                         formatValue(getDisplayValue(row, header), header)
                       )}
