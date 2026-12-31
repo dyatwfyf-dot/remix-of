@@ -97,3 +97,418 @@
     height: 13px;
   }
 }
+/* --------------------------------------------------------------------------
+   الهوية البصرية الحديثة لتبويب حوافظ التوريد
+   النطاق محصور داخل .mizan-hafiza-tab ولا يغيّر أي منطق أو سلوك وظيفي.
+   -------------------------------------------------------------------------- */
+.mizan-hafiza-tab {
+  --hafiza-ink: #172b3f;
+  --hafiza-muted: #61768a;
+  --hafiza-primary: #155e75;
+  --hafiza-primary-strong: #10465c;
+  --hafiza-accent: #0f8b8d;
+  --hafiza-line: #d9e5ed;
+  --hafiza-surface: #ffffff;
+  --hafiza-soft: #f3f8fb;
+  color: var(--hafiza-ink) !important;
+  background: linear-gradient(145deg, #f2f7fb 0%, #edf4f8 52%, #f6f9fc 100%) !important;
+  border-radius: 1.25rem;
+}
+
+/* الترويسة الرئيسية */
+.mizan-hafiza-tab > div:first-child {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.15rem !important;
+  background: linear-gradient(118deg, #123b55 0%, #155e75 55%, #147d83 100%) !important;
+  border: 1px solid #2b7d91 !important;
+  border-radius: 1.15rem !important;
+  box-shadow: 0 8px 20px rgba(18, 59, 85, .16), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.mizan-hafiza-tab > div:first-child::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% -8% auto auto;
+  width: 19rem;
+  height: 12rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(177, 237, 234, .2), transparent 68%);
+  pointer-events: none;
+}
+.mizan-hafiza-tab > div:first-child > div {
+  position: relative;
+  z-index: 1;
+}
+.mizan-hafiza-tab > div:first-child > div > div:first-child {
+  width: 46px !important;
+  height: 46px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.1)) !important;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 14px !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 5px 12px rgba(4,30,47,.18) !important;
+}
+.mizan-hafiza-tab > div:first-child h1 {
+  color: #ffffff !important;
+  font-size: clamp(1rem, 2.5vw, 1.2rem) !important;
+  letter-spacing: -.02em;
+  line-height: 1.4;
+}
+.mizan-hafiza-tab > div:first-child p {
+  color: #d7edf4 !important;
+  font-size: .78rem !important;
+  margin-top: .12rem;
+}
+
+/* شريط الإجراءات والأزرار */
+.mizan-hafiza-tab .hafiza-action-bar {
+  top: 6px;
+  padding: 8px !important;
+  background: rgba(255,255,255,.94) !important;
+  border: 1px solid #d7e4ec !important;
+  border-radius: 15px !important;
+  box-shadow: 0 5px 16px rgba(30, 63, 84, .09) !important;
+  backdrop-filter: blur(14px);
+}
+.mizan-hafiza-tab .hafiza-action-buttons { gap: 8px !important; }
+.mizan-hafiza-tab .hafiza-toolbar-btn,
+.mizan-hafiza-tab .hafiza-import-btn > label {
+  min-height: 43px !important;
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  font-size: clamp(10px, 2.6vw, 13px) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 8px rgba(21, 49, 69, .12) !important;
+}
+.mizan-hafiza-tab .hafiza-add-btn {
+  background: linear-gradient(135deg, #0f9b78, #08745f) !important;
+  border-color: #57c4a7 !important;
+  color: #ffffff !important;
+}
+.mizan-hafiza-tab .hafiza-import-btn > label {
+  background: linear-gradient(135deg, #2778b8, #155c91) !important;
+  border-color: #75b5e3 !important;
+  color: #ffffff !important;
+}
+.mizan-hafiza-tab .hafiza-clear-btn {
+  background: linear-gradient(135deg, #d65c69, #b53b4b) !important;
+  border-color: #e8a0a7 !important;
+  color: #ffffff !important;
+}
+.mizan-hafiza-tab .hafiza-toolbar-btn:hover:not(:disabled),
+.mizan-hafiza-tab .hafiza-import-btn > label:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 12px rgba(21, 49, 69, .16) !important;
+}
+
+/* بطاقة الإدخال */
+.mizan-hafiza-tab #hafiza-entry-form > div {
+  background: var(--hafiza-surface) !important;
+  border: 1px solid var(--hafiza-line) !important;
+  border-radius: 1.1rem !important;
+  box-shadow: 0 7px 20px rgba(25, 57, 79, .1) !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form > div > div:first-child {
+  padding: 1rem 1.05rem !important;
+  background: linear-gradient(115deg, #124b64 0%, #176b7e 65%, #16858a 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid #2f8292 !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form > div > div:first-child :where(h2,h3,p) {
+  color: #ffffff !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form > div > div:first-child p {
+  color: #d6edf3 !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form > div > div:first-child > div > div:first-child {
+  background: rgba(255,255,255,.16) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 11px !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form > div > div:last-child {
+  padding: 1rem !important;
+  background: #ffffff !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: .85rem !important;
+  padding: 1rem !important;
+  background: linear-gradient(145deg, #f6fafc, #f0f6f9) !important;
+  border: 1px solid #e0eaf0 !important;
+  border-radius: .9rem !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 > * { min-width: 0 !important; }
+.mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 label {
+  margin-bottom: .35rem !important;
+  color: #40576b !important;
+  font-size: .76rem !important;
+  font-weight: 800 !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 input {
+  min-height: 41px !important;
+  padding: .5rem .7rem !important;
+  color: #1b3347 !important;
+  background: #ffffff !important;
+  border: 1px solid #cbdbe5 !important;
+  border-radius: .68rem !important;
+  box-shadow: 0 1px 2px rgba(20, 54, 76, .04) !important;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 input:focus {
+  border-color: #16859a !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(22, 133, 154, .13) !important;
+  outline: none !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form ul {
+  background: #ffffff !important;
+  border: 1px solid #d5e2ea !important;
+  border-radius: .75rem !important;
+  box-shadow: 0 12px 28px rgba(20, 48, 68, .16) !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form ul button {
+  border: 0 !important;
+  border-bottom: 1px solid #edf2f6 !important;
+  background: #ffffff !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form ul button:hover {
+  background: #edf7fa !important;
+}
+
+/* شريط الحفظ والمسح */
+.mizan-hafiza-tab #hafiza-entry-form .mt-4 {
+  margin-top: .9rem !important;
+  padding: .85rem !important;
+  background: #eef5f8 !important;
+  border: 1px solid #dce8ee !important;
+  border-radius: .85rem !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .mt-4 button {
+  min-height: 44px !important;
+  border: 1px solid transparent !important;
+  border-radius: .72rem !important;
+  font-weight: 850 !important;
+  box-shadow: 0 3px 8px rgba(20, 48, 68, .12) !important;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+.mizan-hafiza-tab #hafiza-entry-form .mt-4 button:first-child {
+  background: linear-gradient(135deg, #0f9b78, #08745f) !important;
+  color: #ffffff !important;
+  border-color: #65c7ab !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .mt-4 button:last-child {
+  background: linear-gradient(135deg, #6c8192, #536b7d) !important;
+  color: #ffffff !important;
+  border-color: #9cb0bd !important;
+}
+.mizan-hafiza-tab #hafiza-entry-form .mt-4 button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+/* بطاقة كشف الحوافظ */
+.mizan-hafiza-tab > div:last-child {
+  background: #ffffff !important;
+  border: 1px solid #d7e4ec !important;
+  border-radius: 1.1rem !important;
+  box-shadow: 0 7px 20px rgba(25, 57, 79, .1) !important;
+}
+.mizan-hafiza-tab > div:last-child > div:first-child {
+  padding: .95rem 1rem !important;
+  background: linear-gradient(145deg, #eaf3f8, #dfeef4) !important;
+  border: 0 !important;
+  border-bottom: 1px solid #d1e1e9 !important;
+}
+.mizan-hafiza-tab > div:last-child > div:first-child :where(h2,h3) {
+  color: #173b53 !important;
+}
+.mizan-hafiza-tab > div:last-child > div:first-child p {
+  color: #567186 !important;
+}
+.mizan-hafiza-tab > div:last-child > div:first-child > div > div:first-child {
+  background: linear-gradient(145deg, #d2e8f0, #b9d9e5) !important;
+  color: #155e75 !important;
+  border: 1px solid #b7d3df !important;
+  border-radius: 11px !important;
+}
+.mizan-hafiza-tab > div:last-child > div:first-child [class*="bg-sky-600"] {
+  background: linear-gradient(135deg, #0f8b8d, #136a7d) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+.mizan-hafiza-tab input[placeholder="بحث بالاسم..."] {
+  width: clamp(170px, 24vw, 280px) !important;
+  min-height: 38px !important;
+  padding: .45rem .75rem !important;
+  background: #ffffff !important;
+  color: #1b3347 !important;
+  border: 1px solid #cbdbe5 !important;
+  border-radius: .7rem !important;
+  box-shadow: none !important;
+}
+.mizan-hafiza-tab input[placeholder="بحث بالاسم..."]:focus {
+  border-color: #16859a !important;
+  box-shadow: 0 0 0 3px rgba(22, 133, 154, .12) !important;
+  outline: none !important;
+}
+
+/* جدول السجلات */
+.mizan-hafiza-tab table.hafiza-ledger-table {
+  min-width: 980px !important;
+  border: 1px solid #d6e3eb !important;
+  border-radius: .8rem !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table thead th {
+  padding: 9px 7px !important;
+  color: #24475d !important;
+  background: linear-gradient(180deg, #e4f0f5, #d5e7ee) !important;
+  border: 1px solid #cbdde6 !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table thead th button {
+  color: #24475d !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table thead input {
+  min-height: 29px !important;
+  color: #34536a !important;
+  background: #ffffff !important;
+  border: 1px solid #cbdbe5 !important;
+  border-radius: .45rem !important;
+  font-size: 10px !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody tr {
+  background: #ffffff !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody tr:nth-child(even) {
+  background: #f5f9fb !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody tr:hover {
+  background: #eaf5f8 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody tr[title] {
+  background: #fff7e6 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody tr[title]:hover {
+  background: #ffefc8 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody td {
+  padding: 8px 7px !important;
+  color: #344c5e !important;
+  background: transparent !important;
+  border: 1px solid #e1eaf0 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody td span {
+  color: inherit !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody td span.font-mono {
+  color: #155e75 !important;
+  font-weight: 850 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tbody td button {
+  min-width: 32px !important;
+  min-height: 32px !important;
+  color: #bd4650 !important;
+  background: #fff1f1 !important;
+  border: 1px solid #f0c7cb !important;
+  border-radius: .55rem !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tfoot,
+.mizan-hafiza-tab table.hafiza-ledger-table tfoot tr {
+  background: linear-gradient(110deg, #15556c, #167c83) !important;
+  color: #ffffff !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tfoot td {
+  padding: 10px 7px !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1px solid rgba(255,255,255,.17) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+}
+.mizan-hafiza-tab table.hafiza-ledger-table tfoot td * {
+  color: #ffffff !important;
+}
+
+/* حالات التركيز والهواتف */
+.mizan-hafiza-tab :where(button,input) { font-family: inherit; }
+.mizan-hafiza-tab button:focus-visible,
+.mizan-hafiza-tab input:focus-visible {
+  outline: 2px solid #1696a2;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .mizan-hafiza-tab { padding: .55rem !important; }
+  .mizan-hafiza-tab > div:first-child {
+    min-height: 76px;
+    padding: .8rem !important;
+    border-radius: 1rem !important;
+  }
+  .mizan-hafiza-tab .hafiza-action-bar {
+    top: 4px;
+    padding: 6px !important;
+    border-radius: 12px !important;
+  }
+  .mizan-hafiza-tab .hafiza-action-buttons { gap: 5px !important; }
+  .mizan-hafiza-tab .hafiza-toolbar-btn,
+  .mizan-hafiza-tab .hafiza-import-btn > label {
+    min-height: 42px !important;
+    padding: 6px 4px !important;
+    font-size: 10px !important;
+  }
+  .mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .6rem !important;
+    padding: .7rem !important;
+  }
+  .mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 label {
+    font-size: 11px !important;
+  }
+  .mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 input {
+    min-height: 38px !important;
+    padding-inline: .55rem !important;
+    font-size: 12px !important;
+  }
+  .mizan-hafiza-tab > div:last-child > div:first-child {
+    gap: .7rem !important;
+    padding: .75rem !important;
+  }
+  .mizan-hafiza-tab input[placeholder="بحث بالاسم..."] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .mizan-hafiza-tab table.hafiza-ledger-table thead th {
+    padding: 7px 5px !important;
+    font-size: 10.5px !important;
+  }
+  .mizan-hafiza-tab table.hafiza-ledger-table tbody td {
+    padding: 6px 5px !important;
+    font-size: 10.5px !important;
+  }
+}
+@media (max-width: 360px) {
+  .mizan-hafiza-tab #hafiza-entry-form .grid.grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mizan-hafiza-tab *,
+  .mizan-hafiza-tab *::before,
+  .mizan-hafiza-tab *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
