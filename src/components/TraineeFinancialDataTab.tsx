@@ -2094,6 +2094,17 @@ font-weight:700; }
           ? "لا رسوم؛ لا يوجد امتحان مثبت"
           : "لا رسوم امتحانات مثبتة";
     const isAbruptInterruptionMemo = useInterruptionTemplate && isUnexcusedInterruption;
+    const memoFileLabel = isGraduate
+      ? "مذكرة تخرج"
+      : isUnexcusedInterruption
+        ? "مذكرة انقطاع"
+        : isDismissed
+          ? "مذكرة فصل"
+          : isWithdrawn
+            ? "مذكرة انسحاب"
+            : isTemporarySuspensionStatus(academicStatus)
+              ? "مذكرة وقف قيد"
+              : "مذكرة مالية";
     const interruptionMemoTitle =
       "مذكرة إبلاغ وتحديد موقف مالي بشأن انسحاب " +
       (female ? "طبيبة متدربة" : "طبيب متدرب") +
@@ -2321,7 +2332,7 @@ font-weight:700; }
         : memoTitle + " — " + escapeHtml(name),
       preopenedWindow,
       preparePdfExport: true,
-      downloadFileName: `${isAbruptInterruptionMemo ? "مذكرة انقطاع" : "مذكرة انسحاب"}-${name}.pdf`,
+      downloadFileName: `${memoFileLabel}-${name}.pdf`,
       tableHtml: body,
       contentCss,
       // The live print-settings stylesheet owns typography for both memo variants.

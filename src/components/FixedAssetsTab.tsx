@@ -563,6 +563,8 @@ export default function FixedAssetsTab() {
     const opened = openBrowserPrintPreview({
       preopenedWindow,
       title: "تقرير سجل الأصول الثابتة",
+      preparePdfExport: true,
+      downloadFileName: `تقرير-سجل-الأصول-الثابتة-${today()}.pdf`,
       tableHtml,
       contentCss: reportDocumentCss,
       finalCss: `
@@ -613,6 +615,8 @@ export default function FixedAssetsTab() {
     const opened = openBrowserPrintPreview({
       preopenedWindow,
       title: `بطاقة تعريف الأصل - ${labelAsset.code}`,
+      preparePdfExport: true,
+      downloadFileName: `بطاقة-تعريف-الأصل-${labelAsset.code}.pdf`,
       tableHtml: (source.cloneNode(true) as HTMLElement).outerHTML,
       contentCss: reportDocumentCss,
       finalCss: `
@@ -722,6 +726,8 @@ export default function FixedAssetsTab() {
     const opened = openBrowserPrintPreview({
       preopenedWindow,
       title: documentTitle,
+      preparePdfExport: true,
+      downloadFileName: `${handover ? "محضر-تسليم-واستلام-عهدة" : "محضر-نقل-أصل-ثابت"}-${movementAsset.code}-${movementForm.date || today()}.pdf`,
       tableHtml,
       contentCss: reportDocumentCss,
       finalCss: `
