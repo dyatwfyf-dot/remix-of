@@ -4675,6 +4675,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={addRow}
+              data-toolbar-action="add-row"
               className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-sky-500 via-blue-600 to-blue-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#173575,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
@@ -4683,6 +4684,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={addColumn}
+              data-toolbar-action="add-column"
               className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-violet-500 via-purple-600 to-purple-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#4c1d95,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Plus className="h-4 w-4 shrink-0" />
@@ -4692,6 +4694,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
               <button
                 type="button"
                 onClick={restoreHiddenColumns}
+                data-toolbar-action="restore-columns"
                 className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-slate-500 via-slate-600 to-slate-800 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_3px_0_#334155,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
               >
                 <RotateCcw className="h-4 w-4 shrink-0" />
@@ -4701,7 +4704,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-
+              data-toolbar-action="import-excel"
               className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-teal-400 via-teal-600 to-teal-800 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#115e59,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Upload className="h-10 w-10 shrink-0" />
@@ -4710,6 +4713,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={exportExcel}
+              data-toolbar-action="export-excel"
               className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-800 px-3 py-1 text-[15px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#065f46,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Download className="h-10 w-10 shrink-0" />
@@ -4719,6 +4723,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={printTraineeDataTable}
+              data-toolbar-action="print-table"
               className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-amber-400 via-orange-500 to-orange-700 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.45),0_3px_0_#9a3412,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <Printer className="h-11 w-11 shrink-0" />
@@ -4730,7 +4735,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                 setAcademicReportStatus("withdrawn");
                 setShowAcademicStatusReport(true);
               }}
-
+              data-toolbar-action="academic-report"
               className="trainee-toolbar-button flex min-h-auto w-full min-w-auto shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-rose-500 via-rose-700 to-slate-900 px-3 py-1 text-[14px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#881337,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <FileText className="h-4 w-4 shrink-0" />
@@ -4746,6 +4751,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                 );
                 setShowExamScheduleReport(true);
               }}
+              data-toolbar-action="exam-schedule"
               className="trainee-toolbar-button flex min-h-[58px] w-full min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg border border-white/70 bg-gradient-to-br from-indigo-500 via-indigo-700 to-slate-900 px-3 py-1 text-[10px] font-black leading-tight text-white shadow-[inset_0_2px_0_rgba(255,255,255,.4),0_3px_0_#312e81,0_5px_9px_rgba(15,23,42,.16)] active:translate-y-0.5"
             >
               <CalendarDays className="h-4 w-4 shrink-0" />
