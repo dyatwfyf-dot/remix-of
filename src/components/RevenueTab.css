@@ -360,7 +360,7 @@
   border-color: #dfc58d !important;
 }
 
-.mizan-revenue-tab .revenue-main-table thead th:nth-child(6),
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(6),
 .mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(1),
 .mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(4),
 .mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(5),
