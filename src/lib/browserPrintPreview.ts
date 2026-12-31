@@ -1626,6 +1626,94 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
     /* Final report-specific rules must follow shared CSS even in scriptless Android printing. */
     ${safeFinalCss}
+
+    /* Keep the preview toolbar and paper inside the browser viewport.
+       The toolbar scrolls independently; the remaining viewport belongs to the page. */
+    @media screen {
+      html {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+      }
+      body {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+      }
+      .preview-toolbar {
+        position: relative !important;
+        inset: auto !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+      }
+      body.trainee-register-preview .preview-toolbar {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .sheet-viewport {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 12px 8px 24px !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+        overflow: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #paperContainer.sheet-paper {
+        zoom: var(--preview-fit-zoom, 1);
+        margin: 0 auto !important;
+      }
+    }
+
+    /* Screen zoom is presentation-only; never changes physical print dimensions. */
+    @media print {
+      html, body {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .preview-toolbar { display: none !important; }
+      .sheet-viewport {
+        display: block !important;
+        flex: none !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      #paperContainer.sheet-paper {
+        zoom: 1 !important;
+      }
+    }
   </style>
 </head>
 <body class="${isTraineeRegisterPreview ? "trainee-register-preview" : ""}">
@@ -1799,6 +1887,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const selDataFont = document.getElementById('selDataFont');
       const paperContainer = document.getElementById('paperContainer');
       const tableContainer = document.getElementById('tableContainer');
+      const sheetViewport = paperContainer.parentElement;
       const dynamicRule = document.getElementById('dynamic-page-rule');
       const pageNumberMarginRule = ${JSON.stringify(pageNumberMarginBoxCss)};
       const buildDynamicPageRule = function(pageSize, orientation, pageMargin, important) {
@@ -2251,6 +2340,40 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         }
       }
 
+      function updatePreviewViewportFit() {
+        if (!sheetViewport || !paperContainer) return;
+        const orientation = selOrientation.value === 'portrait' ? 'portrait' : 'landscape';
+        const pageSize = selPageSize.value;
+        const pageWidthMm = pageSize === 'A3'
+          ? (orientation === 'portrait' ? 297 : 420)
+          : pageSize === 'Letter'
+            ? (orientation === 'portrait' ? 216 : 279)
+            : (orientation === 'portrait' ? 210 : 297);
+        const viewportStyle = window.getComputedStyle(sheetViewport);
+        const horizontalPadding =
+          (parseFloat(viewportStyle.paddingLeft) || 0) +
+          (parseFloat(viewportStyle.paddingRight) || 0);
+        const availableWidth = Math.max(1, sheetViewport.clientWidth - horizontalPadding);
+        const physicalWidthPx = pageWidthMm * 96 / 25.4;
+        // Fit the sheet to the available browser width; the CSS zoom is screen-only.
+        // A modest enlargement is allowed on desktop while keeping small screens overflow-free.
+        const fitZoom = Math.max(0.15, Math.min(2, availableWidth / physicalWidthPx));
+        paperContainer.style.setProperty('--preview-fit-zoom', fitZoom.toFixed(4));
+      }
+
+      let previewFitFrame = 0;
+      function schedulePreviewViewportFit() {
+        if (previewFitFrame) window.cancelAnimationFrame(previewFitFrame);
+        previewFitFrame = window.requestAnimationFrame(function() {
+          previewFitFrame = 0;
+          updatePreviewViewportFit();
+        });
+      }
+      window.addEventListener('resize', schedulePreviewViewportFit, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', schedulePreviewViewportFit, { passive: true });
+      }
+
       function updatePageSettings() {
         const orientation = selOrientation.value;
         const pageSize = selPageSize.value;
@@ -2534,6 +2657,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
         paperContainer.style.setProperty('--print-preview-scale', String(scale));
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
+        updatePreviewViewportFit();
       }
 
       function downloadDirectPdf() {
@@ -2574,6 +2698,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       selHeaderFont.addEventListener('change', updatePageSettings);
       selDataFont.addEventListener('change', updatePageSettings);
       window.addEventListener('beforeprint', updatePageSettings);
+      window.addEventListener('afterprint', updatePageSettings);
 
       btnPrint.addEventListener('click', function(event) {
         event.preventDefault();
