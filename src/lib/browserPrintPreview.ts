@@ -34,6 +34,8 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
+  /** Preserve desktop toolbar layout for all previews opened from the trainee tab. */
+  desktopToolbarLayout?: boolean;
   /** Open Save as PDF after assets settle; keep a real toolbar click available for browsers requiring activation. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
@@ -224,7 +226,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           "'": "&#39;",
         })[character] || character,
     );
-  const isTraineeRegisterPreview = tableHtml.includes('trainee-data-print-table');
+  const isTraineeRegisterPreview = Boolean(options.desktopToolbarLayout) || tableHtml.includes('trainee-data-print-table');
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
