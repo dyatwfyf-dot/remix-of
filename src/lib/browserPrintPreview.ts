@@ -271,6 +271,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeDocumentTitle(documentTitle)}</title>
   <style id="arabic-font-faces">${absolutizeRootAssetUrls(reportArabicFontFacesCss)}</style>
   <style id="dynamic-page-rule">
@@ -1808,8 +1809,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .page-frame .info-val, #paperContainer #tableContainer .page-frame .info-val * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
           '#paperContainer #tableContainer .page-frame .foot, #paperContainer #tableContainer .page-frame .foot * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
 
-          // The trainee register must use the same live toolbar variables as every other table.
-          // Its orientation-specific values are calculated in updatePageSettings and stored on the table.
+          // The shared toolbar and paper geometry are never report-specific.
+          // Trainee-only sizing variables are scoped to the report table below and
+          // cannot change toolbar visibility, spacing, or responsive breakpoints.
           '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size: var(--trainee-cell-font-size, var(--print-cell-font-size, 14px)) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--trainee-cell-padding, var(--print-cell-padding, 4px 5px)) !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-size: var(--trainee-header-font-size, var(--print-header-font-size, 14px)) !important; padding: var(--trainee-header-padding, var(--print-header-padding, var(--print-cell-padding, 4px 5px))) !important; }',
           '@media print { #paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; max-width:100% !important; table-layout:fixed !important; } #paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size:var(--trainee-cell-font-size,var(--print-cell-font-size,14px)) !important; padding:var(--trainee-cell-padding,var(--print-cell-padding,4px 5px)) !important; line-height:var(--print-cell-line-height,1.4) !important; } #paperContainer #tableContainer table.trainee-data-print-table thead th { font-size:var(--trainee-header-font-size,var(--print-header-font-size,14px)) !important; padding:var(--trainee-header-padding,var(--print-header-padding,var(--print-cell-padding,4px 5px))) !important; } }',
