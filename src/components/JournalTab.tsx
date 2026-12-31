@@ -186,8 +186,8 @@ function AccountDropdownCell({
           {value
             ? accountOptions.find((option) => option.value === value)?.label || value
             : isDebit
-              ? "اختر حساب الاستخدامات / المدين…"
-              : "اختر حساب الموارد / الدائن…"}
+              ? "اختر الحساب المدين…"
+              : "اختر الحساب الدائن…"}
         </span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
       </button>
@@ -223,7 +223,7 @@ function AccountDropdownCell({
             </div>
 
             <div className="border-b border-indigo-50 bg-indigo-50/50 px-3 py-1.5 text-right text-xs font-bold text-indigo-900/70">
-              {filtered.length} حساب متاح في {isDebit ? "الاستخدامات والحسابات المدينة" : "الموارد والحسابات الدائنة"}
+              {filtered.length} حساب متاح في {isDebit ? "الجانب المدين" : "الجانب الدائن"}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
