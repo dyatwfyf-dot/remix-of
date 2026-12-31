@@ -4396,17 +4396,19 @@ export default function ReportsTab() {
         pageSize: "A4",
         marginMm: 10,
         defaultBottomMarginMm: 0,
-        preparePdfExport: true,
+        // Keep the claim's existing preview-first workflow; PDF remains available
+        // from the preview toolbar after fonts and images have settled.
+        preparePdfExport: false,
         preopenedWindow,
       });
       if (!opened) {
         try { preopenedWindow?.close(); } catch {}
-        toast.error("تعذر فتح تصدير المطالبة؛ تحقق من خدمة الطباعة ثم أعد المحاولة");
+        toast.error("تعذر فتح معاينة المطالبة؛ تحقق من خدمة الطباعة ثم أعد المحاولة");
       } else {
         toast.success(
           nativePrinting
             ? "تم إرسال المطالبة إلى خدمة الطباعة في Android؛ اختر حفظ كملف PDF"
-            : "تم فتح نافذة تصدير المطالبة؛ اختر حفظ كملف PDF من نافذة الطباعة",
+            : "تم فتح معاينة المطالبة؛ استخدم زر «تصدير PDF» في شريط المعاينة",
         );
       }
     } catch (error) {
