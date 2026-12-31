@@ -270,6 +270,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeDocumentTitle(documentTitle)}</title>
   <style id="arabic-font-faces">${absolutizeRootAssetUrls(reportArabicFontFacesCss)}</style>
   <style id="dynamic-page-rule">
@@ -498,13 +499,53 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
 
     @media screen and (max-width: 560px) {
-      .preview-toolbar { gap: 8px; padding: 9px; }
-      .toolbar-left { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
-      .toolbar-center { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
-      .toolbar-center .btn-action { width: 100%; }
-      .toolbar-right { display: grid; grid-template-columns: 1fr 1fr auto; padding: 7px; }
-      .toolbar-right > button { width: 100%; min-width: 0; padding-inline: 8px; }
-      .toolbar-control { padding: 6px 7px; }
+      .preview-toolbar {
+        gap: 7px;
+        padding: 8px;
+      }
+      /* Keep print settings compact and side-by-side on phones instead of
+         turning every setting into a full-width row. */
+      .toolbar-left {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-title {
+        font-size: 12px;
+        padding-bottom: 1px;
+      }
+      .toolbar-center {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-center .btn-action {
+        width: 100%;
+      }
+      .toolbar-right {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-right > button {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 5px;
+        font-size: 11px;
+      }
+      .toolbar-control {
+        gap: 3px;
+        padding: 5px 6px;
+        font-size: 11px;
+      }
+      .toolbar-control select,
+      .toolbar-control input[type="date"] {
+        min-height: 32px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
     }
     .btn-close:hover { background: #202124; color: #fff; }
 
