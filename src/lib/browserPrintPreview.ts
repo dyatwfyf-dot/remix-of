@@ -499,51 +499,85 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
 
     @media screen and (max-width: 560px) {
-      /* Restore the compact phone layout used before the recent preview changes. */
+      /* Compact horizontal mobile toolbar matching the dense report-preview layout. */
       .preview-toolbar {
-        gap: 7px;
-        padding: 8px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+        align-items: stretch;
+        gap: 5px;
+        padding: 5px;
       }
       .toolbar-left {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        padding: 5px;
       }
       .toolbar-title {
-        font-size: 12px;
-        padding-bottom: 1px;
+        grid-column: 1 / -1;
+        font-size: 9px;
+        line-height: 1.2;
+        padding: 0 2px 2px;
+      }
+      .toolbar-control {
+        min-width: 0;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 6px;
+        font-size: 8px;
+      }
+      .toolbar-control label {
+        font-size: 8px;
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .toolbar-control select,
+      .toolbar-control input[type="date"] {
+        width: 100%;
+        min-width: 0;
+        min-height: 24px;
+        padding: 2px 3px;
+        border-radius: 5px;
+        font-size: 8px;
+        line-height: 1.1;
       }
       .toolbar-center {
+        grid-column: 1;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 4px;
+        padding: 5px;
       }
       .toolbar-center .btn-action {
         width: 100%;
+        min-width: 0;
+        min-height: 28px;
+        padding: 3px;
+        font-size: 9px;
       }
       .toolbar-right {
+        grid-column: 2;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
+        align-items: stretch;
+        gap: 4px;
+        padding: 5px;
       }
       .toolbar-right > button {
         width: 100%;
         min-width: 0;
-        padding: 7px 5px;
-        font-size: 11px;
+        min-height: 28px;
+        padding: 3px;
+        font-size: 8px;
+        white-space: normal;
       }
-      .toolbar-control {
-        gap: 3px;
-        padding: 5px 6px;
-        font-size: 11px;
-      }
-      .toolbar-control select,
-      .toolbar-control input[type="date"] {
-        min-height: 32px;
-        padding: 4px 6px;
-        font-size: 11px;
+      .btn-close {
+        min-width: 0;
+        min-height: 28px;
+        padding: 3px;
+        font-size: 10px;
       }
     }
     .btn-close:hover { background: #202124; color: #fff; }
