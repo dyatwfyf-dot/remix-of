@@ -7,7 +7,10 @@ import { useReportDate } from "@/lib/reportDate";
 // استيراد الأيقونات لإضفاء لمسة بصرية حديثة متناسقة مع الهوية الجديدة
 import { Calendar, FileSpreadsheet, LayoutGrid, DollarSign, Printer, Trash2 } from "lucide-react";
 import "./RevenueTab.css";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import WebActionMenu, { type WebActionItem } from "@/components/WebActionMenu";
 import {
   reportArabicFontFacesCss,
@@ -249,7 +252,9 @@ export default function RevenueTab() {
     };
     const paintPrintRows = (selector: string, background: string, color = "#17324d") => {
       printTable?.querySelectorAll<HTMLElement>(selector).forEach((row) => {
-        row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, color));
+        row
+          .querySelectorAll<HTMLElement>("td")
+          .forEach((cell) => setPrintColors(cell, background, color));
       });
     };
 
@@ -367,17 +372,22 @@ export default function RevenueTab() {
     const copiedHeaderRows = printTable?.querySelectorAll<HTMLElement>("thead tr");
     copiedHeaderRows?.[0]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
       const palette =
-        index < 5 ? ["#17324d", "#ffffff"] :
-        index === 5 ? ["#0f766e", "#ffffff"] :
-        index === 6 ? ["#46627d", "#ffffff"] :
-        ["#a66a16", "#ffffff"];
+        index < 5
+          ? ["#17324d", "#ffffff"]
+          : index === 5
+            ? ["#0f766e", "#ffffff"]
+            : index === 6
+              ? ["#46627d", "#ffffff"]
+              : ["#a66a16", "#ffffff"];
       setPrintColors(cell, palette[0], palette[1]);
     });
     copiedHeaderRows?.[1]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
       const palette =
-        index < 2 ? ["#d8f0ea", "#14564e"] :
-        index < 4 ? ["#e5edf5", "#30475e"] :
-        ["#f8ebcb", "#704a11"];
+        index < 2
+          ? ["#d8f0ea", "#14564e"]
+          : index < 4
+            ? ["#e5edf5", "#30475e"]
+            : ["#f8ebcb", "#704a11"];
       setPrintColors(cell, palette[0], palette[1]);
     });
     const rowPalettes: Array<[string, string, string]> = [
@@ -390,10 +400,14 @@ export default function RevenueTab() {
       [".revenue-chapter-total-row", "#e9eff3", "#17324d"],
       [".revenue-grand-total-row", "#17324d", "#ffffff"],
     ];
-    rowPalettes.forEach(([selector, background, color]) => paintPrintRows(selector, background, color));
+    rowPalettes.forEach(([selector, background, color]) =>
+      paintPrintRows(selector, background, color),
+    );
     printTable?.querySelectorAll<HTMLElement>(".revenue-detail-row").forEach((row) => {
       const background = row.matches(":nth-child(even)") ? "#f7fafc" : "#ffffff";
-      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, "#243746"));
+      row
+        .querySelectorAll<HTMLElement>("td")
+        .forEach((cell) => setPrintColors(cell, background, "#243746"));
     });
     paintPrintCells(
       ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
@@ -411,7 +425,9 @@ export default function RevenueTab() {
       "#704a11",
     );
     printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) => {
-      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff"));
+      row
+        .querySelectorAll<HTMLElement>("td")
+        .forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff"));
       const finalCell = row.querySelector<HTMLElement>("td:last-child");
       if (finalCell) setPrintColors(finalCell, "#e9c46a", "#17324d");
     });
@@ -434,7 +450,12 @@ export default function RevenueTab() {
     printContent.querySelectorAll<HTMLElement>("*").forEach((element) => {
       // Preserve the intentionally white text on the dark report masthead,
       // grouped table headers, and final grand-total band.
-      if (element.closest(".revenue-report-heading, .revenue-main-table thead, .revenue-grand-total-row")) return;
+      if (
+        element.closest(
+          ".revenue-report-heading, .revenue-main-table thead, .revenue-grand-total-row",
+        )
+      )
+        return;
       element.style.setProperty("color", "#000000", "important");
     });
     printContent.style.setProperty("color", "#000000", "important");
@@ -467,15 +488,15 @@ export default function RevenueTab() {
       "#fcf3dd",
       "#704a11",
     );
-    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-row td:first-child").forEach((cell) =>
-      cell.style.setProperty("color", "#17324d", "important"),
-    );
-    printTable?.querySelectorAll<HTMLElement>(".revenue-section-row td:first-child").forEach((cell) =>
-      cell.style.setProperty("color", "#104f48", "important"),
-    );
-    printTable?.querySelectorAll<HTMLElement>(".revenue-item-row td:first-child").forEach((cell) =>
-      cell.style.setProperty("color", "#704a11", "important"),
-    );
+    printTable
+      ?.querySelectorAll<HTMLElement>(".revenue-chapter-row td:first-child")
+      .forEach((cell) => cell.style.setProperty("color", "#17324d", "important"));
+    printTable
+      ?.querySelectorAll<HTMLElement>(".revenue-section-row td:first-child")
+      .forEach((cell) => cell.style.setProperty("color", "#104f48", "important"));
+    printTable
+      ?.querySelectorAll<HTMLElement>(".revenue-item-row td:first-child")
+      .forEach((cell) => cell.style.setProperty("color", "#704a11", "important"));
     const title = "كشف الإيرادات - " + MONTH_NAMES[month - 1] + " - " + year;
     const css =
       reportArabicFontFacesCss +
