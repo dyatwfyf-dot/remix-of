@@ -75,6 +75,22 @@ function saveStore(s: Store) {
 
 const isLeaf = (r: Row) => r.lv === "type";
 
+const getExpenseCodes = () => {
+  let bab = "";
+  let fasl = "";
+  let band = "";
+
+  return schema.rows.map((row) => {
+    if (row.b !== "") bab = String(row.b);
+    if (row.c !== "") fasl = String(row.c);
+    if (row.d !== "") band = String(row.d);
+    if (!isLeaf(row)) return "";
+    return [bab, fasl, band, row.e].filter((part) => part !== "").join(".");
+  });
+};
+
+const EXPENSE_CODES = getExpenseCodes();
+
 const findExpenseRow = (description: string) =>
   findExpensePostingRow(description, schema.rows, EXPENSE_CODES);
 
