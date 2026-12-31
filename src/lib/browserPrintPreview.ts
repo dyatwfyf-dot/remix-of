@@ -499,13 +499,52 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
 
     @media screen and (max-width: 560px) {
-      .preview-toolbar { gap: 8px; padding: 9px; }
-      .toolbar-left { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
-      .toolbar-center { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px; }
-      .toolbar-center .btn-action { width: 100%; }
-      .toolbar-right { display: grid; grid-template-columns: 1fr 1fr auto; padding: 7px; }
-      .toolbar-right > button { width: 100%; min-width: 0; padding-inline: 8px; }
-      .toolbar-control { padding: 6px 7px; }
+      /* Restore the compact phone layout used before the recent preview changes. */
+      .preview-toolbar {
+        gap: 7px;
+        padding: 8px;
+      }
+      .toolbar-left {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-title {
+        font-size: 12px;
+        padding-bottom: 1px;
+      }
+      .toolbar-center {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-center .btn-action {
+        width: 100%;
+      }
+      .toolbar-right {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 7px;
+      }
+      .toolbar-right > button {
+        width: 100%;
+        min-width: 0;
+        padding: 7px 5px;
+        font-size: 11px;
+      }
+      .toolbar-control {
+        gap: 3px;
+        padding: 5px 6px;
+        font-size: 11px;
+      }
+      .toolbar-control select,
+      .toolbar-control input[type="date"] {
+        min-height: 32px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
     }
     .btn-close:hover { background: #202124; color: #fff; }
 
