@@ -1528,7 +1528,6 @@ font-weight:700; }
       }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `سند قبض مؤقت - ${escapeHtml(name)}`,
       tableHtml: body,
@@ -1643,7 +1642,6 @@ font-weight:700; }
 
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `تفويض مالي - ${escapeHtml(value(HEADERS[2]))}`,
       tableHtml: body,
@@ -2391,7 +2389,6 @@ font-weight:700; }
     ].join("\n");
 
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: isAbruptInterruptionMemo
         ? interruptionMemoTitle + " — " + escapeHtml(name)
         : memoTitle + " — " + escapeHtml(name),
@@ -3119,7 +3116,6 @@ font-style:var(--print-table-font-style,normal); }
       @media print { @page { size:A4 portrait; margin:6mm; } .clearance-sheet,.clearance-sheet * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .clearance-sheet { min-height:var(--print-page-content-height,285mm); page-break-inside:avoid; break-inside:avoid; } .financial-table tr { page-break-inside:avoid; break-inside:avoid; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
       preopenedWindow,
       preparePdfExport: true,
@@ -3322,7 +3318,6 @@ font-style:var(--print-table-font-style,normal); }
       @media print { @page { size:A4 landscape; margin:6mm; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       preopenedWindow,
       title: `كشف بطاقة حساب متدرب - ${escapeHtml(String(cardTrainee[HEADERS[2]] ?? ""))}`,
       tableHtml: body,
@@ -4141,7 +4136,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
       preparePdfExport: true,
       downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
@@ -4251,7 +4245,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
       preparePdfExport: true,
       downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
@@ -4612,7 +4605,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
-      desktopToolbarLayout: true,
       title,
       preparePdfExport: true,
       downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
