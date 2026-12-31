@@ -129,13 +129,11 @@ const isEmptyTraineeFieldValue = (value: unknown): boolean => {
   );
 };
 
-const hasTraineeFinancialData = (row: TraineeFinancialRecord): boolean =>
-  Object.entries(row ?? {}).some(
-    ([key, value]) =>
-      key !== HEADERS[0] &&
-      key !== REGISTRY_HEADER &&
-      !isEmptyTraineeFieldValue(value),
-  );
+// A trainee row is considered a real record only when its primary name field
+// is populated. Serial numbers, registry IDs, calculated defaults, and helper
+// fields must never make an otherwise blank row appear in the table or reports.
+const hasTraineeRecordName = (row: TraineeFinancialRecord): boolean =>
+  !isEmptyTraineeFieldValue(row?.[HEADERS[2]]);
 
 const arabicIntegerToWords = (input: number): string => {
   const value = Math.floor(Math.abs(input));
@@ -3579,7 +3577,7 @@ font-style:var(--print-table-font-style,normal); }
       .filter(({ row }) => {
         // Hide rows containing only sequence/registry numbers and blank or
         // placeholder values. Keep incomplete records when any real field exists.
-        if (!hasTraineeFinancialData(row)) return false;
+        if (!hasTraineeRecordName(row)) return false;
         const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
         const matchesBatch = selectedBatch === "all" || batchKey === selectedBatch;
         const matchesQuery =
@@ -4266,9 +4264,10 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     };
     const rows = (records || []).filter(
       (row) =>
-        academicReportStatus === "all" ||
-        classifyStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) ===
-          academicReportStatus,
+        hasTraineeRecordName(row) &&
+        (academicReportStatus === "all" ||
+          classifyStatus(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) ===
+            academicReportStatus),
     );
     if (!rows.length) {
       toast.info(
@@ -5743,6 +5742,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                 سيتم تضمين{" "}
                 {
                   records.filter((row) => {
+                    if (!hasTraineeRecordName(row)) return false;
                     const status = normalizeAcademicStatus(
                       row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"],
                     );
