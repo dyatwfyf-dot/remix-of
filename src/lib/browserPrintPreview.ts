@@ -1625,7 +1625,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         -webkit-overflow-scrolling: touch;
       }
       #paperContainer.sheet-paper {
-        zoom: calc(var(--preview-fit-zoom, 1) * var(--single-page-fit-scale, 1));
+        zoom: var(--preview-total-zoom, var(--preview-fit-zoom, 1));
         margin: 0 auto !important;
       }
     }
@@ -2479,8 +2479,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         const widthRatio = pageWidthPx / naturalWidth;
         const heightRatio = pageHeightPx / naturalHeight;
         const rawScale = Math.min(1, widthRatio, heightRatio);
-        const safeScale = rawScale < 1 ? rawScale * 0.985 : 1;
-        paperContainer.style.setProperty('--single-page-fit-scale', Math.max(0.02, safeScale).toFixed(4));
+        const safeScale = Math.max(0.02, rawScale < 1 ? rawScale * 0.985 : 1);
+        const viewportZoom = Math.max(0.15, parseFloat(paperContainer.style.getPropertyValue('--preview-fit-zoom')) || 1);
+        paperContainer.style.setProperty('--single-page-fit-scale', safeScale.toFixed(4));
+        // Keep the composed preview zoom numeric for Chromium versions without CSS calc multiplication.
+        paperContainer.style.setProperty('--preview-total-zoom', (viewportZoom * safeScale).toFixed(4));
       }
 
       let previewFitFrame = 0;
