@@ -247,7 +247,7 @@ export default function RevenueTab() {
         cell.style.setProperty("border-inline-start", "2px solid #8ca3b2", "important");
       });
     };
-    const paintPrintRows = (selector: string, background: string, color = "#172f43") => {
+    const paintPrintRows = (selector: string, background: string, color = "#17324d") => {
       printTable?.querySelectorAll<HTMLElement>(selector).forEach((row) => {
         row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, color));
       });
@@ -381,10 +381,10 @@ export default function RevenueTab() {
       setPrintColors(cell, palette[0], palette[1]);
     });
     const rowPalettes: Array<[string, string, string]> = [
-      [".revenue-grand-summary-row", "#e2ecf3", "#172f43"],
-      [".revenue-chapter-row", "#dce8f0", "#172f43"],
-      [".revenue-section-row", "#e4f1ed", "#172f43"],
-      [".revenue-item-row", "#f8f0df", "#172f43"],
+      [".revenue-grand-summary-row", "#e2ecf3", "#17324d"],
+      [".revenue-chapter-row", "#dce8f0", "#17324d"],
+      [".revenue-section-row", "#e4f1ed", "#17324d"],
+      [".revenue-item-row", "#f8f0df", "#17324d"],
       [".revenue-detail-row", "#ffffff", "#243746"],
       [".revenue-summary-heading-row", "#d5e2ec", "#17324d"],
       [".revenue-chapter-total-row", "#e9eff3", "#17324d"],
