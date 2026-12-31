@@ -34,6 +34,8 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
+  /** Restore the pre-commit-599 screen layout for previews opened from the trainee tab. */
+  legacyPreviewLayout?: boolean;
   /** Preserve desktop toolbar layout for all previews opened from the trainee tab. */
   /** Automatically open the browser print dialog after assets settle; leave unset for a manual preview/export flow. */
   preparePdfExport?: boolean;
@@ -226,6 +228,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         })[character] || character,
     );
   const isTraineeRegisterPreview = tableHtml.includes('trainee-data-print-table');
+  const isLegacyTraineePreview = options.legacyPreviewLayout === true;
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
@@ -1585,6 +1588,54 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       }
     }
 
+    /* Trainee-tab compatibility: restore the browser preview viewport used before commit #599.
+       These rules are scoped to trainee previews only; print-page geometry remains unchanged. */
+    @media screen {
+      html:has(body.trainee-legacy-preview) {
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+      body.trainee-legacy-preview {
+        display: block !important;
+        flex: none !important;
+        width: auto !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      body.trainee-legacy-preview .preview-toolbar {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        inset: auto !important;
+        flex: none !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow: visible !important;
+      }
+      body.trainee-legacy-preview .sheet-viewport {
+        display: block !important;
+        flex: none !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 12px 8px 24px !important;
+        overflow: visible !important;
+      }
+      body.trainee-legacy-preview #paperContainer.sheet-paper {
+        zoom: 1 !important;
+        margin: 0 auto !important;
+      }
+    }
+
     /* Screen zoom is presentation-only; never changes physical print dimensions. */
     @media print {
       html, body {
@@ -1613,7 +1664,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     }
   </style>
 </head>
-<body class="${isTraineeRegisterPreview ? "trainee-register-preview" : ""}">
+<body class="${[isTraineeRegisterPreview ? "trainee-register-preview" : "", isLegacyTraineePreview ? "trainee-legacy-preview" : ""].filter(Boolean).join(" ")}">
   <div class="preview-toolbar">
     <div class="toolbar-left">
       <span class="toolbar-title">🖨️ ${title}${reportDateLabel ? ` — ${reportDateLabel}` : ""}</span>
