@@ -25,7 +25,10 @@ import TabActions, { type TabCol } from "./TabActions";
 import PrintSettingsModal, { type InstallmentsPrintSettings } from "./PrintSettingsModal";
 import { toast } from "sonner";
 import { useReportDate } from "@/lib/reportDate";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import { isNativePrintingAvailable } from "@/lib/nativePrinter";
 import { downloadReportPdf, reportDocumentCss } from "@/lib/reportPdf";
 import { escapeHtml } from "@/lib/printTableHtml";
@@ -523,27 +526,50 @@ const buildTraineeInstallmentReportRowsForYear = (
   grouping: TraineeGrouping,
   year: number,
 ): ReportRow[] => {
-  const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const monthNames = [
+    "يناير",
+    "فبراير",
+    "مارس",
+    "أبريل",
+    "مايو",
+    "يونيو",
+    "يوليو",
+    "أغسطس",
+    "سبتمبر",
+    "أكتوبر",
+    "نوفمبر",
+    "ديسمبر",
+  ];
   return (installments || []).flatMap((installment) =>
     Object.entries(installment.payments || {}).flatMap(([key, value]) => {
       const amount = amountValue(value);
       const normalizedKey = key.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
-      const monthIndex = monthNames.findIndex((month) => normalizedKey.includes(month.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")));
+      const monthIndex = monthNames.findIndex((month) =>
+        normalizedKey.includes(month.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")),
+      );
       if (amount <= 0 || monthIndex < 0) return [];
       const monthLabel = monthNames[monthIndex];
       const batch = String(installment.batch || "").trim();
-      return [{
-        id: "trainee-installment-" + year + "-" + trainee.name + "-" + batch + "-" + key,
-        notifyDate: year + "-" + String(monthIndex + 1).padStart(2, "0") + "-01",
-        hafizaNo: "", notifyNo: "", year,
-        period: grouping === "year" ? String(year) : monthLabel + " " + year,
-        trainee: trainee.name, batch,
-        specialty: trainee.specialty || installment.specialty || "",
-        category: "قسط الرسوم الدراسية السنوية",
-        description: "قسط شهر " + monthLabel + " " + year,
-        source: "تبويب الأقساط للعام " + year,
-        amount, amountDisplay: "", hafizaAmount: 0, monthIndex,
-      }];
+      return [
+        {
+          id: "trainee-installment-" + year + "-" + trainee.name + "-" + batch + "-" + key,
+          notifyDate: year + "-" + String(monthIndex + 1).padStart(2, "0") + "-01",
+          hafizaNo: "",
+          notifyNo: "",
+          year,
+          period: grouping === "year" ? String(year) : monthLabel + " " + year,
+          trainee: trainee.name,
+          batch,
+          specialty: trainee.specialty || installment.specialty || "",
+          category: "قسط الرسوم الدراسية السنوية",
+          description: "قسط شهر " + monthLabel + " " + year,
+          source: "تبويب الأقساط للعام " + year,
+          amount,
+          amountDisplay: "",
+          hafizaAmount: 0,
+          monthIndex,
+        },
+      ];
     }),
   );
 };
@@ -2093,7 +2119,11 @@ export default function ReportsTab() {
   };
 
   const yearOptions = useMemo(
-    () => getYearOptions([...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)], fiscalYear),
+    () =>
+      getYearOptions(
+        [...hafiza.map((row) => row.date), ...accounts.map((row) => row.date)],
+        fiscalYear,
+      ),
     [hafiza, accounts, fiscalYear],
   );
 
@@ -2472,7 +2502,11 @@ export default function ReportsTab() {
           )
             return [];
           const date = normalizeDate(row.notifyDate || row.date);
-          return date ? [`${String(trainee.name || "").trim()}|${String(trainee.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`] : [];
+          return date
+            ? [
+                `${String(trainee.name || "").trim()}|${String(trainee.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`,
+              ]
+            : [];
         }),
       );
       traineeInstallments.forEach((installment) => {
@@ -2487,35 +2521,84 @@ export default function ReportsTab() {
         });
       });
       if (fiscalYear >= 2027) {
-        const currentYearInstallments = findTraineeInstallments2025(installmentsForSelectedYear || [], selectedTrainee, selectedBatches);
-        const currentYearPayments = buildTraineeInstallmentReportRowsForYear(currentYearInstallments, {
-          name: selectedTrainee,
-          specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
-        }, traineeGrouping, fiscalYear);
+        const currentYearInstallments = findTraineeInstallments2025(
+          installmentsForSelectedYear || [],
+          selectedTrainee,
+          selectedBatches,
+        );
+        const currentYearPayments = buildTraineeInstallmentReportRowsForYear(
+          currentYearInstallments,
+          {
+            name: selectedTrainee,
+            specialty:
+              traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
+          },
+          traineeGrouping,
+          fiscalYear,
+        );
         currentYearPayments.forEach((payment) => {
           const date = normalizeDate(payment.notifyDate);
-          const key = date ? String(payment.trainee || selectedTrainee).trim() + "|" + String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth() : "";
+          const key = date
+            ? String(payment.trainee || selectedTrainee).trim() +
+              "|" +
+              String(payment.batch || "").trim() +
+              "|" +
+              date.getFullYear() +
+              "-" +
+              date.getMonth()
+            : "";
           if (key && existingTuitionMonths.has(key)) return;
           const category = "قسط الرسوم الدراسية السنوية";
           totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
         });
       }
     } else if (fiscalYear >= 2027) {
-      const existingMonths = new Set(matchedTraineeHafiza.flatMap(({ row, trainee }) => {
-        if (canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية") return [];
-        const date = normalizeDate(row.notifyDate || row.date);
-        return date ? [String(trainee.name || "").trim() + "|" + String(trainee.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
-      }));
+      const existingMonths = new Set(
+        matchedTraineeHafiza.flatMap(({ row, trainee }) => {
+          if (canonicalTraineePaymentFeeCategory(row.description) !== "قسط الرسوم الدراسية السنوية")
+            return [];
+          const date = normalizeDate(row.notifyDate || row.date);
+          return date
+            ? [
+                String(trainee.name || "").trim() +
+                  "|" +
+                  String(trainee.batch || "").trim() +
+                  "|" +
+                  date.getFullYear() +
+                  "-" +
+                  date.getMonth(),
+              ]
+            : [];
+        }),
+      );
       (installmentsForSelectedYear || []).forEach((installment) => {
         const traineeName = String(installment.name || "").trim();
-        if (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim())) return;
+        if (
+          selectedBatches.length > 0 &&
+          !selectedBatches.includes(String(installment.batch || "").trim())
+        )
+          return;
         const traineeEntry = traineeRoster.find((entry) => entry.name === traineeName);
-        const rows = buildTraineeInstallmentReportRowsForYear([installment], {
-          name: traineeName, specialty: traineeEntry?.specialty || installment.specialty || "",
-        }, traineeGrouping, fiscalYear);
+        const rows = buildTraineeInstallmentReportRowsForYear(
+          [installment],
+          {
+            name: traineeName,
+            specialty: traineeEntry?.specialty || installment.specialty || "",
+          },
+          traineeGrouping,
+          fiscalYear,
+        );
         rows.forEach((payment) => {
           const date = normalizeDate(payment.notifyDate);
-          const key = date ? String(payment.trainee || selectedTrainee).trim() + "|" + String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth() : "";
+          const key = date
+            ? String(payment.trainee || selectedTrainee).trim() +
+              "|" +
+              String(payment.batch || "").trim() +
+              "|" +
+              date.getFullYear() +
+              "-" +
+              date.getMonth()
+            : "";
           if (key && existingMonths.has(key)) return;
           const category = "قسط الرسوم الدراسية السنوية";
           totals.set(category, (totals.get(category) || 0) + amountValue(payment.amount));
@@ -2617,27 +2700,59 @@ export default function ReportsTab() {
         ? (installmentsForSelectedYear || []).flatMap((installment) => {
             const traineeName = String(installment.name || "").trim();
             const rosterEntry = traineeRoster.find((entry) => entry.name === traineeName);
-            if (!traineeName || (selectedBatches.length > 0 && !selectedBatches.includes(String(installment.batch || "").trim()))) return [];
+            if (
+              !traineeName ||
+              (selectedBatches.length > 0 &&
+                !selectedBatches.includes(String(installment.batch || "").trim()))
+            )
+              return [];
             return buildTraineeInstallmentReportRowsForYear(
               [installment],
-              { name: traineeName, specialty: rosterEntry?.specialty || installment.specialty || "" },
+              {
+                name: traineeName,
+                specialty: rosterEntry?.specialty || installment.specialty || "",
+              },
               traineeGrouping,
               fiscalYear,
-            ).filter((payment) => selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"));
+            ).filter(
+              (payment) =>
+                selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"),
+            );
           })
         : [];
     const existingHafizaTuitionMonths = new Set(
       hafizaPayments.flatMap((payment) => {
         if (annualTraineeFeeCategory(payment.category) !== "الأقساط الدراسية") return [];
         const date = normalizeDate(payment.notifyDate);
-        return date ? [String(payment.trainee || "").trim() + "|" + String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth()] : [];
+        return date
+          ? [
+              String(payment.trainee || "").trim() +
+                "|" +
+                String(payment.batch || "").trim() +
+                "|" +
+                date.getFullYear() +
+                "-" +
+                date.getMonth(),
+            ]
+          : [];
       }),
     );
     const payments = [
       ...hafizaPayments,
       ...allFutureInstallmentPayments.filter((payment) => {
         const date = normalizeDate(payment.notifyDate);
-        return !date || !existingHafizaTuitionMonths.has(String(payment.trainee || "").trim() + "|" + String(payment.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth());
+        return (
+          !date ||
+          !existingHafizaTuitionMonths.has(
+            String(payment.trainee || "").trim() +
+              "|" +
+              String(payment.batch || "").trim() +
+              "|" +
+              date.getFullYear() +
+              "-" +
+              date.getMonth(),
+          )
+        );
       }),
     ];
 
@@ -2661,11 +2776,21 @@ export default function ReportsTab() {
             )
           : [];
       const futureInstallmentPayments =
-        fiscalYear >= 2027 && (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"))
+        fiscalYear >= 2027 &&
+        (selectedFees.length === 0 || selectedFees.includes("قسط الرسوم الدراسية السنوية"))
           ? buildTraineeInstallmentReportRowsForYear(
-              findTraineeInstallments2025(installmentsForSelectedYear || [], selectedTrainee, selectedBatches),
-              { name: selectedTrainee, specialty: traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "" },
-              traineeGrouping, fiscalYear,
+              findTraineeInstallments2025(
+                installmentsForSelectedYear || [],
+                selectedTrainee,
+                selectedBatches,
+              ),
+              {
+                name: selectedTrainee,
+                specialty:
+                  traineeRoster.find((entry) => entry.name === selectedTrainee)?.specialty || "",
+              },
+              traineeGrouping,
+              fiscalYear,
             )
           : [];
 
@@ -2675,7 +2800,9 @@ export default function ReportsTab() {
           if (annualTraineeFeeCategory(row.category) !== "الأقساط الدراسية") return [];
           const date = normalizeDate(row.notifyDate);
           return date
-            ? [`${String(row.trainee || "").trim()}|${String(row.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`]
+            ? [
+                `${String(row.trainee || "").trim()}|${String(row.batch || "").trim()}|${date.getFullYear()}-${date.getMonth()}`,
+              ]
             : [];
         }),
       );
@@ -2692,7 +2819,18 @@ export default function ReportsTab() {
         }),
         ...futureInstallmentPayments.filter((row) => {
           const date = normalizeDate(row.notifyDate);
-          return !date || !existingTuitionMonths.has(String(row.trainee || "").trim() + "|" + String(row.batch || "").trim() + "|" + date.getFullYear() + "-" + date.getMonth());
+          return (
+            !date ||
+            !existingTuitionMonths.has(
+              String(row.trainee || "").trim() +
+                "|" +
+                String(row.batch || "").trim() +
+                "|" +
+                date.getFullYear() +
+                "-" +
+                date.getMonth(),
+            )
+          );
         }),
       ];
 
@@ -2721,7 +2859,9 @@ export default function ReportsTab() {
           });
       });
 
-      const installmentSource = selectedPayments.find((row) => String(row.source || "").startsWith("تبويب الأقساط للعام "));
+      const installmentSource = selectedPayments.find((row) =>
+        String(row.source || "").startsWith("تبويب الأقساط للعام "),
+      );
       const paymentSource = installmentSource
         ? "حوافظ التوريد وجدول أقساط العام " + installmentSource.year
         : "حوافظ التوريد";
@@ -4402,7 +4542,9 @@ export default function ReportsTab() {
         preopenedWindow,
       });
       if (!opened) {
-        try { preopenedWindow?.close(); } catch {}
+        try {
+          preopenedWindow?.close();
+        } catch {}
         toast.error("تعذر فتح معاينة المطالبة؛ تحقق من خدمة الطباعة ثم أعد المحاولة");
       } else {
         toast.success(
@@ -4412,9 +4554,13 @@ export default function ReportsTab() {
         );
       }
     } catch (error) {
-      try { preopenedWindow?.close(); } catch {}
+      try {
+        preopenedWindow?.close();
+      } catch {}
       console.error("[Reports] Failed to export fee demand PDF:", error);
-      toast.error("تعذر تجهيز المطالبة بصيغة PDF. تحقق من خدمة الطباعة أو اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+      toast.error(
+        "تعذر تجهيز المطالبة بصيغة PDF. تحقق من خدمة الطباعة أو اسمح بالنوافذ المنبثقة ثم أعد المحاولة",
+      );
     }
   };
   useEffect(() => {
