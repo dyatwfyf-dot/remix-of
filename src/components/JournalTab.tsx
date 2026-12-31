@@ -243,14 +243,10 @@ function AccountDropdownCell({
                     key={option.value}
                     type="button"
                     onClick={() => pick(option.value)}
-                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
-                      ${
-                        value === option.value
-                          ? isDebit
-                            ? "bg-emerald-200 text-emerald-950 font-black ring-2 ring-inset ring-emerald-500"
-                            : "bg-rose-200 text-rose-950 font-black ring-2 ring-inset ring-rose-500"
-                          : "text-slate-700 hover:bg-indigo-50/60 active:bg-indigo-100"
-                      }`}
+                    aria-pressed={value === option.value}
+                    className={`journal-account-option block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
+                      ${isDebit ? "is-debit" : "is-credit"}
+                      ${value === option.value ? "is-selected" : ""}`}
                   >
                     <span
                       className={`ml-2 inline-block w-6 text-center text-xs font-bold
