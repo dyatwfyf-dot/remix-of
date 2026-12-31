@@ -223,7 +223,7 @@ function AccountDropdownCell({
             </div>
 
             <div className="border-b border-indigo-50 bg-indigo-50/50 px-3 py-1.5 text-right text-xs font-bold text-indigo-900/70">
-              {filtered.length} حساب متاح في \${isDebit ? "الاستخدامات والحسابات المدينة" : "الموارد والحسابات الدائنة"}
+              {filtered.length} حساب متاح في ${isDebit ? "الاستخدامات والحسابات المدينة" : "الموارد والحسابات الدائنة"}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
@@ -237,18 +237,18 @@ function AccountDropdownCell({
                     key={option.value}
                     type="button"
                     onClick={() => pick(option.value)}
-                    className={\`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
-                      \${
+                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
+                      ${
                         value === option.value
                           ? isDebit
                             ? "bg-emerald-200 text-emerald-950 font-black ring-2 ring-inset ring-emerald-500"
                             : "bg-rose-200 text-rose-950 font-black ring-2 ring-inset ring-rose-500"
                           : "text-slate-700 hover:bg-indigo-50/60 active:bg-indigo-100"
-                      }\`}
+                      }`}
                   >
                     <span
-                      className={\`ml-2 inline-block w-6 text-center text-xs font-bold
-                      \${isDebit ? "text-emerald-600" : "text-rose-600"}\`}
+                      className={`ml-2 inline-block w-6 text-center text-xs font-bold
+                      ${isDebit ? "text-emerald-600" : "text-rose-600"}`}
                     >
                       {i + 1}
                     </span>
