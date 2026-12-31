@@ -69,7 +69,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   // The shared fallback below handles both native printing and blocked popups.
   const popupUnavailable = !nativePrinting && (!previewWindow || previewWindow.closed);
   if (sourceTableHtml.length > 30_000_000) {
-    try { previewWindow?.close(); } catch {}
+    try {
+      previewWindow?.close();
+    } catch {}
     window.alert("حجم التقرير كبير جداً لتعذر تجهيزه بأمان. قلّل نطاق البيانات ثم أعد المحاولة.");
     return false;
   }
@@ -78,10 +80,14 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   const hasVisibleText =
     /<(?!script\b|style\b)[a-z][^>]*>\s*[^<\s]/i.test(sourceTableHtml) ||
     (!sourceTableHtml.includes("<") && sourceTableHtml.trim().length > 0);
-  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(sourceTableHtml);
+  const hasFormValue = /<(?:input|textarea)\b[^>]*\bvalue\s*=\s*["'][^"']+["']/i.test(
+    sourceTableHtml,
+  );
   const hasVisualContent = /<(?:img|svg|canvas)\b/i.test(sourceTableHtml);
   if (!hasVisibleText && !hasFormValue && !hasVisualContent) {
-    try { previewWindow?.close(); } catch {}
+    try {
+      previewWindow?.close();
+    } catch {}
     window.alert("لا توجد بيانات في التقرير لتصديرها إلى PDF.");
     return false;
   }
@@ -146,7 +152,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       element.style.setProperty("word-break", "normal", "important");
       // Long Arabic labels must wrap inside their assigned column rather than
       // paint over the neighboring cell. Numeric/date cells remain atomic.
-      element.style.setProperty("overflow-wrap", wrapLongWordsInsideCell ? "break-word" : "normal", "important");
+      element.style.setProperty(
+        "overflow-wrap",
+        wrapLongWordsInsideCell ? "break-word" : "normal",
+        "important",
+      );
       element.style.setProperty("hyphens", "none", "important");
       if (isTraineeFinancialPrintTable && !preserveNoWrap) {
         element.style.setProperty("min-width", "0", "important");
@@ -178,7 +188,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   parsedContent.querySelectorAll<HTMLTableRowElement>("table tbody > tr").forEach((row) => {
     // The trainee account statement has its own semantic row palette, including
     // white-on-dark totals. Never flatten those colors with the shared black-text fallback.
-    if (row.matches(".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row")) return;
+    if (
+      row.matches(
+        ".total-row, .report-grand-total-row, .reports-trainee-total-row, .installments-statement-row",
+      )
+    )
+      return;
     row.querySelectorAll<HTMLElement>("td, th, td *, th *").forEach((element) => {
       element.style.setProperty("color", "#000000", "important");
     });
@@ -224,7 +239,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           "'": "&#39;",
         })[character] || character,
     );
-  const isTraineeRegisterPreview = tableHtml.includes('trainee-data-print-table');
+  const isTraineeRegisterPreview = tableHtml.includes("trainee-data-print-table");
   const fitToContent = options.fitToContent ?? false;
   const paperSize = options.defaultPageSize ?? options.paperSize ?? "A4";
   const defaultFontSize = options.defaultFontSize ?? "auto";
@@ -2854,7 +2869,9 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
     try {
       if (newWin.closed) return;
       newWin.document.open();
-      newWin.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`);
+      newWin.document.write(
+        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تعذر تجهيز المعاينة</title></head><body style="margin:0;padding:28px;background:#fff7ed;color:#7c2d12;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:17px;font-weight:700"><p>تعذر تجهيز التقرير. أغلق هذه النافذة ثم أعد المحاولة من التبويب.</p><button type="button" onclick="window.close()" style="padding:10px 18px;border:1px solid #9a3412;border-radius:8px;background:#fff;color:#7c2d12;font:inherit">إغلاق وإعادة المحاولة</button></body></html>`,
+      );
       newWin.document.close();
     } catch (error) {
       console.error("[Print] Could not display preview error:", error);
@@ -2885,7 +2902,12 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (end < html.length) {
           const lastCodeUnit = html.charCodeAt(end - 1);
           const nextCodeUnit = html.charCodeAt(end);
-          if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff && nextCodeUnit >= 0xdc00 && nextCodeUnit <= 0xdfff) {
+          if (
+            lastCodeUnit >= 0xd800 &&
+            lastCodeUnit <= 0xdbff &&
+            nextCodeUnit >= 0xdc00 &&
+            nextCodeUnit <= 0xdfff
+          ) {
             end -= 1;
           }
         }
