@@ -67,7 +67,13 @@ const buildJournalAccountOptions = (side: "debit" | "credit"): AccountOption[] =
   const options = new Map<string, AccountOption>();
   templateOptions.forEach((item) => {
     const value = (item.name || "").replace(/\s+/g, " ").trim();
-    if (value) options.set(value, { value, label: optionLabel(item) });
+    if (value) {
+      const isStandaloneSummary = value === "حساب الموارد" || value === "حساب الاستخدامات";
+      options.set(value, {
+        value,
+        label: isStandaloneSummary ? `${value} (مستقل)` : optionLabel(item),
+      });
+    }
   });
   [...officialOptions, ...statementOptions].forEach((value) => {
     const normalized = value.replace(/\s+/g, " ").trim();
