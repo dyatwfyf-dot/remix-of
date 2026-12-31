@@ -380,7 +380,7 @@ export default function RevenueTab() {
         ["#f8ebcb", "#704a11"];
       setPrintColors(cell, palette[0], palette[1]);
     });
-    [
+    const rowPalettes: Array<[string, string, string]> = [
       [".revenue-grand-summary-row", "#e2ecf3", "#172f43"],
       [".revenue-chapter-row", "#dce8f0", "#172f43"],
       [".revenue-section-row", "#e4f1ed", "#172f43"],
@@ -389,7 +389,12 @@ export default function RevenueTab() {
       [".revenue-summary-heading-row", "#d5e2ec", "#17324d"],
       [".revenue-chapter-total-row", "#e9eff3", "#17324d"],
       [".revenue-grand-total-row", "#17324d", "#ffffff"],
-    ].forEach(([selector, background, color]) => paintPrintRows(selector, background, color));
+    ];
+    rowPalettes.forEach(([selector, background, color]) => paintPrintRows(selector, background, color));
+    printTable?.querySelectorAll<HTMLElement>(".revenue-detail-row").forEach((row) => {
+      const background = row.matches(":nth-child(even)") ? "#f7fafc" : "#ffffff";
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, "#243746"));
+    });
     paintPrintCells(
       ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
       "#e4f5f0",
