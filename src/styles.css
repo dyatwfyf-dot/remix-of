@@ -2102,3 +2102,105 @@ body.apk-compact {
     transition: none !important;
   }
 }
+
+/* Unified vivid tab palette: consistent text contrast on desktop and mobile. */
+.app-tab-nav-item {
+  --tab-top: #4f9fe3;
+  --tab-bottom: #1453a0;
+  --tab-border: rgba(255,255,255,.58);
+  --tab-text: #ffffff;
+  color: var(--tab-text) !important;
+  border-color: var(--tab-border) !important;
+  background:
+    linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 42%),
+    linear-gradient(145deg, var(--tab-top) 0%, var(--tab-bottom) 100%) !important;
+  box-shadow:
+    0 7px 15px rgba(20,45,70,.20),
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -2px 0 rgba(0,0,0,.13) !important;
+}
+
+.app-tab-nav-item:nth-child(1)  { --tab-top:#55a9ed; --tab-bottom:#164f96; }
+.app-tab-nav-item:nth-child(2)  { --tab-top:#39cda7; --tab-bottom:#08745e; }
+.app-tab-nav-item:nth-child(3)  { --tab-top:#f4c45d; --tab-bottom:#98510b; }
+.app-tab-nav-item:nth-child(4)  { --tab-top:#55d28c; --tab-bottom:#087143; }
+.app-tab-nav-item:nth-child(5)  { --tab-top:#899cf6; --tab-bottom:#3b469d; }
+.app-tab-nav-item:nth-child(6)  { --tab-top:#bd94ee; --tab-bottom:#633b9a; }
+.app-tab-nav-item:nth-child(7)  { --tab-top:#4ccddd; --tab-bottom:#096c80; }
+.app-tab-nav-item:nth-child(8)  { --tab-top:#f38d78; --tab-bottom:#9e3c32; }
+.app-tab-nav-item:nth-child(9)  { --tab-top:#70b5f3; --tab-bottom:#245b9e; }
+.app-tab-nav-item:nth-child(10) { --tab-top:#ebc665; --tab-bottom:#8b6112; }
+.app-tab-nav-item:nth-child(11) { --tab-top:#91a8b5; --tab-bottom:#3b5663; }
+
+.app-tab-nav-item > span:last-child {
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.42) !important;
+}
+
+.app-tab-nav-item .app-tab-icon {
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,.48) !important;
+  background: rgba(255,255,255,.17) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+
+.app-tab-nav-item .app-tab-icon svg {
+  color: inherit !important;
+}
+
+.app-tab-nav-item .app-tab-medical-strip {
+  background: linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.36), rgba(255,255,255,.10)) !important;
+  border-bottom-color: rgba(255,255,255,.40) !important;
+}
+
+.app-tab-nav-item:not(.is-active):hover {
+  filter: brightness(1.09) saturate(1.08);
+  box-shadow:
+    0 10px 20px rgba(20,45,70,.25),
+    inset 0 1px 0 rgba(255,255,255,.66),
+    inset 0 -2px 0 rgba(0,0,0,.12) !important;
+}
+
+.app-tab-nav-item.is-active {
+  color: #4a3108 !important;
+  border-color: #9a6a12 !important;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.42), rgba(255,255,255,0) 48%),
+    linear-gradient(145deg, #fff4bd 0%, #f2cf68 52%, #d99a27 100%) !important;
+  box-shadow:
+    0 8px 0 rgba(123,82,15,.18),
+    0 12px 24px rgba(145,101,20,.30),
+    inset 0 2px 0 rgba(255,255,255,.92),
+    inset 0 -2px 0 rgba(120,75,8,.16) !important;
+  filter: none !important;
+}
+
+.app-tab-nav-item.is-active > span:last-child {
+  color: #4a3108 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55) !important;
+}
+
+.app-tab-nav-item.is-active .app-tab-icon {
+  color: #67430b !important;
+  border-color: rgba(128,83,12,.42) !important;
+  background: rgba(255,255,255,.42) !important;
+}
+
+.app-tab-nav-item.is-active .app-tab-medical-strip {
+  background: linear-gradient(90deg, #bd8a25, #f7df8d, #bd8a25) !important;
+}
+
+.app-tab-nav-item.is-active .app-tab-ecg {
+  background: #9b6a12 !important;
+  opacity: .9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tab-nav-item {
+    transition: none !important;
+  }
+  .app-tab-nav-item:not(.is-active):hover {
+    filter: none !important;
+  }
+}
