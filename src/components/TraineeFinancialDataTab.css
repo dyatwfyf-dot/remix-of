@@ -3040,3 +3040,143 @@
   }
 }
 
+
+
+/* شريط الإجراءات العلوي: أزرار أكبر وأوضح وألوان متناسقة، للشاشة فقط. */
+@media screen {
+  .mizan-trainee-financial-tab .trainee-actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    width: min(100%, 900px) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 76px !important;
+    height: auto !important;
+    padding: 9px 7px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    border: 1px solid rgba(255, 255, 255, .78) !important;
+    border-radius: 13px !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    line-height: 1.35 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, .28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 4px 0 var(--toolbar-shadow), 0 6px 12px rgba(15, 23, 42, .14) !important;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button > svg {
+    width: 23px !important;
+    height: 23px !important;
+    flex: 0 0 23px !important;
+    stroke-width: 2.4 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="add-row"] {
+    --toolbar-shadow: #164b86;
+    background: linear-gradient(145deg, #258bd8 0%, #1763b2 58%, #124681 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="add-column"] {
+    --toolbar-shadow: #45247f;
+    background: linear-gradient(145deg, #9570df 0%, #7048bb 56%, #4c2d89 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="restore-columns"] {
+    --toolbar-shadow: #334155;
+    background: linear-gradient(145deg, #8293a8 0%, #5c6e84 56%, #3d4c60 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="import-excel"] {
+    --toolbar-shadow: #075e58;
+    background: linear-gradient(145deg, #26b5a5 0%, #0d8c83 56%, #08645f 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="export-excel"] {
+    --toolbar-shadow: #176235;
+    background: linear-gradient(145deg, #59b96a 0%, #2f9850 56%, #176a3c 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="print-table"] {
+    --toolbar-shadow: #93420c;
+    background: linear-gradient(145deg, #ffc45b 0%, #e99420 56%, #b85c16 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="academic-report"] {
+    --toolbar-shadow: #842343;
+    background: linear-gradient(145deg, #ef7191 0%, #cf416c 56%, #922b54 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid [data-toolbar-action="exam-schedule"] {
+    --toolbar-shadow: #292f78;
+    background: linear-gradient(145deg, #7887e5 0%, #505ec0 56%, #343b88 100%) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button:hover {
+    filter: brightness(1.08) saturate(1.06) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 5px 0 var(--toolbar-shadow), 0 9px 15px rgba(15, 23, 42, .18) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button:active {
+    transform: translateY(1px) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 0 var(--toolbar-shadow), 0 3px 7px rgba(15, 23, 42, .14) !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button:focus-visible {
+    outline: 3px solid rgba(14, 116, 144, .36) !important;
+    outline-offset: 3px !important;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .mizan-trainee-financial-tab .trainee-actions-grid {
+    gap: 8px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button {
+    min-height: 76px !important;
+    padding: 8px 5px !important;
+    gap: 6px !important;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button > svg {
+    width: 22px !important;
+    height: 22px !important;
+    flex-basis: 22px !important;
+  }
+}
+
+@media screen and (max-width: 390px) {
+  .mizan-trainee-financial-tab .trainee-actions-grid {
+    gap: 7px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button {
+    min-height: 72px !important;
+    padding: 7px 4px !important;
+    font-size: 11.5px !important;
+  }
+
+  .mizan-trainee-financial-tab .trainee-actions-grid .trainee-toolbar-button > svg {
+    width: 21px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+}
