@@ -10,7 +10,9 @@ const normalizeExpenseText = (value: unknown): string =>
     .replace(/[\s_-]+/g, "");
 
 /** Parse supported ledger date formats without timezone-dependent Date parsing. */
-export function parseExpensePostingDate(value: unknown): { year: number; monthIndex: number } | null {
+export function parseExpensePostingDate(
+  value: unknown,
+): { year: number; monthIndex: number } | null {
   if (value instanceof Date && Number.isFinite(value.getTime())) {
     return { year: value.getFullYear(), monthIndex: value.getMonth() };
   }
@@ -21,9 +23,19 @@ export function parseExpensePostingDate(value: unknown): { year: number; monthIn
   const year = iso ? Number(iso[1]) : dmy ? Number(dmy[3]) : NaN;
   const month = iso ? Number(iso[2]) : dmy ? Number(dmy[2]) : NaN;
   const day = iso ? Number(iso[3]) : dmy ? Number(dmy[1]) : NaN;
-  if (!Number.isInteger(year) || year < 1900 || year > 2100 ||
-      !Number.isInteger(month) || month < 1 || month > 12 ||
-      !Number.isInteger(day) || day < 1 || day > new Date(year, month, 0).getDate()) return null;
+  if (
+    !Number.isInteger(year) ||
+    year < 1900 ||
+    year > 2100 ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12 ||
+    !Number.isInteger(day) ||
+    day < 1 ||
+    day > new Date(year, month, 0).getDate()
+  ) {
+    return null;
+  }
   return { year, monthIndex: month - 1 };
 }
 
@@ -63,7 +75,9 @@ export function findExpensePostingRow(
   // present and that label itself is not duplicated in the chart of accounts.
   const contained = rows
     .map((row, index) => ({ row, index, name: normalizeExpenseText(row.n) }))
-    .filter(({ row, name }) => row.lv === "type" && name.length >= 5 && value.includes(name));
+    .filter(
+      ({ row, name }) => row.lv === "type" && name.length >= 5 && value.includes(name),
+    );
   const distinctNames = [...new Set(contained.map(({ name }) => name))];
   if (distinctNames.length !== 1) return -1;
   const matches = contained.filter(({ name }) => name === distinctNames[0]);
