@@ -3575,8 +3575,9 @@ font-style:var(--print-table-font-style,normal); }
     const filtered = (records || [])
       .map((row, index) => ({ row, index }))
       .filter(({ row }) => {
-        // Hide rows containing only sequence/registry numbers and blank or
-        // placeholder values. Keep incomplete records when any real field exists.
+        // The trainee name is the required identity field: helper values,
+        // serials, and calculated defaults alone do not make a real trainee row.
+        // Incomplete records remain visible as long as the trainee name exists.
         if (!hasTraineeRecordName(row)) return false;
         const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
         const matchesBatch = selectedBatch === "all" || batchKey === selectedBatch;
