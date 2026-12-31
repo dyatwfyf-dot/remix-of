@@ -3808,7 +3808,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const tableBody = printableRows
       .map(
         ({ row, index }, visibleIndex) =>
-          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (index % 2 ? "row-even" : "row-odd")}">${printColumns
+          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (visibleIndex % 2 ? "row-even" : "row-odd")}">${printColumns
             .map((header) => {
               const group = printFeeGroups.find((item) =>
                 item.columns.some((column) => column.header === header),
@@ -5204,7 +5204,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
                 key={`${index}-${String(row[HEADERS[2]] ?? "")}`}
                 className={
                   getAcademicStatusRowClass(row["الحالة الأكاديمية"]) ||
-                  (index % 2 ? "bg-slate-50" : "bg-white")
+                  (visibleIndex % 2 ? "bg-slate-50" : "bg-white")
                 }
               >
                 {tableColumns.map((header) => {
