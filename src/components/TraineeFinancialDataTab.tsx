@@ -2393,7 +2393,6 @@ font-weight:700; }
         ? interruptionMemoTitle + " — " + escapeHtml(name)
         : memoTitle + " — " + escapeHtml(name),
       preopenedWindow,
-      preparePdfExport: true,
       downloadFileName: `${memoFileLabel}-${name}.pdf`,
       tableHtml: body,
       contentCss,
@@ -3118,7 +3117,6 @@ font-style:var(--print-table-font-style,normal); }
     const opened = openBrowserPrintPreview({
       title: `مذكرة رفع مالية وإدارية - ${escapeHtml(name)}`,
       preopenedWindow,
-      preparePdfExport: true,
       downloadFileName: `مذكرة-رفع-مالية-وإدارية-${name}.pdf`,
       tableHtml: body,
       contentCss,
@@ -4137,7 +4135,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
-      preparePdfExport: true,
       downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml,
       contentCss,
@@ -4246,7 +4243,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
-      preparePdfExport: true,
       downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
       tableHtml: body,
       contentCss,
@@ -4606,7 +4602,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title,
-      preparePdfExport: true,
       downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml: body,
       contentCss,
