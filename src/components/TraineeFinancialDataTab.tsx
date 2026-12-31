@@ -3695,42 +3695,41 @@ font-style:var(--print-table-font-style,normal); }
     const loadingToast = toast.loading("جارٍ تجهيز ملف Excel...");
     try {
       const XLSX = await import("xlsx");
-    const aoa: unknown[][] = [
-      [TITLE],
-      [RULES],
-      [],
-      exportColumns,
-      ...records.map((row) => exportColumns.map((header) => getDisplayValue(row, header))),
-    ];
-    const sheet = XLSX.utils.aoa_to_sheet(aoa);
-    sheet["!views"] = [{ rightToLeft: true }];
-    sheet["!cols"] = exportColumns.map((header) => ({
-      wch: Math.min(34, Math.max(14, header.length + 4)),
-      // إخفاء حقول الأقساط السنوية في ملف العرض مع الاحتفاظ بقيمها لاستيرادها دون فقدان.
-      hidden:
-        header === STUDY_YEARS_HEADER ||
-        header === "مواعيد استحقاق الأقساط السنوية" ||
-        header === "الأقساط الدراسية المستحقة",
-    }));
-    sheet["!autofilter"] = {
-      ref: `A4:${XLSX.utils.encode_col(exportColumns.length - 1)}${records.length + 4}`,
-    };
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, SHEET_NAME.slice(0, 31));
-    if (isNativeFileStorageAvailable()) {
-      const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      try {
-        await deliverBlobToUser(blob, "بيانات_المتدربين.xlsx");
-      } catch {
-        await saveBlobToInternalStorage(blob, "بيانات_المتدربين.xlsx");
+      const aoa: unknown[][] = [
+        [TITLE],
+        [RULES],
+        [],
+        exportColumns,
+        ...records.map((row) => exportColumns.map((header) => getDisplayValue(row, header))),
+      ];
+      const sheet = XLSX.utils.aoa_to_sheet(aoa);
+      sheet["!views"] = [{ rightToLeft: true }];
+      sheet["!cols"] = exportColumns.map((header) => ({
+        wch: Math.min(34, Math.max(14, header.length + 4)),
+        // إخفاء حقول الأقساط السنوية في ملف العرض مع الاحتفاظ بقيمها لاستيرادها دون فقدان.
+        hidden:
+          header === STUDY_YEARS_HEADER ||
+          header === "مواعيد استحقاق الأقساط السنوية" ||
+          header === "الأقساط الدراسية المستحقة",
+      }));
+      sheet["!autofilter"] = {
+        ref: `A4:${XLSX.utils.encode_col(exportColumns.length - 1)}${records.length + 4}`,
+      };
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, SHEET_NAME.slice(0, 31));
+      if (isNativeFileStorageAvailable()) {
+        const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        try {
+          await deliverBlobToUser(blob, "بيانات_المتدربين.xlsx");
+        } catch {
+          await saveBlobToInternalStorage(blob, "بيانات_المتدربين.xlsx");
+        }
+      } else {
+        XLSX.writeFile(workbook, "بيانات_المتدربين.xlsx");
       }
-      toast.success("تم تصدير بيانات المتدربين");
-      return;
-    }
-      XLSX.writeFile(workbook, "بيانات_المتدربين.xlsx");
       toast.success("تم تصدير بيانات المتدربين");
     } catch (error) {
       console.error("[TraineeFinancialDataTab] Excel export failed:", error);
