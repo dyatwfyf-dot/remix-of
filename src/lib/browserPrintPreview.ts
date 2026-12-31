@@ -1737,7 +1737,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       .toolbar-center {
         grid-column: 1 / -1 !important;
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 5px !important;
         min-width: 0 !important;
         padding: 6px !important;
@@ -1789,7 +1789,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       body.trainee-register-preview .toolbar-center {
         grid-column: 1 / -1 !important;
         display: grid !important;
-        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         min-width: 0 !important;
       }
       body.trainee-register-preview .toolbar-center .toolbar-control {
