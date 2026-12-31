@@ -4748,7 +4748,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             <button
               type="button"
               onClick={() => {
-                setAcademicReportStatus("withdrawn");
+                setAcademicReportStatus("all");
                 setShowAcademicStatusReport(true);
               }}
               data-toolbar-action="academic-report"
