@@ -3324,6 +3324,7 @@ font-style:var(--print-table-font-style,normal); }
       year: number;
     }> = [];
     (records || []).forEach((row) => {
+      if (!hasTraineeRecordName(row)) return;
       const batchKey = normalizeBatchKey(row[HEADERS[3]]) || "__missing__";
       if (selectedBatch !== "all" && batchKey !== selectedBatch) return;
       if (
@@ -3664,60 +3665,84 @@ font-style:var(--print-table-font-style,normal); }
     setRecords(next);
   };
 
+
+  // Reserve the preview synchronously from the user gesture, then show a
+  // lightweight preparation page. This keeps popup permissions consistent
+  // across the table, exam schedule, and academic-status reports.
+  const reserveTraineeReportPreview = (errorMessage: string): Window | null | undefined => {
+    if (Capacitor.isNativePlatform()) return null;
+    const previewWindow = reserveBrowserPrintPreviewWindow();
+    if (!previewWindow) {
+      toast.error(errorMessage);
+      return undefined;
+    }
+    try {
+      previewWindow.document.open();
+      previewWindow.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جار تجهيز التقرير</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للمعاينة والطباعة أو الحفظ بصيغة PDF...</body></html>',
+      );
+      previewWindow.document.close();
+      return previewWindow;
+    } catch (error) {
+      console.error("[TraineeFinancialDataTab] Could not initialize report preview:", error);
+      try { previewWindow.close(); } catch {}
+      toast.error(errorMessage);
+      return undefined;
+    }
+  };
+
   const exportExcel = async () => {
-    const XLSX = await import("xlsx");
-    const aoa: unknown[][] = [
-      [TITLE],
-      [RULES],
-      [],
-      exportColumns,
-      ...records.map((row) => exportColumns.map((header) => getDisplayValue(row, header))),
-    ];
-    const sheet = XLSX.utils.aoa_to_sheet(aoa);
-    sheet["!views"] = [{ rightToLeft: true }];
-    sheet["!cols"] = exportColumns.map((header) => ({
-      wch: Math.min(34, Math.max(14, header.length + 4)),
-      // إخفاء حقول الأقساط السنوية في ملف العرض مع الاحتفاظ بقيمها لاستيرادها دون فقدان.
-      hidden:
-        header === STUDY_YEARS_HEADER ||
-        header === "مواعيد استحقاق الأقساط السنوية" ||
-        header === "الأقساط الدراسية المستحقة",
-    }));
-    sheet["!autofilter"] = {
-      ref: `A4:${XLSX.utils.encode_col(exportColumns.length - 1)}${records.length + 4}`,
-    };
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, SHEET_NAME.slice(0, 31));
-    if (isNativeFileStorageAvailable()) {
-      const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      try {
-        await deliverBlobToUser(blob, "بيانات_المتدربين.xlsx");
-      } catch {
-        await saveBlobToInternalStorage(blob, "بيانات_المتدربين.xlsx");
+    const loadingToast = toast.loading("جارٍ تجهيز ملف Excel...");
+    try {
+      const XLSX = await import("xlsx");
+      const aoa: unknown[][] = [
+        [TITLE],
+        [RULES],
+        [],
+        exportColumns,
+        ...records.map((row) => exportColumns.map((header) => getDisplayValue(row, header))),
+      ];
+      const sheet = XLSX.utils.aoa_to_sheet(aoa);
+      sheet["!views"] = [{ rightToLeft: true }];
+      sheet["!cols"] = exportColumns.map((header) => ({
+        wch: Math.min(34, Math.max(14, header.length + 4)),
+        // إخفاء حقول الأقساط السنوية في ملف العرض مع الاحتفاظ بقيمها لاستيرادها دون فقدان.
+        hidden:
+          header === STUDY_YEARS_HEADER ||
+          header === "مواعيد استحقاق الأقساط السنوية" ||
+          header === "الأقساط الدراسية المستحقة",
+      }));
+      sheet["!autofilter"] = {
+        ref: `A4:${XLSX.utils.encode_col(exportColumns.length - 1)}${records.length + 4}`,
+      };
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, SHEET_NAME.slice(0, 31));
+      if (isNativeFileStorageAvailable()) {
+        const buffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        try {
+          await deliverBlobToUser(blob, "بيانات_المتدربين.xlsx");
+        } catch {
+          await saveBlobToInternalStorage(blob, "بيانات_المتدربين.xlsx");
+        }
+      } else {
+        XLSX.writeFile(workbook, "بيانات_المتدربين.xlsx");
       }
       toast.success("تم تصدير بيانات المتدربين");
-      return;
+    } catch (error) {
+      console.error("[TraineeFinancialDataTab] Excel export failed:", error);
+      toast.error("تعذر تصدير ملف Excel. تحقق من مساحة التخزين ثم أعد المحاولة.");
+    } finally {
+      toast.dismiss(loadingToast);
     }
-    XLSX.writeFile(workbook, "بيانات_المتدربين.xlsx");
-    toast.success("تم تصدير بيانات المتدربين");
   };
 
   const printTraineeDataTable = () => {
     // احجز نافذة المعاينة قبل تجهيز جدول كبير حتى لا يحظر Chrome النافذة بعد انتهاء تفاعل المستخدم.
-    const nativePrinting = Capacitor.isNativePlatform();
-    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
-    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
-      toast.error("تعذر فتح نافذة تصدير PDF؛ اسمح بالنوافذ المنبثقة في المتصفح ثم أعد المحاولة");
-      return;
-    }
-    if (preopenedWindow) {
-      preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
-      preopenedWindow.document.close();
-    }
+    const preopenedWindow = reserveTraineeReportPreview("تعذر فتح نافذة تصدير PDF؛ اسمح بالنوافذ المنبثقة في المتصفح ثم أعد المحاولة");
+    if (preopenedWindow === undefined) return;
     // الشاشة والطباعة وPDF تستخدم مجموعة السجلات نفسها بعد استبعاد الصفوف الفارغة.
     // السجل غير المكتمل يبقى قابلاً للطباعة متى احتوى على بيانات فعلية.
     const printableRows = visibleRows;
@@ -3807,7 +3832,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const tableBody = printableRows
       .map(
         ({ row, index }, visibleIndex) =>
-          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"]) || (visibleIndex % 2 ? "row-even" : "row-odd")}">${printColumns
+          `<tr class="${getPrintStatusClass(row["الحالة الأكاديمية"] ?? row["حالة أكاديمية"] ?? row["حالة المتدرب"]) || (visibleIndex % 2 ? "row-even" : "row-odd")}">${printColumns
             .map((header) => {
               const group = printFeeGroups.find((item) =>
                 item.columns.some((column) => column.header === header),
@@ -4090,17 +4115,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       return;
     }
     // احجز نافذة المعاينة قبل بناء مجموعات ومحتوى الكشف.
-    const nativePrinting = Capacitor.isNativePlatform();
-    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
-    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
-      toast.error("تعذر فتح نافذة تصدير كشف الامتحانات؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
-      return;
-    }
-    if (preopenedWindow) {
-      preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
-      preopenedWindow.document.close();
-    }
+    const preopenedWindow = reserveTraineeReportPreview("تعذر فتح نافذة تصدير كشف الامتحانات؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+    if (preopenedWindow === undefined) return;
     // Group all exam appointments by specialty inside one continuous table.
     const groupedRows = new Map<string, typeof rows>();
     rows.forEach((row) => {
@@ -4277,17 +4293,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       return;
     }
     // احجز نافذة المعاينة قبل إنشاء صفوف الكشف التفصيلي.
-    const nativePrinting = Capacitor.isNativePlatform();
-    const preopenedWindow = nativePrinting ? null : window.open("", "_blank");
-    if (!nativePrinting && (!preopenedWindow || preopenedWindow.closed)) {
-      toast.error("تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
-      return;
-    }
-    if (preopenedWindow) {
-      preopenedWindow.document.open();
-      preopenedWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جار تجهيز ملف PDF</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للطباعة أو الحفظ بصيغة PDF...</body></html>');
-      preopenedWindow.document.close();
-    }
+    const preopenedWindow = reserveTraineeReportPreview("تعذر فتح نافذة تصدير كشف الحالات الأكاديمية؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة");
+    if (preopenedWindow === undefined) return;
     const bodyRows = rows
       .map((row, index) => {
         const rawAcademicStatus =
