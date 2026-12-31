@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useReportDate } from "@/lib/reportDate";
 import { excelImportErrorMessage } from "@/lib/excelImportError";
 import { importTraineeFinancialsInWorker } from "@/lib/excelImportWorkerClient";
 import database from "@/data/traineeFinancialDatabase.json";
@@ -911,6 +912,7 @@ const TABLE_PAYMENT_SUMMARY_HEADERS = PAYMENT_SUMMARY_HEADERS.filter(
 const TABLE_TOTAL_HEADERS = ["إجمالي رسوم الامتحانات", "إجمالي المستحق الكلي (ريال)"] as const;
 
 export default function TraineeFinancialDataTab() {
+  const { reportDateLabel } = useReportDate();
   const records = useStore((state) => state.traineeFinancialRecords);
   const setRecords = useStore((state) => state.setTraineeFinancialRecords);
   const customColumns = useStore((state) => state.traineeFinancialCustomColumns);
@@ -3696,29 +3698,16 @@ font-style:var(--print-table-font-style,normal); }
   };
 
 
-  // Reserve the preview synchronously from the user gesture, then show a
-  // lightweight preparation page. This keeps popup permissions consistent
-  // across the table, exam schedule, and academic-status reports.
+  // Reserve the preview synchronously in the initiating click gesture.
+  // The shared preview engine writes the final document directly into this window.
   const reserveTraineeReportPreview = (errorMessage: string): Window | null | undefined => {
     if (Capacitor.isNativePlatform()) return null;
     const previewWindow = reserveBrowserPrintPreviewWindow();
-    if (!previewWindow) {
+    if (!previewWindow || previewWindow.closed) {
       toast.error(errorMessage);
       return undefined;
     }
-    try {
-      previewWindow.document.open();
-      previewWindow.document.write(
-        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>جار تجهيز التقرير</title></head><body style="margin:0;padding:32px;background:#f3f6fa;color:#17324d;font-family:Tahoma,Arial,sans-serif;text-align:center;font-size:18px;font-weight:700">جار تجهيز التقرير للمعاينة والطباعة أو الحفظ بصيغة PDF...</body></html>',
-      );
-      previewWindow.document.close();
-      return previewWindow;
-    } catch (error) {
-      console.error("[TraineeFinancialDataTab] Could not initialize report preview:", error);
-      try { previewWindow.close(); } catch {}
-      toast.error(errorMessage);
-      return undefined;
-    }
+    return previewWindow;
   };
 
   const exportExcel = async () => {
@@ -4126,13 +4115,13 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     `;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
+      reportDateLabel,
       downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml,
       contentCss,
       preopenedWindow,
       defaultOrientation: "landscape",
-      defaultPageSize: "A3",
-      defaultMarginMm: 6,
+      defaultPageSize: "A4",
     });
     if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -4230,10 +4219,11 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
       .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
-      @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
+      @media print { thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
+      reportDateLabel,
       downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
       tableHtml: body,
       contentCss,
@@ -4266,7 +4256,6 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       `,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
     });
     if (opened) setShowExamScheduleReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
@@ -4586,10 +4575,11 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
       .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
-      @media print { @page { size:A4 landscape; margin:8mm; } thead { display:table-header-group; } }
+      @media print { thead { display:table-header-group; } }
     `;
     const opened = openBrowserPrintPreview({
       title,
+      reportDateLabel,
       downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml: body,
       contentCss,
@@ -4609,8 +4599,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
       defaultOrientation: "landscape",
-      defaultPageSize: "A3",
-      defaultMarginMm: 8,
+      defaultPageSize: "A4",
     });
     if (opened) setShowAcademicStatusReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
