@@ -251,3 +251,286 @@
     height: 13px;
   }
 }
+
+
+/* Revenue visual hierarchy — shared palette for on-screen tables and print clones. */
+.mizan-revenue-tab {
+  --revenue-ink: #17324d;
+  --revenue-current: #0f766e;
+  --revenue-previous: #46627d;
+  --revenue-cumulative: #a66a16;
+  --revenue-current-soft: #e4f5f0;
+  --revenue-previous-soft: #edf3fa;
+  --revenue-cumulative-soft: #fcf3dd;
+  --revenue-grid: #9aafbd;
+}
+
+.mizan-revenue-tab .revenue-report-content {
+  border: 1px solid #8299a8 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 9px 26px rgba(23, 50, 77, .12) !important;
+}
+
+.mizan-revenue-tab .revenue-report-heading {
+  border: 0 !important;
+  border-bottom: 4px solid #d6ad55 !important;
+  background: linear-gradient(118deg, #17324d 0%, #24566c 58%, #0f766e 100%) !important;
+  color: #fff !important;
+}
+
+.mizan-revenue-tab .revenue-report-heading h2,
+.mizan-revenue-tab .revenue-report-heading p,
+.mizan-revenue-tab .revenue-report-heading .revenue-heading-meta,
+.mizan-revenue-tab .revenue-report-heading .revenue-heading-meta > div {
+  color: #fff !important;
+}
+
+.mizan-revenue-tab .revenue-report-heading .revenue-heading-meta > div {
+  border: 1px solid rgba(255,255,255,.34) !important;
+  background: rgba(255,255,255,.12) !important;
+  box-shadow: none !important;
+}
+
+.mizan-revenue-tab .revenue-report-heading .revenue-heading-meta > div:last-child {
+  border-color: rgba(255,255,255,.52) !important;
+  background: #f7fbfd !important;
+  color: #17324d !important;
+}
+
+.mizan-revenue-tab .revenue-toolbar-card,
+.mizan-revenue-tab .revenue-period-controls {
+  border: 1px solid #9aafbd !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #f7fafc 0%, #edf4f7 100%) !important;
+  box-shadow: 0 3px 10px rgba(23, 50, 77, .06) !important;
+}
+
+.mizan-revenue-tab .revenue-main-table {
+  border: 1px solid #587184 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: #fff !important;
+}
+
+.mizan-revenue-tab .revenue-main-table th,
+.mizan-revenue-tab .revenue-main-table td {
+  border-color: var(--revenue-grid) !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(-n+5) {
+  background: var(--revenue-ink) !important;
+  color: #fff !important;
+  border-color: #d1dce3 !important;
+  font-weight: 900 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(6) {
+  background: var(--revenue-current) !important;
+  color: #fff !important;
+  border-color: #d1e7e1 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(7) {
+  background: var(--revenue-previous) !important;
+  color: #fff !important;
+  border-color: #d7e1eb !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(8) {
+  background: var(--revenue-cumulative) !important;
+  color: #fff !important;
+  border-color: #f2dfb4 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(-n+2) {
+  background: #d8f0ea !important;
+  color: #14564e !important;
+  border-color: #9bc9bd !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(n+3):nth-child(-n+4) {
+  background: #e5edf5 !important;
+  color: #30475e !important;
+  border-color: #b8c8d8 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(n+5) {
+  background: #f8ebcb !important;
+  color: #704a11 !important;
+  border-color: #dfc58d !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead th:nth-child(6),
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(1),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(4),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(5),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(7),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(3) {
+  border-inline-start: 3px solid #65a99c !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(7),
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(3),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(7),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(9),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(5) {
+  border-inline-start: 3px solid #8fa8c0 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table thead tr:first-child th:nth-child(8),
+.mizan-revenue-tab .revenue-main-table thead tr:nth-child(2) th:nth-child(5),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(9),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(10),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(10),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(11),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(7) {
+  border-inline-start: 3px solid #d4ad62 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td {
+  background: #e2ecf3 !important;
+  color: #17324d !important;
+  font-weight: 900 !important;
+  border-top: 2px solid #7f9bad !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td {
+  background: #dce8f0 !important;
+  color: #17324d !important;
+  font-weight: 900 !important;
+  border-top: 2px solid #7895a8 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:first-child {
+  background: #c7dbe7 !important;
+  color: #17324d !important;
+  border-inline-start: 5px solid #315f79 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td {
+  background: #e4f1ed !important;
+  color: #174b46 !important;
+  font-weight: 850 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:first-child {
+  background: #cfe7df !important;
+  color: #104f48 !important;
+  border-inline-start: 4px solid #0f766e !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td {
+  background: #f8f0df !important;
+  color: #59431f !important;
+  font-weight: 800 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:first-child {
+  background: #f1e1bc !important;
+  color: #704a11 !important;
+  border-inline-start: 4px solid #b88731 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td {
+  background: #fff !important;
+  color: #243746 !important;
+  border-bottom: 1px solid #d5dfe5 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row:nth-child(even) td {
+  background: #f7fafc !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row:hover td {
+  background: #edf6f8 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(4),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(5),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(7),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(3) {
+  background: var(--revenue-current-soft) !important;
+  color: #14564e !important;
+  font-weight: 900 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(6),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(7),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(9),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(5) {
+  background: var(--revenue-previous-soft) !important;
+  color: #30475e !important;
+  font-weight: 900 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-summary-row td:nth-child(8),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-row td:nth-child(9),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-section-row td:nth-child(10),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-item-row td:nth-child(10),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-detail-row td:nth-child(11),
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td:nth-child(7) {
+  background: var(--revenue-cumulative-soft) !important;
+  color: #704a11 !important;
+  font-weight: 900 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-summary-heading-row td {
+  background: #d5e2ec !important;
+  color: #17324d !important;
+  border-top: 2px solid #587184 !important;
+  font-weight: 900 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-chapter-total-row td {
+  background: #e9eff3 !important;
+  color: #17324d !important;
+  font-weight: 900 !important;
+  border-top: 1px solid #93a8b6 !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td {
+  background: #17324d !important;
+  color: #fff !important;
+  font-weight: 900 !important;
+  border-top: 3px double #d6ad55 !important;
+  border-bottom: 1px solid #17324d !important;
+}
+
+.mizan-revenue-tab .revenue-main-table tbody tr.revenue-grand-total-row td:last-child {
+  background: #e9c46a !important;
+  color: #17324d !important;
+  border-inline-start: 3px solid #fff1c2 !important;
+  font-size: 1.05em !important;
+}
+
+.mizan-revenue-tab .revenue-main-table input[type="number"] {
+  border: 1px solid #71aaa0 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #124a44 !important;
+  box-shadow: 0 1px 3px rgba(15, 118, 110, .10) !important;
+}
+
+.mizan-revenue-tab .revenue-main-table input[type="number"]:focus {
+  outline: 2px solid #0f766e !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(15,118,110,.16) !important;
+}
+
+@media (max-width: 640px) {
+  .mizan-revenue-tab .revenue-main-table th,
+  .mizan-revenue-tab .revenue-main-table td {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+}
