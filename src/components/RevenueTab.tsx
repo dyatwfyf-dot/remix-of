@@ -241,13 +241,6 @@ export default function RevenueTab() {
       element.style.setProperty("print-color-adjust", "exact", "important");
     };
     const printTable = printContent.querySelector<HTMLElement>(".revenue-main-table");
-    const setPrintColors = (element: HTMLElement, background: string, color: string) => {
-      element.style.setProperty("background-color", background, "important");
-      element.style.setProperty("background-image", "none", "important");
-      element.style.setProperty("color", color, "important");
-      element.style.setProperty("-webkit-print-color-adjust", "exact", "important");
-      element.style.setProperty("print-color-adjust", "exact", "important");
-    };
     const paintPrintCells = (selector: string, background: string, color: string) => {
       printTable?.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
         setPrintColors(cell, background, color);
