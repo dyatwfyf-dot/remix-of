@@ -1535,8 +1535,10 @@ font-weight:700; }
       contentCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
-      defaultFontSize: "13",
+      defaultMarginMm: 3,
+      defaultBottomMarginMm: 3,
+      defaultFontSize: "11",
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة سند القبض؛ اسمح بالنوافذ المنبثقة في المتصفح.");
   };
@@ -1648,7 +1650,9 @@ font-weight:700; }
       contentCss,
       defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
+      defaultMarginMm: 3,
+      defaultBottomMarginMm: 3,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة التفويض؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -2438,6 +2442,7 @@ font-weight:700; }
       defaultBottomMarginMm: 2,
       defaultFontSize: "8",
       fitToContent: true,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة المذكرة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -3194,6 +3199,7 @@ font-style:var(--print-table-font-style,normal); }
       defaultBottomMarginMm: 2,
       defaultFontSize: "8",
       fitToContent: true,
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة إفادة الإخلاء؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -3321,9 +3327,12 @@ font-style:var(--print-table-font-style,normal); }
       title: `كشف بطاقة حساب متدرب - ${escapeHtml(String(cardTrainee[HEADERS[2]] ?? ""))}`,
       tableHtml: body,
       contentCss,
-      defaultOrientation: "landscape",
+      defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 6,
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (!opened) toast.error("تعذر فتح معاينة الطباعة؛ اسمح بالنوافذ المنبثقة في المتصفح");
   };
@@ -4275,9 +4284,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .year-label { border:1px solid #d3bd91!important; background:#fff7e8!important; color:#725321!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
-      defaultOrientation: "landscape",
+      defaultOrientation: "portrait",
       defaultPageSize: "A4",
-      defaultMarginMm: 8,
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (opened) setShowExamScheduleReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
@@ -4621,9 +4633,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer table.academic-status-table tbody td.amount { direction:ltr!important; white-space:nowrap!important; font-variant-numeric:tabular-nums!important; }
         #tableContainer .report-footer { border-top:1px solid #cbd5df!important; color:#5b6875!important; }
       `,
-      defaultOrientation: "landscape",
-      defaultPageSize: "A3",
-      defaultMarginMm: 8,
+      defaultOrientation: "portrait",
+      defaultPageSize: "A4",
+      defaultMarginMm: 2,
+      defaultBottomMarginMm: 2,
+      defaultFontSize: "8",
+      fitToSinglePage: true,
     });
     if (opened) setShowAcademicStatusReport(false);
     else toast.error("تعذر فتح معاينة الكشف؛ اسمح بالنوافذ المنبثقة في المتصفح");
