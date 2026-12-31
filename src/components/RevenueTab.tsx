@@ -260,62 +260,6 @@ export default function RevenueTab() {
       });
     };
 
-    // Keep the grouped headings identical to the on-screen table:
-    // descriptors, current month, previous months, and cumulative totals.
-    const headerRows = printTable?.querySelectorAll<HTMLElement>("thead tr");
-    headerRows?.[0]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
-      const palette =
-        index < 5 ? ["#17324d", "#ffffff"] :
-        index === 5 ? ["#0f766e", "#ffffff"] :
-        index === 6 ? ["#46627d", "#ffffff"] :
-        ["#a66a16", "#ffffff"];
-      setPrintColors(cell, palette[0], palette[1]);
-      cell.style.setProperty("font-weight", "900", "important");
-      cell.style.setProperty("border-color", "#ffffff", "important");
-    });
-    headerRows?.[1]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
-      const palette =
-        index < 2 ? ["#d8f0ea", "#14564e"] :
-        index < 4 ? ["#e5edf5", "#30475e"] :
-        ["#f8ebcb", "#704a11"];
-      setPrintColors(cell, palette[0], palette[1]);
-      cell.style.setProperty("font-weight", "900", "important");
-      cell.style.setProperty("border-color", "#8ca3b2", "important");
-    });
-
-    paintPrintRows(".revenue-grand-summary-row", "#e2ecf3");
-    paintPrintRows(".revenue-chapter-row", "#dce8f0");
-    paintPrintRows(".revenue-section-row", "#e4f1ed");
-    paintPrintRows(".revenue-item-row", "#f8f0df");
-    paintPrintRows(".revenue-detail-row", "#ffffff", "#243746");
-    paintPrintRows(".revenue-summary-heading-row", "#d5e2ec", "#17324d");
-    paintPrintRows(".revenue-chapter-total-row", "#e9eff3", "#17324d");
-    paintPrintRows(".revenue-grand-total-row", "#17324d", "#ffffff");
-
-    // Accent the three financial column groups on every hierarchy level.
-    paintPrintCells(
-      ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
-      "#e4f5f0",
-      "#14564e",
-    );
-    paintPrintCells(
-      ".revenue-grand-summary-row td:nth-child(6), .revenue-chapter-row td:nth-child(7), .revenue-section-row td:nth-child(8), .revenue-item-row td:nth-child(8), .revenue-detail-row td:nth-child(9), .revenue-chapter-total-row td:nth-child(5)",
-      "#edf3fa",
-      "#30475e",
-    );
-    paintPrintCells(
-      ".revenue-grand-summary-row td:nth-child(8), .revenue-chapter-row td:nth-child(9), .revenue-section-row td:nth-child(10), .revenue-item-row td:nth-child(10), .revenue-detail-row td:nth-child(11), .revenue-chapter-total-row td:nth-child(7)",
-      "#fcf3dd",
-      "#704a11",
-    );
-
-    // The final grand total remains the strongest visual anchor.
-    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) => {
-      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff"));
-      const finalCell = row.querySelector<HTMLElement>("td:last-child");
-      if (finalCell) setPrintColors(finalCell, "#e9c46a", "#17324d");
-      row.style.setProperty("border-top", "3px double #c69a3a", "important");
-    });
     // Remove the decorative currency icon only after index-aligned styles have been copied.
     printContent.querySelectorAll(".revenue-currency-icon").forEach((icon) => icon.remove());
     const printHeading = printContent.querySelector<HTMLElement>(".revenue-report-heading");
@@ -509,6 +453,31 @@ export default function RevenueTab() {
         finalCell.style.setProperty("color", "#17324d", "important");
       }
     });
+    // Restore colored financial figures after the general black-text safety rule.
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
+      "#e4f5f0",
+      "#14564e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(6), .revenue-chapter-row td:nth-child(7), .revenue-section-row td:nth-child(8), .revenue-item-row td:nth-child(8), .revenue-detail-row td:nth-child(9), .revenue-chapter-total-row td:nth-child(5)",
+      "#edf3fa",
+      "#30475e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(8), .revenue-chapter-row td:nth-child(9), .revenue-section-row td:nth-child(10), .revenue-item-row td:nth-child(10), .revenue-detail-row td:nth-child(11), .revenue-chapter-total-row td:nth-child(7)",
+      "#fcf3dd",
+      "#704a11",
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#17324d", "important"),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-section-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#104f48", "important"),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-item-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#704a11", "important"),
+    );
     const title = "كشف الإيرادات - " + MONTH_NAMES[month - 1] + " - " + year;
     const css =
       reportArabicFontFacesCss +
