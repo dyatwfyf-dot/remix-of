@@ -20,6 +20,7 @@ import {
 } from "@/lib/reportArabicFonts";
 import WebActionMenu, { type WebActionItem } from "./WebActionMenu";
 import { useStore } from "@/lib/store";
+import { findExpensePostingRow, parseExpensePostingDate } from "@/lib/expensePosting";
 
 // ====== نوع الصف ======
 type Row = {
@@ -74,43 +75,8 @@ function saveStore(s: Store) {
 
 const isLeaf = (r: Row) => r.lv === "type";
 
-const normalizeExpenseText = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/[أإآ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/[ًٌٍَُِّْـ]/g, "")
-    .replace(/[\s_-]+/g, "");
-
-const getExpenseCodes = () => {
-  let bab = "";
-  let fasl = "";
-  let band = "";
-
-  return schema.rows.map((row) => {
-    if (row.b !== "") bab = String(row.b);
-    if (row.c !== "") fasl = String(row.c);
-    if (row.d !== "") band = String(row.d);
-    if (!isLeaf(row)) return "";
-    return [bab, fasl, band, row.e].filter((part) => part !== "").join(".");
-  });
-};
-
-const EXPENSE_CODES = getExpenseCodes();
-
-const findExpenseRow = (description: string) => {
-  const value = normalizeExpenseText(description);
-  if (!value) return -1;
-
-  const codeIndex = EXPENSE_CODES.findIndex(
-    (code) =>
-      code && (value === normalizeExpenseText(code) || value.includes(normalizeExpenseText(code))),
-  );
-  if (codeIndex >= 0) return codeIndex;
-
-  return schema.rows.findIndex((row) => isLeaf(row) && value.includes(normalizeExpenseText(row.n)));
-};
+const findExpenseRow = (description: string) =>
+  findExpensePostingRow(description, schema.rows, EXPENSE_CODES);
 
 function htmlTableToMatrix(table: HTMLTableElement): string[][] {
   const grid: string[][] = [];
@@ -663,17 +629,16 @@ export default function ExpensesTab() {
     const linkedAmounts = new Map<string, number>();
 
     accounts.forEach((account) => {
-      if (account.sourceExpenseId || Number(account.expense) <= 0) return;
+      const amount = Number(account.expense);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+
+      const postingDate = parseExpensePostingDate(account.date);
+      if (!postingDate || postingDate.year !== year) return;
       const rowIndex = findExpenseRow(account.description);
       if (rowIndex < 0) return;
 
-      const date = new Date(account.date);
-      const accountYear = date.getFullYear();
-      const monthIndex = date.getMonth();
-      if (accountYear !== year || monthIndex < 0 || monthIndex >= MONTHS.length) return;
-
-      const key = `${monthIndex}-${rowIndex}`;
-      linkedAmounts.set(key, (linkedAmounts.get(key) || 0) + Number(account.expense));
+      const key = `${postingDate.monthIndex}-${rowIndex}`;
+      linkedAmounts.set(key, (linkedAmounts.get(key) || 0) + amount);
     });
 
     return MONTHS.map((_, monthIndex) =>
@@ -688,6 +653,17 @@ export default function ExpensesTab() {
       }),
     );
   }, [store, year, accounts]);
+
+  const unclassifiedAccountExpenses = useMemo(
+    () =>
+      accounts.filter((account) => {
+        const amount = Number(account.expense);
+        const postingDate = parseExpensePostingDate(account.date);
+        return Number.isFinite(amount) && amount > 0 &&
+          postingDate?.year === year && findExpenseRow(account.description) < 0;
+      }),
+    [accounts, year],
+  );
 
   const monthlyComputed: Cell[][] = useMemo(
     () => monthlyLeaves.map((v) => computeAggregates(v)),
@@ -1204,6 +1180,20 @@ export default function ExpensesTab() {
           </div>
         </div>
       </section>
+      {unclassifiedAccountExpenses.length > 0 && (
+        <section
+          className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="font-bold">
+            يوجد {unclassifiedAccountExpenses.length} قيد مصروف في الحساب الجاري للعام {year} لم يُرحّل إلى بند في هذا الكشف.
+          </p>
+          <p className="mt-1">
+            راجع بيان كل قيد وأضف رمز بند المصروف الصحيح من دليل المصروفات؛ لم يتم تخمين بند بديل حتى لا تُسجّل المبالغ في تصنيف خاطئ.
+          </p>
+        </section>
+      )}
       {/* تثبيت شريط الأشهر والإجراءات معاً أثناء التمرير */}
       <div className="expenses-sticky-controls">
         {/* فصل التنقل بين الفترات عن إجراءات الطباعة والتصدير والمسح */}
