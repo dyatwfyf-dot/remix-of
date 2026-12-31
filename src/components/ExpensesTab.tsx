@@ -12,7 +12,10 @@ import { toast } from "sonner";
 import schemaJson from "@/lib/expensesSchema.json";
 import { useReportDate } from "@/lib/reportDate";
 import { escapeHtml, reportLetterheadHtml, runningLetterheadCss } from "@/lib/printTableHtml";
-import { openBrowserPrintPreview, reserveBrowserPrintPreviewWindow } from "@/lib/browserPrintPreview";
+import {
+  openBrowserPrintPreview,
+  reserveBrowserPrintPreviewWindow,
+} from "@/lib/browserPrintPreview";
 import {
   reportArabicFontFacesCss,
   reportArabicFontStack,
@@ -675,8 +678,12 @@ export default function ExpensesTab() {
       accounts.filter((account) => {
         const amount = Number(account.expense);
         const postingDate = parseExpensePostingDate(account.date);
-        return Number.isFinite(amount) && amount > 0 &&
-          postingDate?.year === year && findExpenseRow(account.description) < 0;
+        return (
+          Number.isFinite(amount) &&
+          amount > 0 &&
+          postingDate?.year === year &&
+          findExpenseRow(account.description) < 0
+        );
       }),
     [accounts, year],
   );
@@ -1203,10 +1210,12 @@ export default function ExpensesTab() {
           aria-live="polite"
         >
           <p className="font-bold">
-            يوجد {unclassifiedAccountExpenses.length} قيد مصروف في الحساب الجاري للعام {year} لم يُرحّل إلى بند في هذا الكشف.
+            يوجد {unclassifiedAccountExpenses.length} قيد مصروف في الحساب الجاري للعام {year} لم
+            يُرحّل إلى بند في هذا الكشف.
           </p>
           <p className="mt-1">
-            راجع بيان كل قيد وأضف رمز بند المصروف الصحيح من دليل المصروفات؛ لم يتم تخمين بند بديل حتى لا تُسجّل المبالغ في تصنيف خاطئ.
+            راجع بيان كل قيد وأضف رمز بند المصروف الصحيح من دليل المصروفات؛ لم يتم تخمين بند بديل
+            حتى لا تُسجّل المبالغ في تصنيف خاطئ.
           </p>
         </section>
       )}

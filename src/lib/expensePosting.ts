@@ -58,8 +58,9 @@ export function findExpensePostingRow(
     codeByNormalized.set(key, [...(codeByNormalized.get(key) ?? []), index]);
   });
 
-  const codeMatches = [...value.matchAll(/(?:^|[^0-9])(\d+(?:\.\d+){2,3})(?=$|[^0-9])/g)]
-    .flatMap((match) => codeByNormalized.get(normalizeExpenseText(match[1])) ?? []);
+  const codeMatches = [...value.matchAll(/(?:^|[^0-9])(\d+(?:\.\d+){2,3})(?=$|[^0-9])/g)].flatMap(
+    (match) => codeByNormalized.get(normalizeExpenseText(match[1])) ?? [],
+  );
   const uniqueCodeMatches = [...new Set(codeMatches)];
   if (uniqueCodeMatches.length === 1) return uniqueCodeMatches[0];
   if (uniqueCodeMatches.length > 1) return -1;
@@ -75,9 +76,7 @@ export function findExpensePostingRow(
   // present and that label itself is not duplicated in the chart of accounts.
   const contained = rows
     .map((row, index) => ({ row, index, name: normalizeExpenseText(row.n) }))
-    .filter(
-      ({ row, name }) => row.lv === "type" && name.length >= 5 && value.includes(name),
-    );
+    .filter(({ row, name }) => row.lv === "type" && name.length >= 5 && value.includes(name));
   const distinctNames = [...new Set(contained.map(({ name }) => name))];
   if (distinctNames.length !== 1) return -1;
   const matches = contained.filter(({ name }) => name === distinctNames[0]);
