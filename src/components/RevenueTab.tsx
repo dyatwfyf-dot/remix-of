@@ -240,80 +240,19 @@ export default function RevenueTab() {
       element.style.setProperty("-webkit-print-color-adjust", "exact", "important");
       element.style.setProperty("print-color-adjust", "exact", "important");
     };
-    const printTable = printContent.querySelector(".revenue-main-table");
-    printTable?.querySelectorAll<HTMLElement>("thead tr").forEach((row, rowIndex) => {
-      row.querySelectorAll<HTMLElement>("th").forEach((cell, cellIndex) => {
-        const label = cell.textContent?.trim() ?? "";
-        const palette =
-          label.includes("الشهر الجاري") || (rowIndex === 1 && cellIndex < 2)
-            ? ["#dce8ef", "#000000"]
-            : label.includes("الأشهر السابقة") ||
-                (rowIndex === 1 && cellIndex >= 2 && cellIndex < 4)
-              ? ["#e7ecef", "#000000"]
-              : label.includes("التراكمي") || (rowIndex === 1 && cellIndex >= 4)
-                ? ["#e4ece5", "#000000"]
-                : ["#dbe4ea", "#000000"];
-        setPrintColors(cell, palette[0], palette[1]);
-        cell.style.setProperty("font-weight", "800", "important");
-        cell.style.setProperty("border-color", "#334155", "important");
+    const printTable = printContent.querySelector<HTMLElement>(".revenue-main-table");
+    const paintPrintCells = (selector: string, background: string, color: string) => {
+      printTable?.querySelectorAll<HTMLElement>(selector).forEach((cell) => {
+        setPrintColors(cell, background, color);
+        cell.style.setProperty("border-inline-start", "2px solid #8ca3b2", "important");
       });
-    });
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-grand-summary-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#e8eef2", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-chapter-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#dbe6ed", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-section-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-item-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#f7f9fa", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-detail-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#ffffff", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-summary-heading-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#dbe4ea", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-chapter-total-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#edf2f5", "#000000")),
-      );
-    printTable
-      ?.querySelectorAll<HTMLElement>(".revenue-grand-total-row")
-      .forEach((row) =>
-        row
-          .querySelectorAll<HTMLElement>("td")
-          .forEach((cell) => setPrintColors(cell, "#e5d8ad", "#000000")),
-      );
+    };
+    const paintPrintRows = (selector: string, background: string, color = "#17324d") => {
+      printTable?.querySelectorAll<HTMLElement>(selector).forEach((row) => {
+        row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, color));
+      });
+    };
+
     // Remove the decorative currency icon only after index-aligned styles have been copied.
     printContent.querySelectorAll(".revenue-currency-icon").forEach((icon) => icon.remove());
     const printHeading = printContent.querySelector<HTMLElement>(".revenue-report-heading");
@@ -422,6 +361,61 @@ export default function RevenueTab() {
         targetCell.style.setProperty("vertical-align", "middle", "important");
       });
     });
+
+    // Re-apply the shared palette after computed source styles are copied.
+    // This prevents legacy row backgrounds from overwriting the print/export colors.
+    const copiedHeaderRows = printTable?.querySelectorAll<HTMLElement>("thead tr");
+    copiedHeaderRows?.[0]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
+      const palette =
+        index < 5 ? ["#17324d", "#ffffff"] :
+        index === 5 ? ["#0f766e", "#ffffff"] :
+        index === 6 ? ["#46627d", "#ffffff"] :
+        ["#a66a16", "#ffffff"];
+      setPrintColors(cell, palette[0], palette[1]);
+    });
+    copiedHeaderRows?.[1]?.querySelectorAll<HTMLElement>("th").forEach((cell, index) => {
+      const palette =
+        index < 2 ? ["#d8f0ea", "#14564e"] :
+        index < 4 ? ["#e5edf5", "#30475e"] :
+        ["#f8ebcb", "#704a11"];
+      setPrintColors(cell, palette[0], palette[1]);
+    });
+    const rowPalettes: Array<[string, string, string]> = [
+      [".revenue-grand-summary-row", "#e2ecf3", "#17324d"],
+      [".revenue-chapter-row", "#dce8f0", "#17324d"],
+      [".revenue-section-row", "#e4f1ed", "#17324d"],
+      [".revenue-item-row", "#f8f0df", "#17324d"],
+      [".revenue-detail-row", "#ffffff", "#243746"],
+      [".revenue-summary-heading-row", "#d5e2ec", "#17324d"],
+      [".revenue-chapter-total-row", "#e9eff3", "#17324d"],
+      [".revenue-grand-total-row", "#17324d", "#ffffff"],
+    ];
+    rowPalettes.forEach(([selector, background, color]) => paintPrintRows(selector, background, color));
+    printTable?.querySelectorAll<HTMLElement>(".revenue-detail-row").forEach((row) => {
+      const background = row.matches(":nth-child(even)") ? "#f7fafc" : "#ffffff";
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, background, "#243746"));
+    });
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
+      "#e4f5f0",
+      "#14564e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(6), .revenue-chapter-row td:nth-child(7), .revenue-section-row td:nth-child(8), .revenue-item-row td:nth-child(8), .revenue-detail-row td:nth-child(9), .revenue-chapter-total-row td:nth-child(5)",
+      "#edf3fa",
+      "#30475e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(8), .revenue-chapter-row td:nth-child(9), .revenue-section-row td:nth-child(10), .revenue-item-row td:nth-child(10), .revenue-detail-row td:nth-child(11), .revenue-chapter-total-row td:nth-child(7)",
+      "#fcf3dd",
+      "#704a11",
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) => {
+      row.querySelectorAll<HTMLElement>("td").forEach((cell) => setPrintColors(cell, "#17324d", "#ffffff"));
+      const finalCell = row.querySelector<HTMLElement>("td:last-child");
+      if (finalCell) setPrintColors(finalCell, "#e9c46a", "#17324d");
+    });
+
     Array.from(
       printContent.querySelectorAll<HTMLInputElement>(".revenue-main-table input"),
     ).forEach((input, index) => {
@@ -437,10 +431,51 @@ export default function RevenueTab() {
       display.style.setProperty("text-align", "center", "important");
       input.replaceWith(display);
     });
-    printContent
-      .querySelectorAll<HTMLElement>("*")
-      .forEach((element) => element.style.setProperty("color", "#000000", "important"));
+    printContent.querySelectorAll<HTMLElement>("*").forEach((element) => {
+      // Preserve the intentionally white text on the dark report masthead,
+      // grouped table headers, and final grand-total band.
+      if (element.closest(".revenue-report-heading, .revenue-main-table thead, .revenue-grand-total-row")) return;
+      element.style.setProperty("color", "#000000", "important");
+    });
     printContent.style.setProperty("color", "#000000", "important");
+    printContent.querySelectorAll<HTMLElement>(".revenue-grand-total-row").forEach((row) => {
+      row.querySelectorAll<HTMLElement>("td, td *").forEach((element) => {
+        element.style.setProperty("color", "#ffffff", "important");
+      });
+      const finalCell = row.querySelector<HTMLElement>("td:last-child");
+      if (finalCell) {
+        finalCell.style.setProperty("background-color", "#e9c46a", "important");
+        finalCell.querySelectorAll<HTMLElement>("*").forEach((element) => {
+          element.style.setProperty("color", "#17324d", "important");
+        });
+        finalCell.style.setProperty("color", "#17324d", "important");
+      }
+    });
+    // Restore colored financial figures after the general black-text safety rule.
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(4), .revenue-chapter-row td:nth-child(5), .revenue-section-row td:nth-child(6), .revenue-item-row td:nth-child(6), .revenue-detail-row td:nth-child(7), .revenue-chapter-total-row td:nth-child(3)",
+      "#e4f5f0",
+      "#14564e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(6), .revenue-chapter-row td:nth-child(7), .revenue-section-row td:nth-child(8), .revenue-item-row td:nth-child(8), .revenue-detail-row td:nth-child(9), .revenue-chapter-total-row td:nth-child(5)",
+      "#edf3fa",
+      "#30475e",
+    );
+    paintPrintCells(
+      ".revenue-grand-summary-row td:nth-child(8), .revenue-chapter-row td:nth-child(9), .revenue-section-row td:nth-child(10), .revenue-item-row td:nth-child(10), .revenue-detail-row td:nth-child(11), .revenue-chapter-total-row td:nth-child(7)",
+      "#fcf3dd",
+      "#704a11",
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-chapter-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#17324d", "important"),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-section-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#104f48", "important"),
+    );
+    printTable?.querySelectorAll<HTMLElement>(".revenue-item-row td:first-child").forEach((cell) =>
+      cell.style.setProperty("color", "#704a11", "important"),
+    );
     const title = "كشف الإيرادات - " + MONTH_NAMES[month - 1] + " - " + year;
     const css =
       reportArabicFontFacesCss +
