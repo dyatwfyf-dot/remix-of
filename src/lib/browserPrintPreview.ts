@@ -1688,7 +1688,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         -webkit-overflow-scrolling: touch;
       }
       #paperContainer.sheet-paper {
-        zoom: var(--preview-fit-zoom, 1);
+        zoom: calc(var(--preview-fit-zoom, 1) * var(--single-page-fit-scale, 1));
         margin: 0 auto !important;
       }
     }
