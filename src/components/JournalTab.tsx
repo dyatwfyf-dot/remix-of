@@ -27,8 +27,8 @@ import ImportButton from "@/components/ImportButton";
 import TabActions, { greenPrintHeaderCss } from "@/components/TabActions";
 import type { WebActionItem } from "@/components/WebActionMenu";
 import type { Journal } from "@/lib/store";
-import { findColByName, TEMPLATE } from "@/lib/journalTemplate";
-import { ALL_ACCOUNTS as OFFICIAL_JOURNAL_ACCOUNTS } from "@/lib/accounts";
+import { DEBIT_OPTIONS, CREDIT_OPTIONS, findColByName, optionLabel, TEMPLATE } from "@/lib/journalTemplate";
+import { DEBIT_ACCOUNTS, CREDIT_ACCOUNTS } from "@/lib/accounts";
 import monthlyStatementSchema from "@/data/monthlyStatement.json";
 import { useTableControls } from "@/hooks/useTableControls";
 import "./JournalTab.css";
@@ -50,9 +50,44 @@ const STATEMENT_ACCOUNTS = (
 const TEMPLATE_ACCOUNTS = TEMPLATE.cols
   .map((column) => column.name?.trim())
   .filter((name): name is string => Boolean(name && !["مدينة", "دائنة"].includes(name)));
-const ALL_EXCEL_ACCOUNTS = [
-  ...new Set([...OFFICIAL_JOURNAL_ACCOUNTS, ...STATEMENT_ACCOUNTS, ...TEMPLATE_ACCOUNTS]),
-];
+type AccountOption = { value: string; label: string };
+
+const buildJournalAccountOptions = (side: "debit" | "credit"): AccountOption[] => {
+  const templateOptions = side === "debit" ? DEBIT_OPTIONS : CREDIT_OPTIONS;
+  const officialOptions = side === "debit" ? DEBIT_ACCOUNTS : CREDIT_ACCOUNTS;
+  const statementOptions = (
+    monthlyStatementSchema as { groups: { title: string; accounts: string[] }[] }
+  ).groups.flatMap((group) => {
+    if (group.title.includes("الحسابات الرئيسية")) {
+      return group.accounts.filter((account) =>
+        side === "credit"
+          ? /موارد|إيرادات/.test(account) && !/استخدامات|نفقات/.test(account)
+          : /استخدامات|نفقات|اكتساب أصول غير مالية محلية/.test(account),
+      );
+    }
+    if (group.title.includes("المدينة")) return side === "debit" ? group.accounts : [];
+    if (group.title.includes("الدائنة")) return side === "credit" ? group.accounts : [];
+    return group.accounts;
+  });
+
+  const options = new Map<string, AccountOption>();
+  templateOptions.forEach((item) => {
+    const value = (item.name || "").replace(/\s+/g, " ").trim();
+    if (value) options.set(value, { value, label: optionLabel(item) });
+  });
+  [...officialOptions, ...statementOptions].forEach((value) => {
+    const normalized = value.replace(/\s+/g, " ").trim();
+    if (normalized && !options.has(normalized)) {
+      options.set(normalized, { value: normalized, label: normalized });
+    }
+  });
+  return [...options.values()];
+};
+
+const JOURNAL_ACCOUNT_OPTIONS = {
+  debit: buildJournalAccountOptions("debit"),
+  credit: buildJournalAccountOptions("credit"),
+};
 
 interface EntryLine {
   id: string;
@@ -110,11 +145,13 @@ function AccountDropdownCell({
 
   const isDebit = type === "debit";
 
+  const accountOptions = JOURNAL_ACCOUNT_OPTIONS[type];
   const filtered = useMemo(() => {
-    const q = query.trim();
-    if (!q) return ALL_EXCEL_ACCOUNTS;
-    return ALL_EXCEL_ACCOUNTS.filter((a) => a.toLowerCase().includes(q.toLowerCase()));
-  }, [query]);
+    const q = query.trim().toLowerCase();
+    return accountOptions.filter(
+      (option) => !q || option.label.toLowerCase().includes(q) || option.value.toLowerCase().includes(q),
+    );
+  }, [accountOptions, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -152,7 +189,11 @@ function AccountDropdownCell({
           }`}
       >
         <span className="min-w-0 flex-1 whitespace-normal break-words text-center leading-tight">
-          {value || (isDebit ? "اختر الحساب المدين…" : "اختر الحساب الدائن…")}
+          {value
+            ? accountOptions.find((option) => option.value === value)?.label || value
+            : isDebit
+              ? "اختر حساب الاستخدامات / المدين…"
+              : "اختر حساب الموارد / الدائن…"}
         </span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
       </button>
@@ -188,7 +229,7 @@ function AccountDropdownCell({
             </div>
 
             <div className="border-b border-indigo-50 bg-indigo-50/50 px-3 py-1.5 text-right text-xs font-bold text-indigo-900/70">
-              {filtered.length} حساب متاح
+              {filtered.length} حساب متاح في \${isDebit ? "الاستخدامات والحسابات المدينة" : "الموارد والحسابات الدائنة"}
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
@@ -197,27 +238,27 @@ function AccountDropdownCell({
                   لا توجد نتائج مطابقة
                 </p>
               ) : (
-                filtered.map((acc, i) => (
+                filtered.map((option, i) => (
                   <button
-                    key={acc}
+                    key={option.value}
                     type="button"
-                    onClick={() => pick(acc)}
-                    className={`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
-                      ${
-                        value === acc
+                    onClick={() => pick(option.value)}
+                    className={\`block w-full min-w-0 break-words border-b border-slate-100 px-4 py-4 text-right text-sm sm:text-base font-semibold leading-relaxed transition-colors last:border-0
+                      \${
+                        value === option.value
                           ? isDebit
                             ? "bg-emerald-200 text-emerald-950 font-black ring-2 ring-inset ring-emerald-500"
                             : "bg-rose-200 text-rose-950 font-black ring-2 ring-inset ring-rose-500"
                           : "text-slate-700 hover:bg-indigo-50/60 active:bg-indigo-100"
-                      }`}
+                      }\`}
                   >
                     <span
-                      className={`ml-2 inline-block w-6 text-center text-xs font-bold
-                      ${isDebit ? "text-emerald-600" : "text-rose-600"}`}
+                      className={\`ml-2 inline-block w-6 text-center text-xs font-bold
+                      \${isDebit ? "text-emerald-600" : "text-rose-600"}\`}
                     >
                       {i + 1}
                     </span>
-                    {acc}
+                    {option.label}
                   </button>
                 ))
               )}
