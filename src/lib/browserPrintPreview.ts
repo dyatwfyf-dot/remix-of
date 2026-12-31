@@ -36,8 +36,6 @@ interface OpenBrowserPrintPreviewOptions {
   fitToContent?: boolean;
   /** Shrink this report to one page using the selected paper size and orientation. */
   fitToSinglePage?: boolean;
-  /** Legacy preview option; the toolbar now adapts to the actual viewport width. */
-  desktopToolbarLayout?: boolean;
   /** Open Save as PDF after assets settle; keep a real toolbar click available for browsers requiring activation. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
