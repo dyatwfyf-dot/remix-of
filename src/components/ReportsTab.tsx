@@ -2901,7 +2901,7 @@ export default function ReportsTab() {
       const isExamFee = row.category === "رسوم الامتحانات";
       const isTuitionFee = row.category === "الأقساط الدراسية السنوية";
       const isRegistrationFee = row.category === "رسوم القيد والتسجيل";
-      const isSelectedFee = selectedFees.includes(row.category);
+      const isSelectedFee = selectedFees.includes(row.category ?? "");
       if (!isExamFee && !isTuitionFee && !isRegistrationFee && !isSelectedFee) return;
       const key = `${row.trainee}|${row.batch}|${row.year}|${row.period}|${row.category}`;
       const existing = traineeFeeTotals.get(key);
@@ -2943,8 +2943,8 @@ export default function ReportsTab() {
           existing.amount += amountValue(row.amount);
         } else {
           nameYearMap.set(key, {
-            trainee: row.trainee,
-            year: row.year,
+            trainee: row.trainee ?? "",
+            year: Number(row.year) || year,
             amount: amountValue(row.amount),
           });
         }

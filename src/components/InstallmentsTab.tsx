@@ -3404,6 +3404,17 @@ td.t-fees { background: ${colorTokens.fees} !important; }
             "</td></tr>",
         )
         .join("");
+      const monthlyTotals = new Map<string, { label: string; category: string; amount: number }>();
+      const yearlyTotals = new Map<string, { year: number; category: string; amount: number }>();
+      const categoryTotals = new Map<string, number>();
+      payments.forEach((payment: { month: number; year: number; category: string; amount: number }) => {
+        const label = `${payment.month + 1}/${payment.year}`;
+        const monthlyKey = `${payment.category}|${label}`;
+        const yearlyKey = `${payment.category}|${payment.year}`;
+        monthlyTotals.set(monthlyKey, { label, category: payment.category, amount: (monthlyTotals.get(monthlyKey)?.amount ?? 0) + payment.amount });
+        yearlyTotals.set(yearlyKey, { year: payment.year, category: payment.category, amount: (yearlyTotals.get(yearlyKey)?.amount ?? 0) + payment.amount });
+        categoryTotals.set(payment.category, (categoryTotals.get(payment.category) ?? 0) + payment.amount);
+      });
       const monthlyRows = Array.from(monthlyTotals.values())
         .map(
           (item) =>
@@ -4527,7 +4538,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
                               </button>
                               <button
                                 type="button"
-                                onClick={() => deleteRow2026(originalIndex, r.name)}
+                                onClick={() => deleteInstallmentRow(originalIndex, r.name, 2026)}
                                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-rose-700 bg-rose-950 p-2 shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                                 title="حذف صف المتدرب"
                                 aria-label="حذف صف المتدرب"
@@ -4832,7 +4843,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
               />
             </div>
           )}
-          {editRowModal?.year >= 2026 && (
+          {(editRowModal?.year ?? 0) >= 2026 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 المتبقي من 2025 (المدور)
@@ -4845,7 +4856,7 @@ td.t-fees { background: ${colorTokens.fees} !important; }
               />
             </div>
           )}
-          {editRowModal?.year >= 2027 && (
+          {(editRowModal?.year ?? 0) >= 2027 && (
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">رسوم السنة</label>
               <input

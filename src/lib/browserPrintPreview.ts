@@ -1809,6 +1809,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .page-frame .info-val, #paperContainer #tableContainer .page-frame .info-val * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
           '#paperContainer #tableContainer .page-frame .foot, #paperContainer #tableContainer .page-frame .foot * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
 
+          // Preserve report colors and composition; only typography follows the shared controls.
+          '#paperContainer #tableContainer .exam-report { font-family:var(--print-data-font-family)!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:var(--print-data-font-weight,800)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
+          '#paperContainer #tableContainer .exam-report h1 { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * 1.5)!important; font-weight:var(--print-header-font-weight,900)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
+          '#paperContainer #tableContainer .exam-report :is(.report-kicker,.report-subtitle,.report-summary span,.report-summary strong,.report-footer,.signatures,.year-label) { font-family:inherit!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:inherit!important; font-style:inherit!important; line-height:inherit!important; }',
+          '#paperContainer #tableContainer .exam-report table tbody th { font-family:var(--print-header-font-family)!important; font-size:var(--print-header-font-size,14px)!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
           // The shared toolbar and paper geometry are never report-specific.
           // Trainee-only sizing variables are scoped to the report table below and
           // cannot change toolbar visibility, spacing, or responsive breakpoints.
@@ -2358,28 +2363,11 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 return total + (cell.colSpan || 1);
               }, 0);
             }));
-            const tableAutomaticFontSize = tableColumnCount > 16
-              ? 9
-              : tableColumnCount > 13
-                ? 10
-                : tableColumnCount > 10
-                  ? 11
-                  : tableColumnCount > 7
-                    ? 12
-                    : 14;
-            const tableSelectedFontSize = selFontSize.value === 'auto'
-              ? tableAutomaticFontSize
-              : (Number(selFontSize.value) || tableAutomaticFontSize);
-            const tableHeaderBaseFontSize = tableSelectedFontSize;
-            const isWidePortraitTable = orientation === 'portrait' && tableColumnCount > 20;
-            const isAutomaticFontSize = selFontSize.value === 'auto';
-            const traineeOrientationScale = isAutomaticFontSize && orientation === 'portrait' ? (isWidePortraitTable ? 0.74 : 0.82) : 1;
-            const traineeMinimumFontSize = 6.5;
-            const traineeFontSize = isAutomaticFontSize ? Math.max(traineeMinimumFontSize,tableSelectedFontSize*scale*traineeOrientationScale) : tableSelectedFontSize*scale;
-            const traineeHeaderFontSize = isAutomaticFontSize ? Math.max(traineeMinimumFontSize,tableHeaderBaseFontSize*scale*traineeOrientationScale) : tableHeaderBaseFontSize*scale;
-            const baseHorizontalPadding = tableColumnCount > 20 ? 0.7 : tableColumnCount > 13 ? 1.1 : tableColumnCount > 9 ? 2 : 3.5;
-            const traineeHorizontalPadding = Math.max(0.45,baseHorizontalPadding*scale*(isAutomaticFontSize?traineeOrientationScale:1));
-            const traineeVerticalPadding = Math.max(1,2.4*scale*(isAutomaticFontSize?traineeOrientationScale:1));
+            // Paper direction must not silently scale an explicit toolbar choice.
+            const traineeFontSize = scaledFontSize;
+            const traineeHeaderFontSize = scaledHeaderFontSize;
+            const traineeHorizontalPadding = scaledHorizontalPadding;
+            const traineeVerticalPadding = scaledVerticalPadding;
 
             reportTable.style.setProperty('width', '100%', 'important');
             reportTable.style.setProperty('min-width', '0', 'important');
@@ -2404,7 +2392,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
             );
             reportTable.style.setProperty(
               '--trainee-header-padding',
-              (traineeVerticalPadding * 1.15) + 'px ' + traineeHorizontalPadding + 'px'
+              scaledHeaderVerticalPadding + 'px ' + traineeHorizontalPadding + 'px'
             );
 
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
@@ -2446,7 +2434,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
             // Excel-like shrink-to-fit: collect all measurements before writing
             // the fitted sizes, avoiding repeated per-cell layout/reflow cycles.
-            if (assetsReady) {
+            if (assetsReady && selFontSize.value === 'auto') {
               const shrinkAdjustments = new Map();
               cells.forEach(function(cell) {
                 if (cell.closest('tr.trainee-print-letterhead-row, tr.trainee-print-section-title')) return;

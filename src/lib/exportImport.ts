@@ -2161,6 +2161,9 @@ export function buildQuarterlySheet(
 ): XLSXTypes.WorkSheet {
   const startMonth = (quarter - 1) * 3 + 1;
   const endMonth = quarter * 3;
+  const qNames = ["الأول", "الثاني", "الثالث", "الرابع"];
+  const periodLabel = `الربع ${qNames[quarter - 1] ?? quarter} ${year}م`;
+  const lastDay = new Date(year, endMonth, 0).getDate();
   const { map } = buildMonthlyStatementRows(journal, year, startMonth, endMonth, manualMatches);
 
   const rows: (string | number)[][] = [];

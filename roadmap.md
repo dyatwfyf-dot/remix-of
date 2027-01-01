@@ -15,3 +15,6 @@
 - [ ] Unify Save as PDF through the shared browser preview, with resource readiness and retry handling.
 - [ ] Normalize short/long report pagination and first-page headings without changing calculations.
 - [ ] Verify real report export flows, short/long PDFs, settings, and popup blocking; run tests.
+## Current: trainee report preview controls
+- [ ] Preserve report designs while unifying typography, spacing, and paper controls for the three trainee reports.
+- [ ] Exercise the three previews and Hafiza in the browser and resolve reported build errors.

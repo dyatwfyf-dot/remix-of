@@ -590,7 +590,6 @@ export default function FixedAssetsTab() {
       defaultPageSize: "A4",
       defaultMarginMm: 8,
       fitToContent: true,
-      preopenedWindow,
     });
     if (!opened) {
       try {
@@ -776,11 +775,10 @@ export default function FixedAssetsTab() {
       defaultPageSize: "A4",
       defaultMarginMm: 10,
       fitToContent: true,
-      preopenedWindow,
     });
     if (!opened) {
       try {
-        preopenedWindow.close();
+        preopenedWindow?.close();
       } catch {}
       toast.error("تعذر تجهيز معاينة المحضر.");
     }

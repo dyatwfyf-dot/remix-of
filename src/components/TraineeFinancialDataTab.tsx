@@ -1767,7 +1767,7 @@ font-weight:700; }
     // يجمع الأقساط الدراسية المسددة من جدولي 2025 و2026 فقط.
     // تبقى رسوم القيد والتسجيل والامتحانات مستقلة ولا تدخل ضمن هذا الرصيد.
     const installmentPaid = paidInstallmentEntries.reduce((sum, entry) => sum + entry.amount, 0);
-    const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0 };
+    const feeSummary = feePaymentSummaryByRow.get(trainee) || { registrationPaid: 0, examsPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0 };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
       .replace(/^المستوى\s*/, "")
@@ -2537,6 +2537,9 @@ font-weight:700; }
     const feeSummary = feePaymentSummaryByRow.get(trainee) || {
       registrationPaid: 0,
       examsPaid: 0,
+      firstWrittenPaid: 0,
+      finalWrittenPaid: 0,
+      clinicalPaid: 0,
     };
     const academicLevel = value(HEADERS[4]);
     const levelKey = normalizeAcademicStatus(academicLevel)
@@ -3929,9 +3932,9 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr class="trainee-empty-result-row"><td colspan="${printColumns.length}" class="empty-result-cell" dir="rtl">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr><td colspan="${firstFinancialIndex}" class="total-label" dir="rtl">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
     const contentCss = `
       * { box-sizing:border-box; }
-      h1 { text-align:center; font-size:16px; margin:3mm 0; font-weight:900; }
-      .rule-line { text-align:center; font-size:8px; font-weight:800; margin:2mm 0; }
-      .record-count { text-align:right; font-size:8px; font-weight:800; margin:2mm 0; }
+      h1 { text-align:center; font-family:var(--print-header-font-family); font-size:calc(var(--print-header-font-size,14px) * 1.15); margin:3mm 0; font-weight:var(--print-header-font-weight,900); }
+      .rule-line { text-align:center; font-size:var(--print-cell-font-size,8px); font-weight:var(--print-data-font-weight,800); margin:2mm 0; }
+      .record-count { text-align:right; font-size:var(--print-cell-font-size,8px); font-weight:var(--print-data-font-weight,800); margin:2mm 0; }
       .trainee-data-print-table,
       #paperContainer #tableContainer table.trainee-data-print-table {
         width:100% !important;
@@ -4196,7 +4199,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       .exam-schedule-table { border:1px solid #000 !important; }
       .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; padding:2.2mm 1.2mm; text-align:center!important; vertical-align:middle!important; overflow-wrap:break-word; }
       .exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-      .exam-schedule-table .specialty-group-row th { padding:2mm!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:12px!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table .specialty-group-row th { padding:var(--print-header-padding,4px 4px)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:var(--print-header-font-size,14px)!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { 
       text-align:center; 
@@ -4230,7 +4233,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
-        #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,14px) * 1.5)!important; text-align:center!important; }
         #tableContainer .report-kicker { color:#8b6a34!important; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
@@ -4238,12 +4241,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-summary strong { color:#17324d!important; }
         #tableContainer table.exam-schedule-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
         #tableContainer table.exam-schedule-table { border:1px solid #000!important; }
-        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:2.2mm 1.2mm!important; white-space:normal!important; overflow-wrap:break-word!important; }
+        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:var(--print-cell-padding,3px 4px)!important; white-space:normal!important; overflow-wrap:break-word!important; }
         #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table th,
         #tableContainer table.exam-schedule-table td { text-align:center!important; vertical-align:middle!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; }
-        #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:2mm!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:12px!important; }
+        #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:var(--print-header-padding,4px 4px)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:var(--print-header-font-size,14px)!important; }
         #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
@@ -4411,7 +4414,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
             ),
           0,
         );
-        const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, examsPaid: 0 };
+        const feeSummary = feePaymentSummaryByRow.get(row) || { registrationPaid: 0, examsPaid: 0, firstWrittenPaid: 0, finalWrittenPaid: 0, clinicalPaid: 0 };
         const academicLevel = normalize(row[HEADERS[4]]) || "غير محدد";
         const levelKey = normalizeAcademicStatus(academicLevel)
           .replace(/^المستوى\s*/, "")
@@ -4586,12 +4589,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
-        #tableContainer .exam-report h1 { color:#17324d!important; font-size:21px!important; text-align:center!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,14px) * 1.5)!important; text-align:center!important; }
         #tableContainer .report-kicker { color:#8b6a34!important; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
         #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:1.5mm .7mm!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:9px!important; }
+        #tableContainer table.academic-status-table th,#tableContainer table.academic-status-table td { border:1px solid #000!important; padding:var(--print-cell-padding,3px 4px)!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:var(--print-cell-font-size,14px)!important; }
         #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.academic-status-table tbody td.name { text-align:center!important; font-weight:900!important; }
