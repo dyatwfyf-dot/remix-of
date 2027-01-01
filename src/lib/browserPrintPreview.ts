@@ -1811,9 +1811,18 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
           // Preserve report colors and composition; only typography follows the shared controls.
           '#paperContainer #tableContainer .exam-report { font-family:var(--print-data-font-family)!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:var(--print-data-font-weight,800)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
-          '#paperContainer #tableContainer .exam-report h1 { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * 1.5)!important; font-weight:var(--print-header-font-weight,900)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
+          '#paperContainer #tableContainer .exam-report h1 { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-title-scale,1.5))!important; font-weight:var(--print-header-font-weight,900)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
           '#paperContainer #tableContainer .exam-report :is(.report-kicker,.report-subtitle,.report-summary span,.report-summary strong,.report-footer,.signatures,.year-label) { font-family:inherit!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:inherit!important; font-style:inherit!important; line-height:inherit!important; }',
-          '#paperContainer #tableContainer .exam-report table tbody th { font-family:var(--print-header-font-family)!important; font-size:var(--print-header-font-size,14px)!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
+          '#paperContainer #tableContainer .exam-report .report-kicker { font-size:calc(var(--print-cell-font-size,14px) * var(--report-kicker-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .report-subtitle { font-size:calc(var(--print-cell-font-size,14px) * var(--report-subtitle-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .report-summary span { font-size:calc(var(--print-cell-font-size,14px) * var(--report-summary-label-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .report-summary strong { font-size:calc(var(--print-cell-font-size,14px) * var(--report-summary-value-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .report-footer { font-size:calc(var(--print-cell-font-size,14px) * var(--report-footer-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .signatures { font-size:calc(var(--print-cell-font-size,14px) * var(--report-signatures-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report .year-label { font-size:calc(var(--print-cell-font-size,14px) * var(--report-year-label-scale,1))!important; }',
+          '#paperContainer #tableContainer .exam-report table thead th { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-table-header-scale,1))!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
+          '#paperContainer #tableContainer .exam-report table tbody th { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-table-header-scale,1))!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
+          '#paperContainer #tableContainer .exam-report table tbody tr.specialty-group-row th { font-size:calc(var(--print-header-font-size,14px) * var(--report-group-heading-scale,1))!important; }',
           // The shared toolbar and paper geometry are never report-specific.
           // Trainee-only sizing variables are scoped to the report table below and
           // cannot change toolbar visibility, spacing, or responsive breakpoints.
@@ -2308,6 +2317,17 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
         tableContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
+        const traineeReportRoot = tableContainer.querySelector('.exam-report');
+        if (traineeReportRoot) {
+          const isAcademicStatusReport = traineeReportRoot.classList.contains('academic-status-report');
+          const cellVerticalMm = isAcademicStatusReport ? 1.5 : 2.2;
+          const cellHorizontalMm = isAcademicStatusReport ? 0.7 : 1.2;
+          const pxPerMm = 96 / 25.4;
+          const reportPadding = (cellVerticalMm * pxPerMm * scale).toFixed(2) + 'px ' +
+            (cellHorizontalMm * pxPerMm * scale).toFixed(2) + 'px';
+          traineeReportRoot.style.setProperty('--print-cell-padding', reportPadding);
+          traineeReportRoot.style.setProperty('--print-header-padding', reportPadding);
+        }
 
         tableContainer.style.setProperty('width', '100%', 'important');
         tableContainer.style.setProperty('min-width', '0', 'important');
@@ -2357,12 +2377,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (isTraineeDataTable) {
           const traineeTables = contentTables;
           traineeTables.forEach(function(reportTable) {
-            const headerRows = reportTable.tHead ? Array.from(reportTable.tHead.rows) : [];
-            const tableColumnCount = Math.max(1, ...headerRows.map(function(row) {
-              return Array.from(row.cells).reduce(function(total, cell) {
-                return total + (cell.colSpan || 1);
-              }, 0);
-            }));
             // Paper direction must not silently scale an explicit toolbar choice.
             const traineeFontSize = scaledFontSize;
             const traineeHeaderFontSize = scaledHeaderFontSize;
@@ -2480,7 +2494,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
               });
             }
             reportTable.dataset.printOrientation = orientation;
-            reportTable.dataset.printColumnCount = String(tableColumnCount);
           });
         } else if (!isLedgerTable) {
           contentTable.style.setProperty('width', '100%', 'important');
