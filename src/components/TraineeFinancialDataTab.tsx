@@ -4201,17 +4201,17 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         --report-group-heading-scale:1.2727273;
         direction:rtl; color:#172b3b; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
       }
-      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:calc(var(--print-cell-font-size,11px) * var(--report-kicker-scale,1.2727273)); letter-spacing:.3px; }
-      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:calc(var(--print-header-font-size,11px) * var(--report-title-scale,1.9090909)); font-weight:900; }
-      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:calc(var(--print-cell-font-size,11px) * var(--report-subtitle-scale,1.1818182)); font-weight:800; }
-      .report-summary { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr; align-items:center; margin-bottom:4mm; padding:3mm; border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
-      .report-summary span { color:#53677a; font-size:calc(var(--print-cell-font-size,11px) * var(--report-summary-label-scale,.9090909)); font-weight:800; }
-      .report-summary strong { color:#17324d; font-size:calc(var(--print-cell-font-size,11px) * var(--report-summary-value-scale,1.3636364)); font-weight:900; }
-      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size,11px); }
+      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:calc(var(--print-cell-font-size) * var(--report-kicker-scale,1.2727273)); letter-spacing:.3px; }
+      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:calc(var(--print-header-font-size) * var(--report-title-scale,1.9090909)); font-weight:900; }
+      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:calc(var(--print-cell-font-size) * var(--report-subtitle-scale,1.1818182)); font-weight:800; }
+      .report-summary { display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr; align-items:center; margin-bottom:4mm; padding:var(--print-cell-padding); border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
+      .report-summary span { color:#53677a; font-size:calc(var(--print-cell-font-size) * var(--report-summary-label-scale,.9090909)); font-weight:800; }
+      .report-summary strong { color:#17324d; font-size:calc(var(--print-cell-font-size) * var(--report-summary-value-scale,1.3636364)); font-weight:900; }
+      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size); }
       .exam-schedule-table { border:1px solid #000 !important; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; font-size:var(--print-cell-font-size,11px); padding:var(--print-cell-padding,2.2mm 1.2mm); text-align:center!important; vertical-align:middle!important; overflow-wrap:break-word; }
-      .exam-schedule-table thead th { font-size:var(--print-header-font-size,11px); padding:var(--print-header-padding,2.2mm 1.2mm); background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-      .exam-schedule-table .specialty-group-row th { padding:var(--print-header-padding,2.2mm 1.2mm)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:calc(var(--print-header-font-size,11px) * var(--report-group-heading-scale,1.2727273))!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000 !important; font-size:var(--print-cell-font-size); padding:var(--print-cell-padding); text-align:center!important; vertical-align:middle!important; overflow-wrap:break-word; }
+      .exam-schedule-table thead th { font-size:var(--print-header-font-size); padding:var(--print-header-padding); background:#17324d!important; color:#fff!important; border-color:#000 !important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .exam-schedule-table .specialty-group-row th { padding:var(--print-header-padding)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:calc(var(--print-header-font-size) * var(--report-group-heading-scale,1.2727273))!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { 
       text-align:center; 
@@ -4229,8 +4229,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     color:#000;
       }
       .year-label { display:inline-block; padding:1mm 2mm; border:1px solid #d3bd91; border-radius:2mm; background:#fff7e8; color:#725321; font-weight:900; }
-      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:calc(var(--print-cell-font-size,11px) * var(--report-footer-scale,.8181818)); font-weight:700; }
-      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:12mm; text-align:center; color:#17324d; font-size:calc(var(--print-cell-font-size,11px) * var(--report-signatures-scale,1)); font-weight:900; }
+      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:calc(var(--print-cell-font-size) * var(--report-footer-scale,.8181818)); font-weight:700; }
+      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:12mm; text-align:center; color:#17324d; font-size:calc(var(--print-cell-font-size) * var(--report-signatures-scale,1)); font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
       .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
@@ -4245,7 +4245,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
-        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,11px) * var(--report-title-scale,1.9090909))!important; text-align:center!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size) * var(--report-title-scale,1.9090909))!important; text-align:center!important; }
         #tableContainer .report-kicker { color:#8b6a34!important; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
@@ -4253,13 +4253,13 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         #tableContainer .report-summary strong { color:#17324d!important; }
         #tableContainer table.exam-schedule-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
         #tableContainer table.exam-schedule-table { border:1px solid #000!important; }
-        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:var(--print-cell-padding,2.2mm 1.2mm)!important; white-space:normal!important; overflow-wrap:break-word!important; }
-        #tableContainer table.exam-schedule-table thead th { font-size:var(--print-header-font-size,11px)!important; padding:var(--print-header-padding,2.2mm 1.2mm)!important; }
+        #tableContainer table.exam-schedule-table th,#tableContainer table.exam-schedule-table td { border:1px solid #000!important; padding:var(--print-cell-padding)!important; white-space:normal!important; overflow-wrap:break-word!important; }
+        #tableContainer table.exam-schedule-table thead th { font-size:var(--print-header-font-size)!important; padding:var(--print-header-padding)!important; }
         #tableContainer table.exam-schedule-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table th,
         #tableContainer table.exam-schedule-table td { text-align:center!important; vertical-align:middle!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; }
-        #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:var(--print-header-padding,2.2mm 1.2mm)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:calc(var(--print-header-font-size,11px) * var(--report-group-heading-scale,1.2727273))!important; }
+        #tableContainer table.exam-schedule-table tbody tr.specialty-group-row th { padding:var(--print-header-padding)!important; background:#dce8f1!important; color:#17324d!important; border:1px solid #000!important; text-align:center!important; vertical-align:middle!important; font-weight:900!important; font-size:calc(var(--print-header-font-size) * var(--report-group-heading-scale,1.2727273))!important; }
         #tableContainer table.exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.exam-schedule-table tbody td.name { text-align:center!important; font-weight:900!important; }
         #tableContainer table.exam-schedule-table tbody td.exam-type { color:#1c526e!important; font-weight:900!important; }
@@ -4579,15 +4579,15 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
         --report-table-header-scale:1.125;
         direction:rtl; color:#172b3b; font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;
       }
-      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:calc(var(--print-cell-font-size,8px) * var(--report-kicker-scale,1.375)); letter-spacing:.3px; }
-      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:calc(var(--print-header-font-size,8px) * var(--report-title-scale,2.625)); font-weight:900; }
-      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:calc(var(--print-cell-font-size,8px) * var(--report-subtitle-scale,1.625)); font-weight:800; }
-      .report-summary { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; margin-bottom:4mm; padding:3mm; border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
-      .report-summary span { color:#53677a; font-size:calc(var(--print-cell-font-size,8px) * var(--report-summary-label-scale,1.25)); font-weight:800; }
-      .report-summary strong { color:#17324d; font-size:calc(var(--print-cell-font-size,8px) * var(--report-summary-value-scale,1.5)); font-weight:900; }
-      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size,8px); border:1px solid #000!important; }
-      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; font-size:var(--print-cell-font-size,8px); padding:var(--print-cell-padding,1.5mm .7mm); text-align:center; vertical-align:middle; overflow-wrap:break-word; }
-      .exam-schedule-table thead th { font-size:calc(var(--print-header-font-size,8px) * var(--report-table-header-scale,1.125)); padding:var(--print-header-padding,1.5mm .7mm); background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .report-kicker { text-align:center; color:#8b6a34; font-weight:900; font-size:calc(var(--print-cell-font-size) * var(--report-kicker-scale,1.375)); letter-spacing:.3px; }
+      .exam-report h1 { text-align:center; margin:2mm 0 1mm; color:#17324d; font-size:calc(var(--print-header-font-size) * var(--report-title-scale,2.625)); font-weight:900; }
+      .report-subtitle { text-align:center; margin:0 0 5mm; color:#51677a; font-size:calc(var(--print-cell-font-size) * var(--report-subtitle-scale,1.625)); font-weight:800; }
+      .report-summary { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; margin-bottom:4mm; padding:var(--print-cell-padding); border:1px solid #cad4df; border-top:3px solid #b18c4e; background:#f3f6f9; text-align:center; }
+      .report-summary span { color:#53677a; font-size:calc(var(--print-cell-font-size) * var(--report-summary-label-scale,1.25)); font-weight:800; }
+      .report-summary strong { color:#17324d; font-size:calc(var(--print-cell-font-size) * var(--report-summary-value-scale,1.5)); font-weight:900; }
+      .exam-schedule-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:var(--print-cell-font-size); border:1px solid #000!important; }
+      .exam-schedule-table th,.exam-schedule-table td { border:1px solid #000!important; font-size:var(--print-cell-font-size); padding:var(--print-cell-padding); text-align:center; vertical-align:middle; overflow-wrap:break-word; }
+      .exam-schedule-table thead th { font-size:calc(var(--print-header-font-size) * var(--report-table-header-scale,1.125)); padding:var(--print-header-padding); background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
       .exam-schedule-table tbody tr:nth-child(even) td { background:#f3f6f9; }
       .exam-schedule-table td.name { text-align:center!important; font-weight:900; }
       .exam-schedule-table td.serial { color:#68798a; }
@@ -4597,8 +4597,8 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
        .academic-status-table td.duration { font-weight:900; white-space:nowrap; }
        .academic-status-table tr { break-inside:avoid; page-break-inside:avoid; }
        .academic-status-report .report-footer,.academic-status-report .signatures { break-inside:avoid; page-break-inside:avoid; }
-      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:calc(var(--print-cell-font-size,8px) * var(--report-footer-scale,1.125)); font-weight:700; }
-      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:calc(var(--print-cell-font-size,8px) * var(--report-signatures-scale,1.375)); font-weight:900; }
+      .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #cbd5df; color:#5b6875; font-size:calc(var(--print-cell-font-size) * var(--report-footer-scale,1.125)); font-weight:700; }
+      .signatures { display:grid; grid-template-columns:repeat(3,1fr); gap:10mm; margin-top:10mm; text-align:center; color:#17324d; font-size:calc(var(--print-cell-font-size) * var(--report-signatures-scale,1.375)); font-weight:900; }
       .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #526170; }
       .exam-schedule-table tr { break-inside:avoid; page-break-inside:avoid; }
       .exam-schedule-table tr.specialty-group-row { break-after:avoid; page-break-after:avoid; }
@@ -4613,13 +4613,13 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
-        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,8px) * var(--report-title-scale,2.625))!important; text-align:center!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size) * var(--report-title-scale,2.625))!important; text-align:center!important; }
         #tableContainer .report-kicker { color:#8b6a34!important; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
         #tableContainer table.academic-status-table { width:100%!important; min-width:0!important; max-width:100%!important; table-layout:fixed!important; border-collapse:collapse!important; }
-        #tableContainer table.academic-status-table th { border:1px solid #000!important; padding:var(--print-header-padding,1.5mm .7mm)!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:calc(var(--print-header-font-size,8px) * var(--report-table-header-scale,1.125))!important; }
-        #tableContainer table.academic-status-table td { border:1px solid #000!important; padding:var(--print-cell-padding,1.5mm .7mm)!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:var(--print-cell-font-size,8px)!important; }
+        #tableContainer table.academic-status-table th { border:1px solid #000!important; padding:var(--print-header-padding)!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:calc(var(--print-header-font-size) * var(--report-table-header-scale,1.125))!important; }
+        #tableContainer table.academic-status-table td { border:1px solid #000!important; padding:var(--print-cell-padding)!important; text-align:center!important; vertical-align:middle!important; white-space:normal!important; overflow-wrap:break-word!important; font-size:var(--print-cell-font-size)!important; }
         #tableContainer table.academic-status-table thead th { background:#17324d!important; color:#fff!important; border-color:#000!important; font-weight:900!important; }
         #tableContainer table.academic-status-table tbody tr:nth-child(even) td { background:#f3f6f9!important; }
         #tableContainer table.academic-status-table tbody td.name { text-align:center!important; font-weight:900!important; }
