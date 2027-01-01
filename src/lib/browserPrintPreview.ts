@@ -2317,7 +2317,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
         tableContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
-        const traineeReportRoot = tableContainer.querySelector('.exam-report');
+        const traineeReportRoot = tableContainer.querySelector<HTMLElement>('.exam-report');
         if (traineeReportRoot) {
           const isAcademicStatusReport = traineeReportRoot.classList.contains('academic-status-report');
           const cellVerticalMm = isAcademicStatusReport ? 1.5 : 2.2;

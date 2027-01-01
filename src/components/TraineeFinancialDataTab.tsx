@@ -4613,7 +4613,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       preopenedWindow,
       finalCss: `
         #tableContainer .exam-report { direction:rtl!important; color:#172b3b!important; }
-        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,14px) * 1.5)!important; text-align:center!important; }
+        #tableContainer .exam-report h1 { color:#17324d!important; font-size:calc(var(--print-header-font-size,8px) * var(--report-title-scale,2.625))!important; text-align:center!important; }
         #tableContainer .report-kicker { color:#8b6a34!important; }
         #tableContainer .report-subtitle { color:#51677a!important; text-align:center!important; }
         #tableContainer .report-summary { display:grid!important; grid-template-columns:repeat(6,minmax(0,1fr))!important; border:1px solid #cad4df!important; border-top:3px solid #b18c4e!important; background:#f3f6f9!important; }
