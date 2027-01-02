@@ -1808,30 +1808,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer .page-frame .info-val, #paperContainer #tableContainer .page-frame .info-val * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
           '#paperContainer #tableContainer .page-frame .foot, #paperContainer #tableContainer .page-frame .foot * { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 16px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: var(--print-cell-line-height, 1.4) !important; }',
 
-          // Preserve report colors and composition; only typography follows the shared controls.
-          '#paperContainer #tableContainer .exam-report { font-family:var(--print-data-font-family)!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:var(--print-data-font-weight,800)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
-          '#paperContainer #tableContainer .exam-report h1 { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-title-scale,1.5))!important; font-weight:var(--print-header-font-weight,900)!important; font-style:var(--print-table-font-style,normal)!important; line-height:var(--print-cell-line-height,1.4)!important; }',
-          '#paperContainer #tableContainer .exam-report :is(.report-kicker,.report-subtitle,.report-summary span,.report-summary strong,.report-footer,.signatures,.year-label) { font-family:inherit!important; font-size:var(--print-cell-font-size,14px)!important; font-weight:inherit!important; font-style:inherit!important; line-height:inherit!important; }',
-          '#paperContainer #tableContainer .exam-report .report-kicker { font-size:calc(var(--print-cell-font-size,14px) * var(--report-kicker-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .report-subtitle { font-size:calc(var(--print-cell-font-size,14px) * var(--report-subtitle-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .report-summary span { font-size:calc(var(--print-cell-font-size,14px) * var(--report-summary-label-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .report-summary strong { font-size:calc(var(--print-cell-font-size,14px) * var(--report-summary-value-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .report-footer { font-size:calc(var(--print-cell-font-size,14px) * var(--report-footer-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .signatures { font-size:calc(var(--print-cell-font-size,14px) * var(--report-signatures-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report .year-label { font-size:calc(var(--print-cell-font-size,14px) * var(--report-year-label-scale,1))!important; }',
-          '#paperContainer #tableContainer .exam-report table thead th { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-table-header-scale,1))!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
-          '#paperContainer #tableContainer .exam-report table tbody th { font-family:var(--print-header-font-family)!important; font-size:calc(var(--print-header-font-size,14px) * var(--report-table-header-scale,1))!important; font-weight:var(--print-header-font-weight,900)!important; padding:var(--print-header-padding,4px 5px)!important; }',
-          '#paperContainer #tableContainer .exam-report table tbody tr.specialty-group-row th { font-size:calc(var(--print-header-font-size,14px) * var(--report-group-heading-scale,1))!important; }',
-          // The shared toolbar and paper geometry are never report-specific.
-          // Trainee-only sizing variables are scoped to the report table below and
-          // cannot change toolbar visibility, spacing, or responsive breakpoints.
-          '#paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size: var(--trainee-cell-font-size, var(--print-cell-font-size, 14px)) !important; line-height: var(--print-cell-line-height, 1.4) !important; padding: var(--trainee-cell-padding, var(--print-cell-padding, 4px 5px)) !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table thead th { font-size: var(--trainee-header-font-size, var(--print-header-font-size, 14px)) !important; padding: var(--trainee-header-padding, var(--print-header-padding, var(--print-cell-padding, 4px 5px))) !important; }',
-          '@media print { #paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; max-width:100% !important; table-layout:fixed !important; } #paperContainer #tableContainer table.trainee-data-print-table th, #paperContainer #tableContainer table.trainee-data-print-table td { font-size:var(--trainee-cell-font-size,var(--print-cell-font-size,14px)) !important; padding:var(--trainee-cell-padding,var(--print-cell-padding,4px 5px)) !important; line-height:var(--print-cell-line-height,1.4) !important; } #paperContainer #tableContainer table.trainee-data-print-table thead th { font-size:var(--trainee-header-font-size,var(--print-header-font-size,14px)) !important; padding:var(--trainee-header-padding,var(--print-header-padding,var(--print-cell-padding,4px 5px))) !important; } }',
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; box-sizing:border-box !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) > *, #paperContainer #tableContainer table.trainee-data-print-table :is(th,td) :is(span,b,strong,small,div,p) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; white-space:inherit !important; overflow-wrap:inherit !important; word-break:inherit !important; hyphens:none !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount), #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) * { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; direction:ltr !important; font-variant-numeric:tabular-nums !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }',
@@ -2364,37 +2344,20 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (isTraineeDataTable) {
           const traineeTables = contentTables;
           traineeTables.forEach(function(reportTable) {
-            // Paper direction must not silently scale an explicit toolbar choice.
-            const traineeFontSize = scaledFontSize;
-            const traineeHeaderFontSize = scaledHeaderFontSize;
-            const traineeHorizontalPadding = scaledHorizontalPadding;
-            const traineeVerticalPadding = scaledVerticalPadding;
-
+            // Keep fixed table geometry and authored column proportions while
+            // sharing the global font-size and padding tokens with other reports.
             reportTable.style.setProperty('width', '100%', 'important');
             reportTable.style.setProperty('min-width', '0', 'important');
             reportTable.style.setProperty('max-width', '100%', 'important');
             reportTable.style.setProperty('margin-inline', 'auto', 'important');
             reportTable.style.setProperty('table-layout', 'fixed', 'important');
             reportTable.style.setProperty('box-sizing', 'border-box', 'important');
-            // Shared Excel-like styles deliberately reset column widths for ordinary
-            // reports. Re-assert this table's authored colgroup widths as inline
-            // important values so its fixed layout respects the measured proportions.
             Array.from(reportTable.querySelectorAll('colgroup col')).forEach(function(column) {
               const configuredWidth = column.style.getPropertyValue('width');
               if (configuredWidth) column.style.setProperty('width', configuredWidth, 'important');
               column.style.setProperty('min-width', '0', 'important');
               column.style.setProperty('max-width', 'none', 'important');
             });
-            reportTable.style.setProperty('--trainee-cell-font-size', traineeFontSize + 'px');
-            reportTable.style.setProperty('--trainee-header-font-size', traineeHeaderFontSize + 'px');
-            reportTable.style.setProperty(
-              '--trainee-cell-padding',
-              traineeVerticalPadding + 'px ' + traineeHorizontalPadding + 'px'
-            );
-            reportTable.style.setProperty(
-              '--trainee-header-padding',
-              scaledHeaderVerticalPadding + 'px ' + traineeHorizontalPadding + 'px'
-            );
 
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
@@ -2406,10 +2369,8 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 cell.classList.contains('excel-date-cell') ||
                 cell.classList.contains('amount'));
               cell.style.setProperty('white-space', isNumericOrDateCell ? 'nowrap' : 'normal', 'important');
-              cell.style.setProperty('overflow', 'hidden', 'important');
               cell.style.setProperty('min-width', '0', 'important');
               cell.style.setProperty('max-width', '100%', 'important');
-              cell.style.setProperty('text-overflow', 'clip', 'important');
               cell.style.setProperty('overflow-wrap', isNumericOrDateCell ? 'normal' : 'break-word', 'important');
               cell.style.setProperty('word-break', 'normal', 'important');
               cell.style.setProperty('hyphens', 'none', 'important');
@@ -2452,7 +2413,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
                 if (!isNumericOrDateCell) return;
                 const computedStyle = window.getComputedStyle(cell);
                 const baseSize = parseFloat(computedStyle.fontSize) ||
-                  (cell.tagName === 'TH' ? traineeHeaderFontSize : traineeFontSize);
+                  (cell.tagName === 'TH' ? scaledHeaderFontSize : scaledFontSize);
                 const minimumSize = 6.5;
                 const clientWidth = cell.clientWidth;
                 const scrollWidth = cell.scrollWidth;

@@ -49,26 +49,69 @@ import {
   TRAINEE_FEE_SCHEDULE_HEADERS,
 } from "@/lib/traineeFinancialCalculations";
 
-// Use the same print theme as Hafiza; only report structure is specific here.
-const traineeSharedPrintCss = `${reportDocumentCss}
-${greenPrintHeaderCss}
-  .exam-report { direction:rtl; color:#000; --report-title-scale:1.5; }
-  .report-kicker,.report-subtitle,.rule-line { text-align:center; margin:2mm 0; }
-  .report-summary { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin:3mm 0; padding:var(--print-cell-padding); border:1px solid #000; text-align:center; }
-  .report-footer { display:flex; justify-content:space-between; gap:8mm; margin-top:4mm; padding-top:2mm; border-top:1px solid #000; }
-  .signatures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10mm; margin-top:10mm; text-align:center; }
-  .signatures i { display:block; width:70%; height:9mm; margin:2mm auto 0; border-bottom:1px solid #000; }
-  .report-footer,.signatures { break-inside:avoid; }
-  .report-date { margin-top:4mm; text-align:left; font-size:var(--print-cell-font-size); }
+// Report-specific layout only. Shared typography, table colors, and default spacing come
+// from reportDocumentCss and greenPrintHeaderCss, exactly as in Hafiza receipts.
+const traineeTableStructurePrintCss = `
+  .rule-line { text-align:center; margin:2mm 0; }
   .record-count { margin:2mm 0; }
-  #paperContainer #tableContainer table :is(th,td) { text-align:center!important; vertical-align:middle!important; white-space:normal; overflow-wrap:break-word!important; word-break:normal!important; }
-  #paperContainer #tableContainer table :is(td.date,td.amount,td.serial,.excel-numeric-cell,.excel-date-cell) { direction:ltr; white-space:nowrap!important; font-variant-numeric:tabular-nums; }
-  .specialty-group-row th { background:#f8fafc!important; color:#000!important; text-align:center!important; }
-  table tr { break-inside:avoid; }
+  .report-date { margin-top:4mm; text-align:left; }
+  #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
+    border-right:2.5px solid #000!important;
+  }
+  #paperContainer #tableContainer table.trainee-data-print-table thead .fee-group-start {
+    border-right-color:#fff!important;
+  }
+  #paperContainer #tableContainer table.trainee-data-print-table .total-label,
+  #paperContainer #tableContainer table.trainee-data-print-table .empty-result-cell {
+    direction:rtl!important;
+    white-space:normal!important;
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+  }
+`;
+
+const traineeGroupedReportStructurePrintCss = `
+  .exam-report { direction:rtl; color:#000; }
+  .report-kicker,.report-subtitle { text-align:center; margin:2mm 0; }
+  .report-summary {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:4px;
+    margin:3mm 0;
+    padding:var(--print-cell-padding);
+    border:1px solid #000;
+    text-align:center;
+  }
+  .report-footer {
+    display:flex;
+    justify-content:space-between;
+    gap:8mm;
+    margin-top:4mm;
+    padding-top:2mm;
+    border-top:1px solid #000;
+  }
+  .signatures {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10mm;
+    margin-top:10mm;
+    text-align:center;
+  }
+  .signatures i {
+    display:block;
+    width:70%;
+    height:9mm;
+    margin:2mm auto 0;
+    border-bottom:1px solid #000;
+  }
+  .report-footer,.signatures { break-inside:avoid; }
+  .specialty-group-row th {
+    background:#f8fafc!important;
+    color:#000!important;
+    text-align:center!important;
+  }
+  .exam-report table tr { break-inside:avoid; }
   .specialty-group-row { break-after:avoid; }
-  .fee-group-start { border-right:2.5px solid #000!important; }
-  .trainee-data-print-table thead .fee-group-start { border-right-color:#fff!important; }
-  .trainee-data-print-table .total-label,.trainee-data-print-table .empty-result-cell { direction:rtl!important; white-space:normal!important; }
   @media print { thead { display:table-header-group; } }
 `;
 
@@ -3955,14 +3998,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
     const totalPrintColumnWeight = printColumnWeights.reduce((sum, weight) => sum + weight, 0);
     const printColumnGroup = `<colgroup>${printColumns.map((header,index)=>`<col class="${getPrintColumnSemanticClass(header)}" style="width:${((printColumnWeights[index]/totalPrintColumnWeight)*100).toFixed(3)}% !important">`).join("")}</colgroup>`;
     const tableHtml = `${reportLetterheadHtml()}<h1>${escapeHtml(TITLE)}</h1><p class="rule-line">${escapeHtml(RULES)}</p><p class="record-count">عدد السجلات المعروضة: ${printableRows.length}</p><table dir="rtl" class="trainee-data-print-table" style="width:100% !important; table-layout:fixed !important; border-collapse:collapse !important;">${printColumnGroup}<thead>${tableHead}</thead><tbody>${tableBody || `<tr class="trainee-empty-result-row"><td colspan="${printColumns.length}" class="empty-result-cell" dir="rtl">لا توجد سجلات مطابقة</td></tr>`}</tbody><tfoot><tr class="report-grand-total-row"><td colspan="${firstFinancialIndex}" class="total-label" dir="rtl">الإجمالي العام للسجلات المعروضة</td>${footerCells}</tr></tfoot></table><p class="report-date">تاريخ الطباعة: ${new Date().toLocaleDateString("ar-YE")}</p>`;
-    const contentCss = traineeSharedPrintCss;
     const opened = openBrowserPrintPreview({
       title: "جدول بيانات المتدربين ومواعيد وحالات الرسوم",
       reportDateLabel,
       downloadFileName: `جدول-بيانات-المتدربين-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml,
-      contentCss,
-      finalCss: greenPrintHeaderCss,
+      contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeTableStructurePrintCss}`,
       preopenedWindow,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
@@ -4026,14 +4067,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <footer class="report-footer"><span>تنبيه: المواعيد تقديرية بحسب بداية الدراسة المسجلة ولا تغني عن التقويم الرسمي.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
-    const contentCss = traineeSharedPrintCss;
     const opened = openBrowserPrintPreview({
       title: `كشف مواعيد الامتحانات ${examScheduleYear}`,
       reportDateLabel,
       downloadFileName: `كشف-مواعيد-الامتحانات-${examScheduleYear}.pdf`,
       tableHtml: body,
-      contentCss,
-      finalCss: greenPrintHeaderCss,
+      contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeGroupedReportStructurePrintCss}`,
       preopenedWindow,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
@@ -4329,14 +4368,12 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       <footer class="report-footer"><span>كشف مستخرج من قاعدة بيانات المتدربين بحسب الحالة الأكاديمية المسجلة.</span><span>تاريخ الإصدار: ${new Date().toLocaleDateString("ar-YE")}</span></footer>
       <div class="signatures"><div>مسؤول شؤون المتدربين<br/><i></i></div><div>مسؤول الامتحانات<br/><i></i></div><div>رئيس الفرع<br/><i></i></div></div>
     </main>`;
-    const contentCss = traineeSharedPrintCss;
     const opened = openBrowserPrintPreview({
       title,
       reportDateLabel,
       downloadFileName: `كشف-الحالة-الأكاديمية-${academicReportStatus}-${new Date().toISOString().slice(0, 10)}.pdf`,
       tableHtml: body,
-      contentCss,
-      finalCss: greenPrintHeaderCss,
+      contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeGroupedReportStructurePrintCss}`,
       preopenedWindow,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
