@@ -1832,10 +1832,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           '#paperContainer #tableContainer table thead th *, #paperContainer #tableContainer table thead th .pdf-cell-text { font-family: var(--print-header-font-family) !important; font-size: inherit !important; font-weight: var(--print-header-font-weight, 900) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table tbody td *, #paperContainer #tableContainer table tfoot td * { font-family: var(--print-data-font-family) !important; font-size: inherit !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: inherit !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table { width:100% !important; min-width:0 !important; max-width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; box-sizing:border-box !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; height:auto !important; text-align:center !important; vertical-align:middle !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; hyphens:none !important; overflow:hidden !important; text-overflow:clip !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table :is(th,td) > *, #paperContainer #tableContainer table.trainee-data-print-table :is(th,td) :is(span,b,strong,small,div,p) { box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; white-space:inherit !important; overflow-wrap:inherit !important; word-break:inherit !important; hyphens:none !important; }',
           '#paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount), #paperContainer #tableContainer table.trainee-data-print-table tbody td:is(.trainee-col-serial,.excel-numeric-cell,.excel-date-cell,.amount) * { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; direction:ltr !important; font-variant-numeric:tabular-nums !important; }',
-          '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }',
+          '#paperContainer #tableContainer table.trainee-data-print-table :is(.total-label,.empty-result-cell) { direction:rtl !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:normal !important; }',
           // Explicit memo rules come after generic table rules so the selected print controls
           // affect both memo variants consistently instead of being reset by table defaults.
           '#paperContainer #tableContainer .withdrawal-sheet { font-family: var(--print-data-font-family) !important; font-size: var(--print-cell-font-size, 9px) !important; font-weight: var(--print-data-font-weight, 800) !important; font-style: var(--print-table-font-style, normal) !important; line-height: clamp(1.15, var(--print-cell-line-height, 1.2), 1.4) !important; }',
@@ -2317,18 +2317,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tableContainer.style.setProperty('--print-header-font-size', scaledHeaderFontSize + 'px');
         tableContainer.style.setProperty('--print-cell-padding', scaledVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
         tableContainer.style.setProperty('--print-header-padding', scaledHeaderVerticalPadding + 'px ' + scaledHorizontalPadding + 'px');
-        const traineeReportRoot = tableContainer.querySelector<HTMLElement>('.exam-report');
-        if (traineeReportRoot) {
-          const isAcademicStatusReport = traineeReportRoot.classList.contains('academic-status-report');
-          const cellVerticalMm = isAcademicStatusReport ? 1.5 : 2.2;
-          const cellHorizontalMm = isAcademicStatusReport ? 0.7 : 1.2;
-          const pxPerMm = 96 / 25.4;
-          const reportPadding = (cellVerticalMm * pxPerMm * scale).toFixed(2) + 'px ' +
-            (cellHorizontalMm * pxPerMm * scale).toFixed(2) + 'px';
-          traineeReportRoot.style.setProperty('--print-cell-padding', reportPadding);
-          traineeReportRoot.style.setProperty('--print-header-padding', reportPadding);
-        }
-
         tableContainer.style.setProperty('width', '100%', 'important');
         tableContainer.style.setProperty('min-width', '0', 'important');
         tableContainer.style.setProperty('max-width', '100%', 'important');

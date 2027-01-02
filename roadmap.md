@@ -18,3 +18,7 @@
 ## Current: trainee report preview controls
 - [x] Preserve report designs while unifying typography, spacing, and paper controls for the three trainee reports.
 - [x] Exercise the three previews and Hafiza in the browser and resolve reported build errors.
+
+## Current: shared Hafiza theme for trainee previews
+- [x] Apply the shared green report theme to the three trainee previews without changing their data or on-screen controls.
+- [x] Check the three previews against Hafiza, exercise print settings, and save the verified changes.
