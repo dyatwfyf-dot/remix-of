@@ -1,5 +1,9 @@
 # Tasks
 
+## Current: direct PDF download
+- [x] Replace the print-only PDF button with a real download and bounded, row-aware page rendering.
+- [x] Exercise short and multi-page downloads, inspect for blank pages and clipped rows, run targeted tests and check the build.
+
 ## Trainee authorization and table layout
 - [ ] Correct financial authorization markup, exam options, spacing, and approval layout.
 - [ ] Stabilize trainee table column widths while preserving horizontal scrolling and sticky headers.

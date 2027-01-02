@@ -5,6 +5,7 @@ import { resolveReportPrintSettings } from "./reportPrintSettings";
 import { escapeHtml, reportLetterheadHtml } from "./printTableHtml";
 import { reportTableThemeCss } from "./reportTheme";
 import { excelLikePrintTablesCss } from "./excelLikePrintTablesCss";
+import { nextPdfPageEnd } from "./reportPdfPagination";
 import {
   reportArabicFontFacesCss,
   reportArabicFontStack,
@@ -673,6 +674,95 @@ export async function downloadRenderedReportPdf(
     css,
     preopenedWindow,
   });
+}
+
+/** Render bounded page canvases, never a single canvas for the entire report. */
+export async function saveReportPreviewPdf(preview: Window, fileName: string): Promise<void> {
+  const source = preview.document.getElementById("paperContainer");
+  if (!source) throw new Error("تعذر العثور على محتوى التقرير.");
+  const [{ default: render }, { jsPDF }] = await Promise.all([
+    import("html2canvas-pro"), import("jspdf"),
+  ]);
+  const landscape = source.dataset["pageOrientation"] === "landscape";
+  const format = source.dataset["pageSize"] || "A4";
+  const sizes: Record<string, [number, number]> = { A4: [210, 297], A3: [297, 420], Letter: [215.9, 279.4] };
+  const size = sizes[format] ?? sizes["A4"]!;
+  const [widthMm, heightMm] = landscape ? [size[1], size[0]] : size;
+  const pxPerMm = 96 / 25.4;
+  const sourceStyle = preview.getComputedStyle(source);
+  const marginMm = Math.max(0, Math.min(30, (parseFloat(sourceStyle.paddingTop) || 0) / pxPerMm));
+  const innerWidth = (widthMm - marginMm * 2) * pxPerMm;
+  const pageHeight = (heightMm - marginMm * 2 - 5) * pxPerMm;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${widthMm * pxPerMm}px;height:${heightMm * pxPerMm}px;border:0;`;
+  document.body.appendChild(frame);
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) throw new Error("تعذر تجهيز صفحات PDF.");
+    doc.open();
+    doc.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body></body></html>');
+    doc.close();
+    preview.document.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => doc.head.appendChild(node.cloneNode(true)));
+    const paper = doc.importNode(source, true);
+    doc.body.appendChild(paper);
+    const override = doc.createElement("style");
+    override.textContent = `html,body{margin:0!important;padding:0!important;overflow:visible!important;height:auto!important;background:#fff!important} #paperContainer.sheet-paper{width:${innerWidth}px!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;transform:none!important;zoom:1!important;box-shadow:none!important;border:0!important;border-radius:0!important} #tableContainer{overflow:visible!important;height:auto!important;max-height:none!important;transform:none!important;zoom:1!important}`;
+    doc.head.appendChild(override);
+    // Force layout before waiting: otherwise fonts.ready can resolve before the clone requests fonts.
+    paper.getBoundingClientRect();
+    await doc.fonts.ready;
+    await Promise.all(Array.from(doc.images, (image) => Promise.race([
+      image.decode().catch(() => {}), new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+    ])));
+    const bounds = paper.getBoundingClientRect();
+    const totalHeight = Math.ceil(Math.max(bounds.height, paper.scrollHeight));
+    const rows = Array.from(paper.querySelectorAll("tbody tr, tfoot tr, .signatures"), (row) => {
+      const rect = row.getBoundingClientRect();
+      return { top: rect.top - bounds.top, bottom: rect.bottom - bounds.top };
+    }).filter((row) => row.bottom > row.top).sort((a, b) => a.top - b.top);
+    const heads = Array.from(paper.querySelectorAll("table"), (table) => {
+      const head = table.tHead;
+      const rect = table.getBoundingClientRect();
+      return { head, top: rect.top - bounds.top, bottom: rect.bottom - bounds.top };
+    });
+    const pdf = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: format.toLowerCase(), compress: true });
+    pdf.setProperties({ title: fileName.replace(/\.pdf$/i, "") });
+    let start = 0;
+    let page = 0;
+    while (start < totalHeight) {
+      if (preview.closed) throw new Error("أُغلقت نافذة التقرير قبل اكتمال التنزيل.");
+      const activeHead = start > 0 ? heads.find((table) => table.head && table.top < start && table.bottom > start)?.head : null;
+      const headHeight = activeHead ? activeHead.getBoundingClientRect().height : 0;
+      const repeatHead = headHeight > 0 && headHeight < pageHeight / 3;
+      const headerHeight = repeatHead ? headHeight : 0;
+      const end = nextPdfPageEnd(start, pageHeight - headerHeight, totalHeight, rows);
+      if (page > 0) pdf.addPage();
+      if (activeHead && repeatHead) {
+        const headerCanvas = await render(activeHead, { scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false });
+        pdf.addImage(headerCanvas.toDataURL("image/jpeg", 0.94), "JPEG", marginMm, marginMm, innerWidth / pxPerMm, headerHeight / pxPerMm);
+        headerCanvas.width = headerCanvas.height = 0;
+      }
+      const canvas = await render(paper, { y: start, width: Math.ceil(innerWidth), height: Math.ceil(end - start), scale: 1.5, backgroundColor: "#ffffff", useCORS: true, logging: false, scrollX: 0, scrollY: 0 });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.94), "JPEG", marginMm, marginMm + headerHeight / pxPerMm, innerWidth / pxPerMm, (end - start) / pxPerMm);
+      canvas.width = canvas.height = 0;
+      pdf.setFontSize(9);
+      pdf.text(String(++page), widthMm / 2, heightMm - Math.max(3, marginMm / 2), { align: "center" });
+      start = end;
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+    const blob = pdf.output("blob");
+    const url = URL.createObjectURL(blob);
+    const link = preview.document.createElement("a");
+    link.href = url;
+    link.download = fileName.replace(/[\\/:*?"<>|]/g, "-").replace(/(?:\.pdf)?$/i, ".pdf");
+    preview.document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } finally {
+    frame.remove();
+  }
 }
 
 export async function downloadReportPdf(options: {

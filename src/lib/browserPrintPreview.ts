@@ -1757,7 +1757,6 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       const fitToContent = ${fitToContent ? "true" : "false"};
       const configuredBottomMarginMm = ${options.defaultBottomMarginMm !== undefined ? JSON.stringify(Math.max(0, options.defaultBottomMarginMm)) : "null"};
       if (fitToContent) document.body.classList.add('fit-content-mode');
-      const shouldPreparePdfExport = ${options.preparePdfExport ? "true" : "false"};
       const selOrientation = document.getElementById('selOrientation');
       const selPageSize = document.getElementById('selPageSize');
       const selMargin = document.getElementById('selMargin');
@@ -2204,7 +2203,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
       function printOnce() {
         if (printInProgress) return false;
         if (!assetsReady) {
-          prepareReportAssets(false);
+          prepareReportAssets();
           return false;
         }
         if (typeof window.print !== 'function') {
@@ -2496,31 +2495,20 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         tableContainer.style.setProperty('--print-preview-scale', String(scale));
       }
 
-      function downloadDirectPdf() {
+      async function downloadDirectPdf() {
         if (printInProgress || btnDownloadPdf.disabled) return;
         btnDownloadPdf.disabled = true;
-        btnDownloadPdf.innerText = 'جارٍ فتح حفظ PDF...';
-        let printStarted = false;
+        btnDownloadPdf.innerText = 'جارٍ تنزيل PDF...';
+        btnPrint.disabled = true;
         try {
-          // This function is called directly by the user's click on the preview toolbar.
-          // Do not move printOnce() into a delayed promise or resource-load callback.
-          printStarted = printOnce();
-          if (!printStarted) {
-            btnDownloadPdf.disabled = false;
-            btnDownloadPdf.innerText = '📄 إعادة المحاولة';
-          }
+          await window.saveReportPdf();
         } catch (err) {
-          console.error('[PDF] Browser print failed:', err);
-          alert('تعذر فتح واجهة حفظ PDF. أعد المحاولة وتحقق من خدمة الطباعة في المتصفح.');
-          btnDownloadPdf.disabled = false;
-          btnDownloadPdf.innerText = '📄 إعادة المحاولة';
+          console.error('[PDF] Download failed:', err);
+          alert('تعذر تنزيل PDF. أعد المحاولة، أو استخدم زر طباعة ثم اختر حفظ بصيغة PDF.');
         } finally {
-          if (printStarted) {
-            window.setTimeout(function() {
-              btnDownloadPdf.disabled = false;
-              btnDownloadPdf.innerText = '📄 تصدير PDF';
-            }, 1200);
-          }
+          btnPrint.disabled = false;
+          btnDownloadPdf.disabled = false;
+          btnDownloadPdf.innerText = '📄 تصدير PDF';
         }
       }
 
@@ -2670,7 +2658,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           });
         });
       }
-      function prepareReportAssets(openPdfWhenReady) {
+      function prepareReportAssets() {
         if (preparationInProgress) return;
         preparationInProgress = true;
         assetsReady = false;
@@ -2684,9 +2672,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           btnPrint.disabled = false;
           btnDownloadPdf.disabled = false;
           btnDownloadPdf.innerText = '📄 تصدير PDF';
-          btnDownloadPdf.title = 'اختر «📄 تصدير PDF» في نافذة الطباعة؛ إذا لم تفتح اضغط هنا';
-          // Desktop Chromium supports this; a real click remains available on mobile.
-          if (openPdfWhenReady) printOnce();
+          btnDownloadPdf.title = 'تنزيل ملف PDF مباشرة؛ زر طباعة يفتح نافذة الطباعة';
         }).catch(function(error) {
           console.error('[PDF] Report preparation failed:', error);
           // Resource failures are non-fatal: keep export available and let the browser
@@ -2697,11 +2683,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
           btnDownloadPdf.disabled = false;
           btnDownloadPdf.innerText = '📄 تصدير PDF';
           btnDownloadPdf.title = 'قد تُستخدم خطوط بديلة عند تعذر تحميل خط محلي';
-          if (shouldPreparePdfExport) printOnce();
         }).finally(function() { preparationInProgress = false; });
       }
       // Start immediately; waiting for window.load can hang forever on a stalled image.
-      prepareReportAssets(shouldPreparePdfExport);
+      prepareReportAssets();
 
       window.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
@@ -2826,6 +2811,10 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
   try {
     const targetDocument = newWin.document;
     targetDocument.open();
+    (newWin as Window & { saveReportPdf: () => Promise<void> }).saveReportPdf = async () => {
+      const { saveReportPreviewPdf } = await import("./reportPdf");
+      await saveReportPreviewPdf(newWin, `${documentTitle}.pdf`);
+    };
     // Small letters and receipts are written in one pass to preserve their
     // immediate, natural-size preview. Large reports are streamed in chunks so
     // Chromium can process input and paint between writes instead of blocking
