@@ -52,6 +52,9 @@ import {
 // Report-specific layout only. Shared typography, table colors, and default spacing come
 // from reportDocumentCss and greenPrintHeaderCss, exactly as in Hafiza receipts.
 const traineeTableStructurePrintCss = `
+  .rule-line { text-align:center; margin:2mm 0; }
+  .record-count { margin:2mm 0; }
+  .report-date { margin-top:4mm; text-align:left; }
   #paperContainer #tableContainer table.trainee-data-print-table .fee-group-start {
     border-right:2.5px solid #000!important;
   }
@@ -109,6 +112,7 @@ const traineeGroupedReportStructurePrintCss = `
   }
   .exam-report table tr { break-inside:avoid; }
   .specialty-group-row { break-after:avoid; }
+  @media print { thead { display:table-header-group; } }
 `;
 
 const HEADERS = database.headers as string[];
