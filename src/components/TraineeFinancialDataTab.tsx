@@ -4005,6 +4005,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       tableHtml,
       contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeTableStructurePrintCss}`,
       preopenedWindow,
+      preserveDesktopToolbarLayout: true,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
     });
@@ -4074,6 +4075,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       tableHtml: body,
       contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeGroupedReportStructurePrintCss}`,
       preopenedWindow,
+      preserveDesktopToolbarLayout: true,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
 
@@ -4375,6 +4377,7 @@ const exact: Record<string,string> = {"موعد سابق":"سابق","العام
       tableHtml: body,
       contentCss: `${reportDocumentCss}\n${greenPrintHeaderCss}\n${traineeGroupedReportStructurePrintCss}`,
       preopenedWindow,
+      preserveDesktopToolbarLayout: true,
       defaultOrientation: "landscape",
       defaultPageSize: "A4",
 
