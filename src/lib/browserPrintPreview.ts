@@ -2344,7 +2344,20 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         if (isTraineeDataTable) {
           const traineeTables = contentTables;
           traineeTables.forEach(function(reportTable) {
-            // Paper direction must not silently scale an explicit toolbar choice.
+            // Keep fixed table geometry and authored column proportions while
+            // sharing the global font-size and padding tokens with other reports.
+            reportTable.style.setProperty('width', '100%', 'important');
+            reportTable.style.setProperty('min-width', '0', 'important');
+            reportTable.style.setProperty('max-width', '100%', 'important');
+            reportTable.style.setProperty('margin-inline', 'auto', 'important');
+            reportTable.style.setProperty('table-layout', 'fixed', 'important');
+            reportTable.style.setProperty('box-sizing', 'border-box', 'important');
+            Array.from(reportTable.querySelectorAll('colgroup col')).forEach(function(column) {
+              const configuredWidth = column.style.getPropertyValue('width');
+              if (configuredWidth) column.style.setProperty('width', configuredWidth, 'important');
+              column.style.setProperty('min-width', '0', 'important');
+              column.style.setProperty('max-width', 'none', 'important');
+            });
 
             const cells = Array.from(reportTable.querySelectorAll('th, td'));
             cells.forEach(function(cell) {
