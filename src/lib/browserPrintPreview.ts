@@ -34,7 +34,8 @@ interface OpenBrowserPrintPreviewOptions {
   /** Optional page-bottom margin override in millimeters. */
   defaultBottomMarginMm?: number;
   fitToContent?: boolean;
-  /** Preserve desktop toolbar layout for all previews opened from the trainee tab. */
+  /** Preserve desktop-style toolbar grouping on narrow screens for selected reports. */
+  preserveDesktopToolbarLayout?: boolean;
   /** Automatically open the browser print dialog after assets settle; leave unset for a manual preview/export flow. */
   preparePdfExport?: boolean;
   downloadFileName?: string;
@@ -581,6 +582,91 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
         font-size: 10px;
       }
     }
+    /* Keep selected trainee reports in the shared desktop-style toolbar layout on phones.
+       Controls reflow into readable horizontal rows instead of the stacked mobile layout. */
+    @media screen and (max-width: 900px) {
+      body.desktop-toolbar-layout .preview-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        max-width: 100%;
+        gap: 8px;
+        padding: 10px;
+      }
+      body.desktop-toolbar-layout .toolbar-left {
+        grid-column: 1;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 6px;
+        padding: 8px;
+      }
+      body.desktop-toolbar-layout .toolbar-title {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        line-height: 1.3;
+        padding: 0 3px 3px;
+      }
+      body.desktop-toolbar-layout .toolbar-control {
+        min-width: 0;
+        gap: 4px;
+        padding: 6px;
+        font-size: 10px;
+        border-radius: 8px;
+      }
+      body.desktop-toolbar-layout .toolbar-control label {
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      body.desktop-toolbar-layout .toolbar-control select,
+      body.desktop-toolbar-layout .toolbar-control input[type="date"] {
+        min-height: 32px;
+        padding: 5px 6px;
+        font-size: 11px;
+      }
+      body.desktop-toolbar-layout .toolbar-center,
+      body.desktop-toolbar-layout .toolbar-right {
+        grid-column: 1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 6px;
+        padding: 8px;
+      }
+      body.desktop-toolbar-layout .toolbar-right {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      body.desktop-toolbar-layout .toolbar-center .btn-action,
+      body.desktop-toolbar-layout .toolbar-right > button {
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        padding: 5px 6px;
+        font-size: 10px;
+        white-space: normal;
+      }
+      body.desktop-toolbar-layout .btn-close {
+        min-width: 0;
+        min-height: 36px;
+        padding: 5px;
+        font-size: 11px;
+      }
+      body.desktop-toolbar-layout .sheet-viewport {
+        width: 100%;
+        max-width: 100vw;
+      }
+    }
+
+    @media screen and (max-width: 560px) {
+      body.desktop-toolbar-layout .toolbar-left {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      body.desktop-toolbar-layout .toolbar-center {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .btn-close:hover { background: #202124; color: #fff; }
 
     /* مساحة عرض الورقة */
@@ -1598,7 +1684,7 @@ export function openBrowserPrintPreview(options: OpenBrowserPrintPreviewOptions)
 
   </style>
 </head>
-<body>
+<body${options.preserveDesktopToolbarLayout ? ' class="desktop-toolbar-layout"' : ""}>
   <div class="preview-toolbar">
     <div class="toolbar-left">
       <span class="toolbar-title">🖨️ ${title}${reportDateLabel ? ` — ${reportDateLabel}` : ""}</span>
